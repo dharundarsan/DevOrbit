@@ -1,0 +1,4385 @@
+{
+  "schemaVersion": 1,
+  "plans": [
+    {
+      "id": "balanced30",
+      "title": "30-Day Developer Edge",
+      "desc": "Stay current, practice DSA, and deepen engineering fundamentals in a manageable daily routine.",
+      "category": "Balanced",
+      "level": "Intermediate",
+      "icon": "spark",
+      "goal": "Build a consistent learning habit and a personal record of 30 solved or attempted problems.",
+      "sources": [
+        {
+          "name": "Hacker News",
+          "url": "https://news.ycombinator.com/"
+        },
+        {
+          "name": "TLDR newsletter",
+          "url": "https://tldr.tech/"
+        },
+        {
+          "name": "NeetCode roadmap",
+          "url": "https://neetcode.io/roadmap"
+        },
+        {
+          "name": "roadmap.sh Backend",
+          "url": "https://roadmap.sh/backend"
+        },
+        {
+          "name": "Microsoft Learn: ASP.NET Core Web API",
+          "url": "https://learn.microsoft.com/en-us/training/modules/build-web-api-aspnet-core/"
+        },
+        {
+          "name": "PostgreSQL tutorial",
+          "url": "https://www.postgresql.org/docs/current/tutorial.html"
+        },
+        {
+          "name": "System Design Primer",
+          "url": "https://github.com/donnemartin/system-design-primer"
+        }
+      ],
+      "days": [
+        {
+          "topic": "Hash maps",
+          "tasks": [
+            {
+              "kind": "Read",
+              "title": "Read 2 relevant tech headlines and open one source",
+              "minutes": 10,
+              "page": "reels"
+            },
+            {
+              "kind": "Study",
+              "title": "Read about Hash maps",
+              "minutes": 15,
+              "source": "NeetCode roadmap",
+              "url": "https://neetcode.io/roadmap"
+            },
+            {
+              "kind": "Practice",
+              "title": "Solve Two Sum",
+              "minutes": 25,
+              "source": "LeetCode Top Interview 150",
+              "url": "https://leetcode.com/problems/two-sum/"
+            },
+            {
+              "kind": "Review",
+              "title": "Record one takeaway and your approach or mistake",
+              "minutes": 10,
+              "page": "vault"
+            }
+          ]
+        },
+        {
+          "topic": "SQL joins",
+          "tasks": [
+            {
+              "kind": "Read",
+              "title": "Read 2 relevant tech headlines and open one source",
+              "minutes": 10,
+              "page": "reels"
+            },
+            {
+              "kind": "Study",
+              "title": "Read about SQL joins",
+              "minutes": 15,
+              "source": "PostgreSQL tutorial",
+              "url": "https://www.postgresql.org/docs/current/tutorial.html"
+            },
+            {
+              "kind": "Practice",
+              "title": "Solve Contains Duplicate",
+              "minutes": 25,
+              "source": "LeetCode Top Interview 150",
+              "url": "https://leetcode.com/problems/contains-duplicate/"
+            },
+            {
+              "kind": "Review",
+              "title": "Record one takeaway and your approach or mistake",
+              "minutes": 10,
+              "page": "vault"
+            }
+          ]
+        },
+        {
+          "topic": "API design",
+          "tasks": [
+            {
+              "kind": "Read",
+              "title": "Read 2 relevant tech headlines and open one source",
+              "minutes": 10,
+              "page": "reels"
+            },
+            {
+              "kind": "Study",
+              "title": "Read about API design",
+              "minutes": 15,
+              "source": "Microsoft Learn: ASP.NET Core Web API",
+              "url": "https://learn.microsoft.com/en-us/training/modules/build-web-api-aspnet-core/"
+            },
+            {
+              "kind": "Practice",
+              "title": "Solve Valid Anagram",
+              "minutes": 25,
+              "source": "LeetCode Top Interview 150",
+              "url": "https://leetcode.com/problems/valid-anagram/"
+            },
+            {
+              "kind": "Review",
+              "title": "Record one takeaway and your approach or mistake",
+              "minutes": 10,
+              "page": "vault"
+            }
+          ]
+        },
+        {
+          "topic": "Memory and allocations",
+          "tasks": [
+            {
+              "kind": "Read",
+              "title": "Read 2 relevant tech headlines and open one source",
+              "minutes": 10,
+              "page": "reels"
+            },
+            {
+              "kind": "Study",
+              "title": "Read about Memory and allocations",
+              "minutes": 15,
+              "source": "Microsoft .NET Blog",
+              "url": "https://devblogs.microsoft.com/dotnet/"
+            },
+            {
+              "kind": "Practice",
+              "title": "Solve Group Anagrams",
+              "minutes": 25,
+              "source": "LeetCode Top Interview 150",
+              "url": "https://leetcode.com/problems/group-anagrams/"
+            },
+            {
+              "kind": "Review",
+              "title": "Record one takeaway and your approach or mistake",
+              "minutes": 10,
+              "page": "vault"
+            }
+          ]
+        },
+        {
+          "topic": "Caching",
+          "tasks": [
+            {
+              "kind": "Read",
+              "title": "Read 2 relevant tech headlines and open one source",
+              "minutes": 10,
+              "page": "reels"
+            },
+            {
+              "kind": "Study",
+              "title": "Read about Caching",
+              "minutes": 15,
+              "source": "System Design Primer",
+              "url": "https://github.com/donnemartin/system-design-primer"
+            },
+            {
+              "kind": "Practice",
+              "title": "Solve Top K Frequent Elements",
+              "minutes": 25,
+              "source": "LeetCode Top Interview 150",
+              "url": "https://leetcode.com/problems/top-k-frequent-elements/"
+            },
+            {
+              "kind": "Review",
+              "title": "Record one takeaway and your approach or mistake",
+              "minutes": 10,
+              "page": "vault"
+            }
+          ]
+        },
+        {
+          "topic": "Concurrency",
+          "tasks": [
+            {
+              "kind": "Read",
+              "title": "Read 2 relevant tech headlines and open one source",
+              "minutes": 10,
+              "page": "reels"
+            },
+            {
+              "kind": "Study",
+              "title": "Read about Concurrency",
+              "minutes": 15,
+              "source": "ASP.NET Core documentation",
+              "url": "https://learn.microsoft.com/en-us/aspnet/core/"
+            },
+            {
+              "kind": "Practice",
+              "title": "Solve Valid Sudoku",
+              "minutes": 25,
+              "source": "LeetCode Top Interview 150",
+              "url": "https://leetcode.com/problems/valid-sudoku/"
+            },
+            {
+              "kind": "Review",
+              "title": "Record one takeaway and your approach or mistake",
+              "minutes": 10,
+              "page": "vault"
+            }
+          ]
+        },
+        {
+          "topic": "Week 1 retrospective",
+          "tasks": [
+            {
+              "kind": "Read",
+              "title": "Read 2 relevant tech headlines and open one source",
+              "minutes": 10,
+              "page": "reels"
+            },
+            {
+              "kind": "Study",
+              "title": "Read about Week 1 retrospective",
+              "minutes": 15,
+              "source": "Martin Fowler",
+              "url": "https://martinfowler.com/"
+            },
+            {
+              "kind": "Practice",
+              "title": "Solve Longest Consecutive Sequence",
+              "minutes": 25,
+              "source": "LeetCode Top Interview 150",
+              "url": "https://leetcode.com/problems/longest-consecutive-sequence/"
+            },
+            {
+              "kind": "Review",
+              "title": "Record one takeaway and your approach or mistake",
+              "minutes": 10,
+              "page": "vault"
+            }
+          ]
+        },
+        {
+          "topic": "Two pointers",
+          "tasks": [
+            {
+              "kind": "Read",
+              "title": "Read 2 relevant tech headlines and open one source",
+              "minutes": 10,
+              "page": "reels"
+            },
+            {
+              "kind": "Study",
+              "title": "Read about Two pointers",
+              "minutes": 15,
+              "source": "NeetCode roadmap",
+              "url": "https://neetcode.io/roadmap"
+            },
+            {
+              "kind": "Practice",
+              "title": "Solve Valid Palindrome",
+              "minutes": 25,
+              "source": "LeetCode Top Interview 150",
+              "url": "https://leetcode.com/problems/valid-palindrome/"
+            },
+            {
+              "kind": "Review",
+              "title": "Record one takeaway and your approach or mistake",
+              "minutes": 10,
+              "page": "vault"
+            }
+          ]
+        },
+        {
+          "topic": "HTTP and networking",
+          "tasks": [
+            {
+              "kind": "Read",
+              "title": "Read 2 relevant tech headlines and open one source",
+              "minutes": 10,
+              "page": "reels"
+            },
+            {
+              "kind": "Study",
+              "title": "Read about HTTP and networking",
+              "minutes": 15,
+              "source": "roadmap.sh Backend",
+              "url": "https://roadmap.sh/backend"
+            },
+            {
+              "kind": "Practice",
+              "title": "Solve Two Sum II",
+              "minutes": 25,
+              "source": "LeetCode Top Interview 150",
+              "url": "https://leetcode.com/problems/two-sum-ii-input-array-is-sorted/"
+            },
+            {
+              "kind": "Review",
+              "title": "Record one takeaway and your approach or mistake",
+              "minutes": 10,
+              "page": "vault"
+            }
+          ]
+        },
+        {
+          "topic": "Load balancing",
+          "tasks": [
+            {
+              "kind": "Read",
+              "title": "Read 2 relevant tech headlines and open one source",
+              "minutes": 10,
+              "page": "reels"
+            },
+            {
+              "kind": "Study",
+              "title": "Read about Load balancing",
+              "minutes": 15,
+              "source": "System Design Primer",
+              "url": "https://github.com/donnemartin/system-design-primer"
+            },
+            {
+              "kind": "Practice",
+              "title": "Solve 3Sum",
+              "minutes": 25,
+              "source": "LeetCode Top Interview 150",
+              "url": "https://leetcode.com/problems/3sum/"
+            },
+            {
+              "kind": "Review",
+              "title": "Record one takeaway and your approach or mistake",
+              "minutes": 10,
+              "page": "vault"
+            }
+          ]
+        },
+        {
+          "topic": "Indexes",
+          "tasks": [
+            {
+              "kind": "Read",
+              "title": "Read 2 relevant tech headlines and open one source",
+              "minutes": 10,
+              "page": "reels"
+            },
+            {
+              "kind": "Study",
+              "title": "Read about Indexes",
+              "minutes": 15,
+              "source": "PostgreSQL: Using EXPLAIN",
+              "url": "https://www.postgresql.org/docs/current/using-explain.html"
+            },
+            {
+              "kind": "Practice",
+              "title": "Solve Container With Most Water",
+              "minutes": 25,
+              "source": "LeetCode Top Interview 150",
+              "url": "https://leetcode.com/problems/container-with-most-water/"
+            },
+            {
+              "kind": "Review",
+              "title": "Record one takeaway and your approach or mistake",
+              "minutes": 10,
+              "page": "vault"
+            }
+          ]
+        },
+        {
+          "topic": "React state",
+          "tasks": [
+            {
+              "kind": "Read",
+              "title": "Read 2 relevant tech headlines and open one source",
+              "minutes": 10,
+              "page": "reels"
+            },
+            {
+              "kind": "Study",
+              "title": "Read about React state",
+              "minutes": 15,
+              "source": "React Learn",
+              "url": "https://react.dev/learn"
+            },
+            {
+              "kind": "Practice",
+              "title": "Solve Best Time to Buy and Sell Stock",
+              "minutes": 25,
+              "source": "LeetCode Top Interview 150",
+              "url": "https://leetcode.com/problems/best-time-to-buy-and-sell-stock/"
+            },
+            {
+              "kind": "Review",
+              "title": "Record one takeaway and your approach or mistake",
+              "minutes": 10,
+              "page": "vault"
+            }
+          ]
+        },
+        {
+          "topic": "Authentication",
+          "tasks": [
+            {
+              "kind": "Read",
+              "title": "Read 2 relevant tech headlines and open one source",
+              "minutes": 10,
+              "page": "reels"
+            },
+            {
+              "kind": "Study",
+              "title": "Read about Authentication",
+              "minutes": 15,
+              "source": "ASP.NET Core documentation",
+              "url": "https://learn.microsoft.com/en-us/aspnet/core/"
+            },
+            {
+              "kind": "Practice",
+              "title": "Solve Longest Substring Without Repeating Characters",
+              "minutes": 25,
+              "source": "LeetCode Top Interview 150",
+              "url": "https://leetcode.com/problems/longest-substring-without-repeating-characters/"
+            },
+            {
+              "kind": "Review",
+              "title": "Record one takeaway and your approach or mistake",
+              "minutes": 10,
+              "page": "vault"
+            }
+          ]
+        },
+        {
+          "topic": "Week 2 retrospective",
+          "tasks": [
+            {
+              "kind": "Read",
+              "title": "Read 2 relevant tech headlines and open one source",
+              "minutes": 10,
+              "page": "reels"
+            },
+            {
+              "kind": "Study",
+              "title": "Read about Week 2 retrospective",
+              "minutes": 15,
+              "source": "Hacker News",
+              "url": "https://news.ycombinator.com/"
+            },
+            {
+              "kind": "Practice",
+              "title": "Solve Valid Parentheses",
+              "minutes": 25,
+              "source": "LeetCode Top Interview 150",
+              "url": "https://leetcode.com/problems/valid-parentheses/"
+            },
+            {
+              "kind": "Review",
+              "title": "Record one takeaway and your approach or mistake",
+              "minutes": 10,
+              "page": "vault"
+            }
+          ]
+        },
+        {
+          "topic": "Queues",
+          "tasks": [
+            {
+              "kind": "Read",
+              "title": "Read 2 relevant tech headlines and open one source",
+              "minutes": 10,
+              "page": "reels"
+            },
+            {
+              "kind": "Study",
+              "title": "Read about Queues",
+              "minutes": 15,
+              "source": "System Design Primer",
+              "url": "https://github.com/donnemartin/system-design-primer"
+            },
+            {
+              "kind": "Practice",
+              "title": "Solve Min Stack",
+              "minutes": 25,
+              "source": "LeetCode Top Interview 150",
+              "url": "https://leetcode.com/problems/min-stack/"
+            },
+            {
+              "kind": "Review",
+              "title": "Record one takeaway and your approach or mistake",
+              "minutes": 10,
+              "page": "vault"
+            }
+          ]
+        },
+        {
+          "topic": "Error handling",
+          "tasks": [
+            {
+              "kind": "Read",
+              "title": "Read 2 relevant tech headlines and open one source",
+              "minutes": 10,
+              "page": "reels"
+            },
+            {
+              "kind": "Study",
+              "title": "Read about Error handling",
+              "minutes": 15,
+              "source": "ASP.NET Core documentation",
+              "url": "https://learn.microsoft.com/en-us/aspnet/core/"
+            },
+            {
+              "kind": "Practice",
+              "title": "Solve Evaluate Reverse Polish Notation",
+              "minutes": 25,
+              "source": "LeetCode Top Interview 150",
+              "url": "https://leetcode.com/problems/evaluate-reverse-polish-notation/"
+            },
+            {
+              "kind": "Review",
+              "title": "Record one takeaway and your approach or mistake",
+              "minutes": 10,
+              "page": "vault"
+            }
+          ]
+        },
+        {
+          "topic": "Binary search",
+          "tasks": [
+            {
+              "kind": "Read",
+              "title": "Read 2 relevant tech headlines and open one source",
+              "minutes": 10,
+              "page": "reels"
+            },
+            {
+              "kind": "Study",
+              "title": "Read about Binary search",
+              "minutes": 15,
+              "source": "NeetCode roadmap",
+              "url": "https://neetcode.io/roadmap"
+            },
+            {
+              "kind": "Practice",
+              "title": "Solve Binary Search",
+              "minutes": 25,
+              "source": "LeetCode Top Interview 150",
+              "url": "https://leetcode.com/problems/binary-search/"
+            },
+            {
+              "kind": "Review",
+              "title": "Record one takeaway and your approach or mistake",
+              "minutes": 10,
+              "page": "vault"
+            }
+          ]
+        },
+        {
+          "topic": "Testing and observability",
+          "tasks": [
+            {
+              "kind": "Read",
+              "title": "Read 2 relevant tech headlines and open one source",
+              "minutes": 10,
+              "page": "reels"
+            },
+            {
+              "kind": "Study",
+              "title": "Read about Testing and observability",
+              "minutes": 15,
+              "source": "ASP.NET Core documentation",
+              "url": "https://learn.microsoft.com/en-us/aspnet/core/"
+            },
+            {
+              "kind": "Practice",
+              "title": "Solve Search a 2D Matrix",
+              "minutes": 25,
+              "source": "LeetCode Top Interview 150",
+              "url": "https://leetcode.com/problems/search-a-2d-matrix/"
+            },
+            {
+              "kind": "Review",
+              "title": "Record one takeaway and your approach or mistake",
+              "minutes": 10,
+              "page": "vault"
+            }
+          ]
+        },
+        {
+          "topic": "Data modeling",
+          "tasks": [
+            {
+              "kind": "Read",
+              "title": "Read 2 relevant tech headlines and open one source",
+              "minutes": 10,
+              "page": "reels"
+            },
+            {
+              "kind": "Study",
+              "title": "Read about Data modeling",
+              "minutes": 15,
+              "source": "PostgreSQL tutorial",
+              "url": "https://www.postgresql.org/docs/current/tutorial.html"
+            },
+            {
+              "kind": "Practice",
+              "title": "Solve Search in Rotated Sorted Array",
+              "minutes": 25,
+              "source": "LeetCode Top Interview 150",
+              "url": "https://leetcode.com/problems/search-in-rotated-sorted-array/"
+            },
+            {
+              "kind": "Review",
+              "title": "Record one takeaway and your approach or mistake",
+              "minutes": 10,
+              "page": "vault"
+            }
+          ]
+        },
+        {
+          "topic": "LLM fundamentals",
+          "tasks": [
+            {
+              "kind": "Read",
+              "title": "Read 2 relevant tech headlines and open one source",
+              "minutes": 10,
+              "page": "reels"
+            },
+            {
+              "kind": "Study",
+              "title": "Read about LLM fundamentals",
+              "minutes": 15,
+              "source": "Hugging Face LLM Course",
+              "url": "https://huggingface.co/learn/llm-course/chapter1/1"
+            },
+            {
+              "kind": "Practice",
+              "title": "Solve Reverse Linked List",
+              "minutes": 25,
+              "source": "LeetCode Top Interview 150",
+              "url": "https://leetcode.com/problems/reverse-linked-list/"
+            },
+            {
+              "kind": "Review",
+              "title": "Record one takeaway and your approach or mistake",
+              "minutes": 10,
+              "page": "vault"
+            }
+          ]
+        },
+        {
+          "topic": "Week 3 retrospective",
+          "tasks": [
+            {
+              "kind": "Read",
+              "title": "Read 2 relevant tech headlines and open one source",
+              "minutes": 10,
+              "page": "reels"
+            },
+            {
+              "kind": "Study",
+              "title": "Read about Week 3 retrospective",
+              "minutes": 15,
+              "source": "Simon Willison",
+              "url": "https://simonwillison.net/"
+            },
+            {
+              "kind": "Practice",
+              "title": "Solve Merge Two Sorted Lists",
+              "minutes": 25,
+              "source": "LeetCode Top Interview 150",
+              "url": "https://leetcode.com/problems/merge-two-sorted-lists/"
+            },
+            {
+              "kind": "Review",
+              "title": "Record one takeaway and your approach or mistake",
+              "minutes": 10,
+              "page": "vault"
+            }
+          ]
+        },
+        {
+          "topic": "Transactions",
+          "tasks": [
+            {
+              "kind": "Read",
+              "title": "Read 2 relevant tech headlines and open one source",
+              "minutes": 10,
+              "page": "reels"
+            },
+            {
+              "kind": "Study",
+              "title": "Read about Transactions",
+              "minutes": 15,
+              "source": "PostgreSQL tutorial",
+              "url": "https://www.postgresql.org/docs/current/tutorial.html"
+            },
+            {
+              "kind": "Practice",
+              "title": "Solve Linked List Cycle",
+              "minutes": 25,
+              "source": "LeetCode Top Interview 150",
+              "url": "https://leetcode.com/problems/linked-list-cycle/"
+            },
+            {
+              "kind": "Review",
+              "title": "Record one takeaway and your approach or mistake",
+              "minutes": 10,
+              "page": "vault"
+            }
+          ]
+        },
+        {
+          "topic": "Distributed trade-offs",
+          "tasks": [
+            {
+              "kind": "Read",
+              "title": "Read 2 relevant tech headlines and open one source",
+              "minutes": 10,
+              "page": "reels"
+            },
+            {
+              "kind": "Study",
+              "title": "Read about Distributed trade-offs",
+              "minutes": 15,
+              "source": "System Design Primer",
+              "url": "https://github.com/donnemartin/system-design-primer"
+            },
+            {
+              "kind": "Practice",
+              "title": "Solve Invert Binary Tree",
+              "minutes": 25,
+              "source": "LeetCode Top Interview 150",
+              "url": "https://leetcode.com/problems/invert-binary-tree/"
+            },
+            {
+              "kind": "Review",
+              "title": "Record one takeaway and your approach or mistake",
+              "minutes": 10,
+              "page": "vault"
+            }
+          ]
+        },
+        {
+          "topic": "AI tool calling",
+          "tasks": [
+            {
+              "kind": "Read",
+              "title": "Read 2 relevant tech headlines and open one source",
+              "minutes": 10,
+              "page": "reels"
+            },
+            {
+              "kind": "Study",
+              "title": "Read about AI tool calling",
+              "minutes": 15,
+              "source": "Hugging Face Agents Course",
+              "url": "https://huggingface.co/learn/agents-course/unit0/introduction"
+            },
+            {
+              "kind": "Practice",
+              "title": "Solve Maximum Depth of Binary Tree",
+              "minutes": 25,
+              "source": "LeetCode Top Interview 150",
+              "url": "https://leetcode.com/problems/maximum-depth-of-binary-tree/"
+            },
+            {
+              "kind": "Review",
+              "title": "Record one takeaway and your approach or mistake",
+              "minutes": 10,
+              "page": "vault"
+            }
+          ]
+        },
+        {
+          "topic": "API performance",
+          "tasks": [
+            {
+              "kind": "Read",
+              "title": "Read 2 relevant tech headlines and open one source",
+              "minutes": 10,
+              "page": "reels"
+            },
+            {
+              "kind": "Study",
+              "title": "Read about API performance",
+              "minutes": 15,
+              "source": "ASP.NET Core documentation",
+              "url": "https://learn.microsoft.com/en-us/aspnet/core/"
+            },
+            {
+              "kind": "Practice",
+              "title": "Solve Same Tree",
+              "minutes": 25,
+              "source": "LeetCode Top Interview 150",
+              "url": "https://leetcode.com/problems/same-tree/"
+            },
+            {
+              "kind": "Review",
+              "title": "Record one takeaway and your approach or mistake",
+              "minutes": 10,
+              "page": "vault"
+            }
+          ]
+        },
+        {
+          "topic": "Open-source reading",
+          "tasks": [
+            {
+              "kind": "Read",
+              "title": "Read 2 relevant tech headlines and open one source",
+              "minutes": 10,
+              "page": "reels"
+            },
+            {
+              "kind": "Study",
+              "title": "Read about Open-source reading",
+              "minutes": 15,
+              "source": "GitHub Docs: Contributing to open source",
+              "url": "https://docs.github.com/en/get-started/exploring-projects-on-github/contributing-to-open-source"
+            },
+            {
+              "kind": "Practice",
+              "title": "Solve Diameter of Binary Tree",
+              "minutes": 25,
+              "source": "LeetCode Top Interview 150",
+              "url": "https://leetcode.com/problems/diameter-of-binary-tree/"
+            },
+            {
+              "kind": "Review",
+              "title": "Record one takeaway and your approach or mistake",
+              "minutes": 10,
+              "page": "vault"
+            }
+          ]
+        },
+        {
+          "topic": "Code review",
+          "tasks": [
+            {
+              "kind": "Read",
+              "title": "Read 2 relevant tech headlines and open one source",
+              "minutes": 10,
+              "page": "reels"
+            },
+            {
+              "kind": "Study",
+              "title": "Read about Code review",
+              "minutes": 15,
+              "source": "GitHub Docs",
+              "url": "https://docs.github.com/en/get-started"
+            },
+            {
+              "kind": "Practice",
+              "title": "Solve Kth Largest Element in an Array",
+              "minutes": 25,
+              "source": "LeetCode Top Interview 150",
+              "url": "https://leetcode.com/problems/kth-largest-element-in-an-array/"
+            },
+            {
+              "kind": "Review",
+              "title": "Record one takeaway and your approach or mistake",
+              "minutes": 10,
+              "page": "vault"
+            }
+          ]
+        },
+        {
+          "topic": "Week 4 retrospective",
+          "tasks": [
+            {
+              "kind": "Read",
+              "title": "Read 2 relevant tech headlines and open one source",
+              "minutes": 10,
+              "page": "reels"
+            },
+            {
+              "kind": "Study",
+              "title": "Read about Week 4 retrospective",
+              "minutes": 15,
+              "source": "Martin Fowler",
+              "url": "https://martinfowler.com/"
+            },
+            {
+              "kind": "Practice",
+              "title": "Solve Subsets",
+              "minutes": 25,
+              "source": "LeetCode Top Interview 150",
+              "url": "https://leetcode.com/problems/subsets/"
+            },
+            {
+              "kind": "Review",
+              "title": "Record one takeaway and your approach or mistake",
+              "minutes": 10,
+              "page": "vault"
+            }
+          ]
+        },
+        {
+          "topic": "Engineering judgment",
+          "tasks": [
+            {
+              "kind": "Read",
+              "title": "Read 2 relevant tech headlines and open one source",
+              "minutes": 10,
+              "page": "reels"
+            },
+            {
+              "kind": "Study",
+              "title": "Read about Engineering judgment",
+              "minutes": 15,
+              "source": "System Design Primer",
+              "url": "https://github.com/donnemartin/system-design-primer"
+            },
+            {
+              "kind": "Practice",
+              "title": "Solve Number of Islands",
+              "minutes": 25,
+              "source": "LeetCode Top Interview 150",
+              "url": "https://leetcode.com/problems/number-of-islands/"
+            },
+            {
+              "kind": "Review",
+              "title": "Record one takeaway and your approach or mistake",
+              "minutes": 10,
+              "page": "vault"
+            }
+          ]
+        },
+        {
+          "topic": "Final reflection",
+          "tasks": [
+            {
+              "kind": "Read",
+              "title": "Read 2 relevant tech headlines and open one source",
+              "minutes": 10,
+              "page": "reels"
+            },
+            {
+              "kind": "Study",
+              "title": "Read about Final reflection",
+              "minutes": 15,
+              "source": "roadmap.sh Backend",
+              "url": "https://roadmap.sh/backend"
+            },
+            {
+              "kind": "Practice",
+              "title": "Solve Climbing Stairs",
+              "minutes": 25,
+              "source": "LeetCode Top Interview 150",
+              "url": "https://leetcode.com/problems/climbing-stairs/"
+            },
+            {
+              "kind": "Review",
+              "title": "Record one takeaway and your approach or mistake",
+              "minutes": 10,
+              "page": "vault"
+            }
+          ]
+        }
+      ],
+      "origin": "curated",
+      "author": "DevOrbit editorial"
+    },
+    {
+      "id": "dsa21",
+      "title": "21-Day DSA Pattern Sprint",
+      "desc": "A focused foundation sprint using selected free practice problems. Not the complete NeetCode 150 or LeetCode 150.",
+      "category": "Coding",
+      "level": "Beginner to intermediate",
+      "icon": "code",
+      "goal": "Recognize core patterns, solve independently when possible, and maintain a mistake journal.",
+      "sources": [
+        {
+          "name": "NeetCode roadmap",
+          "url": "https://neetcode.io/roadmap"
+        },
+        {
+          "name": "LeetCode Top Interview 150",
+          "url": "https://leetcode.com/studyplan/top-interview-150/"
+        }
+      ],
+      "days": [
+        {
+          "topic": "Arrays & hashing",
+          "tasks": [
+            {
+              "kind": "Study",
+              "title": "Review Arrays & hashing in the roadmap",
+              "minutes": 15,
+              "source": "NeetCode roadmap",
+              "url": "https://neetcode.io/roadmap"
+            },
+            {
+              "kind": "Practice",
+              "title": "Solve Contains Duplicate",
+              "minutes": 35,
+              "source": "LeetCode Top Interview 150",
+              "url": "https://leetcode.com/problems/contains-duplicate/"
+            },
+            {
+              "kind": "Review",
+              "title": "Explain the invariant, time/space complexity, and one edge case",
+              "minutes": 10,
+              "page": "vault"
+            }
+          ]
+        },
+        {
+          "topic": "Hash map counting",
+          "tasks": [
+            {
+              "kind": "Study",
+              "title": "Review Hash map counting in the roadmap",
+              "minutes": 15,
+              "source": "NeetCode roadmap",
+              "url": "https://neetcode.io/roadmap"
+            },
+            {
+              "kind": "Practice",
+              "title": "Solve Valid Anagram",
+              "minutes": 35,
+              "source": "LeetCode Top Interview 150",
+              "url": "https://leetcode.com/problems/valid-anagram/"
+            },
+            {
+              "kind": "Review",
+              "title": "Explain the invariant, time/space complexity, and one edge case",
+              "minutes": 10,
+              "page": "vault"
+            }
+          ]
+        },
+        {
+          "topic": "Complement lookup",
+          "tasks": [
+            {
+              "kind": "Study",
+              "title": "Review Complement lookup in the roadmap",
+              "minutes": 15,
+              "source": "NeetCode roadmap",
+              "url": "https://neetcode.io/roadmap"
+            },
+            {
+              "kind": "Practice",
+              "title": "Solve Two Sum",
+              "minutes": 35,
+              "source": "LeetCode Top Interview 150",
+              "url": "https://leetcode.com/problems/two-sum/"
+            },
+            {
+              "kind": "Review",
+              "title": "Explain the invariant, time/space complexity, and one edge case",
+              "minutes": 10,
+              "page": "vault"
+            }
+          ]
+        },
+        {
+          "topic": "Frequency signatures",
+          "tasks": [
+            {
+              "kind": "Study",
+              "title": "Review Frequency signatures in the roadmap",
+              "minutes": 15,
+              "source": "NeetCode roadmap",
+              "url": "https://neetcode.io/roadmap"
+            },
+            {
+              "kind": "Practice",
+              "title": "Solve Group Anagrams",
+              "minutes": 35,
+              "source": "LeetCode Top Interview 150",
+              "url": "https://leetcode.com/problems/group-anagrams/"
+            },
+            {
+              "kind": "Review",
+              "title": "Explain the invariant, time/space complexity, and one edge case",
+              "minutes": 10,
+              "page": "vault"
+            }
+          ]
+        },
+        {
+          "topic": "Buckets and heaps",
+          "tasks": [
+            {
+              "kind": "Study",
+              "title": "Review Buckets and heaps in the roadmap",
+              "minutes": 15,
+              "source": "NeetCode roadmap",
+              "url": "https://neetcode.io/roadmap"
+            },
+            {
+              "kind": "Practice",
+              "title": "Solve Top K Frequent Elements",
+              "minutes": 35,
+              "source": "LeetCode Top Interview 150",
+              "url": "https://leetcode.com/problems/top-k-frequent-elements/"
+            },
+            {
+              "kind": "Review",
+              "title": "Explain the invariant, time/space complexity, and one edge case",
+              "minutes": 10,
+              "page": "vault"
+            }
+          ]
+        },
+        {
+          "topic": "Set constraints",
+          "tasks": [
+            {
+              "kind": "Study",
+              "title": "Review Set constraints in the roadmap",
+              "minutes": 15,
+              "source": "NeetCode roadmap",
+              "url": "https://neetcode.io/roadmap"
+            },
+            {
+              "kind": "Practice",
+              "title": "Solve Valid Sudoku",
+              "minutes": 35,
+              "source": "LeetCode Top Interview 150",
+              "url": "https://leetcode.com/problems/valid-sudoku/"
+            },
+            {
+              "kind": "Review",
+              "title": "Explain the invariant, time/space complexity, and one edge case",
+              "minutes": 10,
+              "page": "vault"
+            }
+          ]
+        },
+        {
+          "topic": "Hash set sequences",
+          "tasks": [
+            {
+              "kind": "Study",
+              "title": "Review Hash set sequences in the roadmap",
+              "minutes": 15,
+              "source": "NeetCode roadmap",
+              "url": "https://neetcode.io/roadmap"
+            },
+            {
+              "kind": "Practice",
+              "title": "Solve Longest Consecutive Sequence",
+              "minutes": 35,
+              "source": "LeetCode Top Interview 150",
+              "url": "https://leetcode.com/problems/longest-consecutive-sequence/"
+            },
+            {
+              "kind": "Review",
+              "title": "Explain the invariant, time/space complexity, and one edge case",
+              "minutes": 10,
+              "page": "vault"
+            }
+          ]
+        },
+        {
+          "topic": "Two pointers",
+          "tasks": [
+            {
+              "kind": "Study",
+              "title": "Review Two pointers in the roadmap",
+              "minutes": 15,
+              "source": "NeetCode roadmap",
+              "url": "https://neetcode.io/roadmap"
+            },
+            {
+              "kind": "Practice",
+              "title": "Solve Valid Palindrome",
+              "minutes": 35,
+              "source": "LeetCode Top Interview 150",
+              "url": "https://leetcode.com/problems/valid-palindrome/"
+            },
+            {
+              "kind": "Review",
+              "title": "Explain the invariant, time/space complexity, and one edge case",
+              "minutes": 10,
+              "page": "vault"
+            }
+          ]
+        },
+        {
+          "topic": "Sorted two pointers",
+          "tasks": [
+            {
+              "kind": "Study",
+              "title": "Review Sorted two pointers in the roadmap",
+              "minutes": 15,
+              "source": "NeetCode roadmap",
+              "url": "https://neetcode.io/roadmap"
+            },
+            {
+              "kind": "Practice",
+              "title": "Solve Two Sum II",
+              "minutes": 35,
+              "source": "LeetCode Top Interview 150",
+              "url": "https://leetcode.com/problems/two-sum-ii-input-array-is-sorted/"
+            },
+            {
+              "kind": "Review",
+              "title": "Explain the invariant, time/space complexity, and one edge case",
+              "minutes": 10,
+              "page": "vault"
+            }
+          ]
+        },
+        {
+          "topic": "Triplet search",
+          "tasks": [
+            {
+              "kind": "Study",
+              "title": "Review Triplet search in the roadmap",
+              "minutes": 15,
+              "source": "NeetCode roadmap",
+              "url": "https://neetcode.io/roadmap"
+            },
+            {
+              "kind": "Practice",
+              "title": "Solve 3Sum",
+              "minutes": 35,
+              "source": "LeetCode Top Interview 150",
+              "url": "https://leetcode.com/problems/3sum/"
+            },
+            {
+              "kind": "Review",
+              "title": "Explain the invariant, time/space complexity, and one edge case",
+              "minutes": 10,
+              "page": "vault"
+            }
+          ]
+        },
+        {
+          "topic": "Window invariants",
+          "tasks": [
+            {
+              "kind": "Study",
+              "title": "Review Window invariants in the roadmap",
+              "minutes": 15,
+              "source": "NeetCode roadmap",
+              "url": "https://neetcode.io/roadmap"
+            },
+            {
+              "kind": "Practice",
+              "title": "Solve Best Time to Buy and Sell Stock",
+              "minutes": 35,
+              "source": "LeetCode Top Interview 150",
+              "url": "https://leetcode.com/problems/best-time-to-buy-and-sell-stock/"
+            },
+            {
+              "kind": "Review",
+              "title": "Explain the invariant, time/space complexity, and one edge case",
+              "minutes": 10,
+              "page": "vault"
+            }
+          ]
+        },
+        {
+          "topic": "Variable windows",
+          "tasks": [
+            {
+              "kind": "Study",
+              "title": "Review Variable windows in the roadmap",
+              "minutes": 15,
+              "source": "NeetCode roadmap",
+              "url": "https://neetcode.io/roadmap"
+            },
+            {
+              "kind": "Practice",
+              "title": "Solve Longest Substring Without Repeating Characters",
+              "minutes": 35,
+              "source": "LeetCode Top Interview 150",
+              "url": "https://leetcode.com/problems/longest-substring-without-repeating-characters/"
+            },
+            {
+              "kind": "Review",
+              "title": "Explain the invariant, time/space complexity, and one edge case",
+              "minutes": 10,
+              "page": "vault"
+            }
+          ]
+        },
+        {
+          "topic": "Stacks",
+          "tasks": [
+            {
+              "kind": "Study",
+              "title": "Review Stacks in the roadmap",
+              "minutes": 15,
+              "source": "NeetCode roadmap",
+              "url": "https://neetcode.io/roadmap"
+            },
+            {
+              "kind": "Practice",
+              "title": "Solve Valid Parentheses",
+              "minutes": 35,
+              "source": "LeetCode Top Interview 150",
+              "url": "https://leetcode.com/problems/valid-parentheses/"
+            },
+            {
+              "kind": "Review",
+              "title": "Explain the invariant, time/space complexity, and one edge case",
+              "minutes": 10,
+              "page": "vault"
+            }
+          ]
+        },
+        {
+          "topic": "Stack invariants",
+          "tasks": [
+            {
+              "kind": "Study",
+              "title": "Review Stack invariants in the roadmap",
+              "minutes": 15,
+              "source": "NeetCode roadmap",
+              "url": "https://neetcode.io/roadmap"
+            },
+            {
+              "kind": "Practice",
+              "title": "Solve Min Stack",
+              "minutes": 35,
+              "source": "LeetCode Top Interview 150",
+              "url": "https://leetcode.com/problems/min-stack/"
+            },
+            {
+              "kind": "Review",
+              "title": "Explain the invariant, time/space complexity, and one edge case",
+              "minutes": 10,
+              "page": "vault"
+            }
+          ]
+        },
+        {
+          "topic": "Binary search",
+          "tasks": [
+            {
+              "kind": "Study",
+              "title": "Review Binary search in the roadmap",
+              "minutes": 15,
+              "source": "NeetCode roadmap",
+              "url": "https://neetcode.io/roadmap"
+            },
+            {
+              "kind": "Practice",
+              "title": "Solve Binary Search",
+              "minutes": 35,
+              "source": "LeetCode Top Interview 150",
+              "url": "https://leetcode.com/problems/binary-search/"
+            },
+            {
+              "kind": "Review",
+              "title": "Explain the invariant, time/space complexity, and one edge case",
+              "minutes": 10,
+              "page": "vault"
+            }
+          ]
+        },
+        {
+          "topic": "Search boundaries",
+          "tasks": [
+            {
+              "kind": "Study",
+              "title": "Review Search boundaries in the roadmap",
+              "minutes": 15,
+              "source": "NeetCode roadmap",
+              "url": "https://neetcode.io/roadmap"
+            },
+            {
+              "kind": "Practice",
+              "title": "Solve Search a 2D Matrix",
+              "minutes": 35,
+              "source": "LeetCode Top Interview 150",
+              "url": "https://leetcode.com/problems/search-a-2d-matrix/"
+            },
+            {
+              "kind": "Review",
+              "title": "Explain the invariant, time/space complexity, and one edge case",
+              "minutes": 10,
+              "page": "vault"
+            }
+          ]
+        },
+        {
+          "topic": "Linked lists",
+          "tasks": [
+            {
+              "kind": "Study",
+              "title": "Review Linked lists in the roadmap",
+              "minutes": 15,
+              "source": "NeetCode roadmap",
+              "url": "https://neetcode.io/roadmap"
+            },
+            {
+              "kind": "Practice",
+              "title": "Solve Reverse Linked List",
+              "minutes": 35,
+              "source": "LeetCode Top Interview 150",
+              "url": "https://leetcode.com/problems/reverse-linked-list/"
+            },
+            {
+              "kind": "Review",
+              "title": "Explain the invariant, time/space complexity, and one edge case",
+              "minutes": 10,
+              "page": "vault"
+            }
+          ]
+        },
+        {
+          "topic": "Fast/slow pointers",
+          "tasks": [
+            {
+              "kind": "Study",
+              "title": "Review Fast/slow pointers in the roadmap",
+              "minutes": 15,
+              "source": "NeetCode roadmap",
+              "url": "https://neetcode.io/roadmap"
+            },
+            {
+              "kind": "Practice",
+              "title": "Solve Linked List Cycle",
+              "minutes": 35,
+              "source": "LeetCode Top Interview 150",
+              "url": "https://leetcode.com/problems/linked-list-cycle/"
+            },
+            {
+              "kind": "Review",
+              "title": "Explain the invariant, time/space complexity, and one edge case",
+              "minutes": 10,
+              "page": "vault"
+            }
+          ]
+        },
+        {
+          "topic": "Tree traversal",
+          "tasks": [
+            {
+              "kind": "Study",
+              "title": "Review Tree traversal in the roadmap",
+              "minutes": 15,
+              "source": "NeetCode roadmap",
+              "url": "https://neetcode.io/roadmap"
+            },
+            {
+              "kind": "Practice",
+              "title": "Solve Maximum Depth of Binary Tree",
+              "minutes": 35,
+              "source": "LeetCode Top Interview 150",
+              "url": "https://leetcode.com/problems/maximum-depth-of-binary-tree/"
+            },
+            {
+              "kind": "Review",
+              "title": "Explain the invariant, time/space complexity, and one edge case",
+              "minutes": 10,
+              "page": "vault"
+            }
+          ]
+        },
+        {
+          "topic": "Graph traversal",
+          "tasks": [
+            {
+              "kind": "Study",
+              "title": "Review Graph traversal in the roadmap",
+              "minutes": 15,
+              "source": "NeetCode roadmap",
+              "url": "https://neetcode.io/roadmap"
+            },
+            {
+              "kind": "Practice",
+              "title": "Solve Number of Islands",
+              "minutes": 35,
+              "source": "LeetCode Top Interview 150",
+              "url": "https://leetcode.com/problems/number-of-islands/"
+            },
+            {
+              "kind": "Review",
+              "title": "Explain the invariant, time/space complexity, and one edge case",
+              "minutes": 10,
+              "page": "vault"
+            }
+          ]
+        },
+        {
+          "topic": "Dynamic programming",
+          "tasks": [
+            {
+              "kind": "Study",
+              "title": "Review Dynamic programming in the roadmap",
+              "minutes": 15,
+              "source": "NeetCode roadmap",
+              "url": "https://neetcode.io/roadmap"
+            },
+            {
+              "kind": "Practice",
+              "title": "Solve Climbing Stairs",
+              "minutes": 35,
+              "source": "LeetCode Top Interview 150",
+              "url": "https://leetcode.com/problems/climbing-stairs/"
+            },
+            {
+              "kind": "Review",
+              "title": "Explain the invariant, time/space complexity, and one edge case",
+              "minutes": 10,
+              "page": "vault"
+            }
+          ]
+        }
+      ],
+      "origin": "curated",
+      "author": "DevOrbit editorial"
+    },
+    {
+      "id": "backend28",
+      "title": "28-Day Backend Engineering Lab",
+      "desc": "Build a small ASP.NET Core API, then improve its reliability, performance and operability.",
+      "category": "Backend",
+      "level": "Intermediate",
+      "icon": "server",
+      "goal": "Ship a tested API with persistence, authentication, observability and a documented deployment.",
+      "sources": [
+        {
+          "name": "roadmap.sh Backend",
+          "url": "https://roadmap.sh/backend"
+        },
+        {
+          "name": "Microsoft Learn: ASP.NET Core Web API",
+          "url": "https://learn.microsoft.com/en-us/training/modules/build-web-api-aspnet-core/"
+        },
+        {
+          "name": "ASP.NET Core documentation",
+          "url": "https://learn.microsoft.com/en-us/aspnet/core/"
+        },
+        {
+          "name": "EF Core documentation",
+          "url": "https://learn.microsoft.com/en-us/ef/core/"
+        },
+        {
+          "name": "PostgreSQL tutorial",
+          "url": "https://www.postgresql.org/docs/current/tutorial.html"
+        }
+      ],
+      "days": [
+        {
+          "topic": "HTTP and REST",
+          "tasks": [
+            {
+              "kind": "Read",
+              "title": "Study HTTP and REST",
+              "minutes": 20,
+              "source": "Microsoft Learn: ASP.NET Core Web API",
+              "url": "https://learn.microsoft.com/en-us/training/modules/build-web-api-aspnet-core/"
+            },
+            {
+              "kind": "Practice",
+              "title": "Sketch resource endpoints and status codes for a reading tracker",
+              "minutes": 30,
+              "page": "projects"
+            },
+            {
+              "kind": "Review",
+              "title": "Recall the key idea and record evidence or an unresolved question",
+              "minutes": 10,
+              "page": "vault"
+            }
+          ]
+        },
+        {
+          "topic": "ASP.NET Core controllers",
+          "tasks": [
+            {
+              "kind": "Read",
+              "title": "Study ASP.NET Core controllers",
+              "minutes": 20,
+              "source": "Microsoft Learn: ASP.NET Core Web API",
+              "url": "https://learn.microsoft.com/en-us/training/modules/build-web-api-aspnet-core/"
+            },
+            {
+              "kind": "Practice",
+              "title": "Create the API project and implement a GET endpoint",
+              "minutes": 30,
+              "page": "projects"
+            },
+            {
+              "kind": "Review",
+              "title": "Recall the key idea and record evidence or an unresolved question",
+              "minutes": 10,
+              "page": "vault"
+            }
+          ]
+        },
+        {
+          "topic": "CRUD operations",
+          "tasks": [
+            {
+              "kind": "Read",
+              "title": "Study CRUD operations",
+              "minutes": 20,
+              "source": "Microsoft Learn: ASP.NET Core Web API",
+              "url": "https://learn.microsoft.com/en-us/training/modules/build-web-api-aspnet-core/"
+            },
+            {
+              "kind": "Practice",
+              "title": "Implement create, update and delete endpoints",
+              "minutes": 30,
+              "page": "projects"
+            },
+            {
+              "kind": "Review",
+              "title": "Recall the key idea and record evidence or an unresolved question",
+              "minutes": 10,
+              "page": "vault"
+            }
+          ]
+        },
+        {
+          "topic": "Request validation",
+          "tasks": [
+            {
+              "kind": "Read",
+              "title": "Study Request validation",
+              "minutes": 20,
+              "source": "ASP.NET Core documentation",
+              "url": "https://learn.microsoft.com/en-us/aspnet/core/"
+            },
+            {
+              "kind": "Practice",
+              "title": "Reject invalid payloads and return structured errors",
+              "minutes": 30,
+              "page": "projects"
+            },
+            {
+              "kind": "Review",
+              "title": "Recall the key idea and record evidence or an unresolved question",
+              "minutes": 10,
+              "page": "vault"
+            }
+          ]
+        },
+        {
+          "topic": "Dependency injection",
+          "tasks": [
+            {
+              "kind": "Read",
+              "title": "Study Dependency injection",
+              "minutes": 20,
+              "source": "ASP.NET Core documentation",
+              "url": "https://learn.microsoft.com/en-us/aspnet/core/"
+            },
+            {
+              "kind": "Practice",
+              "title": "Extract a service and inject an interface",
+              "minutes": 30,
+              "page": "projects"
+            },
+            {
+              "kind": "Review",
+              "title": "Recall the key idea and record evidence or an unresolved question",
+              "minutes": 10,
+              "page": "vault"
+            }
+          ]
+        },
+        {
+          "topic": "Configuration",
+          "tasks": [
+            {
+              "kind": "Read",
+              "title": "Study Configuration",
+              "minutes": 20,
+              "source": "ASP.NET Core documentation",
+              "url": "https://learn.microsoft.com/en-us/aspnet/core/"
+            },
+            {
+              "kind": "Practice",
+              "title": "Configure development and production options; keep secrets out of source",
+              "minutes": 30,
+              "page": "projects"
+            },
+            {
+              "kind": "Review",
+              "title": "Recall the key idea and record evidence or an unresolved question",
+              "minutes": 10,
+              "page": "vault"
+            }
+          ]
+        },
+        {
+          "topic": "Week 1 checkpoint",
+          "tasks": [
+            {
+              "kind": "Read",
+              "title": "Study Week 1 checkpoint",
+              "minutes": 20,
+              "source": "Microsoft Learn: ASP.NET Core Web API",
+              "url": "https://learn.microsoft.com/en-us/training/modules/build-web-api-aspnet-core/"
+            },
+            {
+              "kind": "Practice",
+              "title": "Test every endpoint and write a short README",
+              "minutes": 30,
+              "page": "projects"
+            },
+            {
+              "kind": "Review",
+              "title": "Recall the key idea and record evidence or an unresolved question",
+              "minutes": 10,
+              "page": "vault"
+            }
+          ]
+        },
+        {
+          "topic": "Relational schema",
+          "tasks": [
+            {
+              "kind": "Read",
+              "title": "Study Relational schema",
+              "minutes": 20,
+              "source": "PostgreSQL tutorial",
+              "url": "https://www.postgresql.org/docs/current/tutorial.html"
+            },
+            {
+              "kind": "Practice",
+              "title": "Design tables for users, articles and bookmarks",
+              "minutes": 30,
+              "page": "projects"
+            },
+            {
+              "kind": "Review",
+              "title": "Recall the key idea and record evidence or an unresolved question",
+              "minutes": 10,
+              "page": "vault"
+            }
+          ]
+        },
+        {
+          "topic": "EF Core persistence",
+          "tasks": [
+            {
+              "kind": "Read",
+              "title": "Study EF Core persistence",
+              "minutes": 20,
+              "source": "EF Core documentation",
+              "url": "https://learn.microsoft.com/en-us/ef/core/"
+            },
+            {
+              "kind": "Practice",
+              "title": "Replace in-memory storage with a database",
+              "minutes": 30,
+              "page": "projects"
+            },
+            {
+              "kind": "Review",
+              "title": "Recall the key idea and record evidence or an unresolved question",
+              "minutes": 10,
+              "page": "vault"
+            }
+          ]
+        },
+        {
+          "topic": "Migrations",
+          "tasks": [
+            {
+              "kind": "Read",
+              "title": "Study Migrations",
+              "minutes": 20,
+              "source": "EF Core documentation",
+              "url": "https://learn.microsoft.com/en-us/ef/core/"
+            },
+            {
+              "kind": "Practice",
+              "title": "Create and apply an initial migration locally",
+              "minutes": 30,
+              "page": "projects"
+            },
+            {
+              "kind": "Review",
+              "title": "Recall the key idea and record evidence or an unresolved question",
+              "minutes": 10,
+              "page": "vault"
+            }
+          ]
+        },
+        {
+          "topic": "Query projection",
+          "tasks": [
+            {
+              "kind": "Read",
+              "title": "Study Query projection",
+              "minutes": 20,
+              "source": "EF Core documentation",
+              "url": "https://learn.microsoft.com/en-us/ef/core/"
+            },
+            {
+              "kind": "Practice",
+              "title": "Compare entity loading with a projected DTO",
+              "minutes": 30,
+              "page": "projects"
+            },
+            {
+              "kind": "Review",
+              "title": "Recall the key idea and record evidence or an unresolved question",
+              "minutes": 10,
+              "page": "vault"
+            }
+          ]
+        },
+        {
+          "topic": "Transactions",
+          "tasks": [
+            {
+              "kind": "Read",
+              "title": "Study Transactions",
+              "minutes": 20,
+              "source": "PostgreSQL tutorial",
+              "url": "https://www.postgresql.org/docs/current/tutorial.html"
+            },
+            {
+              "kind": "Practice",
+              "title": "Make two related updates atomic",
+              "minutes": 30,
+              "page": "projects"
+            },
+            {
+              "kind": "Review",
+              "title": "Recall the key idea and record evidence or an unresolved question",
+              "minutes": 10,
+              "page": "vault"
+            }
+          ]
+        },
+        {
+          "topic": "Pagination",
+          "tasks": [
+            {
+              "kind": "Read",
+              "title": "Study Pagination",
+              "minutes": 20,
+              "source": "ASP.NET Core documentation",
+              "url": "https://learn.microsoft.com/en-us/aspnet/core/"
+            },
+            {
+              "kind": "Practice",
+              "title": "Implement stable paginated article retrieval",
+              "minutes": 30,
+              "page": "projects"
+            },
+            {
+              "kind": "Review",
+              "title": "Recall the key idea and record evidence or an unresolved question",
+              "minutes": 10,
+              "page": "vault"
+            }
+          ]
+        },
+        {
+          "topic": "Week 2 checkpoint",
+          "tasks": [
+            {
+              "kind": "Read",
+              "title": "Study Week 2 checkpoint",
+              "minutes": 20,
+              "source": "EF Core documentation",
+              "url": "https://learn.microsoft.com/en-us/ef/core/"
+            },
+            {
+              "kind": "Practice",
+              "title": "Add database integration tests",
+              "minutes": 30,
+              "page": "projects"
+            },
+            {
+              "kind": "Review",
+              "title": "Recall the key idea and record evidence or an unresolved question",
+              "minutes": 10,
+              "page": "vault"
+            }
+          ]
+        },
+        {
+          "topic": "Authentication",
+          "tasks": [
+            {
+              "kind": "Read",
+              "title": "Study Authentication",
+              "minutes": 20,
+              "source": "ASP.NET Core documentation",
+              "url": "https://learn.microsoft.com/en-us/aspnet/core/"
+            },
+            {
+              "kind": "Practice",
+              "title": "Configure local authentication in a toy API",
+              "minutes": 30,
+              "page": "projects"
+            },
+            {
+              "kind": "Review",
+              "title": "Recall the key idea and record evidence or an unresolved question",
+              "minutes": 10,
+              "page": "vault"
+            }
+          ]
+        },
+        {
+          "topic": "Authorization",
+          "tasks": [
+            {
+              "kind": "Read",
+              "title": "Study Authorization",
+              "minutes": 20,
+              "source": "ASP.NET Core documentation",
+              "url": "https://learn.microsoft.com/en-us/aspnet/core/"
+            },
+            {
+              "kind": "Practice",
+              "title": "Restrict bookmark edits to the owner",
+              "minutes": 30,
+              "page": "projects"
+            },
+            {
+              "kind": "Review",
+              "title": "Recall the key idea and record evidence or an unresolved question",
+              "minutes": 10,
+              "page": "vault"
+            }
+          ]
+        },
+        {
+          "topic": "Security validation",
+          "tasks": [
+            {
+              "kind": "Read",
+              "title": "Study Security validation",
+              "minutes": 20,
+              "source": "ASP.NET Core documentation",
+              "url": "https://learn.microsoft.com/en-us/aspnet/core/"
+            },
+            {
+              "kind": "Practice",
+              "title": "Test unauthorized and malformed requests",
+              "minutes": 30,
+              "page": "projects"
+            },
+            {
+              "kind": "Review",
+              "title": "Recall the key idea and record evidence or an unresolved question",
+              "minutes": 10,
+              "page": "vault"
+            }
+          ]
+        },
+        {
+          "topic": "Concurrency",
+          "tasks": [
+            {
+              "kind": "Read",
+              "title": "Study Concurrency",
+              "minutes": 20,
+              "source": "EF Core documentation",
+              "url": "https://learn.microsoft.com/en-us/ef/core/"
+            },
+            {
+              "kind": "Practice",
+              "title": "Simulate two updates and handle a conflict",
+              "minutes": 30,
+              "page": "projects"
+            },
+            {
+              "kind": "Review",
+              "title": "Recall the key idea and record evidence or an unresolved question",
+              "minutes": 10,
+              "page": "vault"
+            }
+          ]
+        },
+        {
+          "topic": "Caching",
+          "tasks": [
+            {
+              "kind": "Read",
+              "title": "Study Caching",
+              "minutes": 20,
+              "source": "ASP.NET Core documentation",
+              "url": "https://learn.microsoft.com/en-us/aspnet/core/"
+            },
+            {
+              "kind": "Practice",
+              "title": "Cache a read endpoint and define invalidation",
+              "minutes": 30,
+              "page": "projects"
+            },
+            {
+              "kind": "Review",
+              "title": "Recall the key idea and record evidence or an unresolved question",
+              "minutes": 10,
+              "page": "vault"
+            }
+          ]
+        },
+        {
+          "topic": "Background services",
+          "tasks": [
+            {
+              "kind": "Read",
+              "title": "Study Background services",
+              "minutes": 20,
+              "source": "ASP.NET Core documentation",
+              "url": "https://learn.microsoft.com/en-us/aspnet/core/"
+            },
+            {
+              "kind": "Practice",
+              "title": "Build a cancellable background feed worker",
+              "minutes": 30,
+              "page": "projects"
+            },
+            {
+              "kind": "Review",
+              "title": "Recall the key idea and record evidence or an unresolved question",
+              "minutes": 10,
+              "page": "vault"
+            }
+          ]
+        },
+        {
+          "topic": "Week 3 checkpoint",
+          "tasks": [
+            {
+              "kind": "Read",
+              "title": "Study Week 3 checkpoint",
+              "minutes": 20,
+              "source": "roadmap.sh Backend",
+              "url": "https://roadmap.sh/backend"
+            },
+            {
+              "kind": "Practice",
+              "title": "Document error handling and concurrency invariants",
+              "minutes": 30,
+              "page": "projects"
+            },
+            {
+              "kind": "Review",
+              "title": "Recall the key idea and record evidence or an unresolved question",
+              "minutes": 10,
+              "page": "vault"
+            }
+          ]
+        },
+        {
+          "topic": "Logging",
+          "tasks": [
+            {
+              "kind": "Read",
+              "title": "Study Logging",
+              "minutes": 20,
+              "source": "ASP.NET Core documentation",
+              "url": "https://learn.microsoft.com/en-us/aspnet/core/"
+            },
+            {
+              "kind": "Practice",
+              "title": "Add structured logs and correlation IDs",
+              "minutes": 30,
+              "page": "projects"
+            },
+            {
+              "kind": "Review",
+              "title": "Recall the key idea and record evidence or an unresolved question",
+              "minutes": 10,
+              "page": "vault"
+            }
+          ]
+        },
+        {
+          "topic": "Health checks",
+          "tasks": [
+            {
+              "kind": "Read",
+              "title": "Study Health checks",
+              "minutes": 20,
+              "source": "ASP.NET Core documentation",
+              "url": "https://learn.microsoft.com/en-us/aspnet/core/"
+            },
+            {
+              "kind": "Practice",
+              "title": "Expose liveness and readiness checks",
+              "minutes": 30,
+              "page": "projects"
+            },
+            {
+              "kind": "Review",
+              "title": "Recall the key idea and record evidence or an unresolved question",
+              "minutes": 10,
+              "page": "vault"
+            }
+          ]
+        },
+        {
+          "topic": "Rate limiting",
+          "tasks": [
+            {
+              "kind": "Read",
+              "title": "Study Rate limiting",
+              "minutes": 20,
+              "source": "ASP.NET Core documentation",
+              "url": "https://learn.microsoft.com/en-us/aspnet/core/"
+            },
+            {
+              "kind": "Practice",
+              "title": "Add a basic rate limit and verify a 429 response",
+              "minutes": 30,
+              "page": "projects"
+            },
+            {
+              "kind": "Review",
+              "title": "Recall the key idea and record evidence or an unresolved question",
+              "minutes": 10,
+              "page": "vault"
+            }
+          ]
+        },
+        {
+          "topic": "Performance measurement",
+          "tasks": [
+            {
+              "kind": "Read",
+              "title": "Study Performance measurement",
+              "minutes": 20,
+              "source": "PostgreSQL: Using EXPLAIN",
+              "url": "https://www.postgresql.org/docs/current/using-explain.html"
+            },
+            {
+              "kind": "Practice",
+              "title": "Measure latency and inspect a slow SQL query",
+              "minutes": 30,
+              "page": "projects"
+            },
+            {
+              "kind": "Review",
+              "title": "Recall the key idea and record evidence or an unresolved question",
+              "minutes": 10,
+              "page": "vault"
+            }
+          ]
+        },
+        {
+          "topic": "Testing",
+          "tasks": [
+            {
+              "kind": "Read",
+              "title": "Study Testing",
+              "minutes": 20,
+              "source": "ASP.NET Core documentation",
+              "url": "https://learn.microsoft.com/en-us/aspnet/core/"
+            },
+            {
+              "kind": "Practice",
+              "title": "Add tests for authentication, validation and CRUD",
+              "minutes": 30,
+              "page": "projects"
+            },
+            {
+              "kind": "Review",
+              "title": "Recall the key idea and record evidence or an unresolved question",
+              "minutes": 10,
+              "page": "vault"
+            }
+          ]
+        },
+        {
+          "topic": "Deployment",
+          "tasks": [
+            {
+              "kind": "Read",
+              "title": "Study Deployment",
+              "minutes": 20,
+              "source": "roadmap.sh Backend",
+              "url": "https://roadmap.sh/backend"
+            },
+            {
+              "kind": "Practice",
+              "title": "Package the app and document environment settings",
+              "minutes": 30,
+              "page": "projects"
+            },
+            {
+              "kind": "Review",
+              "title": "Recall the key idea and record evidence or an unresolved question",
+              "minutes": 10,
+              "page": "vault"
+            }
+          ]
+        },
+        {
+          "topic": "Final review",
+          "tasks": [
+            {
+              "kind": "Read",
+              "title": "Study Final review",
+              "minutes": 20,
+              "source": "roadmap.sh Backend",
+              "url": "https://roadmap.sh/backend"
+            },
+            {
+              "kind": "Practice",
+              "title": "Run smoke tests and write the architecture trade-offs",
+              "minutes": 30,
+              "page": "projects"
+            },
+            {
+              "kind": "Review",
+              "title": "Recall the key idea and record evidence or an unresolved question",
+              "minutes": 10,
+              "page": "vault"
+            }
+          ]
+        }
+      ],
+      "origin": "curated",
+      "author": "DevOrbit editorial"
+    },
+    {
+      "id": "system28",
+      "title": "28-Day System Design Lab",
+      "desc": "Learn system design fundamentals through small design exercises, then put them together.",
+      "category": "System design",
+      "level": "Intermediate",
+      "icon": "map",
+      "goal": "Complete four design documents with requirements, estimates, architecture and trade-offs.",
+      "sources": [
+        {
+          "name": "System Design Primer",
+          "url": "https://github.com/donnemartin/system-design-primer"
+        },
+        {
+          "name": "roadmap.sh Backend",
+          "url": "https://roadmap.sh/backend"
+        },
+        {
+          "name": "PostgreSQL tutorial",
+          "url": "https://www.postgresql.org/docs/current/tutorial.html"
+        }
+      ],
+      "days": [
+        {
+          "topic": "Scalability basics",
+          "tasks": [
+            {
+              "kind": "Read",
+              "title": "Study Scalability basics",
+              "minutes": 20,
+              "source": "System Design Primer",
+              "url": "https://github.com/donnemartin/system-design-primer"
+            },
+            {
+              "kind": "Practice",
+              "title": "Distinguish vertical and horizontal scaling with examples",
+              "minutes": 30,
+              "page": "vault"
+            },
+            {
+              "kind": "Review",
+              "title": "Recall the key idea and record evidence or an unresolved question",
+              "minutes": 10,
+              "page": "vault"
+            }
+          ]
+        },
+        {
+          "topic": "Latency and throughput",
+          "tasks": [
+            {
+              "kind": "Read",
+              "title": "Study Latency and throughput",
+              "minutes": 20,
+              "source": "System Design Primer",
+              "url": "https://github.com/donnemartin/system-design-primer"
+            },
+            {
+              "kind": "Practice",
+              "title": "Estimate requests per second for a feed service",
+              "minutes": 30,
+              "page": "vault"
+            },
+            {
+              "kind": "Review",
+              "title": "Recall the key idea and record evidence or an unresolved question",
+              "minutes": 10,
+              "page": "vault"
+            }
+          ]
+        },
+        {
+          "topic": "Availability",
+          "tasks": [
+            {
+              "kind": "Read",
+              "title": "Study Availability",
+              "minutes": 20,
+              "source": "System Design Primer",
+              "url": "https://github.com/donnemartin/system-design-primer"
+            },
+            {
+              "kind": "Practice",
+              "title": "Define an uptime objective and failure scenarios",
+              "minutes": 30,
+              "page": "vault"
+            },
+            {
+              "kind": "Review",
+              "title": "Recall the key idea and record evidence or an unresolved question",
+              "minutes": 10,
+              "page": "vault"
+            }
+          ]
+        },
+        {
+          "topic": "DNS and HTTP",
+          "tasks": [
+            {
+              "kind": "Read",
+              "title": "Study DNS and HTTP",
+              "minutes": 20,
+              "source": "System Design Primer",
+              "url": "https://github.com/donnemartin/system-design-primer"
+            },
+            {
+              "kind": "Practice",
+              "title": "Draw the browser-to-server request path",
+              "minutes": 30,
+              "page": "vault"
+            },
+            {
+              "kind": "Review",
+              "title": "Recall the key idea and record evidence or an unresolved question",
+              "minutes": 10,
+              "page": "vault"
+            }
+          ]
+        },
+        {
+          "topic": "Load balancing",
+          "tasks": [
+            {
+              "kind": "Read",
+              "title": "Study Load balancing",
+              "minutes": 20,
+              "source": "System Design Primer",
+              "url": "https://github.com/donnemartin/system-design-primer"
+            },
+            {
+              "kind": "Practice",
+              "title": "Sketch a three-instance API behind a load balancer",
+              "minutes": 30,
+              "page": "vault"
+            },
+            {
+              "kind": "Review",
+              "title": "Recall the key idea and record evidence or an unresolved question",
+              "minutes": 10,
+              "page": "vault"
+            }
+          ]
+        },
+        {
+          "topic": "Caching",
+          "tasks": [
+            {
+              "kind": "Read",
+              "title": "Study Caching",
+              "minutes": 20,
+              "source": "System Design Primer",
+              "url": "https://github.com/donnemartin/system-design-primer"
+            },
+            {
+              "kind": "Practice",
+              "title": "Choose cache-aside keys and expiration",
+              "minutes": 30,
+              "page": "vault"
+            },
+            {
+              "kind": "Review",
+              "title": "Recall the key idea and record evidence or an unresolved question",
+              "minutes": 10,
+              "page": "vault"
+            }
+          ]
+        },
+        {
+          "topic": "Design checkpoint: URL shortener",
+          "tasks": [
+            {
+              "kind": "Read",
+              "title": "Study Design checkpoint: URL shortener",
+              "minutes": 20,
+              "source": "System Design Primer",
+              "url": "https://github.com/donnemartin/system-design-primer"
+            },
+            {
+              "kind": "Practice",
+              "title": "Write a design with API, schema, scale and risks",
+              "minutes": 30,
+              "page": "vault"
+            },
+            {
+              "kind": "Review",
+              "title": "Recall the key idea and record evidence or an unresolved question",
+              "minutes": 10,
+              "page": "vault"
+            }
+          ]
+        },
+        {
+          "topic": "Relational data",
+          "tasks": [
+            {
+              "kind": "Read",
+              "title": "Study Relational data",
+              "minutes": 20,
+              "source": "PostgreSQL tutorial",
+              "url": "https://www.postgresql.org/docs/current/tutorial.html"
+            },
+            {
+              "kind": "Practice",
+              "title": "Model a user, article and reaction schema",
+              "minutes": 30,
+              "page": "vault"
+            },
+            {
+              "kind": "Review",
+              "title": "Recall the key idea and record evidence or an unresolved question",
+              "minutes": 10,
+              "page": "vault"
+            }
+          ]
+        },
+        {
+          "topic": "Replication",
+          "tasks": [
+            {
+              "kind": "Read",
+              "title": "Study Replication",
+              "minutes": 20,
+              "source": "System Design Primer",
+              "url": "https://github.com/donnemartin/system-design-primer"
+            },
+            {
+              "kind": "Practice",
+              "title": "Compare synchronous and asynchronous replicas",
+              "minutes": 30,
+              "page": "vault"
+            },
+            {
+              "kind": "Review",
+              "title": "Recall the key idea and record evidence or an unresolved question",
+              "minutes": 10,
+              "page": "vault"
+            }
+          ]
+        },
+        {
+          "topic": "Sharding",
+          "tasks": [
+            {
+              "kind": "Read",
+              "title": "Study Sharding",
+              "minutes": 20,
+              "source": "System Design Primer",
+              "url": "https://github.com/donnemartin/system-design-primer"
+            },
+            {
+              "kind": "Practice",
+              "title": "Choose a shard key and discuss hot partitions",
+              "minutes": 30,
+              "page": "vault"
+            },
+            {
+              "kind": "Review",
+              "title": "Recall the key idea and record evidence or an unresolved question",
+              "minutes": 10,
+              "page": "vault"
+            }
+          ]
+        },
+        {
+          "topic": "Consistency",
+          "tasks": [
+            {
+              "kind": "Read",
+              "title": "Study Consistency",
+              "minutes": 20,
+              "source": "System Design Primer",
+              "url": "https://github.com/donnemartin/system-design-primer"
+            },
+            {
+              "kind": "Practice",
+              "title": "Compare read-your-writes and eventual consistency",
+              "minutes": 30,
+              "page": "vault"
+            },
+            {
+              "kind": "Review",
+              "title": "Recall the key idea and record evidence or an unresolved question",
+              "minutes": 10,
+              "page": "vault"
+            }
+          ]
+        },
+        {
+          "topic": "CAP trade-offs",
+          "tasks": [
+            {
+              "kind": "Read",
+              "title": "Study CAP trade-offs",
+              "minutes": 20,
+              "source": "System Design Primer",
+              "url": "https://github.com/donnemartin/system-design-primer"
+            },
+            {
+              "kind": "Practice",
+              "title": "Explain a partition scenario and service behavior",
+              "minutes": 30,
+              "page": "vault"
+            },
+            {
+              "kind": "Review",
+              "title": "Recall the key idea and record evidence or an unresolved question",
+              "minutes": 10,
+              "page": "vault"
+            }
+          ]
+        },
+        {
+          "topic": "Queues and backpressure",
+          "tasks": [
+            {
+              "kind": "Read",
+              "title": "Study Queues and backpressure",
+              "minutes": 20,
+              "source": "System Design Primer",
+              "url": "https://github.com/donnemartin/system-design-primer"
+            },
+            {
+              "kind": "Practice",
+              "title": "Design a queue consumer with retry limits",
+              "minutes": 30,
+              "page": "vault"
+            },
+            {
+              "kind": "Review",
+              "title": "Recall the key idea and record evidence or an unresolved question",
+              "minutes": 10,
+              "page": "vault"
+            }
+          ]
+        },
+        {
+          "topic": "Design checkpoint: job queue",
+          "tasks": [
+            {
+              "kind": "Read",
+              "title": "Study Design checkpoint: job queue",
+              "minutes": 20,
+              "source": "System Design Primer",
+              "url": "https://github.com/donnemartin/system-design-primer"
+            },
+            {
+              "kind": "Practice",
+              "title": "Specify delivery guarantees, retries and observability",
+              "minutes": 30,
+              "page": "vault"
+            },
+            {
+              "kind": "Review",
+              "title": "Recall the key idea and record evidence or an unresolved question",
+              "minutes": 10,
+              "page": "vault"
+            }
+          ]
+        },
+        {
+          "topic": "CDN",
+          "tasks": [
+            {
+              "kind": "Read",
+              "title": "Study CDN",
+              "minutes": 20,
+              "source": "System Design Primer",
+              "url": "https://github.com/donnemartin/system-design-primer"
+            },
+            {
+              "kind": "Practice",
+              "title": "Sketch static and dynamic content paths",
+              "minutes": 30,
+              "page": "vault"
+            },
+            {
+              "kind": "Review",
+              "title": "Recall the key idea and record evidence or an unresolved question",
+              "minutes": 10,
+              "page": "vault"
+            }
+          ]
+        },
+        {
+          "topic": "Rate limiting",
+          "tasks": [
+            {
+              "kind": "Read",
+              "title": "Study Rate limiting",
+              "minutes": 20,
+              "source": "System Design Primer",
+              "url": "https://github.com/donnemartin/system-design-primer"
+            },
+            {
+              "kind": "Practice",
+              "title": "Compare fixed window and token bucket limits",
+              "minutes": 30,
+              "page": "vault"
+            },
+            {
+              "kind": "Review",
+              "title": "Recall the key idea and record evidence or an unresolved question",
+              "minutes": 10,
+              "page": "vault"
+            }
+          ]
+        },
+        {
+          "topic": "Idempotency",
+          "tasks": [
+            {
+              "kind": "Read",
+              "title": "Study Idempotency",
+              "minutes": 20,
+              "source": "System Design Primer",
+              "url": "https://github.com/donnemartin/system-design-primer"
+            },
+            {
+              "kind": "Practice",
+              "title": "Design a safe retry strategy for create requests",
+              "minutes": 30,
+              "page": "vault"
+            },
+            {
+              "kind": "Review",
+              "title": "Recall the key idea and record evidence or an unresolved question",
+              "minutes": 10,
+              "page": "vault"
+            }
+          ]
+        },
+        {
+          "topic": "Failure handling",
+          "tasks": [
+            {
+              "kind": "Read",
+              "title": "Study Failure handling",
+              "minutes": 20,
+              "source": "System Design Primer",
+              "url": "https://github.com/donnemartin/system-design-primer"
+            },
+            {
+              "kind": "Practice",
+              "title": "Write failure cases for a dependent API outage",
+              "minutes": 30,
+              "page": "vault"
+            },
+            {
+              "kind": "Review",
+              "title": "Recall the key idea and record evidence or an unresolved question",
+              "minutes": 10,
+              "page": "vault"
+            }
+          ]
+        },
+        {
+          "topic": "Monitoring",
+          "tasks": [
+            {
+              "kind": "Read",
+              "title": "Study Monitoring",
+              "minutes": 20,
+              "source": "roadmap.sh Backend",
+              "url": "https://roadmap.sh/backend"
+            },
+            {
+              "kind": "Practice",
+              "title": "Choose three service-level metrics and alert conditions",
+              "minutes": 30,
+              "page": "vault"
+            },
+            {
+              "kind": "Review",
+              "title": "Recall the key idea and record evidence or an unresolved question",
+              "minutes": 10,
+              "page": "vault"
+            }
+          ]
+        },
+        {
+          "topic": "Security",
+          "tasks": [
+            {
+              "kind": "Read",
+              "title": "Study Security",
+              "minutes": 20,
+              "source": "System Design Primer",
+              "url": "https://github.com/donnemartin/system-design-primer"
+            },
+            {
+              "kind": "Practice",
+              "title": "Threat-model the API authentication boundary",
+              "minutes": 30,
+              "page": "vault"
+            },
+            {
+              "kind": "Review",
+              "title": "Recall the key idea and record evidence or an unresolved question",
+              "minutes": 10,
+              "page": "vault"
+            }
+          ]
+        },
+        {
+          "topic": "Design checkpoint: notification service",
+          "tasks": [
+            {
+              "kind": "Read",
+              "title": "Study Design checkpoint: notification service",
+              "minutes": 20,
+              "source": "System Design Primer",
+              "url": "https://github.com/donnemartin/system-design-primer"
+            },
+            {
+              "kind": "Practice",
+              "title": "Specify delivery, retries and duplicate suppression",
+              "minutes": 30,
+              "page": "vault"
+            },
+            {
+              "kind": "Review",
+              "title": "Recall the key idea and record evidence or an unresolved question",
+              "minutes": 10,
+              "page": "vault"
+            }
+          ]
+        },
+        {
+          "topic": "Feed architecture",
+          "tasks": [
+            {
+              "kind": "Read",
+              "title": "Study Feed architecture",
+              "minutes": 20,
+              "source": "System Design Primer",
+              "url": "https://github.com/donnemartin/system-design-primer"
+            },
+            {
+              "kind": "Practice",
+              "title": "Compare fan-out on read and fan-out on write",
+              "minutes": 30,
+              "page": "vault"
+            },
+            {
+              "kind": "Review",
+              "title": "Recall the key idea and record evidence or an unresolved question",
+              "minutes": 10,
+              "page": "vault"
+            }
+          ]
+        },
+        {
+          "topic": "Search",
+          "tasks": [
+            {
+              "kind": "Read",
+              "title": "Study Search",
+              "minutes": 20,
+              "source": "System Design Primer",
+              "url": "https://github.com/donnemartin/system-design-primer"
+            },
+            {
+              "kind": "Practice",
+              "title": "Sketch indexing and query data flows",
+              "minutes": 30,
+              "page": "vault"
+            },
+            {
+              "kind": "Review",
+              "title": "Recall the key idea and record evidence or an unresolved question",
+              "minutes": 10,
+              "page": "vault"
+            }
+          ]
+        },
+        {
+          "topic": "Storage estimates",
+          "tasks": [
+            {
+              "kind": "Read",
+              "title": "Study Storage estimates",
+              "minutes": 20,
+              "source": "System Design Primer",
+              "url": "https://github.com/donnemartin/system-design-primer"
+            },
+            {
+              "kind": "Practice",
+              "title": "Estimate storage for a million daily events",
+              "minutes": 30,
+              "page": "vault"
+            },
+            {
+              "kind": "Review",
+              "title": "Recall the key idea and record evidence or an unresolved question",
+              "minutes": 10,
+              "page": "vault"
+            }
+          ]
+        },
+        {
+          "topic": "Real-time updates",
+          "tasks": [
+            {
+              "kind": "Read",
+              "title": "Study Real-time updates",
+              "minutes": 20,
+              "source": "System Design Primer",
+              "url": "https://github.com/donnemartin/system-design-primer"
+            },
+            {
+              "kind": "Practice",
+              "title": "Compare polling, SSE and WebSocket use cases",
+              "minutes": 30,
+              "page": "vault"
+            },
+            {
+              "kind": "Review",
+              "title": "Recall the key idea and record evidence or an unresolved question",
+              "minutes": 10,
+              "page": "vault"
+            }
+          ]
+        },
+        {
+          "topic": "Database bottlenecks",
+          "tasks": [
+            {
+              "kind": "Read",
+              "title": "Study Database bottlenecks",
+              "minutes": 20,
+              "source": "System Design Primer",
+              "url": "https://github.com/donnemartin/system-design-primer"
+            },
+            {
+              "kind": "Practice",
+              "title": "Identify and mitigate a hot database partition",
+              "minutes": 30,
+              "page": "vault"
+            },
+            {
+              "kind": "Review",
+              "title": "Recall the key idea and record evidence or an unresolved question",
+              "minutes": 10,
+              "page": "vault"
+            }
+          ]
+        },
+        {
+          "topic": "Mock interview",
+          "tasks": [
+            {
+              "kind": "Read",
+              "title": "Study Mock interview",
+              "minutes": 20,
+              "source": "System Design Primer",
+              "url": "https://github.com/donnemartin/system-design-primer"
+            },
+            {
+              "kind": "Practice",
+              "title": "Explain a design aloud in 30 minutes",
+              "minutes": 30,
+              "page": "vault"
+            },
+            {
+              "kind": "Review",
+              "title": "Recall the key idea and record evidence or an unresolved question",
+              "minutes": 10,
+              "page": "vault"
+            }
+          ]
+        },
+        {
+          "topic": "Final design: developer learning app",
+          "tasks": [
+            {
+              "kind": "Read",
+              "title": "Study Final design: developer learning app",
+              "minutes": 20,
+              "source": "System Design Primer",
+              "url": "https://github.com/donnemartin/system-design-primer"
+            },
+            {
+              "kind": "Practice",
+              "title": "Write a complete design with scale assumptions and trade-offs",
+              "minutes": 30,
+              "page": "vault"
+            },
+            {
+              "kind": "Review",
+              "title": "Recall the key idea and record evidence or an unresolved question",
+              "minutes": 10,
+              "page": "vault"
+            }
+          ]
+        }
+      ],
+      "origin": "curated",
+      "author": "DevOrbit editorial"
+    },
+    {
+      "id": "sql14",
+      "title": "14-Day SQL & Database Performance",
+      "desc": "Go from query fundamentals to execution plans and transaction correctness.",
+      "category": "Databases",
+      "level": "Intermediate",
+      "icon": "database",
+      "goal": "Create a local test database and demonstrate measurable query improvements.",
+      "sources": [
+        {
+          "name": "PostgreSQL tutorial",
+          "url": "https://www.postgresql.org/docs/current/tutorial.html"
+        },
+        {
+          "name": "PostgreSQL: Using EXPLAIN",
+          "url": "https://www.postgresql.org/docs/current/using-explain.html"
+        }
+      ],
+      "days": [
+        {
+          "topic": "Schema and constraints",
+          "tasks": [
+            {
+              "kind": "Read",
+              "title": "Study Schema and constraints",
+              "minutes": 20,
+              "source": "PostgreSQL tutorial",
+              "url": "https://www.postgresql.org/docs/current/tutorial.html"
+            },
+            {
+              "kind": "Practice",
+              "title": "Create users, modules and attempts tables with keys",
+              "minutes": 30,
+              "page": "vault"
+            },
+            {
+              "kind": "Review",
+              "title": "Recall the key idea and record evidence or an unresolved question",
+              "minutes": 10,
+              "page": "vault"
+            }
+          ]
+        },
+        {
+          "topic": "Filtering and aggregation",
+          "tasks": [
+            {
+              "kind": "Read",
+              "title": "Study Filtering and aggregation",
+              "minutes": 20,
+              "source": "PostgreSQL tutorial",
+              "url": "https://www.postgresql.org/docs/current/tutorial.html"
+            },
+            {
+              "kind": "Practice",
+              "title": "Write grouped counts and HAVING filters",
+              "minutes": 30,
+              "page": "vault"
+            },
+            {
+              "kind": "Review",
+              "title": "Recall the key idea and record evidence or an unresolved question",
+              "minutes": 10,
+              "page": "vault"
+            }
+          ]
+        },
+        {
+          "topic": "Joins",
+          "tasks": [
+            {
+              "kind": "Read",
+              "title": "Study Joins",
+              "minutes": 20,
+              "source": "PostgreSQL tutorial",
+              "url": "https://www.postgresql.org/docs/current/tutorial.html"
+            },
+            {
+              "kind": "Practice",
+              "title": "Compare inner and left joins on missing rows",
+              "minutes": 30,
+              "page": "vault"
+            },
+            {
+              "kind": "Review",
+              "title": "Recall the key idea and record evidence or an unresolved question",
+              "minutes": 10,
+              "page": "vault"
+            }
+          ]
+        },
+        {
+          "topic": "Window functions",
+          "tasks": [
+            {
+              "kind": "Read",
+              "title": "Study Window functions",
+              "minutes": 20,
+              "source": "PostgreSQL tutorial",
+              "url": "https://www.postgresql.org/docs/current/tutorial.html"
+            },
+            {
+              "kind": "Practice",
+              "title": "Rank attempts per user and select top two per group",
+              "minutes": 30,
+              "page": "vault"
+            },
+            {
+              "kind": "Review",
+              "title": "Recall the key idea and record evidence or an unresolved question",
+              "minutes": 10,
+              "page": "vault"
+            }
+          ]
+        },
+        {
+          "topic": "Subqueries and CTEs",
+          "tasks": [
+            {
+              "kind": "Read",
+              "title": "Study Subqueries and CTEs",
+              "minutes": 20,
+              "source": "PostgreSQL tutorial",
+              "url": "https://www.postgresql.org/docs/current/tutorial.html"
+            },
+            {
+              "kind": "Practice",
+              "title": "Rewrite a nested query as a readable CTE",
+              "minutes": 30,
+              "page": "vault"
+            },
+            {
+              "kind": "Review",
+              "title": "Recall the key idea and record evidence or an unresolved question",
+              "minutes": 10,
+              "page": "vault"
+            }
+          ]
+        },
+        {
+          "topic": "Indexes",
+          "tasks": [
+            {
+              "kind": "Read",
+              "title": "Study Indexes",
+              "minutes": 20,
+              "source": "PostgreSQL: Using EXPLAIN",
+              "url": "https://www.postgresql.org/docs/current/using-explain.html"
+            },
+            {
+              "kind": "Practice",
+              "title": "Create a B-tree index for a selective predicate",
+              "minutes": 30,
+              "page": "vault"
+            },
+            {
+              "kind": "Review",
+              "title": "Recall the key idea and record evidence or an unresolved question",
+              "minutes": 10,
+              "page": "vault"
+            }
+          ]
+        },
+        {
+          "topic": "Execution plans",
+          "tasks": [
+            {
+              "kind": "Read",
+              "title": "Study Execution plans",
+              "minutes": 20,
+              "source": "PostgreSQL: Using EXPLAIN",
+              "url": "https://www.postgresql.org/docs/current/using-explain.html"
+            },
+            {
+              "kind": "Practice",
+              "title": "Compare EXPLAIN ANALYZE before and after an index",
+              "minutes": 30,
+              "page": "vault"
+            },
+            {
+              "kind": "Review",
+              "title": "Recall the key idea and record evidence or an unresolved question",
+              "minutes": 10,
+              "page": "vault"
+            }
+          ]
+        },
+        {
+          "topic": "Composite indexes",
+          "tasks": [
+            {
+              "kind": "Read",
+              "title": "Study Composite indexes",
+              "minutes": 20,
+              "source": "PostgreSQL: Using EXPLAIN",
+              "url": "https://www.postgresql.org/docs/current/using-explain.html"
+            },
+            {
+              "kind": "Practice",
+              "title": "Test different column orders with equality and range filters",
+              "minutes": 30,
+              "page": "vault"
+            },
+            {
+              "kind": "Review",
+              "title": "Recall the key idea and record evidence or an unresolved question",
+              "minutes": 10,
+              "page": "vault"
+            }
+          ]
+        },
+        {
+          "topic": "Transactions",
+          "tasks": [
+            {
+              "kind": "Read",
+              "title": "Study Transactions",
+              "minutes": 20,
+              "source": "PostgreSQL tutorial",
+              "url": "https://www.postgresql.org/docs/current/tutorial.html"
+            },
+            {
+              "kind": "Practice",
+              "title": "Run a two-session rollback experiment",
+              "minutes": 30,
+              "page": "vault"
+            },
+            {
+              "kind": "Review",
+              "title": "Recall the key idea and record evidence or an unresolved question",
+              "minutes": 10,
+              "page": "vault"
+            }
+          ]
+        },
+        {
+          "topic": "Isolation and concurrency",
+          "tasks": [
+            {
+              "kind": "Read",
+              "title": "Study Isolation and concurrency",
+              "minutes": 20,
+              "source": "PostgreSQL tutorial",
+              "url": "https://www.postgresql.org/docs/current/tutorial.html"
+            },
+            {
+              "kind": "Practice",
+              "title": "Reproduce a conflicting update in a local database",
+              "minutes": 30,
+              "page": "vault"
+            },
+            {
+              "kind": "Review",
+              "title": "Recall the key idea and record evidence or an unresolved question",
+              "minutes": 10,
+              "page": "vault"
+            }
+          ]
+        },
+        {
+          "topic": "Data integrity",
+          "tasks": [
+            {
+              "kind": "Read",
+              "title": "Study Data integrity",
+              "minutes": 20,
+              "source": "PostgreSQL tutorial",
+              "url": "https://www.postgresql.org/docs/current/tutorial.html"
+            },
+            {
+              "kind": "Practice",
+              "title": "Find duplicate rows and enforce a unique key safely",
+              "minutes": 30,
+              "page": "vault"
+            },
+            {
+              "kind": "Review",
+              "title": "Recall the key idea and record evidence or an unresolved question",
+              "minutes": 10,
+              "page": "vault"
+            }
+          ]
+        },
+        {
+          "topic": "Query optimization",
+          "tasks": [
+            {
+              "kind": "Read",
+              "title": "Study Query optimization",
+              "minutes": 20,
+              "source": "PostgreSQL: Using EXPLAIN",
+              "url": "https://www.postgresql.org/docs/current/using-explain.html"
+            },
+            {
+              "kind": "Practice",
+              "title": "Measure a join and change projection or index strategy",
+              "minutes": 30,
+              "page": "vault"
+            },
+            {
+              "kind": "Review",
+              "title": "Recall the key idea and record evidence or an unresolved question",
+              "minutes": 10,
+              "page": "vault"
+            }
+          ]
+        },
+        {
+          "topic": "Performance case study",
+          "tasks": [
+            {
+              "kind": "Read",
+              "title": "Study Performance case study",
+              "minutes": 20,
+              "source": "PostgreSQL: Using EXPLAIN",
+              "url": "https://www.postgresql.org/docs/current/using-explain.html"
+            },
+            {
+              "kind": "Practice",
+              "title": "Document baseline, change, and measured result",
+              "minutes": 30,
+              "page": "vault"
+            },
+            {
+              "kind": "Review",
+              "title": "Recall the key idea and record evidence or an unresolved question",
+              "minutes": 10,
+              "page": "vault"
+            }
+          ]
+        },
+        {
+          "topic": "Final review",
+          "tasks": [
+            {
+              "kind": "Read",
+              "title": "Study Final review",
+              "minutes": 20,
+              "source": "PostgreSQL tutorial",
+              "url": "https://www.postgresql.org/docs/current/tutorial.html"
+            },
+            {
+              "kind": "Practice",
+              "title": "Create a query cookbook with five reusable patterns",
+              "minutes": 30,
+              "page": "vault"
+            },
+            {
+              "kind": "Review",
+              "title": "Recall the key idea and record evidence or an unresolved question",
+              "minutes": 10,
+              "page": "vault"
+            }
+          ]
+        }
+      ],
+      "origin": "curated",
+      "author": "DevOrbit editorial"
+    },
+    {
+      "id": "ai21",
+      "title": "21-Day Applied AI Engineering",
+      "desc": "Explore LLM fundamentals, retrieval, tools and evaluation with small practical experiments.",
+      "category": "AI",
+      "level": "Intermediate",
+      "icon": "spark",
+      "goal": "Build and evaluate a tiny document Q&A or tool-using assistant; avoid sending sensitive data.",
+      "sources": [
+        {
+          "name": "roadmap.sh AI Engineer",
+          "url": "https://roadmap.sh/ai-engineer"
+        },
+        {
+          "name": "Hugging Face LLM Course",
+          "url": "https://huggingface.co/learn/llm-course/chapter1/1"
+        },
+        {
+          "name": "Hugging Face Agents Course",
+          "url": "https://huggingface.co/learn/agents-course/unit0/introduction"
+        }
+      ],
+      "days": [
+        {
+          "topic": "LLMs and tokens",
+          "tasks": [
+            {
+              "kind": "Read",
+              "title": "Study LLMs and tokens",
+              "minutes": 20,
+              "source": "Hugging Face LLM Course",
+              "url": "https://huggingface.co/learn/llm-course/chapter1/1"
+            },
+            {
+              "kind": "Practice",
+              "title": "Compare tokenization of a code snippet and prose",
+              "minutes": 30,
+              "page": "projects"
+            },
+            {
+              "kind": "Review",
+              "title": "Recall the key idea and record evidence or an unresolved question",
+              "minutes": 10,
+              "page": "vault"
+            }
+          ]
+        },
+        {
+          "topic": "Model inputs and outputs",
+          "tasks": [
+            {
+              "kind": "Read",
+              "title": "Study Model inputs and outputs",
+              "minutes": 20,
+              "source": "Hugging Face LLM Course",
+              "url": "https://huggingface.co/learn/llm-course/chapter1/1"
+            },
+            {
+              "kind": "Practice",
+              "title": "Try a small public example or local model notebook",
+              "minutes": 30,
+              "page": "projects"
+            },
+            {
+              "kind": "Review",
+              "title": "Recall the key idea and record evidence or an unresolved question",
+              "minutes": 10,
+              "page": "vault"
+            }
+          ]
+        },
+        {
+          "topic": "Prompt design",
+          "tasks": [
+            {
+              "kind": "Read",
+              "title": "Study Prompt design",
+              "minutes": 20,
+              "source": "roadmap.sh AI Engineer",
+              "url": "https://roadmap.sh/ai-engineer"
+            },
+            {
+              "kind": "Practice",
+              "title": "Compare zero-shot and example-based answers",
+              "minutes": 30,
+              "page": "projects"
+            },
+            {
+              "kind": "Review",
+              "title": "Recall the key idea and record evidence or an unresolved question",
+              "minutes": 10,
+              "page": "vault"
+            }
+          ]
+        },
+        {
+          "topic": "Structured outputs",
+          "tasks": [
+            {
+              "kind": "Read",
+              "title": "Study Structured outputs",
+              "minutes": 20,
+              "source": "roadmap.sh AI Engineer",
+              "url": "https://roadmap.sh/ai-engineer"
+            },
+            {
+              "kind": "Practice",
+              "title": "Validate a generated JSON object against a schema",
+              "minutes": 30,
+              "page": "projects"
+            },
+            {
+              "kind": "Review",
+              "title": "Recall the key idea and record evidence or an unresolved question",
+              "minutes": 10,
+              "page": "vault"
+            }
+          ]
+        },
+        {
+          "topic": "Hallucinations",
+          "tasks": [
+            {
+              "kind": "Read",
+              "title": "Study Hallucinations",
+              "minutes": 20,
+              "source": "roadmap.sh AI Engineer",
+              "url": "https://roadmap.sh/ai-engineer"
+            },
+            {
+              "kind": "Practice",
+              "title": "Create a small factual test set and check unsupported claims",
+              "minutes": 30,
+              "page": "projects"
+            },
+            {
+              "kind": "Review",
+              "title": "Recall the key idea and record evidence or an unresolved question",
+              "minutes": 10,
+              "page": "vault"
+            }
+          ]
+        },
+        {
+          "topic": "Embeddings",
+          "tasks": [
+            {
+              "kind": "Read",
+              "title": "Study Embeddings",
+              "minutes": 20,
+              "source": "roadmap.sh AI Engineer",
+              "url": "https://roadmap.sh/ai-engineer"
+            },
+            {
+              "kind": "Practice",
+              "title": "Compare similarity for related and unrelated sentences",
+              "minutes": 30,
+              "page": "projects"
+            },
+            {
+              "kind": "Review",
+              "title": "Recall the key idea and record evidence or an unresolved question",
+              "minutes": 10,
+              "page": "vault"
+            }
+          ]
+        },
+        {
+          "topic": "Week 1 checkpoint",
+          "tasks": [
+            {
+              "kind": "Read",
+              "title": "Study Week 1 checkpoint",
+              "minutes": 20,
+              "source": "Hugging Face LLM Course",
+              "url": "https://huggingface.co/learn/llm-course/chapter1/1"
+            },
+            {
+              "kind": "Practice",
+              "title": "Record model limitations and test results",
+              "minutes": 30,
+              "page": "projects"
+            },
+            {
+              "kind": "Review",
+              "title": "Recall the key idea and record evidence or an unresolved question",
+              "minutes": 10,
+              "page": "vault"
+            }
+          ]
+        },
+        {
+          "topic": "Document chunking",
+          "tasks": [
+            {
+              "kind": "Read",
+              "title": "Study Document chunking",
+              "minutes": 20,
+              "source": "roadmap.sh AI Engineer",
+              "url": "https://roadmap.sh/ai-engineer"
+            },
+            {
+              "kind": "Practice",
+              "title": "Split a public technical document into overlapping sections",
+              "minutes": 30,
+              "page": "projects"
+            },
+            {
+              "kind": "Review",
+              "title": "Recall the key idea and record evidence or an unresolved question",
+              "minutes": 10,
+              "page": "vault"
+            }
+          ]
+        },
+        {
+          "topic": "Retrieval",
+          "tasks": [
+            {
+              "kind": "Read",
+              "title": "Study Retrieval",
+              "minutes": 20,
+              "source": "roadmap.sh AI Engineer",
+              "url": "https://roadmap.sh/ai-engineer"
+            },
+            {
+              "kind": "Practice",
+              "title": "Implement or simulate keyword retrieval over public notes",
+              "minutes": 30,
+              "page": "projects"
+            },
+            {
+              "kind": "Review",
+              "title": "Recall the key idea and record evidence or an unresolved question",
+              "minutes": 10,
+              "page": "vault"
+            }
+          ]
+        },
+        {
+          "topic": "RAG",
+          "tasks": [
+            {
+              "kind": "Read",
+              "title": "Study RAG",
+              "minutes": 20,
+              "source": "roadmap.sh AI Engineer",
+              "url": "https://roadmap.sh/ai-engineer"
+            },
+            {
+              "kind": "Practice",
+              "title": "Answer a question using retrieved passages and cite evidence",
+              "minutes": 30,
+              "page": "projects"
+            },
+            {
+              "kind": "Review",
+              "title": "Recall the key idea and record evidence or an unresolved question",
+              "minutes": 10,
+              "page": "vault"
+            }
+          ]
+        },
+        {
+          "topic": "Evaluation",
+          "tasks": [
+            {
+              "kind": "Read",
+              "title": "Study Evaluation",
+              "minutes": 20,
+              "source": "roadmap.sh AI Engineer",
+              "url": "https://roadmap.sh/ai-engineer"
+            },
+            {
+              "kind": "Practice",
+              "title": "Score ten questions for grounding and correctness",
+              "minutes": 30,
+              "page": "projects"
+            },
+            {
+              "kind": "Review",
+              "title": "Recall the key idea and record evidence or an unresolved question",
+              "minutes": 10,
+              "page": "vault"
+            }
+          ]
+        },
+        {
+          "topic": "Tool calling",
+          "tasks": [
+            {
+              "kind": "Read",
+              "title": "Study Tool calling",
+              "minutes": 20,
+              "source": "Hugging Face Agents Course",
+              "url": "https://huggingface.co/learn/agents-course/unit0/introduction"
+            },
+            {
+              "kind": "Practice",
+              "title": "Define a calculator tool schema and validate inputs",
+              "minutes": 30,
+              "page": "projects"
+            },
+            {
+              "kind": "Review",
+              "title": "Recall the key idea and record evidence or an unresolved question",
+              "minutes": 10,
+              "page": "vault"
+            }
+          ]
+        },
+        {
+          "topic": "Agent loop",
+          "tasks": [
+            {
+              "kind": "Read",
+              "title": "Study Agent loop",
+              "minutes": 20,
+              "source": "Hugging Face Agents Course",
+              "url": "https://huggingface.co/learn/agents-course/unit0/introduction"
+            },
+            {
+              "kind": "Practice",
+              "title": "Sketch a bounded loop with a stop condition",
+              "minutes": 30,
+              "page": "projects"
+            },
+            {
+              "kind": "Review",
+              "title": "Recall the key idea and record evidence or an unresolved question",
+              "minutes": 10,
+              "page": "vault"
+            }
+          ]
+        },
+        {
+          "topic": "Week 2 checkpoint",
+          "tasks": [
+            {
+              "kind": "Read",
+              "title": "Study Week 2 checkpoint",
+              "minutes": 20,
+              "source": "Hugging Face Agents Course",
+              "url": "https://huggingface.co/learn/agents-course/unit0/introduction"
+            },
+            {
+              "kind": "Practice",
+              "title": "Build a read-only tool demo or write a tested simulation",
+              "minutes": 30,
+              "page": "projects"
+            },
+            {
+              "kind": "Review",
+              "title": "Recall the key idea and record evidence or an unresolved question",
+              "minutes": 10,
+              "page": "vault"
+            }
+          ]
+        },
+        {
+          "topic": "Prompt injection",
+          "tasks": [
+            {
+              "kind": "Read",
+              "title": "Study Prompt injection",
+              "minutes": 20,
+              "source": "Hugging Face Agents Course",
+              "url": "https://huggingface.co/learn/agents-course/unit0/introduction"
+            },
+            {
+              "kind": "Practice",
+              "title": "Test a harmless malicious instruction inside an untrusted document",
+              "minutes": 30,
+              "page": "projects"
+            },
+            {
+              "kind": "Review",
+              "title": "Recall the key idea and record evidence or an unresolved question",
+              "minutes": 10,
+              "page": "vault"
+            }
+          ]
+        },
+        {
+          "topic": "Human approval",
+          "tasks": [
+            {
+              "kind": "Read",
+              "title": "Study Human approval",
+              "minutes": 20,
+              "source": "Hugging Face Agents Course",
+              "url": "https://huggingface.co/learn/agents-course/unit0/introduction"
+            },
+            {
+              "kind": "Practice",
+              "title": "Require confirmation for a simulated write action",
+              "minutes": 30,
+              "page": "projects"
+            },
+            {
+              "kind": "Review",
+              "title": "Recall the key idea and record evidence or an unresolved question",
+              "minutes": 10,
+              "page": "vault"
+            }
+          ]
+        },
+        {
+          "topic": "Cost and latency",
+          "tasks": [
+            {
+              "kind": "Read",
+              "title": "Study Cost and latency",
+              "minutes": 20,
+              "source": "roadmap.sh AI Engineer",
+              "url": "https://roadmap.sh/ai-engineer"
+            },
+            {
+              "kind": "Practice",
+              "title": "Record token usage and response time if a model is available",
+              "minutes": 30,
+              "page": "projects"
+            },
+            {
+              "kind": "Review",
+              "title": "Recall the key idea and record evidence or an unresolved question",
+              "minutes": 10,
+              "page": "vault"
+            }
+          ]
+        },
+        {
+          "topic": "Error recovery",
+          "tasks": [
+            {
+              "kind": "Read",
+              "title": "Study Error recovery",
+              "minutes": 20,
+              "source": "Hugging Face Agents Course",
+              "url": "https://huggingface.co/learn/agents-course/unit0/introduction"
+            },
+            {
+              "kind": "Practice",
+              "title": "Test timeout and invalid tool response handling",
+              "minutes": 30,
+              "page": "projects"
+            },
+            {
+              "kind": "Review",
+              "title": "Recall the key idea and record evidence or an unresolved question",
+              "minutes": 10,
+              "page": "vault"
+            }
+          ]
+        },
+        {
+          "topic": "Observability",
+          "tasks": [
+            {
+              "kind": "Read",
+              "title": "Study Observability",
+              "minutes": 20,
+              "source": "roadmap.sh AI Engineer",
+              "url": "https://roadmap.sh/ai-engineer"
+            },
+            {
+              "kind": "Practice",
+              "title": "Log request IDs and evaluation outcomes without secrets",
+              "minutes": 30,
+              "page": "projects"
+            },
+            {
+              "kind": "Review",
+              "title": "Recall the key idea and record evidence or an unresolved question",
+              "minutes": 10,
+              "page": "vault"
+            }
+          ]
+        },
+        {
+          "topic": "Final project",
+          "tasks": [
+            {
+              "kind": "Read",
+              "title": "Study Final project",
+              "minutes": 20,
+              "source": "roadmap.sh AI Engineer",
+              "url": "https://roadmap.sh/ai-engineer"
+            },
+            {
+              "kind": "Practice",
+              "title": "Build a Q&A or tool assistant on public sample data",
+              "minutes": 30,
+              "page": "projects"
+            },
+            {
+              "kind": "Review",
+              "title": "Recall the key idea and record evidence or an unresolved question",
+              "minutes": 10,
+              "page": "vault"
+            }
+          ]
+        },
+        {
+          "topic": "Final evaluation",
+          "tasks": [
+            {
+              "kind": "Read",
+              "title": "Study Final evaluation",
+              "minutes": 20,
+              "source": "roadmap.sh AI Engineer",
+              "url": "https://roadmap.sh/ai-engineer"
+            },
+            {
+              "kind": "Practice",
+              "title": "Publish a local report of ten test cases and remaining limitations",
+              "minutes": 30,
+              "page": "projects"
+            },
+            {
+              "kind": "Review",
+              "title": "Recall the key idea and record evidence or an unresolved question",
+              "minutes": 10,
+              "page": "vault"
+            }
+          ]
+        }
+      ],
+      "origin": "curated",
+      "author": "DevOrbit editorial"
+    },
+    {
+      "id": "oss14",
+      "title": "14-Day Open Source Starter",
+      "desc": "Read a real codebase, practice Git collaboration, and prepare a small contribution.",
+      "category": "Open source",
+      "level": "Beginner to intermediate",
+      "icon": "git",
+      "goal": "Prepare one well-tested pull request or a local practice PR; acceptance is not required.",
+      "sources": [
+        {
+          "name": "GitHub Docs: Contributing to open source",
+          "url": "https://docs.github.com/en/get-started/exploring-projects-on-github/contributing-to-open-source"
+        },
+        {
+          "name": "GitHub Docs",
+          "url": "https://docs.github.com/en/get-started"
+        }
+      ],
+      "days": [
+        {
+          "topic": "Pick a project",
+          "tasks": [
+            {
+              "kind": "Read",
+              "title": "Study Pick a project",
+              "minutes": 15,
+              "source": "GitHub Docs: Contributing to open source",
+              "url": "https://docs.github.com/en/get-started/exploring-projects-on-github/contributing-to-open-source"
+            },
+            {
+              "kind": "Practice",
+              "title": "Choose a repository with an active contribution guide",
+              "minutes": 35,
+              "page": "projects"
+            },
+            {
+              "kind": "Review",
+              "title": "Recall the key idea and record evidence or an unresolved question",
+              "minutes": 10,
+              "page": "vault"
+            }
+          ]
+        },
+        {
+          "topic": "Understand project rules",
+          "tasks": [
+            {
+              "kind": "Read",
+              "title": "Study Understand project rules",
+              "minutes": 15,
+              "source": "GitHub Docs: Contributing to open source",
+              "url": "https://docs.github.com/en/get-started/exploring-projects-on-github/contributing-to-open-source"
+            },
+            {
+              "kind": "Practice",
+              "title": "Read README, license and CONTRIBUTING files",
+              "minutes": 35,
+              "page": "projects"
+            },
+            {
+              "kind": "Review",
+              "title": "Recall the key idea and record evidence or an unresolved question",
+              "minutes": 10,
+              "page": "vault"
+            }
+          ]
+        },
+        {
+          "topic": "Explore code structure",
+          "tasks": [
+            {
+              "kind": "Read",
+              "title": "Study Explore code structure",
+              "minutes": 15,
+              "source": "GitHub Docs: Contributing to open source",
+              "url": "https://docs.github.com/en/get-started/exploring-projects-on-github/contributing-to-open-source"
+            },
+            {
+              "kind": "Practice",
+              "title": "Map entry points, tests and major modules",
+              "minutes": 35,
+              "page": "projects"
+            },
+            {
+              "kind": "Review",
+              "title": "Recall the key idea and record evidence or an unresolved question",
+              "minutes": 10,
+              "page": "vault"
+            }
+          ]
+        },
+        {
+          "topic": "Local setup",
+          "tasks": [
+            {
+              "kind": "Read",
+              "title": "Study Local setup",
+              "minutes": 15,
+              "source": "GitHub Docs: Contributing to open source",
+              "url": "https://docs.github.com/en/get-started/exploring-projects-on-github/contributing-to-open-source"
+            },
+            {
+              "kind": "Practice",
+              "title": "Follow setup instructions in a safe local environment",
+              "minutes": 35,
+              "page": "projects"
+            },
+            {
+              "kind": "Review",
+              "title": "Recall the key idea and record evidence or an unresolved question",
+              "minutes": 10,
+              "page": "vault"
+            }
+          ]
+        },
+        {
+          "topic": "Run tests",
+          "tasks": [
+            {
+              "kind": "Read",
+              "title": "Study Run tests",
+              "minutes": 15,
+              "source": "GitHub Docs: Contributing to open source",
+              "url": "https://docs.github.com/en/get-started/exploring-projects-on-github/contributing-to-open-source"
+            },
+            {
+              "kind": "Practice",
+              "title": "Run a small test suite and document the result",
+              "minutes": 35,
+              "page": "projects"
+            },
+            {
+              "kind": "Review",
+              "title": "Recall the key idea and record evidence or an unresolved question",
+              "minutes": 10,
+              "page": "vault"
+            }
+          ]
+        },
+        {
+          "topic": "Issue discovery",
+          "tasks": [
+            {
+              "kind": "Read",
+              "title": "Study Issue discovery",
+              "minutes": 15,
+              "source": "GitHub Docs: Contributing to open source",
+              "url": "https://docs.github.com/en/get-started/exploring-projects-on-github/contributing-to-open-source"
+            },
+            {
+              "kind": "Practice",
+              "title": "Find an appropriate issue or a documentation improvement",
+              "minutes": 35,
+              "page": "projects"
+            },
+            {
+              "kind": "Review",
+              "title": "Recall the key idea and record evidence or an unresolved question",
+              "minutes": 10,
+              "page": "vault"
+            }
+          ]
+        },
+        {
+          "topic": "Week 1 checkpoint",
+          "tasks": [
+            {
+              "kind": "Read",
+              "title": "Study Week 1 checkpoint",
+              "minutes": 15,
+              "source": "GitHub Docs: Contributing to open source",
+              "url": "https://docs.github.com/en/get-started/exploring-projects-on-github/contributing-to-open-source"
+            },
+            {
+              "kind": "Practice",
+              "title": "Describe a small change and its acceptance criteria",
+              "minutes": 35,
+              "page": "projects"
+            },
+            {
+              "kind": "Review",
+              "title": "Recall the key idea and record evidence or an unresolved question",
+              "minutes": 10,
+              "page": "vault"
+            }
+          ]
+        },
+        {
+          "topic": "Fork and clone",
+          "tasks": [
+            {
+              "kind": "Read",
+              "title": "Study Fork and clone",
+              "minutes": 15,
+              "source": "GitHub Docs: Contributing to open source",
+              "url": "https://docs.github.com/en/get-started/exploring-projects-on-github/contributing-to-open-source"
+            },
+            {
+              "kind": "Practice",
+              "title": "Create a fork or practice repository and a topic branch",
+              "minutes": 35,
+              "page": "projects"
+            },
+            {
+              "kind": "Review",
+              "title": "Recall the key idea and record evidence or an unresolved question",
+              "minutes": 10,
+              "page": "vault"
+            }
+          ]
+        },
+        {
+          "topic": "Implement change",
+          "tasks": [
+            {
+              "kind": "Read",
+              "title": "Study Implement change",
+              "minutes": 15,
+              "source": "GitHub Docs: Contributing to open source",
+              "url": "https://docs.github.com/en/get-started/exploring-projects-on-github/contributing-to-open-source"
+            },
+            {
+              "kind": "Practice",
+              "title": "Make a focused change with minimal scope",
+              "minutes": 35,
+              "page": "projects"
+            },
+            {
+              "kind": "Review",
+              "title": "Recall the key idea and record evidence or an unresolved question",
+              "minutes": 10,
+              "page": "vault"
+            }
+          ]
+        },
+        {
+          "topic": "Add tests",
+          "tasks": [
+            {
+              "kind": "Read",
+              "title": "Study Add tests",
+              "minutes": 15,
+              "source": "GitHub Docs: Contributing to open source",
+              "url": "https://docs.github.com/en/get-started/exploring-projects-on-github/contributing-to-open-source"
+            },
+            {
+              "kind": "Practice",
+              "title": "Add or update relevant tests",
+              "minutes": 35,
+              "page": "projects"
+            },
+            {
+              "kind": "Review",
+              "title": "Recall the key idea and record evidence or an unresolved question",
+              "minutes": 10,
+              "page": "vault"
+            }
+          ]
+        },
+        {
+          "topic": "Review diff",
+          "tasks": [
+            {
+              "kind": "Read",
+              "title": "Study Review diff",
+              "minutes": 15,
+              "source": "GitHub Docs: Contributing to open source",
+              "url": "https://docs.github.com/en/get-started/exploring-projects-on-github/contributing-to-open-source"
+            },
+            {
+              "kind": "Practice",
+              "title": "Review your own diff and remove unrelated changes",
+              "minutes": 35,
+              "page": "projects"
+            },
+            {
+              "kind": "Review",
+              "title": "Recall the key idea and record evidence or an unresolved question",
+              "minutes": 10,
+              "page": "vault"
+            }
+          ]
+        },
+        {
+          "topic": "Commit and push",
+          "tasks": [
+            {
+              "kind": "Read",
+              "title": "Study Commit and push",
+              "minutes": 15,
+              "source": "GitHub Docs: Contributing to open source",
+              "url": "https://docs.github.com/en/get-started/exploring-projects-on-github/contributing-to-open-source"
+            },
+            {
+              "kind": "Practice",
+              "title": "Create a descriptive commit and push to your own fork",
+              "minutes": 35,
+              "page": "projects"
+            },
+            {
+              "kind": "Review",
+              "title": "Recall the key idea and record evidence or an unresolved question",
+              "minutes": 10,
+              "page": "vault"
+            }
+          ]
+        },
+        {
+          "topic": "Pull request",
+          "tasks": [
+            {
+              "kind": "Read",
+              "title": "Study Pull request",
+              "minutes": 15,
+              "source": "GitHub Docs: Contributing to open source",
+              "url": "https://docs.github.com/en/get-started/exploring-projects-on-github/contributing-to-open-source"
+            },
+            {
+              "kind": "Practice",
+              "title": "Draft a PR with problem, change, tests and references",
+              "minutes": 35,
+              "page": "projects"
+            },
+            {
+              "kind": "Review",
+              "title": "Recall the key idea and record evidence or an unresolved question",
+              "minutes": 10,
+              "page": "vault"
+            }
+          ]
+        },
+        {
+          "topic": "Reflection",
+          "tasks": [
+            {
+              "kind": "Read",
+              "title": "Study Reflection",
+              "minutes": 15,
+              "source": "GitHub Docs: Contributing to open source",
+              "url": "https://docs.github.com/en/get-started/exploring-projects-on-github/contributing-to-open-source"
+            },
+            {
+              "kind": "Practice",
+              "title": "Record feedback or what you would improve; no acceptance required",
+              "minutes": 35,
+              "page": "projects"
+            },
+            {
+              "kind": "Review",
+              "title": "Recall the key idea and record evidence or an unresolved question",
+              "minutes": 10,
+              "page": "vault"
+            }
+          ]
+        }
+      ],
+      "origin": "curated",
+      "author": "DevOrbit editorial"
+    },
+    {
+      "id": "radar7",
+      "mode": "drip",
+      "title": "7-Day Tech Radar",
+      "desc": "A light daily reading habit with active recall and one practical connection.",
+      "category": "Reading",
+      "level": "All levels",
+      "icon": "news",
+      "goal": "Create seven concise notes about technology and one weekly synthesis.",
+      "sources": [
+        {
+          "name": "Hacker News",
+          "url": "https://news.ycombinator.com/"
+        },
+        {
+          "name": "TLDR newsletter",
+          "url": "https://tldr.tech/"
+        },
+        {
+          "name": "Microsoft .NET Blog",
+          "url": "https://devblogs.microsoft.com/dotnet/"
+        },
+        {
+          "name": "Cloudflare Blog",
+          "url": "https://blog.cloudflare.com/"
+        },
+        {
+          "name": "Simon Willison",
+          "url": "https://simonwillison.net/"
+        }
+      ],
+      "days": [
+        {
+          "topic": "Industry pulse",
+          "tasks": [
+            {
+              "kind": "Read",
+              "title": "Read a recent relevant story from Hacker News",
+              "minutes": 15,
+              "source": "Hacker News",
+              "url": "https://news.ycombinator.com/"
+            },
+            {
+              "kind": "Practice",
+              "title": "Explain why one headline matters to your work",
+              "minutes": 10,
+              "page": "vault"
+            },
+            {
+              "kind": "Review",
+              "title": "Write three bullet points from memory",
+              "minutes": 5,
+              "page": "vault"
+            }
+          ]
+        },
+        {
+          "topic": "Framework updates",
+          "tasks": [
+            {
+              "kind": "Read",
+              "title": "Read a recent relevant story from Microsoft .NET Blog",
+              "minutes": 15,
+              "source": "Microsoft .NET Blog",
+              "url": "https://devblogs.microsoft.com/dotnet/"
+            },
+            {
+              "kind": "Practice",
+              "title": "Find one change you could test in a sample app",
+              "minutes": 10,
+              "page": "vault"
+            },
+            {
+              "kind": "Review",
+              "title": "Write three bullet points from memory",
+              "minutes": 5,
+              "page": "vault"
+            }
+          ]
+        },
+        {
+          "topic": "Infrastructure",
+          "tasks": [
+            {
+              "kind": "Read",
+              "title": "Read a recent relevant story from Cloudflare Blog",
+              "minutes": 15,
+              "source": "Cloudflare Blog",
+              "url": "https://blog.cloudflare.com/"
+            },
+            {
+              "kind": "Practice",
+              "title": "Sketch a system component mentioned in a blog",
+              "minutes": 10,
+              "page": "vault"
+            },
+            {
+              "kind": "Review",
+              "title": "Write three bullet points from memory",
+              "minutes": 5,
+              "page": "vault"
+            }
+          ]
+        },
+        {
+          "topic": "AI and developer tools",
+          "tasks": [
+            {
+              "kind": "Read",
+              "title": "Read a recent relevant story from Simon Willison",
+              "minutes": 15,
+              "source": "Simon Willison",
+              "url": "https://simonwillison.net/"
+            },
+            {
+              "kind": "Practice",
+              "title": "Describe one benefit and one limitation of a tool",
+              "minutes": 10,
+              "page": "vault"
+            },
+            {
+              "kind": "Review",
+              "title": "Write three bullet points from memory",
+              "minutes": 5,
+              "page": "vault"
+            }
+          ]
+        },
+        {
+          "topic": "Architecture",
+          "tasks": [
+            {
+              "kind": "Read",
+              "title": "Read a recent relevant story from Martin Fowler",
+              "minutes": 15,
+              "source": "Martin Fowler",
+              "url": "https://martinfowler.com/"
+            },
+            {
+              "kind": "Practice",
+              "title": "Write one trade-off and when it applies",
+              "minutes": 10,
+              "page": "vault"
+            },
+            {
+              "kind": "Review",
+              "title": "Write three bullet points from memory",
+              "minutes": 5,
+              "page": "vault"
+            }
+          ]
+        },
+        {
+          "topic": "Developer trends",
+          "tasks": [
+            {
+              "kind": "Read",
+              "title": "Read a recent relevant story from TLDR newsletter",
+              "minutes": 15,
+              "source": "TLDR newsletter",
+              "url": "https://tldr.tech/"
+            },
+            {
+              "kind": "Practice",
+              "title": "Compare two stories and identify a theme",
+              "minutes": 10,
+              "page": "vault"
+            },
+            {
+              "kind": "Review",
+              "title": "Write three bullet points from memory",
+              "minutes": 5,
+              "page": "vault"
+            }
+          ]
+        },
+        {
+          "topic": "Weekly synthesis",
+          "tasks": [
+            {
+              "kind": "Read",
+              "title": "Read a recent relevant story from Hacker News",
+              "minutes": 15,
+              "source": "Hacker News",
+              "url": "https://news.ycombinator.com/"
+            },
+            {
+              "kind": "Practice",
+              "title": "Summarize your top three insights and choose one follow-up experiment",
+              "minutes": 10,
+              "page": "vault"
+            },
+            {
+              "kind": "Review",
+              "title": "Write three bullet points from memory",
+              "minutes": 5,
+              "page": "vault"
+            }
+          ]
+        }
+      ],
+      "origin": "curated",
+      "author": "DevOrbit editorial"
+    }
+  ]
+}

@@ -1,0 +1,202 @@
+import express from 'express';
+import { randomUUID, createHash } from 'node:crypto';
+import { z } from 'zod';
+import { AppError, actionSchema, required, safeURL, validate } from '../shared/model.js';
+import { battleModes, changeRelationship, communityList, communityProfile, listBattles, notifications, publicationView, publish, saveProfile, standings, updateBattle } from './community.js';
+import { articlePreview, askMentor, listArticles, mentorConfigured, searchGitHub } from './content.js';
+import { authConfigured, authRouter, deleteIdentity, identity, oauthProviders, origin } from './auth.js';
+import { readLeetCodeProgress } from './practice.js';
+import { database, limit, mongoConfigured, mutateWorkspace, readWorkspace } from './store.js';
+
+const app = express();
+app.disable('x-powered-by');
+app.use('/api/v1', (req, res, next) => {
+  res.set({ 'Cache-Control': 'private, no-store', 'X-Content-Type-Options': 'nosniff' });
+  res.locals.traceId = randomUUID();
+  if (!['GET', 'HEAD', 'OPTIONS'].includes(req.method)) {
+    if (req.get('Origin') !== origin() || req.get('X-DevGrowth-Request') !== '1') return next(new AppError(403, 'Same-origin requests are required.'));
+    if (!req.is('application/json')) return next(new AppError(415, 'Use application/json.'));
+  }
+  next();
+});
+app.use('/api/v1', express.json({ limit: '2mb', strict: true }));
+const api = express.Router();
+app.use('/api/v1', api);
+
+api.get('/config', (_req, res) => res.json({
+  auth: authConfigured(), database: mongoConfigured(), oauth: authConfigured() ? oauthProviders() : [],
+  mentor: mentorConfigured(), battleModes, accountDeletion: Boolean(process.env.SUPABASE_SERVICE_ROLE_KEY),
+}));
+api.get('/health', async (_req, res) => {
+  if (mongoConfigured()) await (await database()).command({ ping: 1 });
+  res.json({ status: 'up', authConfigured: authConfigured(), storageConfigured: mongoConfigured() });
+});
+
+api.use('/auth', async (req, _res, next) => {
+  if (req.method === 'POST' && mongoConfigured() && ['/login', '/register', '/forgot-password'].includes(req.path)) {
+    const address = req.get('x-vercel-forwarded-for') || req.socket.remoteAddress || 'local';
+    const email = typeof req.body?.email === 'string' ? req.body.email.trim().toLowerCase().slice(0, 254) : '';
+    const hash = value => createHash('sha256').update(value).digest('hex').slice(0, 32);
+    await limit('auth:ip:' + hash(address), 35, 15);
+    if (email) await limit('auth:email:' + hash(email), 10, 15);
+  }
+  next();
+}, authRouter);
+
+api.get('/session', async (req, res) => {
+  if (req.query.guest === '1') return res.json({ user: null });
+  const user = await identity(req, res, false);
+  if (!user) return res.json({ user: null });
+  const db = await database();
+  const stored = await db.collection('profiles').findOne({ _id: user.id });
+  const profile = stored ? { handle: stored.handle, displayName: stored.displayName, bio: stored.bio, role: stored.role, stack: stored.stack, visibility: stored.visibility, ranked: stored.ranked } : null;
+  res.json({
+    user: {
+      email: user.email, profile, suggestion: { displayName: String(user.user_metadata?.display_name || user.user_metadata?.full_name || user.user_metadata?.name || '').slice(0, 80),
+        handle: String(user.user_metadata?.handle || user.email?.split('@')[0] || '').toLowerCase().replace(/[^a-z0-9_-]/g, '').slice(0, 30) },
+    },
+  });
+});
+api.put('/profile', async (req, res) => res.json(await saveProfile(await identity(req, res), req.body)));
+
+api.get('/workspace', async (req, res) => res.json(await readWorkspace((await identity(req, res)).id)));
+api.post('/workspace/actions', async (req, res) => {
+  const user = await identity(req, res);
+  const action = validate(actionSchema, req.body);
+  const db = await database();
+  const options = { rankable: true };
+  if (action.type === 'neetcode-sync') options.account = true;
+  if (action.type === 'leetcode-sync') {
+    options.account = true;
+    if (!action.capture) {
+      const { connectors } = await readWorkspace(user.id);
+      if (!connectors.leetcode?.handle) throw new AppError(409, 'Link your LeetCode profile before syncing.');
+      await limit('leetcode-sync:' + user.id, 8, 5);
+      options.leetcodeProgress = await readLeetCodeProgress(connectors.leetcode.handle);
+    }
+  }
+  if (action.type === 'article-open') throw new AppError(403, 'Open the original source to record this interaction.');
+  if (action.type === 'adopt') {
+    const record = await db.collection('publications').findOne({ _id: action.id, visible: true });
+    if (record) options.publication = publicationView(record);
+  }
+  if (action.type === 'article') {
+    const article = await db.collection('articles').findOne({ _id: action.id }, { projection: { title: 1, url: 1 } });
+    if (!article) throw new AppError(404, 'This article is unavailable.');
+    options.articleTitle = article.title;
+    options.articleURL = article.url;
+  }
+  res.json(await mutateWorkspace(user.id, action, options));
+});
+
+api.get('/articles', async (req, res) => {
+  const mode = req.query.mode;
+  const user = ['saved', 'read'].includes(mode) ? await identity(req, res, false) : null;
+  const ids = user ? Object.entries((await readWorkspace(user.id)).articles).filter(([, item]) => item[mode]).map(([id]) => id) : [];
+  res.json(await listArticles(req.query, ids));
+});
+api.get('/articles/:id/preview', async (req, res) => {
+  const id = validate(z.string().regex(/^[a-f0-9]{28}$/), req.params.id);
+  const preview = await articlePreview(id);
+  if (preview.html) res.set('Cache-Control', 'public, max-age=300');
+  res.json(preview);
+});
+api.get('/articles/:id/open', async (req, res) => {
+  const id = validate(z.string().regex(/^[a-f0-9]{28}$/), req.params.id);
+  const db = await database();
+  const article = await db.collection('articles').findOne({ _id: id }, { projection: { url: 1 } });
+  const url = safeURL(article?.url);
+  if (!url) throw new AppError(404, 'This article is unavailable.');
+  const user = await identity(req, res, false);
+  if (user) await mutateWorkspace(user.id, { type: 'article-open', id }, { rankable: true });
+  res.redirect(303, url);
+});
+api.get('/github', async (req, res) => res.json(await searchGitHub(req.query)));
+api.post('/mentor', async (req, res) => {
+  const user = await identity(req, res);
+  await limit('mentor:' + user.id, 15, 60);
+  res.json(await askMentor(req.body));
+});
+
+api.get('/publications', async (_req, res) => {
+  if (!mongoConfigured()) return res.json([]);
+  const db = await database();
+  const rows = await db.collection('publications').find({ visible: true }).sort({ publishedAt: -1 }).limit(30).toArray();
+  res.json(rows.map(publicationView));
+});
+api.get('/publications/:id', async (req, res) => {
+  const id = validate(z.uuid(), req.params.id);
+  if (!mongoConfigured()) throw new AppError(404, 'This plan is unavailable.');
+  const row = await (await database()).collection('publications').findOne({ _id: id, visible: true });
+  if (!row) throw new AppError(404, 'This plan is unavailable.');
+  res.json(publicationView(row));
+});
+api.get('/my-publications', async (req, res) => {
+  const user = await identity(req, res);
+  const rows = await (await database()).collection('publications').find({ owner: user.id }).sort({ publishedAt: -1 }).limit(30).toArray();
+  res.json(rows.map(row => ({ ...publicationView(row), visible: row.visible, enrollmentId: row.enrollmentId })));
+});
+api.post('/publications', async (req, res) => res.json(await publish(await identity(req, res), req.body)));
+api.delete('/publications/:id', async (req, res) => {
+  const user = await identity(req, res);
+  const id = validate(z.uuid(), req.params.id);
+  const updated = await (await database()).collection('publications').updateOne({ _id: id, owner: user.id }, { $set: { visible: false } });
+  if (!updated.matchedCount) throw new AppError(404, 'This plan is unavailable.');
+  res.json({ ok: true });
+});
+
+api.get('/developers', async (req, res) => res.json(await communityList(await identity(req, res), req.query.q)));
+api.get('/profiles/:handle', async (req, res) => {
+  if (!mongoConfigured()) throw new AppError(404, 'This profile is unavailable.');
+  res.json(await communityProfile(req.params.handle, (await identity(req, res, false))?.id));
+});
+api.post('/relationships', async (req, res) => res.json(await changeRelationship(await identity(req, res), req.body)));
+api.get('/notifications', async (req, res) => res.json(await notifications(await identity(req, res), false)));
+api.put('/notifications/read', async (req, res) => res.json(await notifications(await identity(req, res), true)));
+api.get('/battles', async (req, res) => res.json(await listBattles(await identity(req, res))));
+api.get('/battles/:id', async (req, res) => res.json(await updateBattle(await identity(req, res), { action: 'view', id: req.params.id })));
+api.post('/battles/actions', async (req, res) => res.json(await updateBattle(await identity(req, res), req.body)));
+api.get('/leaderboard', async (req, res) => {
+  if (!mongoConfigured()) return res.json({ items: [], mine: null });
+  res.json(await standings(await identity(req, res, false), req.query.period, req.query.scope));
+});
+
+api.post('/reports', async (req, res) => {
+  const user = await identity(req, res);
+  const report = validate(z.object({ kind: z.enum(['plan', 'profile', 'battle']), target: required(80), reason: required(500, 10) }), req.body);
+  await limit('report:' + user.id, 15, 60);
+  const db = await database();
+  const id = createHash('sha256').update([user.id, report.kind, report.target].join(':')).digest('hex');
+  const result = await db.collection('reports').updateOne({ _id: id }, { $setOnInsert: { ...report, reporter: user.id, status: 'open', at: new Date() } }, { upsert: true });
+  res.status(result.upsertedCount ? 201 : 200).json({ ok: true });
+});
+
+api.delete('/account', async (req, res) => {
+  const user = await identity(req, res);
+  validate(z.object({ confirmation: z.literal('DELETE') }), req.body);
+  if (!process.env.SUPABASE_SERVICE_ROLE_KEY) throw new AppError(503, 'Account deletion is unavailable until the Supabase admin key is configured.');
+  const db = await database();
+  await Promise.all([
+    db.collection('profiles').deleteOne({ _id: user.id }),
+    db.collection('workspaces').deleteOne({ _id: user.id }),
+    db.collection('relationships').deleteMany({ users: user.id }),
+    db.collection('publications').deleteMany({ owner: user.id }),
+    db.collection('battles').deleteMany({ users: user.id }),
+    db.collection('reports').updateMany({ reporter: user.id }, { $unset: { reporter: '' } }),
+  ]);
+  await deleteIdentity(user.id);
+  res.json({ ok: true });
+});
+
+app.use((_req, _res, next) => next(new AppError(404, 'API route not found.')));
+app.use((error, _req, res, _next) => {
+  const status = error.status || (error.name?.startsWith('Mongo') ? 503 : 500);
+  if (status >= 500) console.error(JSON.stringify({ traceId: res.locals.traceId, status, error: error.name }));
+  res.status(status).json({
+    code: error.code && typeof error.code === 'string' ? error.code : 'request_failed',
+    message: status >= 500 && !(error instanceof AppError) ? 'The service is temporarily unavailable.' : error.message,
+    traceId: res.locals.traceId,
+  });
+});
+
+export default app;

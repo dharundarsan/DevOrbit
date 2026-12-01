@@ -1,0 +1,518 @@
+import { z } from 'zod';
+import { connectors, curatedPlans, focusTasks, problems } from './catalog.js';
+
+export class AppError extends Error {
+  constructor(status, message, code = 'request_failed') {
+    super(message);
+    this.status = status;
+    this.code = code;
+  }
+}
+
+export const required = (max, min = 1) => z.string().trim().min(min).max(max);
+export const optional = max => z.string().trim().max(max).default('');
+export const handleSchema = z.string().trim().toLowerCase().regex(/^[a-z0-9][a-z0-9_-]{2,29}$/, 'Use 3–30 letters, digits, hyphens or underscores.');
+export const safeURL = value => {
+  try {
+    const url = new URL(value);
+    if (/^https?:$/.test(url.protocol) && !url.username && !url.password) return url.href;
+  } catch { /* Invalid input. */ }
+  return '';
+};
+const url = optional(1000).refine(value => !value || safeURL(value), 'Use an HTTP or HTTPS URL.');
+const id = z.string().regex(/^[a-zA-Z0-9_-]{1,80}$/);
+export const problemSlug = /^[a-z0-9][a-z0-9-]{0,79}$/;
+const connectorHandle = /^[a-z0-9][a-z0-9_.-]{0,79}$/i;
+const requestId = z.uuid();
+const list = (schema, max) => z.array(schema).max(max).default([]);
+const boolean = z.boolean();
+export const categories = ['Balanced', 'Coding', 'Backend', 'System design', 'Databases', 'AI', 'Open source', 'Reading', 'Custom'];
+export const levels = ['All levels', 'Beginner', 'Beginner to intermediate', 'Intermediate', 'Advanced'];
+export const kinds = ['Read', 'Study', 'Practice', 'Build', 'Review', 'Quiz'];
+export const planModes = ['flexible', 'drip'];
+export const pages = ['today', 'plans', 'feed', 'reels', 'coding', 'roadmaps', 'projects', 'vault', 'revision', 'library', 'github', 'mentor'];
+export const statuses = ['Not started', 'Practicing', 'Solved'];
+export const ratings = ['Again', 'Hard', 'Good', 'Easy'];
+const taskSchema = z.object({
+  kind: z.enum(kinds), title: required(240), minutes: z.number().int().min(1).max(240), source: optional(120), url,
+  page: z.union([z.enum(pages), z.literal('')]).default(''),
+});
+export const planSchema = z.object({
+  title: required(120), desc: optional(500), goal: optional(250), category: z.enum(categories), level: z.enum(levels),
+  mode: z.enum(planModes).default('flexible'),
+  icon: optional(30), sources: list(z.object({ name: required(120), url: url.refine(Boolean) }), 30),
+  days: z.array(z.object({ topic: required(120), tasks: z.array(taskSchema).min(1).max(12) })).min(1).max(90),
+});
+const noteSchema = z.object({ title: required(120), body: required(10000), tag: optional(70), example: optional(10000), why: optional(3000), url });
+const cardSchema = z.object({ front: required(300), back: required(6000), topic: optional(80), noteId: id.optional() });
+const projectSchema = z.object({ title: required(120), goal: optional(2000), status: z.enum(['Backlog', 'In progress', 'Completed']), url, reflection: optional(3000) });
+const resourceSchema = z.object({ title: required(150), type: required(40), url: url.refine(Boolean), status: z.enum(['Not started', 'In progress', 'Completed']), notes: optional(3000) });
+const problemSchema = z.object({
+  id: z.string().regex(problemSlug), status: z.enum(statuses), provider: z.enum(['leetcode', 'neetcode']),
+  minutes: z.number().int().min(0).max(240).default(0), confidence: z.enum(['Independent', 'With hints', 'Reviewed solution']).default('Independent'),
+  notes: optional(4000), date: z.iso.date().optional(),
+});
+const syncedProblemSlug = z.string().regex(problemSlug).refine(value => !Object.hasOwn(Object.prototype, value));
+export const leetcodeProgressSchema = z.object({
+  handle: z.string().regex(connectorHandle),
+  questions: z.array(z.object({
+    slug: syncedProblemSlug, title: required(240), status: z.enum(['Practicing', 'Solved']),
+    difficulty: z.enum(['Easy', 'Medium', 'Hard']), topics: z.array(required(80)).max(30),
+  })).max(10000).default([]),
+  submissions: z.array(z.object({
+    id: z.string().regex(/^\d{1,24}$/), slug: syncedProblemSlug, title: required(240), at: z.iso.datetime(),
+  })).max(10000).default([]),
+  totals: z.object({ solved: z.number().int().nonnegative(), attempted: z.number().int().nonnegative() }).optional(),
+  historyVisible: boolean.optional(),
+});
+export const neetcodeProgressSchema = z.array(z.object({
+  slug: syncedProblemSlug, topic: required(80), native: boolean.default(false), solved: boolean, saved: boolean,
+}).refine(row => (row.solved || row.saved) && (!row.native || /^neetcode-[a-z0-9]/.test(row.slug)))).max(10000);
+const solutionSchema = z.object({ language: required(40), code: required(18000), explanation: optional(4000), complexity: optional(250), mistakes: optional(3000) });
+const prefsSchema = z.object({
+  timezone: required(80).refine(value => { try { new Intl.DateTimeFormat('en', { timeZone: value }); return true; } catch { return false; } }, 'Choose an IANA timezone.'),
+  dailyMinutes: z.union([z.literal(30), z.literal(60), z.literal(90), z.literal(120)]),
+  goals: optional(250), stack: optional(250), experience: z.enum(['', 'Beginner', 'Intermediate', 'Advanced']).default(''),
+});
+const withType = (type, fields = {}) => z.object({ type: z.literal(type), ...fields });
+export const actionSchema = z.discriminatedUnion('type', [
+  withType('preferences', { values: prefsSchema }),
+  withType('connector', { provider: z.enum(['leetcode', 'neetcode']), value: optional(1000) }),
+  withType('leetcode-sync', { capture: leetcodeProgressSchema.optional() }),
+  withType('neetcode-sync', { capture: neetcodeProgressSchema }),
+  withType('focus', { id, completed: boolean }),
+  withType('adopt', { id }), withType('activate', { id }), withType('pause', { id }), withType('abandon', { id }),
+  withType('plan-task', { id, day: z.number().int().min(0).max(89), task: z.number().int().min(0).max(11), completed: boolean }),
+  withType('draft', { id: id.optional(), version: z.number().int().positive().optional(), plan: planSchema, imported: boolean.default(false) }),
+  withType('draft-delete', { id }),
+  withType('attempt', { item: problemSchema, requestId }),
+  withType('attempt-import', { items: z.array(problemSchema).min(1).max(200), requestId }),
+  withType('problem-save', { id, saved: boolean }),
+  withType('solution', { id, item: solutionSchema, requestId }),
+  withType('note', { id: id.optional(), item: noteSchema }), withType('note-delete', { id }),
+  withType('card', { id: id.optional(), item: cardSchema }), withType('card-delete', { id }),
+  withType('review', { id, rating: z.enum(ratings), requestId }),
+  withType('article', { id: z.string().regex(/^[a-z0-9_-]{1,80}$/), value: z.enum(['saved', 'liked', 'read', 'hidden']), enabled: boolean }),
+  withType('article-open', { id: z.string().regex(/^[a-z0-9_-]{1,80}$/) }),
+  withType('project', { id: id.optional(), item: projectSchema }), withType('project-delete', { id }),
+  withType('resource', { id: id.optional(), item: resourceSchema }), withType('resource-delete', { id }),
+  withType('repo', { name: required(200), saved: boolean }),
+]);
+
+export function validate(schema, value) {
+  const parsed = schema.safeParse(value);
+  if (!parsed.success) {
+    const issue = parsed.error.issues[0];
+    const message = issue.path.length ? `${issue.path.join('.')}: ${issue.message}` : issue.message;
+    throw new AppError(400, message, 'invalid_input');
+  }
+  return parsed.data;
+}
+
+export function normalizeConnector(provider, value) {
+  if (!value) return null;
+  if (connectorHandle.test(value)) return {
+    handle: value, url: provider === 'leetcode' ? `https://leetcode.com/u/${value}/` : '', mode: 'manual',
+  };
+  const normalized = safeURL(value);
+  const hostname = new URL(connectors[provider].home).hostname;
+  if (normalized) {
+    const parsed = new URL(normalized);
+    if (parsed.protocol === 'https:' && !parsed.port && [hostname, `www.${hostname}`].includes(parsed.hostname)) {
+      const parts = parsed.pathname.split('/').filter(Boolean);
+      if (provider === 'leetcode' && parts[0] === 'u' && parts.length === 2 && connectorHandle.test(parts[1])) {
+        return { handle: parts[1], url: `https://leetcode.com/u/${parts[1]}/`, mode: 'manual' };
+      }
+      if (provider === 'neetcode' && parts.length && parts.every(part => connectorHandle.test(part))) {
+        return { handle: parts.at(-1), url: `${parsed.origin}${parsed.pathname}`, mode: 'manual' };
+      }
+    }
+  }
+  throw new AppError(400, `Enter a ${connectors[provider].name} username or a direct HTTPS profile URL.`);
+}
+
+export function localDay(date, timezone) {
+  const parts = new Intl.DateTimeFormat('en', { timeZone: timezone, year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(date);
+  const field = key => parts.find(part => part.type === key).value;
+  return `${field('year')}-${field('month')}-${field('day')}`;
+}
+
+export function addDays(day, offset) {
+  const date = new Date(`${day}T00:00:00Z`);
+  date.setUTCDate(date.getUTCDate() + offset);
+  return date.toISOString().slice(0, 10);
+}
+
+export function newWorkspace(timezone = 'UTC') {
+  return {
+    version: 0, preferences: { timezone, dailyMinutes: 60, goals: '', stack: '', experience: '' },
+    connectors: {}, focus: {}, enrollments: [], activePlan: null, drafts: [], practice: {}, notes: [], cards: [], projects: [],
+    resources: [], repos: [], articles: {}, events: {}, xp: {}, imports: [],
+  };
+}
+
+export function planProgress(enrollment) {
+  let total = 0, completed = 0, completedDays = 0, nextDay = -1;
+  enrollment.plan.days.forEach((day, dayIndex) => {
+    const done = day.tasks.filter((_, taskIndex) => enrollment.done[`${dayIndex}:${taskIndex}`]).length;
+    total += day.tasks.length;
+    completed += done;
+    if (done === day.tasks.length) completedDays++;
+    else if (nextDay < 0) nextDay = dayIndex;
+  });
+  return { total, completed, completedDays, nextDay, percent: total ? Math.round(completed / total * 100) : 0 };
+}
+
+export function planSchedule(enrollment, workspaceTimezone, now = new Date()) {
+  const timezone = enrollment.timezone ?? workspaceTimezone;
+  const start = enrollment.startDay ?? localDay(new Date(enrollment.startedAt), timezone);
+  const today = localDay(now, timezone);
+  return { start, currentDay: (Date.parse(today) - Date.parse(start)) / 86_400_000 };
+}
+
+export function planDayAccess(plan, dayIndex, currentDay) {
+  if (dayIndex > currentDay) return 'future';
+  if (dayIndex < currentDay && plan.mode === 'drip') return 'past';
+  return 'editable';
+}
+
+const normalizeTitle = title => title.trim().toLowerCase().replace(/\s+/g, ' ');
+
+export function planTaskProblem(task) {
+  if (task.kind !== 'Practice') return '';
+  const url = safeURL(task.url);
+  if (url) {
+    const { hostname, pathname } = new URL(url);
+    const [, section, slug] = pathname.split('/');
+    if (['leetcode.com', 'www.leetcode.com'].includes(hostname) && section === 'problems' && problemSlug.test(slug ?? '')) return slug;
+  }
+  if (task.page === 'coding') {
+    const title = normalizeTitle(task.title).replace(/^solve /, '');
+    return problems.find(problem => normalizeTitle(problem.title) === title)?.id ?? '';
+  }
+  return '';
+}
+
+export function overlappingPlanTasks(plan, enrollments) {
+  const titleKey = task => `${task.kind}:${normalizeTitle(task.title)}`;
+  const incoming = plan.days.flatMap(day => day.tasks);
+  return enrollments.flatMap(entry => {
+    if (entry.plan.id === plan.id || entry.completedAt) return [];
+    const existing = entry.plan.days.flatMap(day => day.tasks);
+    const titles = new Set(existing.map(titleKey));
+    const problemIds = new Set(existing.map(planTaskProblem).filter(Boolean));
+    const matches = [...new Set(incoming.filter(task => titles.has(titleKey(task)) || problemIds.has(planTaskProblem(task))).map(task => task.title))];
+    return matches.length ? [{ id: entry.id, title: entry.plan.title, matches }] : [];
+  });
+}
+
+function resourceKey(value) {
+  const url = safeURL(value);
+  if (!url) return '';
+  const { origin, pathname, search } = new URL(url);
+  return origin + pathname.replace(/\/$/, '') + search;
+}
+
+export function reviewSchedule(stage, rating, today) {
+  const intervals = [1, 3, 7, 14, 30];
+  if (rating === 'Again') return { stage: 0, due: addDays(today, 1) };
+  if (rating === 'Hard') return { stage, due: addDays(today, 3) };
+  const index = Math.min(stage + (rating === 'Easy' ? 1 : 0), intervals.length - 1);
+  return { stage: Math.min(index + 1, intervals.length - 1), due: addDays(today, intervals[index]) };
+}
+
+export function summarize(workspace, date = new Date(), range = 7) {
+  const day = localDay(date, workspace.preferences.timezone);
+  const activity = Object.values(workspace.events).filter(event => event.day >= addDays(day, -(range - 1)));
+  const activeDates = new Set(Object.values(workspace.events).map(event => event.day));
+  let streak = 0;
+  let cursor = activeDates.has(day) ? day : addDays(day, -1);
+  while (activeDates.has(cursor)) { streak++; cursor = addDays(cursor, -1); }
+  return {
+    day, streak, activity: activity.sort((a, b) => b.at.localeCompare(a.at)),
+    articles: Object.values(workspace.articles).filter(item => item.read).length,
+    solved: Object.values(workspace.practice).filter(item => item.status === 'Solved').length,
+    due: workspace.cards.filter(card => card.due <= day).length,
+    minutes: activity.reduce((sum, item) => sum + (item.minutes || 0), 0),
+  };
+}
+
+const missing = label => { throw new AppError(404, `${label} not found.`); };
+function upsert(items, itemId, item, limit = 150) {
+  const existing = items.find(entry => entry.id === itemId);
+  if (existing) Object.assign(existing, item);
+  else {
+    if (items.length >= limit) throw new AppError(409, `This list has reached its ${limit}-item limit.`);
+    items.push({ id: itemId, ...item });
+  }
+}
+
+export function applyAction(current, input, options = {}) {
+  const action = validate(actionSchema, input);
+  const state = structuredClone(current);
+  const now = options.now ?? new Date();
+  const at = now.toISOString();
+  const day = localDay(now, state.preferences.timezone);
+  const key = () => globalThis.crypto.randomUUID();
+  const result = {};
+  const event = (eventKey, type, title, minutes = 0, source = 'self_reported') => {
+    state.events[eventKey] ??= { type, title, minutes, source, at, day, timezone: state.preferences.timezone };
+  };
+  const award = (eventKey, kind, points, cap) => {
+    if (!options.rankable) return;
+    const ledger = state.xp ??= {};
+    if (Object.hasOwn(ledger, eventKey)) return;
+    const utcDay = at.slice(0, 10);
+    const total = Object.values(ledger).reduce((sum, item) => sum + (item.kind === kind && item.utcDay === utcDay ? item.points : 0), 0);
+    ledger[eventKey] = { kind, points: total < cap ? points : 0, at, utcDay, ruleVersion: 1 };
+  };
+  const enrollment = () => state.enrollments.find(entry => entry.id === action.id) ?? missing('Enrollment');
+  const updatePlanCompletion = entry => {
+    if (planProgress(entry).nextDay < 0) {
+      entry.completedAt ??= at;
+      if (state.activePlan === entry.id) state.activePlan = null;
+    } else delete entry.completedAt;
+  };
+  const completePlanTask = (entry, dayIndex, taskIndex, task) => {
+    const taskKey = `${dayIndex}:${taskIndex}`;
+    entry.done[taskKey] ??= at;
+    event(`plan:${entry.id}:${taskKey}`, 'Plan task', task.title);
+  };
+  const completeLinkedTasks = matches => {
+    for (const entry of state.enrollments) {
+      if (entry.completedAt) continue;
+      const { currentDay } = planSchedule(entry, state.preferences.timezone, now);
+      let changed = false;
+      entry.plan.days.forEach((scheduled, dayIndex) => {
+        if (planDayAccess(entry.plan, dayIndex, currentDay) !== 'editable') return;
+        scheduled.tasks.forEach((task, taskIndex) => {
+          if (!entry.done[`${dayIndex}:${taskIndex}`] && matches(task)) {
+            completePlanTask(entry, dayIndex, taskIndex, task);
+            changed = true;
+          }
+        });
+      });
+      if (changed) updatePlanCompletion(entry);
+    }
+  };
+  const solvedProblems = new Set();
+  const practice = (problemId, syncing = false) => {
+    if (Object.hasOwn(Object.prototype, problemId)) throw new AppError(400, 'Invalid problem slug.');
+    if (!syncing && !Object.hasOwn(state.practice, problemId) && Object.values(state.practice).filter(record =>
+      (!record.leetcode && !record.neetcode) || (record.saved && !record.neetcode?.saved) || record.attempts.length || record.solutions.length).length >= 500) {
+      throw new AppError(409, 'Your tracker has reached its 500-problem limit.');
+    }
+    return state.practice[problemId] ??= { status: 'Not started', attempts: [], solutions: [], saved: false };
+  };
+  const attempt = (item, attemptId, source) => {
+    if (item.date && item.date > day) throw new AppError(400, 'An attempt date cannot be in the future.');
+    const record = practice(item.id);
+    if (record.attempts.some(entry => entry.id === attemptId)) return;
+    if (record.attempts.length >= 100) throw new AppError(409, 'This problem has reached its 100-attempt limit.');
+    record.status = item.status;
+    record.attempts.unshift({ ...item, id: attemptId, updatedAt: at, source });
+    if (item.status === 'Solved') solvedProblems.add(item.id);
+    event(`attempt:${attemptId}`, 'Practice', problems.find(problem => problem.id === item.id)?.title || item.id, item.minutes, source);
+  };
+
+  switch (action.type) {
+    case 'preferences': state.preferences = action.values; break;
+    case 'connector': {
+      const connection = normalizeConnector(action.provider, action.value);
+      const previous = state.connectors[action.provider];
+      if (connection) state.connectors[action.provider] = {
+        ...(previous?.handle?.toLowerCase() === connection.handle.toLowerCase() ? previous : {}), ...connection, updatedAt: at,
+      };
+      else delete state.connectors[action.provider];
+      break;
+    }
+    case 'leetcode-sync': {
+      if (!options.account) throw new AppError(401, 'Sign in to DevOrbit to sync practice progress.');
+      const progress = action.capture ?? options.leetcodeProgress;
+      const connection = state.connectors.leetcode;
+      if (!progress || connection?.handle?.toLowerCase() !== progress.handle.toLowerCase()) {
+        throw new AppError(409, 'The linked LeetCode profile changed or does not match the capture.');
+      }
+      const synced = new Set();
+      const recordProgress = (slug, status) => {
+        const record = practice(slug, true);
+        synced.add(slug);
+        if (status === 'Solved') {
+          record.status = status;
+          solvedProblems.add(slug);
+        } else if (record.status === 'Not started') record.status = status;
+        const details = record.leetcode ??= {};
+        if (status === 'Solved' || !details.status) details.status = status;
+        return details;
+      };
+      for (const { slug, status, ...details } of progress.questions) Object.assign(recordProgress(slug, status), details);
+      let addedSubmissions = 0;
+      for (const submission of progress.submissions) {
+        const details = recordProgress(submission.slug, 'Solved');
+        details.title ??= submission.title;
+        const entries = details.submissions ??= {};
+        if (!Object.hasOwn(entries, submission.id)) {
+          entries[submission.id] = submission.at;
+          addedSubmissions++;
+        }
+      }
+      if (progress.totals) connection.progressTotals = progress.totals;
+      result.sync = connection.lastSync = {
+        at, source: action.capture ? 'capture' : 'public', problems: synced.size, addedSubmissions,
+        ...(progress.historyVisible === false ? { historyVisible: false } : {}),
+      };
+      break;
+    }
+    case 'neetcode-sync': {
+      if (!options.account) throw new AppError(401, 'Sign in to DevOrbit to sync practice progress.');
+      const solved = new Set();
+      const saved = new Set();
+      for (const { slug, topic, native, solved: completed, saved: starred } of action.capture) {
+        const record = practice(slug, true);
+        const details = record.neetcode ??= { topic, native };
+        if (completed) {
+          record.status = 'Solved';
+          details.solved = true;
+          solved.add(slug);
+          solvedProblems.add(slug);
+        }
+        if (starred) {
+          record.saved = true;
+          details.saved = true;
+          saved.add(slug);
+        }
+      }
+      result.sync = state.neetcodeSync = { at, solved: solved.size, saved: saved.size };
+      break;
+    }
+    case 'focus': {
+      const task = focusTasks.find(item => item[0] === action.id) ?? missing('Daily task');
+      const list = state.focus[day] ??= {};
+      if (action.completed) {
+        list[action.id] ??= at;
+        event(`focus:${day}:${action.id}`, 'Daily focus', task[1]);
+      } else delete list[action.id];
+      break;
+    }
+    case 'adopt': {
+      const plan = [...curatedPlans, ...state.drafts, ...(options.publication ? [options.publication] : [])].find(item => item.id === action.id) ?? missing('Plan');
+      let entry = state.enrollments.find(item => item.plan.id === plan.id && item.plan.version === plan.version && planProgress(item).nextDay >= 0);
+      if (!entry) {
+        if (state.enrollments.length >= 30) throw new AppError(409, 'You can keep up to 30 enrollments.');
+        entry = { id: key(), plan: structuredClone(plan), done: {}, startedAt: at, startDay: day, timezone: state.preferences.timezone };
+        state.enrollments.unshift(entry);
+      }
+      state.activePlan ??= entry.id;
+      result.id = entry.id;
+      break;
+    }
+    case 'activate': if (planProgress(enrollment()).nextDay >= 0) state.activePlan = action.id; break;
+    case 'pause': enrollment(); if (state.activePlan === action.id) state.activePlan = null; break;
+    case 'abandon': enrollment(); state.enrollments = state.enrollments.filter(item => item.id !== action.id); if (state.activePlan === action.id) state.activePlan = null; break;
+    case 'plan-task': {
+      const entry = enrollment();
+      const task = entry.plan.days[action.day]?.tasks[action.task] ?? missing('Plan task');
+      const { start, currentDay } = planSchedule(entry, state.preferences.timezone, now);
+      const access = planDayAccess(entry.plan, action.day, currentDay);
+      if (access === 'future') throw new AppError(409, 'This plan day is scheduled for ' + addDays(start, action.day) + '.');
+      if (access === 'past') throw new AppError(409, 'Past days in Drip plans are read-only.');
+      if (action.completed) completePlanTask(entry, action.day, action.task, task);
+      else delete entry.done[`${action.day}:${action.task}`];
+      updatePlanCompletion(entry);
+      break;
+    }
+    case 'draft': {
+      const draft = action.id ? state.drafts.find(item => item.id === action.id) ?? missing('Draft') : undefined;
+      if (draft && draft.version !== action.version) throw new AppError(409, 'This draft changed in another tab. Reopen it before saving.');
+      result.id = draft?.id ?? key();
+      upsert(state.drafts, result.id, { ...action.plan, origin: draft?.origin ?? (action.imported ? 'imported' : 'custom'), version: (draft?.version ?? 0) + 1, updatedAt: at }, 25);
+      break;
+    }
+    case 'draft-delete': state.drafts = state.drafts.filter(item => item.id !== action.id); break;
+    case 'attempt': attempt(action.item, action.requestId, 'self_reported'); break;
+    case 'attempt-import': {
+      if (state.imports.includes(action.requestId)) break;
+      action.items.forEach((item, index) => attempt(item, `${action.requestId}:${index}`, 'imported'));
+      state.imports.push(action.requestId);
+      if (state.imports.length > 200) state.imports.shift();
+      break;
+    }
+    case 'problem-save': practice(action.id).saved = action.saved; break;
+    case 'solution': {
+      const solutions = practice(action.id).solutions;
+      if (solutions.some(item => item.id === action.requestId)) break;
+      if (solutions.length >= 30) throw new AppError(409, 'This problem has reached its 30-solution limit.');
+      solutions.unshift({ ...action.item, id: action.requestId, at });
+      break;
+    }
+    case 'note': result.id = action.id ?? key(); upsert(state.notes, result.id, { ...action.item, updatedAt: at }); break;
+    case 'note-delete':
+      state.notes = state.notes.filter(item => item.id !== action.id);
+      state.cards.forEach(card => { if (card.noteId === action.id) delete card.noteId; });
+      break;
+    case 'card': {
+      if (action.item.noteId && !state.notes.some(item => item.id === action.item.noteId)) missing('Note');
+      const card = state.cards.find(item => item.id === action.id);
+      result.id = card?.id ?? key();
+      upsert(state.cards, result.id, card ? action.item : { ...action.item, due: day, stage: 0, history: [] });
+      break;
+    }
+    case 'card-delete': state.cards = state.cards.filter(item => item.id !== action.id); break;
+    case 'review': {
+      const card = state.cards.find(item => item.id === action.id) ?? missing('Flashcard');
+      if (card.history.some(item => item.id === action.requestId)) break;
+      if (card.due > day) throw new AppError(409, `This flashcard is next due on ${card.due}.`);
+      const previousDue = card.due;
+      const schedule = reviewSchedule(card.stage, action.rating, day);
+      Object.assign(card, schedule);
+      card.history.unshift({ id: action.requestId, rating: action.rating, due: card.due, at });
+      if (card.history.length > 200) card.history.pop();
+      event(`review:${card.id}:${day}`, 'Review', card.front);
+      award(`review:${card.id}:${previousDue}`, 'Review', 10, 50);
+      break;
+    }
+    case 'article-open': {
+      if (!options.rankable || Object.hasOwn(Object.prototype, action.id)) throw new AppError(403, 'Opening activity must come from the original source link.');
+      const article = state.articles[action.id] ??= {};
+      article.openedAt ??= at;
+      break;
+    }
+    case 'article': {
+      if (Object.hasOwn(Object.prototype, action.id)) throw new AppError(400, 'Invalid article ID.');
+      const article = state.articles[action.id] ??= {};
+      article[action.value] = action.enabled;
+      if (action.value === 'read' && action.enabled) {
+        event(`read:${action.id}`, 'Reading', options.articleTitle || 'Marked an article as read');
+        if (article.openedAt) award(`read:${action.id}`, 'Reading', 5, 25);
+        const url = resourceKey(options.articleURL);
+        if (url) completeLinkedTasks(task => task.kind === 'Read' && resourceKey(task.url) === url);
+      }
+      break;
+    }
+    case 'project': {
+      const projectId = action.id ?? key();
+      upsert(state.projects, projectId, { ...action.item, updatedAt: at });
+      if (action.item.status === 'Completed') {
+        event(`project:${projectId}`, 'Project', action.item.title);
+        const url = resourceKey(action.item.url);
+        completeLinkedTasks(task => (task.kind === 'Build' || task.page === 'projects') &&
+          ((url && resourceKey(task.url) === url) || (!task.url && normalizeTitle(task.title) === normalizeTitle(action.item.title))));
+      }
+      break;
+    }
+    case 'project-delete': state.projects = state.projects.filter(item => item.id !== action.id); break;
+    case 'resource': {
+      upsert(state.resources, action.id ?? key(), action.item);
+      if (action.item.status === 'Completed') {
+        const url = resourceKey(action.item.url);
+        completeLinkedTasks(task => ['Read', 'Study'].includes(task.kind) && resourceKey(task.url) === url);
+      }
+      break;
+    }
+    case 'resource-delete': state.resources = state.resources.filter(item => item.id !== action.id); break;
+    case 'repo': state.repos = action.saved ? [...new Set([...state.repos, action.name])] : state.repos.filter(item => item !== action.name); break;
+  }
+  if (solvedProblems.size) completeLinkedTasks(task => solvedProblems.has(planTaskProblem(task)));
+  state.version++;
+  return { state, ...result };
+}

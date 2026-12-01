@@ -1,0 +1,149 @@
+import assert from 'node:assert/strict';
+import http from 'node:http';
+import { randomUUID } from 'node:crypto';
+const starter = date => new Promise((resolve, reject) => date.listen(0, '127.0.0.1').once('listening', () => resolve('http://127.0.0.1:' + date.address().port)).once('error', reject));
+const command = (username) => ({ id: randomUUID(), aud: 'authenticated', role: 'authenticated', email: username.toLowerCase() + '@example.test', email_confirmed_at: new Date().toISOString(), user_metadata: { display_name: username }, app_metadata: { provider: 'email' }, created_at: new Date().toISOString() });
+const a = command('Alex');
+const b = command('Bella');
+const users = [a,b];
+const tokens = new Map();
+const auth = http.createServer(async (req, res) => {
+  res.setHeader('Content-Type', 'application/json');
+  if (req.url.startsWith('/auth/v1/token?grant_type=password')) {
+    const body = JSON.parse(await new Promise(resolve => { let s = ''; req.on('data', chunk => s += chunk); req.on('end', () => resolve(s)); }));
+    const user = users.find(item => item.email === body.email);
+    if (user) {
+      const jwt = ['{"alg":"HS256"}', JSON.stringify({ sub: user.id, exp: Math.floor(Date.now()/1000)+3600, role: 'authenticated' }), 'signature'].map(value => Buffer.from(value).toString('base64url')).join('.');
+      tokens.set(jwt, user);
+      return res.end(JSON.stringify({ access_token: jwt, refresh_token: 'refresh-' + user.id, token_type: 'bearer', expires_in: 3600, user }));
+    }
+  }
+  const user = tokens.get(req.headers.authorization?.split(' ')[1]);
+  if (req.url === '/auth/v1/user' && user) return res.end(JSON.stringify(user));
+  res.statusCode = 401;
+  res.end(JSON.stringify({ message: 'Invalid test identity', code: 'bad_jwt' }));
+});
+process.env.MONGODB_URI = process.env.MONGODB_TEST_URI || 'mongodb://127.0.0.1:27017';
+const testDatabase = 'devgrowth_test_' + randomUUID().replaceAll('-', '');
+process.env.MONGODB_DB = testDatabase;
+process.env.SUPABASE_URL = await starter(auth);
+process.env.SUPABASE_PUBLISHABLE_KEY = 'test-publishable';
+const { default: app } = await import('../server/app.js');
+const server = http.createServer(app);
+const base = await starter(server);
+process.env.APP_ORIGIN = base;
+const cookies = { a: new Map(), b: new Map(), guest: new Map() };
+const call = async (key, path, data, method = data === undefined ? 'GET' : 'POST', status = 200) => {
+  const jar = cookies[key];
+  const response = await fetch(base + '/api/v1' + path, {
+    method, redirect: 'manual', headers: { Origin: base, 'X-DevGrowth-Request': '1', 'Content-Type': 'application/json', Cookie: [...jar].map(([key, value]) => key + '=' + value).join('; ') },
+    ...(data === undefined ? {} : { body: JSON.stringify(data) }),
+  });
+  const body = response.status === 303 ? null : await response.json();
+  assert.equal(response.status, status, path + ' ' + JSON.stringify(body));
+  for (const cookie of response.headers.getSetCookie()) {
+    assert.match(cookie, /HttpOnly/i);
+    const [entry] = cookie.split(';');
+    const split = entry.indexOf('=');
+    if (entry.slice(split + 1)) jar.set(entry.slice(0, split), entry.slice(split + 1)); else jar.delete(entry.slice(0, split));
+  }
+  return body ?? response;
+};
+try {
+  assert.equal((await call('guest', '/health')).storageConfigured, true);
+  const oauth = await call('guest', '/auth/oauth/google', undefined, 'GET', 303);
+  assert.match(oauth.headers.get('location'), /provider=google/);
+  assert.match(oauth.headers.get('location'), /code_challenge=/);
+  await call('guest', '/workspace', undefined, 'GET', 401);
+  await call('a', '/auth/login', { email: a.email, password: 'test' });
+  await call('b', '/auth/login', { email: b.email, password: 'test' });
+  assert.equal((await call('a', '/session')).user.email, a.email);
+  await call('a', '/profile', { handle: 'alex', displayName: 'Alex', visibility: 'public', ranked: true }, 'PUT');
+  await call('b', '/profile', { handle: 'bella', displayName: 'Bella', visibility: 'public', ranked: true }, 'PUT');
+  await call('b', '/profile', { handle: 'ALEX', displayName: 'Conflicting', visibility: 'public', ranked: true }, 'PUT', 409);
+  await call('a', '/workspace/actions', { type: 'connector', provider: 'leetcode', value: 'alex-demo' });
+  assert.deepEqual((await call('b', '/workspace')).connectors, {});
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async (url, options) => {
+    if (url !== 'https://leetcode.com/graphql/') return originalFetch(url, options);
+    assert.equal(JSON.parse(options.body).variables.username, 'alex-demo');
+    assert.equal(options.headers.Cookie, undefined);
+    return Response.json({ data: {
+      matchedUser: { username: 'alex-demo' }, canSeeOtherSubmissionHistory: true,
+      userProfileUserQuestionProgressV2: { numAcceptedQuestions: [{ count: 2 }], numFailedQuestions: [{ count: 1 }] },
+      recentAcSubmissionList: [{ id: '123', title: 'Example Problem', titleSlug: 'example-problem', timestamp: '1764547200' }],
+    } });
+  };
+  try {
+    const sync = { type: 'leetcode-sync' };
+    await call('guest', '/workspace/actions', sync, 'POST', 401);
+    await call('b', '/workspace/actions', sync, 'POST', 409);
+    const results = await Promise.all([call('a', '/workspace/actions', sync), call('a', '/workspace/actions', sync)]);
+    assert.equal(results.reduce((total, result) => total + result.sync.addedSubmissions, 0), 1);
+    const capture = { handle: 'alex-demo', questions: [{ slug: 'captured-attempt', title: 'Captured Attempt', status: 'Practicing', difficulty: 'Easy', topics: ['Array'] }] };
+    await call('a', '/workspace/actions', { ...sync, capture });
+    const neetcode = { type: 'neetcode-sync', capture: [{ slug: 'example-problem', topic: 'Array', solved: true, saved: true }] };
+    await call('guest', '/workspace/actions', neetcode, 'POST', 401);
+    await call('a', '/workspace/actions', neetcode);
+    const stored = await call('a', '/workspace');
+    assert.deepEqual(stored.practice['example-problem'].leetcode.submissions, { 123: '2025-12-01T00:00:00.000Z' });
+    assert.equal(stored.practice['example-problem'].neetcode.solved, true);
+    assert.equal(stored.practice['example-problem'].saved, true);
+    assert.equal(stored.practice['captured-attempt'].status, 'Practicing');
+    assert.equal(stored.connectors.leetcode.progressTotals.solved, 2);
+    assert.deepEqual((await call('b', '/workspace')).practice, {});
+  } finally { globalThis.fetch = originalFetch; }
+  const writes = await Promise.all([
+    call('a', '/workspace/actions', { type: 'note', item: { title: 'Private note', body: 'Only Alex should see this.' } }),
+    call('a', '/workspace/actions', { type: 'adopt', id: 'balanced30' }),
+  ]);
+  const enrollment = writes[1].id;
+  assert.equal((await call('a', '/workspace')).notes.length, 1);
+  assert.equal((await call('a', '/workspace')).enrollments.length, 1);
+  await call('b', '/workspace/actions', { type: 'plan-task', id: enrollment, day: 0, task: 0, completed: true }, 'POST', 404);
+  await call('a', '/workspace/actions', { type: 'plan-task', id: enrollment, day: 29, task: 0, completed: true }, 'POST', 409);
+  const practice = await call('a', '/workspace/actions', { type: 'attempt', requestId: randomUUID(), item: { id: 'two-sum', status: 'Solved', provider: 'leetcode' } });
+  assert.ok(practice.state.enrollments.find(item => item.id === enrollment).done['0:2']);
+  const template = await call('a', '/workspace/actions', { type: 'draft', plan: { title: 'One-day plan', level: 'All levels', category: 'Custom', days: [{ topic: 'Test topic', tasks: [{ title: 'Study plan isolation', kind: 'Study', minutes: 10 }] }] } });
+  const run = await call('a', '/workspace/actions', { type: 'adopt', id: template.id });
+  assert.equal(run.state.enrollments.length, 2);
+  assert.equal(run.state.activePlan, enrollment);
+  const reflection = 'This day taught me how to keep separate MongoDB workspaces.';
+  await call('a', '/publications', { id: run.id, reflection }, 'POST', 409);
+  await call('a', '/workspace/actions', { type: 'plan-task', id: run.id, day: 0, task: 0, completed: true });
+  const pub = await call('a', '/publications', { id: run.id, reflection });
+  assert.equal((await call('a', '/publications', { id: run.id, reflection })).id, pub.id);
+  assert.equal((await call('guest', '/publications/' + pub.id)).title, 'One-day plan');
+  assert.ok(!(await call('guest', '/profiles/alex')).email);
+  assert.ok((await call('b', '/workspace/actions', { type: 'adopt', id: pub.id })).id);
+  await call('a', '/relationships', { handle: 'bella', action: 'request' });
+  await call('a', '/relationships', { handle: 'bella', action: 'request' }, 'POST', 409);
+  assert.equal((await call('b', '/notifications')).length, 1);
+  await call('b', '/relationships', { handle: 'alex', action: 'accept' });
+  const match = await call('a', '/battles/actions', { action: 'invite', handle: 'bella', mode: 'Tech quiz', id: randomUUID() });
+  await call('guest', '/battles/' + match.id, undefined, 'GET', 401);
+  await call('b', '/battles/actions', { id: match.id, action: 'accept' });
+  await call('a', '/battles/actions', { id: match.id, action: 'ready' });
+  const active = await call('b', '/battles/actions', { id: match.id, action: 'ready' });
+  assert.equal(active.state, 'active');
+  assert.ok(active.questions.every(item => !Object.hasOwn(item, 'correct')));
+  await call('a', '/battles/actions', { id: match.id, action: 'submit', choices: [0,0,0] });
+  const final = await call('b', '/battles/actions', { id: match.id, action: 'submit', choices: [1,1,1] });
+  assert.equal(final.state, 'finalized');
+  assert.ok(final.questions.every(item => Object.hasOwn(item, 'correct')));
+  await call('a', '/battles/actions', { id: match.id, action: 'submit', choices: [0,0,0] }, 'POST', 409);
+  const rankings = await call('guest', '/leaderboard');
+  assert.equal(rankings.items[0].xp, 30);
+  await call('b', '/relationships', { handle: 'alex', action: 'block' });
+  assert.equal((await call('b', '/developers')).blocked[0].handle, 'alex');
+  await call('a', '/profiles/bella', undefined, 'GET', 404);
+  await call('a', '/battles/actions', { action: 'invite', handle: 'bella', mode: 'Tech quiz', id: randomUUID() }, 'POST', 403);
+  console.log('MongoDB integration passed: server-side Supabase session contract, two-account isolation, concurrent writes, publication, friendship, notifications, battle answers, rankings and blocking.');
+} finally {
+  await Promise.all([new Promise(resolve => server.close(resolve)), new Promise(resolve => auth.close(resolve))]);
+  const { database } = await import('../server/store.js');
+  const db = await database();
+  assert.equal(db.databaseName, testDatabase);
+  try { await db.dropDatabase(); }
+  finally { await db.client.close(); }
+}

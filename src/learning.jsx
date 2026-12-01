@@ -1,0 +1,339 @@
+import { useRef, useState } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
+import { ArrowRight, ArrowUpRight, Bookmark, BookOpen, ChevronDown, ChevronRight, CodeXml, Copy, ExternalLink, FileUp, GitBranch, Layers3, Link2, NotebookPen, Plus, RefreshCw, RotateCcw, Search, SlidersHorizontal, Sparkles, Star, Terminal, Trash2 } from 'lucide-react';
+import { connectors, library, problems, roadmap, tracks } from '../shared/catalog.js';
+import { leetcodeCapture, neetcodeCapture } from '../shared/practice.js';
+import { localDay, problemSlug, ratings, safeURL, statuses } from '../shared/model.js';
+import { Badge, Button, Empty, ErrorBox, External, Field, Metric, Page, Panel, Progress, Remote, SectionTitle, SignInPrompt, Tabs, api, cls, dateText, downloadJSON, readJSON, useApp, useRemote, useSubmit } from './ui.jsx';
+
+const confirm = message => window.confirm(message);
+const id = () => globalThis.crypto.randomUUID();
+const formValues = event => Object.fromEntries(new FormData(event.currentTarget));
+const practiceProblem = id => ({ id, title: id.split('-').filter(Boolean).map(part => part[0].toUpperCase() + part.slice(1)).join(' '), topic: 'Personal practice', difficulty: '' });
+
+const statusTone = status => status === 'Solved' ? 'green' : status === 'Practicing' ? 'amber' : '';
+
+async function readPracticeHar(file) {
+  if (file.size > 64_000_000) throw new Error('Choose a HAR file under 64 MB.');
+  const text = await file.text();
+  try { return JSON.parse(text.replace(/^\uFEFF/, '')); }
+  catch { throw new Error('Choose a valid HAR file.'); }
+}
+
+function PracticeSync() {
+  const { state, user, act, pending, notify } = useApp();
+  const profile = state.connectors.leetcode;
+  const last = profile?.lastSync;
+  const totals = profile?.progressTotals;
+  const neetcode = state.neetcodeSync;
+  const [failures, setFailures] = useState([]);
+  const sync = useSubmit(async event => {
+    setFailures([]);
+    const { leetcodeHar, neetcodeHar } = event.currentTarget.elements;
+    const leetcodeFile = leetcodeHar.files[0];
+    const neetcodeFile = neetcodeHar.files[0];
+    const providers = [];
+    if (profile?.handle || leetcodeFile) providers.push(['LeetCode', async () => {
+      if (!profile?.handle) throw new Error('Link your LeetCode username in Practice connectors first.');
+      const capture = leetcodeFile ? leetcodeCapture(await readPracticeHar(leetcodeFile), profile.handle) : undefined;
+      const { sync } = await act({ type: 'leetcode-sync', capture });
+      leetcodeHar.value = '';
+      return capture ? `${sync.problems} LeetCode problems imported.` : `${sync.addedSubmissions} new LeetCode submissions saved.`;
+    }]);
+    if (neetcodeFile) providers.push(['NeetCode', async () => {
+      const capture = neetcodeCapture(await readPracticeHar(neetcodeFile));
+      const { sync } = await act({ type: 'neetcode-sync', capture });
+      neetcodeHar.value = '';
+      return `${sync.solved} completed and ${sync.saved} starred NeetCode problems saved.`;
+    }]);
+    if (!providers.length) throw new Error('Link your LeetCode profile or add a NeetCode capture to sync.');
+    const results = await Promise.allSettled(providers.map(([, run]) => run()));
+    const messages = results.flatMap(result => result.status === 'fulfilled' ? [result.value] : []);
+    setFailures(results.flatMap((result, index) => result.status === 'rejected' ? [`${providers[index][0]} — ${result.reason.message}`] : []));
+    if (messages.length) notify(messages.join(' '));
+  });
+  const busy = pending || sync.pending;
+  return <form className="provider-strip stack" onSubmit={sync.submit}>
+    <div className="row">
+      {!user ? <Button kind="primary" to="/login">Sign in to DevOrbit to sync</Button> : <>
+        <Button kind="primary" disabled={busy}><RefreshCw size={15} /> {sync.pending ? 'Syncing practice…' : 'Sync practice'}</Button>
+        {!profile?.handle && <Button to="/app/settings">Link LeetCode profile</Button>}
+      </>}
+    </div>
+    <ErrorBox error={sync.error} />
+    {failures.map(failure => <ErrorBox key={failure} error={failure} />)}
+    {last && <p role="status" className="muted">LeetCode {last.source === 'capture' ? 'capture' : 'public sync'} · {dateText(last.at)} · {last.problems} problems received.
+      {last.historyVisible === false && ' Submission history is private. Add a signed-in capture to import problem statuses.'}
+      {totals && ` Profile totals are ${totals.solved} solved and ${totals.attempted} attempted.`}</p>}
+    {neetcode && <p role="status" className="muted">NeetCode capture · {dateText(neetcode.at)} · {neetcode.solved} completed and {neetcode.saved} starred.</p>}
+    {user && <details>
+      <summary>Add LeetCode or NeetCode captures</summary>
+      <div className="form-stack import-box">
+        <p className="muted">LeetCode syncs recent public progress from your linked profile. To import more statuses, record the Solved and Attempted pages while signed in.</p>
+        <p className="muted">For NeetCode, sign in and record the Practice page. Export each capture as a sanitized HAR with response content. Choose the files below, then select Sync practice.</p>
+        <div className="form-grid">
+          <Field label="LeetCode HAR file"><input name="leetcodeHar" type="file" accept=".har,application/json" disabled={busy} /></Field>
+          <Field label="NeetCode HAR file"><input name="neetcodeHar" type="file" accept=".har,application/json" disabled={busy} /></Field>
+        </div>
+      </div>
+    </details>}
+  </form>;
+}
+
+function ProblemDetail({ problem, tab, onClose }) {
+  const { state, act, simple, pending } = useApp();
+  const record = state.practice[problem.id] ?? { status: statuses[0], attempts: [], solutions: [] };
+  const attemptKey = useRef(id());
+  const solutionKey = useRef(id());
+  const [active, setActive] = useState(record.solutions[0]?.id ?? '');
+  const [attemptStatus, setAttemptStatus] = useState(record.status);
+  const attempt = useSubmit(async event => {
+    const values = formValues(event);
+    await act({ type: 'attempt', item: { ...values, id: problem.id, status: attemptStatus, minutes: Number(values.minutes) }, requestId: attemptKey.current }, { message: 'Attempt recorded.' });
+    attemptKey.current = id();
+  });
+  const solution = useSubmit(async event => {
+    const next = solutionKey.current;
+    await act({ type: 'solution', id: problem.id, item: formValues(event), requestId: next }, { message: 'Solution version saved.' });
+    setActive(next);
+    solutionKey.current = id();
+  });
+  const view = record.solutions.find(item => item.id === active);
+  const submissions = Object.entries(record.leetcode?.submissions ?? {}).sort(([, a], [, b]) => b.localeCompare(a));
+  return <Page eyebrow="Coding Practice" title={problem.title} description={problem.topic || 'Personal practice'} action={<Button onClick={onClose}>Back to tracker</Button>}>
+    <div className="stack"><Panel><div className="between"><div className="row">{problem.difficulty && <Badge>{problem.difficulty}</Badge>}<Badge tone={statusTone(record.status)}>{record.status}</Badge></div>
+      <Button onClick={() => simple({ type: 'problem-save', id: problem.id, saved: !record.saved })} aria-pressed={Boolean(record.saved)}><Bookmark size={15} /> {record.saved ? 'Saved' : 'Save problem'}</Button></div>
+      <div className="row problem-links"><External url={problem.url || 'https://leetcode.com/problems/' + problem.id + '/'} kind="primary">Open on {record.neetcode?.native ? 'NeetCode' : 'LeetCode'}</External><External url={connectors.neetcode.home}>NeetCode roadmap</External></div></Panel>
+      <div className="grid two">
+        <Panel><SectionTitle>Log an attempt</SectionTitle><form className="form-stack" onSubmit={attempt.submit}>
+          <div className="form-grid"><Field label="Platform"><select name="provider" defaultValue={tab === 'neetcode' ? 'neetcode' : 'leetcode'}><option value="leetcode">LeetCode</option><option value="neetcode">NeetCode</option></select></Field><Field label="Status"><select name="status" value={attemptStatus} onChange={event => setAttemptStatus(event.target.value)}>{statuses.map(status => <option key={status}>{status}</option>)}</select></Field></div>
+          <div className="form-grid"><Field label="Minutes spent"><input type="number" name="minutes" min={0} max={240} defaultValue="0" required /></Field><Field label="Confidence"><select name="confidence">{['Independent', 'With hints', 'Reviewed solution'].map(item => <option key={item}>{item}</option>)}</select></Field></div>
+          <Field label="What did you learn?"><textarea name="notes" maxLength={4000} /></Field>
+          <ErrorBox error={attempt.error} /><Button kind="primary" disabled={attempt.pending || pending}>Log attempt</Button>
+        </form></Panel>
+        <Panel><SectionTitle>Write a solution</SectionTitle><form className="form-stack" onSubmit={solution.submit}>
+          <div className="form-grid"><Field label="Language"><input name="language" defaultValue="C#" maxLength={40} required /></Field><Field label="Time and space complexity"><input name="complexity" placeholder="O(n) time, O(n) space" maxLength={250} /></Field></div>
+          <Field label="Your code"><textarea className="code-input" name="code" required maxLength={18000} spellCheck="false" /></Field><Field label="Explanation"><textarea name="explanation" maxLength={4000} /></Field><Field label="Mistakes and edge cases"><input name="mistakes" maxLength={3000} /></Field>
+          <ErrorBox error={solution.error} /><Button kind="primary" disabled={solution.pending || pending}>Save solution version</Button>
+        </form></Panel>
+      </div>
+      <div className="grid two"><Panel><SectionTitle>Attempt history</SectionTitle>{record.attempts.map(item => <div className="list-row" key={item.id}><div><strong>{item.status} · {connectors[item.provider].name}</strong><small>{item.source === 'imported' ? 'Imported' : 'Self-reported'} · {item.confidence} · {item.minutes} min</small>{item.notes && <p>{item.notes}</p>}</div><time>{dateText(item.date || item.updatedAt)}</time></div>)}
+      {submissions.map(([id, at]) => <div className="list-row" key={id}><div><strong>Solved · LeetCode</strong><small>Accepted submission</small></div><time dateTime={at}>{dateText(at)}</time></div>)}
+      {record.neetcode?.solved && <div className="list-row"><div><strong>Solved · NeetCode</strong><small>Imported completion</small></div></div>}
+      {!record.attempts.length && !submissions.length && !record.neetcode?.solved && <Empty title="No attempts logged" detail={record.leetcode?.status && `LeetCode reports this problem as ${record.leetcode.status.toLowerCase()}.`} />}</Panel>
+      <Panel><SectionTitle>Solution versions</SectionTitle>{record.solutions.length ? <><Field label="View version"><select value={active} onChange={event => setActive(event.target.value)}>{record.solutions.map((item, index) => <option key={item.id} value={item.id}>Version {record.solutions.length - index} · {item.language} · {dateText(item.at)}</option>)}</select></Field>{view && <><pre className="code-block">{view.code}</pre><p className="prewrap">{view.explanation}</p><p className="muted">{view.complexity}</p><p>{view.mistakes}</p></>}</> : <Empty title="No saved solution versions" />}</Panel></div>
+    </div>
+  </Page>;
+}
+
+export function Coding() {
+  const { state, act } = useApp();
+  const [params, setParams] = useSearchParams();
+  const [tab, setTab] = useState('leetcode');
+  const [query, setQuery] = useState('');
+  const [topic, setTopic] = useState(params.get('topic') || '');
+  const [difficulty, setDifficulty] = useState('');
+  const [status, setStatus] = useState('');
+  const [showImport, setShowImport] = useState(false);
+  const [sort, setSort] = useState('topic');
+  const [showDesktopTools] = useState(() => window.matchMedia('(min-width: 601px)').matches);
+  const importKey = useRef(id());
+  const personal = Object.entries(state.practice).filter(([slug]) => !problems.some(item => item.id === slug)).map(([slug, { leetcode, neetcode }]) => {
+    const titleSlug = neetcode?.native ? slug.slice('neetcode-'.length) : slug;
+    const problem = practiceProblem(titleSlug);
+    return { id: slug, title: leetcode?.title || problem.title, topic: leetcode?.topics?.[0] || neetcode?.topic || 'Imported',
+      difficulty: leetcode?.difficulty || '', url: neetcode?.native ? `https://neetcode.io/problems/${titleSlug}/question` : undefined };
+  });
+  const all = [...problems, ...personal];
+  const slug = params.get('problem');
+  const active = all.find(item => item.id === slug) || (problemSlug.test(slug ?? '') && !Object.hasOwn(Object.prototype, slug) ? practiceProblem(slug) : null);
+  const importForm = useSubmit(async event => {
+    const values = formValues(event);
+    const raw = await readJSON(values.records);
+    const items = Array.isArray(raw) ? raw : raw.records;
+    if (!Array.isArray(items)) throw new Error('Use an array of records or an object with a records array.');
+    await act({ type: 'attempt-import', requestId: importKey.current, items: items.map(item => ({ ...item, id: item.id || item.slug, provider: item.provider || values.provider })) }, { message: 'Progress imported.' });
+    importKey.current = id();
+    setShowImport(false);
+  });
+  if (active) return <ProblemDetail key={active.id} problem={active} tab={tab} onClose={() => setParams({})} />;
+  const solved = all.filter(item => state.practice[item.id]?.status === 'Solved');
+  const problemStatus = id => state.practice[id]?.status || statuses[0];
+  const list = all.filter(item => (tab !== 'saved' || state.practice[item.id]?.saved) && (!topic || item.topic === topic) && (!difficulty || item.difficulty === difficulty) &&
+    (!query || item.title.toLowerCase().includes(query.toLowerCase())) && (!status || problemStatus(item.id) === status))
+    .sort((a, b) => (sort === 'title' ? a.title.localeCompare(b.title) : a.topic.localeCompare(b.topic)));
+  return <Page eyebrow="Workspace" title="Coding Practice" description="Track LeetCode and NeetCode progress in one practice journal."
+    action={<Button to="/app/settings" className="practice-connectors"><Link2 size={15} /> Practice connectors</Button>}>
+    <div className="stack"><div className="grid four practice-metrics">
+      <Metric title="Solved" value={solved.length} note="Unique problems across both platforms" icon={CodeXml} />
+      {['Easy', 'Medium', 'Hard'].map((value, index) => <Metric key={value} title={value} value={solved.filter(item => item.difficulty === value).length} note="Solved problems" icon={Terminal} tone={['green', 'amber', 'blue'][index]} />)}
+    </div>
+    <Panel className="practice-tracker"><SectionTitle>Problem tracker</SectionTitle>
+      <details className="practice-tools" open={showDesktopTools}>
+      <summary><Link2 size={16} /> Platform links and sync <ChevronDown size={16} /></summary>
+      <PracticeSync />
+      {tab === 'leetcode' && <div className="row provider-strip"><External url={connectors.leetcode.signIn}>Sign in to LeetCode</External><External url={state.connectors.leetcode?.url || connectors.leetcode.home}>{state.connectors.leetcode?.url ? 'View LeetCode profile' : 'Browse LeetCode problems'}</External></div>}
+      {tab === 'neetcode' && <div className="row provider-strip"><span className="muted">{state.connectors.neetcode?.handle ? 'Linked profile · ' + state.connectors.neetcode.handle : 'Progress is self-reported or imported.'}</span><External url={connectors.neetcode.signIn}>Sign in to NeetCode</External><External url={state.connectors.neetcode?.url || connectors.neetcode.home}>Open NeetCode</External></div>}
+      <Button className="practice-import" aria-expanded={showImport} onClick={() => setShowImport(value => !value)}><FileUp size={15} /> Import progress</Button>
+      {showImport && <form className="form-stack import-box" onSubmit={importForm.submit}><p className="muted">Import structured records you’re allowed to export. Imported progress is marked as imported.</p><div className="form-grid"><Field label="JSON records"><input type="file" name="records" accept=".json,application/json" required /></Field><Field label="Default platform"><select name="provider" defaultValue={tab === 'neetcode' ? 'neetcode' : 'leetcode'}><option value="leetcode">LeetCode</option><option value="neetcode">NeetCode</option></select></Field></div>
+        <ErrorBox error={importForm.error} /><div className="row"><Button kind="primary" disabled={importForm.pending}>Import records</Button><Button type="button" onClick={() => downloadJSON('devorbit-progress-example.json', { records: [{ slug: 'two-sum', status: 'Solved', provider: 'leetcode', minutes: 25, confidence: 'Independent' }] })}>Download format example</Button></div></form>}
+      </details>
+      <Tabs items={[[ 'leetcode', 'LeetCode' ], [ 'neetcode', 'NeetCode' ], [ 'saved', 'Saved' ]]} value={tab} onChange={setTab} label="Practice views" />
+      <div className="practice-search"><label className="search-field"><Search size={17} /><input type="search" aria-label="Find a problem" placeholder="Find a problem…" value={query} onChange={e => setQuery(e.target.value)} /></label>
+      <details className="practice-filter-options" open={showDesktopTools}>
+        <summary><SlidersHorizontal size={16} /> Filters <ChevronDown size={15} /></summary>
+        <div className="filter-row">
+        <select aria-label="Pattern" value={topic} onChange={e => setTopic(e.target.value)}><option value="">All patterns</option>{[...new Set(all.map(item => item.topic))].map(item => <option key={item}>{item}</option>)}</select>
+        <select aria-label="Difficulty" value={difficulty} onChange={e => setDifficulty(e.target.value)}><option value="">Any difficulty</option>{['Easy', 'Medium', 'Hard'].map(item => <option key={item}>{item}</option>)}</select>
+        <select aria-label="Status" value={status} onChange={e => setStatus(e.target.value)}><option value="">Any status</option>{statuses.map(item => <option key={item}>{item}</option>)}</select>
+        <select aria-label="Sort" value={sort} onChange={e => setSort(e.target.value)}><option value="topic">Sort by pattern</option><option value="title">Sort by name</option></select></div>
+      </details></div>
+      {list.length ? <><div className="table-scroller practice-table"><table><thead><tr><th>Problem</th><th>Pattern</th><th>Difficulty</th><th>Status</th><th>Practice</th></tr></thead><tbody>{list.map(item => {
+        const status = problemStatus(item.id);
+        return <tr key={item.id}><td><Link to={'/app/coding?problem=' + item.id}>{item.title}</Link></td><td>{item.topic}</td><td>{item.difficulty || '—'}</td><td><Badge tone={statusTone(status)}>{status}</Badge></td><td><Button to={'/app/coding?problem=' + item.id} kind="text">Open <ArrowUpRight size={14} /></Button></td></tr>;
+      })}</tbody></table></div>
+      <ul className="practice-cards">{list.map(item => {
+        const status = problemStatus(item.id);
+        return <li key={item.id}><Link to={'/app/coding?problem=' + item.id}><span className="mini-icon"><CodeXml size={18} /></span><span className="practice-card-title"><strong>{item.title}</strong><small>{[item.topic, item.difficulty].filter(Boolean).join(' · ')}</small></span><Badge tone={statusTone(status)}>{status}</Badge><ChevronRight size={16} /></Link></li>;
+      })}</ul></> : <Empty title="No problems match" detail="Try a different filter or save a problem to review later." />}
+    </Panel></div>
+  </Page>;
+}
+
+export function Roadmaps() {
+  const { state } = useApp();
+  const [tab, setTab] = useState('DSA patterns');
+  const [selection, select] = useState(roadmap[0][0]);
+  const current = roadmap.find(item => item[0] === selection);
+  const linked = problems.filter(item => item.topic === selection);
+  return <Page eyebrow="Workspace" title="Learning roadmaps" description="See how skills connect and choose what to learn next.">
+    <Tabs items={['DSA patterns', 'Engineering paths']} value={tab} onChange={setTab} />
+    {tab === 'DSA patterns' ? <div className="grid wide-left"><Panel><SectionTitle>DSA topic map</SectionTitle><div className="grid two roadmap-grid">{roadmap.map(([topic, , parent]) => {
+      const related = problems.filter(item => item.topic === topic);
+      const done = related.filter(item => state.practice[item.id]?.status === 'Solved').length;
+      return <button className={cls('roadmap-node', selection === topic && 'selected')} key={topic} onClick={() => select(topic)} aria-pressed={selection === topic}><strong>{topic}</strong><small>{parent ? 'After ' + parent : 'Start here'} · {done}/{related.length} solved</small><Progress value={Math.round(done / related.length * 100)} /></button>;
+    })}</div></Panel><div className="stack"><Panel><SectionTitle>{selection}</SectionTitle><p>{current[1]}</p>{current[2] && <p className="muted">Suggested prerequisite: {current[2]}</p>}{linked.map(item => <Link key={item.id} className="list-row" to={'/app/coding?problem=' + item.id}>{item.title}<ArrowRight size={15} /></Link>)}<External url={connectors.neetcode.home}>NeetCode roadmap</External></Panel></div></div> :
+    <div className="grid three">{tracks.map(([name, detail, url]) => <Panel key={name} className="resource-card"><span className="feature-icon"><Layers3 size={21} /></span><h2>{name}</h2><p>{detail}</p><External url={url}>Open learning path</External></Panel>)}</div>}
+  </Page>;
+}
+
+export function Vault() {
+  const { state, act, simple } = useApp();
+  const [query, setQuery] = useState('');
+  const [editing, setEditing] = useState(null);
+  const note = state.notes.find(item => item.id === editing);
+  const save = useSubmit(async event => {
+    await act({ type: 'note', id: note?.id, item: formValues(event) }, { message: 'Note saved.' }); setEditing(null);
+  });
+  const items = state.notes.filter(item => [item.title, item.tag, item.body].join(' ').toLowerCase().includes(query.toLowerCase())).slice().reverse();
+  return <Page eyebrow="Personal learning" title="Knowledge vault" description="Keep your explanations, examples and trade-offs together."
+    action={<Button kind="primary" onClick={() => setEditing('new')}><Plus size={16} /> New note</Button>}>
+    <div className="stack">{editing && <Panel><SectionTitle>{note ? 'Edit note' : 'New note'}</SectionTitle><form className="form-stack" key={editing} onSubmit={save.submit}>
+      <div className="form-grid"><Field label="Title"><input name="title" defaultValue={note?.title} maxLength={120} required /></Field><Field label="Topic"><input name="tag" defaultValue={note?.tag} maxLength={70} /></Field></div>
+      <Field label="Explanation"><textarea name="body" defaultValue={note?.body} required maxLength={10000} /></Field><Field label="Code example"><textarea name="example" className="code-input" defaultValue={note?.example} maxLength={10000} /></Field>
+      <Field label="Use cases and trade-offs"><textarea name="why" defaultValue={note?.why} maxLength={3000} /></Field><Field label="Source URL"><input name="url" type="url" defaultValue={note?.url} maxLength={1000} /></Field>
+      <ErrorBox error={save.error} /><div className="row"><Button kind="primary" disabled={save.pending}>Save note</Button><Button type="button" onClick={() => setEditing(null)}>Cancel</Button></div>
+    </form></Panel>}
+    <div className="filter-row"><label className="search-field"><Search size={16} /><input aria-label="Search notes" placeholder="Search private notes…" value={query} onChange={e => setQuery(e.target.value)} /></label><Button onClick={() => downloadJSON('devorbit-notes.json', state.notes)}>Export notes</Button></div>
+    {items.length ? items.map(item => <Panel key={item.id} className="note-card"><div className="between"><h2>{item.title}</h2>{item.tag && <Badge>{item.tag}</Badge>}</div>
+      <p className="prewrap">{item.body}</p>{item.example && <pre className="code-block">{item.example}</pre>}{item.why && <p className="prewrap muted">{item.why}</p>}
+      <div className="row"><Button onClick={() => setEditing(item.id)}>Edit note</Button><Button onClick={() => simple({ type: 'card', item: { front: item.title, back: item.body.slice(0, 6000), topic: item.tag, noteId: item.id } }, { message: 'Flashcard added to Daily Revision.' })}><Plus size={15} /> Make flashcard</Button><External url={safeURL(item.url)}>Source</External><Button kind="danger" onClick={() => confirm('Delete this private note?') && simple({ type: 'note-delete', id: item.id }, { message: 'Note deleted.' })}>Delete</Button></div></Panel>) :
+    <Panel><Empty icon={NotebookPen} title={query ? 'No notes match' : 'Your vault is empty'} detail="Write down an explanation in your own words." /></Panel>}</div>
+  </Page>;
+}
+
+export function Revision() {
+  const { state, act, simple } = useApp();
+  const [revealed, reveal] = useState('');
+  const [editing, setEditing] = useState(null);
+  const [tab, setTab] = useState('Due for review');
+  const today = localDay(new Date(), state.preferences.timezone);
+  const due = state.cards.filter(item => item.due <= today).sort((a, b) => a.due.localeCompare(b.due));
+  const card = due[0];
+  const edit = state.cards.find(item => item.id === editing);
+  const save = useSubmit(async event => {
+    await act({ type: 'card', id: edit?.id, item: formValues(event) }, { message: 'Flashcard saved.' }); setEditing(null);
+  });
+  const rate = rating => simple({ type: 'review', id: card.id, rating, requestId: id() }, { message: 'Review recorded.' });
+  return <Page eyebrow="Personal learning" title="Daily revision" description="Recall what you learned and review it when it’s due." action={<Button kind="primary" onClick={() => setEditing('new')}><Plus size={17} /> New flashcard</Button>}>
+    <Tabs items={['Due for review', 'All flashcards', 'Review history']} value={tab} onChange={setTab} />
+    <div className="stack">
+      {editing && <Panel><SectionTitle>{edit ? 'Edit flashcard' : 'New flashcard'}</SectionTitle><form key={editing} className="form-stack" onSubmit={save.submit}>
+        <Field label="Question"><input name="front" required maxLength={300} defaultValue={edit?.front} /></Field><Field label="Answer"><textarea name="back" required maxLength={6000} defaultValue={edit?.back} /></Field><Field label="Topic"><input name="topic" maxLength={80} defaultValue={edit?.topic} /></Field>
+        <ErrorBox error={save.error} /><div className="row"><Button kind="primary" disabled={save.pending}>Save card</Button><Button type="button" onClick={() => setEditing(null)}>Cancel</Button></div>
+      </form></Panel>}
+      {tab === 'Due for review' && <Panel className="flashcard">
+        {card ? <><div className="between"><Badge tone="violet">{due.length} due</Badge>{card.topic && <Badge>{card.topic}</Badge>}</div><h2>{card.front}</h2>{revealed === card.id ?
+          <><p className="prewrap answer">{card.back}</p><div className="row">{ratings.map(rating => <Button key={rating} onClick={() => rate(rating)}>{rating}</Button>)}</div></> :
+          <Button kind="primary" onClick={() => reveal(card.id)}>Reveal answer <ArrowRight size={15} /></Button>}</> : <Empty icon={RotateCcw} title="You’re caught up" detail="Create a flashcard or return when your next review is due." />}
+      </Panel>}
+      {tab === 'All flashcards' && <Panel>{state.cards.length ? state.cards.map(item => <div className="list-row" key={item.id}><div><strong>{item.front}</strong><small>Due {dateText(item.due)} · {item.history.length} reviews</small></div><div className="row"><Button onClick={() => setEditing(item.id)}>Edit</Button><Button kind="danger" aria-label={'Delete ' + item.front} onClick={() => confirm('Delete this flashcard?') && simple({ type: 'card-delete', id: item.id }, { message: 'Flashcard deleted.' })}><Trash2 size={15} /></Button></div></div>) : <Empty title="No flashcards yet" />}</Panel>}
+      {tab === 'Review history' && <Panel>{state.cards.some(item => item.history.length) ? state.cards.flatMap(item => item.history.map(row => ({ ...row, title: item.front }))).sort((a, b) => b.at.localeCompare(a.at)).slice(0, 40).map(item => <div className="list-row" key={item.id}><div><strong>{item.title}</strong><small>Rated {item.rating} · Next due {dateText(item.due)}</small></div><time>{dateText(item.at)}</time></div>) : <Empty title="No reviews recorded" />}</Panel>}
+    </div>
+  </Page>;
+}
+
+export function Projects() {
+  const { state, act, simple } = useApp();
+  const [editing, setEditing] = useState(null);
+  const project = state.projects.find(item => item.id === editing);
+  const columns = ['Backlog', 'In progress', 'Completed'];
+  const save = useSubmit(async event => {
+    await act({ type: 'project', id: project?.id, item: formValues(event) }, { message: 'Project saved.' }); setEditing(null);
+  });
+  return <Page eyebrow="Explore" title="Build projects" description="Apply what you learn and keep a record of what you built." action={<Button kind="primary" onClick={() => setEditing('new')}><Plus size={16} /> New project</Button>}>
+    <div className="stack">{editing && <Panel><SectionTitle>{project ? 'Edit project' : 'New project'}</SectionTitle><form className="form-stack" onSubmit={save.submit} key={editing}>
+      <div className="form-grid"><Field label="Title"><input name="title" required maxLength={120} defaultValue={project?.title} /></Field><Field label="Status"><select name="status" defaultValue={project?.status || 'Backlog'}>{columns.map(option => <option key={option}>{option}</option>)}</select></Field></div>
+      <Field label="Goal"><textarea name="goal" maxLength={2000} defaultValue={project?.goal} /></Field><Field label="Repository or evidence URL"><input name="url" type="url" maxLength={1000} defaultValue={project?.url} /></Field><Field label="Learning reflection"><textarea name="reflection" maxLength={3000} defaultValue={project?.reflection} /></Field>
+      <ErrorBox error={save.error} /><div className="row"><Button kind="primary" disabled={save.pending}>Save project</Button><Button type="button" onClick={() => setEditing(null)}>Cancel</Button></div>
+    </form></Panel>}
+    <div className="grid three">{columns.map(column => <Panel key={column}><SectionTitle>{column}</SectionTitle><div className="stack">{state.projects.filter(item => item.status === column).map(item => <div className="board-card" key={item.id}><h3>{item.title}</h3><p>{item.goal}</p><div className="row"><Button onClick={() => setEditing(item.id)}>Edit</Button><External url={safeURL(item.url)}>Evidence</External><Button kind="danger" aria-label={'Delete ' + item.title} onClick={() => confirm('Delete this project?') && simple({ type: 'project-delete', id: item.id }, { message: 'Project deleted.' })}><Trash2 size={15} /></Button></div></div>)}{!state.projects.some(item => item.status === column) && <Empty title="No projects here" />}</div></Panel>)}</div></div>
+  </Page>;
+}
+
+export function Library() {
+  const { state, act, simple } = useApp();
+  const [show, setShow] = useState(false);
+  const [query, setQuery] = useState('');
+  const save = useSubmit(async event => {
+    await act({ type: 'resource', item: { ...formValues(event), status: 'Not started' } }, { message: 'Resource added.' }); setShow(false);
+  });
+  const all = [...library.map(([title, type, url], index) => state.resources.find(item => item.id === 'curated-' + index) || { id: 'curated-' + index, title, type, url, status: 'Not started', notes: '' }), ...state.resources.filter(item => !item.id.startsWith('curated-'))];
+  return <Page eyebrow="Explore" title="Learning library" description="Find reference material and keep track of what you’ve started." action={<Button kind="primary" onClick={() => setShow(value => !value)}><Plus size={16} /> Add resource</Button>}>
+    <div className="stack">{show && <Panel><SectionTitle>New resource</SectionTitle><form className="form-stack" onSubmit={save.submit}>
+      <div className="form-grid"><Field label="Title"><input name="title" required maxLength={150} /></Field><Field label="Type"><input name="type" placeholder="Book, documentation, talk…" maxLength={40} required /></Field></div><Field label="URL"><input name="url" type="url" required /></Field><Field label="Notes"><textarea name="notes" maxLength={3000} /></Field><ErrorBox error={save.error} /><Button kind="primary" disabled={save.pending}>Save resource</Button>
+    </form></Panel>}
+    <label className="search-field"><Search size={16} /><input aria-label="Find a resource" placeholder="Search resources…" value={query} onChange={e => setQuery(e.target.value)} /></label>
+    <div className="grid three">{all.filter(item => [item.title, item.type].join(' ').toLowerCase().includes(query.toLowerCase())).map(item => <Panel key={item.id} className="resource-card"><div className="between"><span className="feature-icon"><BookOpen size={20} /></span><Badge>{item.type}</Badge></div><h2>{item.title}</h2><p>{item.notes}</p><Field label="Progress"><select value={item.status} onChange={event => simple({ type: 'resource', id: item.id, item: { ...item, status: event.target.value } })}>{['Not started', 'In progress', 'Completed'].map(value => <option key={value}>{value}</option>)}</select></Field><div className="row"><External url={safeURL(item.url)}>Open resource</External>{!item.id.startsWith('curated-') && <Button kind="danger" aria-label={'Remove ' + item.title} onClick={() => confirm('Remove this resource?') && simple({ type: 'resource-delete', id: item.id })}><Trash2 size={15} /></Button>}</div></Panel>)}</div></div>
+  </Page>;
+}
+
+export function GithubExplore() {
+  const { state, simple } = useApp();
+  const [request, setRequest] = useState('');
+  const remote = useRemote(request);
+  return <Page eyebrow="Explore" title="GitHub Explore" description="Find public repositories and save projects worth studying.">
+    <div className="stack"><Panel><form className="filter-row" onSubmit={event => { event.preventDefault(); setRequest('/github?' + new URLSearchParams(formValues(event))); }}>
+      <label className="search-field"><Search size={17} /><input aria-label="Search GitHub repositories" name="q" placeholder="Repository name or technical topic…" minLength={2} maxLength={120} required /></label><input aria-label="Language" name="language" placeholder="Language (optional)" maxLength={25} /><Button kind="primary">Search GitHub</Button></form></Panel>
+    {Boolean(state.repos.length) && <Panel><SectionTitle>Saved repositories</SectionTitle><div className="row">{state.repos.map(repo => <External key={repo} url={safeURL('https://github.com/' + repo)}>{repo}</External>)}</div></Panel>}
+    {!request && <div className="grid three">{[['React', 'UI library', 'https://github.com/facebook/react'], ['System Design Primer', 'Engineering reference', 'https://github.com/donnemartin/system-design-primer'], ['Node.js', 'JavaScript runtime', 'https://github.com/nodejs/node']].map(([name, description, url]) => <Panel key={name} className="resource-card"><span className="feature-icon"><GitBranch size={21} /></span><h2>{name}</h2><p>{description}</p><External url={url}>View repository</External></Panel>)}</div>}
+    <Remote remote={remote}>{result => result.items.length ? result.items.map(repo => <Panel key={repo.name}><div className="between"><h2>{repo.name}</h2><Badge><Star size={13} /> {repo.stars.toLocaleString()}</Badge></div><p className="muted">{repo.description}</p><div className="row">{repo.language && <Badge>{repo.language}</Badge>}{repo.license && <Badge>{repo.license}</Badge>}<small className="muted">Updated {dateText(repo.updatedAt)}</small><External url={repo.url}>Open GitHub</External><Button aria-pressed={state.repos.includes(repo.name)} onClick={() => simple({ type: 'repo', name: repo.name, saved: !state.repos.includes(repo.name) })}><Bookmark size={15} /> {state.repos.includes(repo.name) ? 'Saved' : 'Save'}</Button></div></Panel>) : <Panel><Empty title="No repositories found" /></Panel>}</Remote></div>
+  </Page>;
+}
+
+export function Mentor() {
+  const { user, config } = useApp();
+  const [answer, setAnswer] = useState('');
+  const submit = useSubmit(async event => {
+    const data = formValues(event);
+    const result = await api('/mentor', { method: 'POST', data: { ...data, consent: data.consent === 'on' } });
+    setAnswer(result.answer);
+  });
+  return <Page eyebrow="Personal learning" title="AI mentor" description="Ask for an explanation, a progressive hint, or feedback on a solution.">
+    {!config.mentor ? <Panel><Empty icon={Sparkles} title="AI mentor is unavailable" detail="Configure an AI provider key and model to enable it." /></Panel> : !user ? <SignInPrompt detail="The AI mentor is available to verified accounts." /> :
+      <div className="stack"><Panel><form className="form-stack" onSubmit={submit.submit}><Field label="Teaching mode"><select name="mode">{['Technical tutor', 'Article explanation', 'DSA hints', 'Code reviewer', 'Revision assistant'].map(mode => <option key={mode}>{mode}</option>)}</select></Field>
+        <Field label="Question or selected context"><textarea name="prompt" required maxLength={6000} placeholder="What would you like to understand?" /></Field><label className="checkbox-field"><input type="checkbox" name="consent" required /> Send the text in this form to the AI provider.</label>
+        <ErrorBox error={submit.error} /><Button kind="primary" disabled={submit.pending}><Sparkles size={15} /> {submit.pending ? 'Waiting for mentor…' : 'Ask mentor'}</Button></form></Panel>
+      {answer && <Panel><SectionTitle>Mentor response</SectionTitle><p className="prewrap">{answer}</p></Panel>}</div>}
+  </Page>;
+}

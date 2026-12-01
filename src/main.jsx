@@ -1,0 +1,235 @@
+import { StrictMode, Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
+import { createRoot } from 'react-dom/client';
+import { BrowserRouter, Link, Navigate, NavLink, Outlet, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
+import {
+  Activity, ArrowRight, Bell, BookOpen, CalendarDays, ChartNoAxesCombined, ChevronRight, CircleHelp, CodeXml, Ellipsis,
+  Film, GitBranch, Hammer, House, Layers3, LogOut, Menu, Newspaper, NotebookPen, Search, Settings2, Sparkles, Swords, Trophy, UserRound, Users, X,
+} from 'lucide-react';
+import { applyAction, newWorkspace } from '../shared/model.js';
+import { AppContext, Brand, Button, ErrorBox, ThemeToggle, api, cls, useRemote } from './ui.jsx';
+import './style.css';
+import './mobile.css';
+
+const selectPage = (load, name) => lazy(() => load().then(module => ({ default: module[name] })));
+const planPages = () => import('./plans.jsx');
+const settings = () => import('./settings.jsx');
+const learning = () => import('./learning.jsx');
+const community = () => import('./community.jsx');
+const [Today, Plans, PublicPlan, Analytics] = ['Today', 'Plans', 'PublicPlan', 'Analytics'].map(name => selectPage(planPages, name));
+const [AccountScreen, Settings, PublicProfile, MyProfile] = ['AccountScreen', 'Settings', 'PublicProfile', 'MyProfile'].map(name => selectPage(settings, name));
+const [Coding, GithubExplore, Library, Mentor, Projects, Revision, Roadmaps, Vault] = ['Coding', 'GithubExplore', 'Library', 'Mentor', 'Projects', 'Revision', 'Roadmaps', 'Vault'].map(name => selectPage(learning, name));
+const [Feed, Reels] = ['Feed', 'Reels'].map(name => selectPage(() => import('./feed.jsx'), name));
+const [Battles, Friends, Leaderboard] = ['Battles', 'Friends', 'Leaderboard'].map(name => selectPage(community, name));
+
+export const groups = [
+  ['Workspace', [['today', 'Today', House, Today], ['plans', 'Plans', CalendarDays, Plans], ['feed', 'Tech Feed', Newspaper, Feed], ['reels', 'Tech Reels', Film, Reels], ['coding', 'Coding Practice', CodeXml, Coding], ['roadmaps', 'Learning Roadmaps', Layers3, Roadmaps]]],
+  ['Explore', [['github', 'GitHub Explore', GitBranch, GithubExplore], ['library', 'Learning Library', BookOpen, Library], ['projects', 'Build Projects', Hammer, Projects]]],
+  ['Personal learning', [['vault', 'Knowledge Vault', NotebookPen, Vault], ['revision', 'Daily Revision', Activity, Revision], ['mentor', 'AI Mentor', Sparkles, Mentor], ['analytics', 'Growth Analytics', ChartNoAxesCombined, Analytics]]],
+  ['Community', [['friends', 'Friends & Developers', Users, Friends], ['battles', 'Battle Arena', Swords, Battles], ['leaderboard', 'Leaderboard', Trophy, Leaderboard], ['profile', 'Your Profile', UserRound, MyProfile]]],
+  ['Preferences', [['settings', 'Settings & Integrations', Settings2, Settings]]],
+];
+const sections = groups.flatMap(([, items]) => items);
+const mobileTabs = [['today', 'Today', House], ['plans', 'Plans', CalendarDays], ['coding', 'Practice', CodeXml], ['reels', 'Reels', Film]];
+const quickAccess = ['feed', 'revision', 'friends', 'settings'];
+const mobileGroups = [
+  ['Quick access', quickAccess.map(id => sections.find(section => section[0] === id))],
+  ...groups.slice(1).map(([title, items]) => [title, (title === 'Explore' ? [...groups[0][1], ...items] : items)
+    .filter(([id]) => !quickAccess.includes(id) && !mobileTabs.some(tab => tab[0] === id))]),
+].filter(([, items]) => items.length);
+const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
+const guestKey = 'devgrowth-guest-v1';
+const themeKey = 'devgrowth-theme';
+function guestWorkspace() {
+  try { return JSON.parse(localStorage.getItem(guestKey)) ?? newWorkspace(timezone); }
+  catch { return newWorkspace(timezone); }
+}
+
+function savedTheme() {
+  try { return localStorage.getItem(themeKey) === 'light' ? 'light' : 'dark'; }
+  catch { return 'dark'; }
+}
+
+function applyTheme(theme) {
+  document.documentElement.dataset.theme = theme;
+  document.querySelector('meta[name="theme-color"]').content = theme === 'light' ? '#f7f6fb' : '#101016';
+}
+
+const initialTheme = savedTheme();
+applyTheme(initialTheme);
+
+function App() {
+  const navigate = useNavigate();
+  const location = useLocation();
+  const [state, setState] = useState(guestWorkspace);
+  const [theme, setTheme] = useState(initialTheme);
+  const stateRef = useRef(state);
+  const [user, setUser] = useState(null);
+  const [ready, setReady] = useState(false);
+  const [problem, setProblem] = useState('');
+  const [pending, setPending] = useState(false);
+  const [toast, notify] = useState('');
+  const [showSearch, setShowSearch] = useState(false);
+  const [search, setSearch] = useState('');
+  const mobileDirectory = useRef(null);
+  const [collapsed, setCollapsed] = useState(false);
+  const [showNotifications, setShowNotifications] = useState(false);
+  const [showAccount, setShowAccount] = useState(false);
+  const queue = useRef(Promise.resolve());
+  const config = useRemote('/config');
+  const notificationList = useRemote(user?.profile ? '/notifications' : null, { poll: 20000 });
+  const applyState = useCallback(next => { stateRef.current = next; setState(next); }, []);
+  const refreshSession = useCallback(async () => {
+    const result = await api('/session');
+    const workspace = result.user ? await api('/workspace') : guestWorkspace();
+    setUser(result.user);
+    applyState(workspace);
+    return result.user;
+  }, [applyState]);
+  const initialize = useCallback(async () => {
+    setProblem('');
+    setReady(false);
+    try { await refreshSession(); }
+    catch (error) { setProblem(error.message); }
+    finally { setReady(true); }
+  }, [refreshSession]);
+  useEffect(() => { initialize(); }, [initialize]);
+  useEffect(() => {
+    const mobile = window.matchMedia('(max-width: 800px)');
+    const closeOnDesktop = event => { if (!event.matches) mobileDirectory.current?.close(); };
+    mobile.addEventListener('change', closeOnDesktop);
+    return () => mobile.removeEventListener('change', closeOnDesktop);
+  }, []);
+  useEffect(() => {
+    mobileDirectory.current?.close();
+    setShowSearch(false);
+    setShowAccount(false);
+    setShowNotifications(false);
+    window.scrollTo(0, 0);
+  }, [location.pathname]);
+  useEffect(() => {
+    if (!toast) return;
+    const timer = setTimeout(() => notify(''), 3800);
+    return () => clearTimeout(timer);
+  }, [toast]);
+  useEffect(() => {
+    const handle = event => {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') { event.preventDefault(); setShowSearch(value => !value); }
+      if (event.key === 'Escape') { setShowSearch(false); setShowNotifications(false); setShowAccount(false); }
+    };
+    window.addEventListener('keydown', handle);
+    return () => window.removeEventListener('keydown', handle);
+  }, []);
+
+  const act = (action, options = {}) => {
+    const run = async () => {
+      setPending(true);
+      try {
+        let result;
+        if (user) result = await api('/workspace/actions', { method: 'POST', data: action });
+        else {
+          result = applyAction(stateRef.current, action, options);
+          try { localStorage.setItem(guestKey, JSON.stringify(result.state)); }
+          catch { throw new Error('Guest storage is full or unavailable. Export your data or sign in.'); }
+        }
+        applyState(result.state);
+        if (options.message) notify(options.message);
+        return result;
+      } finally { setPending(false); }
+    };
+    const next = queue.current.catch(() => {}).then(run);
+    queue.current = next;
+    return next;
+  };
+  const simple = (action, options) => act(action, options).catch(error => notify(error.message));
+  const signOut = async () => {
+    try {
+      await api('/auth/logout', { method: 'POST' });
+      await initialize();
+      navigate('/login', { replace: true });
+    } catch (error) { notify(error.message); }
+  };
+  const current = sections.find(([id]) => location.pathname.split('/')[2] === id);
+  const secondaryPage = current && !mobileTabs.some(([id]) => id === current[0]);
+  const searchResults = sections.filter(([, title]) => title.toLowerCase().includes(search.trim().toLowerCase())).slice(0, 10);
+  const unread = notificationList.data?.filter(item => item.unread).length || 0;
+  const accountName = user?.profile?.displayName || user?.suggestion?.displayName || 'Guest learner';
+  const changeTheme = next => {
+    applyTheme(next);
+    setTheme(next);
+    try { localStorage.setItem(themeKey, next); }
+    catch { /* The theme still works when browser storage is unavailable. */ }
+  };
+  const context = { state, user, accountName, theme, changeTheme, act, simple, pending, notify, refreshSession, config: config.data ?? {}, configRemote: config };
+  const inApp = location.pathname.startsWith('/app');
+  return <AppContext.Provider value={context}>
+    <Suspense fallback={<div className="app-loader"><Brand /><div className="skeleton" role="status" aria-label="Loading"><i /><i /><i /></div></div>}>
+    {!ready ? <div className="app-loader"><Brand /><div className="skeleton"><i /><i /><i /></div><span>Opening your workspace…</span></div> :
+      problem ? <div className="app-loader"><Brand /><ErrorBox error={problem} retry={initialize} /></div> :
+      inApp ? <div className={cls('layout', collapsed && 'rail-collapsed', current?.[0] === 'reels' && 'reels-page')}>
+        <a href="#main-content" className="skip">Skip to content</a>
+        <aside className="sidebar" aria-label="Primary navigation">
+          <Brand />
+          <nav>{groups.map(([title, items]) => <div className="nav-group" key={title}><div className="nav-label">{title}</div>{items.map(([id, name, Icon]) =>
+            <NavLink key={id} to={'/app/' + id} title={name} className={({ isActive }) => cls('nav-item', isActive && 'active')}><Icon size={17} /><span>{name}</span></NavLink>)}</div>)}</nav>
+          <div className="sidebar-bottom"><span className="online-dot" /><span>{user ? 'Account workspace' : 'Guest workspace'}</span></div>
+        </aside>
+        <div className="main-area">
+          <div className="topbar"><Brand compact /><div className="breadcrumb">
+            <button className="icon-button menu-desktop" aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'} onClick={() => setCollapsed(value => !value)}><Menu size={18} /></button>
+            <span className="breadcrumb-root">Workspace</span><ChevronRight size={14} className="breadcrumb-root" /><strong>{current?.[1] || 'Today'}</strong>
+          </div><div className="top-actions">
+            <button className="search-button" onClick={() => { setSearch(''); setShowSearch(true); }} aria-label="Search workspace"><Search size={17} /><span>Search workspace</span><kbd>Ctrl K</kbd></button>
+            <div className="top-theme"><ThemeToggle /></div>
+            <div className="menu-anchor"><button className="icon-button bell" aria-label={'Notifications' + (unread ? ', ' + unread + ' unread' : '')} aria-expanded={showNotifications} onClick={() => { setShowNotifications(value => !value); setShowAccount(false); }}><Bell size={18} />{unread > 0 && <i />}</button>
+              {showNotifications && <div className="popover"><div className="popover-title">Notifications {unread > 0 && <Button kind="text" onClick={() => api('/notifications/read', { method: 'PUT' }).then(notificationList.refresh).catch(error => notify(error.message))}>Mark all read</Button>}</div>
+                <ErrorBox error={notificationList.error} retry={notificationList.refresh} />
+                {notificationList.data?.length ? notificationList.data.map(item => <Link to={item.path} key={item.id} onClick={() => setShowNotifications(false)}>{item.text}{item.unread && <span className="online-dot" />}</Link>) : <p>{user ? 'You’re caught up.' : 'Sign in for friend and battle updates.'}</p>}</div>}
+            </div>
+            <div className="menu-anchor"><button className="account-button" aria-label="Account menu" aria-expanded={showAccount} onClick={() => { setShowAccount(value => !value); setShowNotifications(false); }}><span className="avatar">{accountName.slice(0, 1).toUpperCase()}</span><span>{accountName}</span></button>
+              {showAccount && <div className="popover"><div className="popover-title">{accountName}</div>{!user && <p>Progress stays in this browser.</p>}<Link to="/app/settings" onClick={() => setShowAccount(false)}><Settings2 size={15} /> Settings</Link>
+                <div className="account-theme"><span>Appearance</span><ThemeToggle /></div>
+                {user ? <button onClick={signOut}><LogOut size={15} /> Sign out</button> : <Link to="/login"><ArrowRight size={15} /> Sign in</Link>}</div>}</div>
+          </div></div>
+          <main id="main-content" className="content">
+            {!user && <div className="guest-banner guest-mode"><CircleHelp size={15} /><span>Guest workspace <span className="guest-detail">· Progress stays in this browser.</span></span><Link to="/login">Sign in <ArrowRight size={13} /></Link></div>}
+            {user && !user.profile && current?.[0] === 'today' && <div className="guest-banner"><UserRound size={15} /><span>Set up your profile to publish plans or join the community.</span><Link to="/app/profile">Set up profile <ArrowRight size={13} /></Link></div>}
+            <Suspense fallback={<div className="skeleton" role="status" aria-label="Loading page"><i /><i /><i /></div>}><Routes>
+              <Route path="/app" element={<Navigate to="/app/today" replace />} />
+              {sections.map(([id, , , View]) => <Route path={'/app/' + id + '/*'} key={id} element={<View key={id} />} />)}
+              <Route path="*" element={<Navigate to="/app/today" replace />} />
+            </Routes></Suspense>
+          </main>
+          <nav className="bottom-nav" aria-label="Mobile workspace">
+            {mobileTabs.map(([id, label, Icon]) => <NavLink key={id} to={'/app/' + id}><span className="tab-icon"><Icon size={21} /></span><span>{label}</span></NavLink>)}
+            <button type="button" className={cls(secondaryPage && 'active')} aria-haspopup="dialog" aria-controls="mobile-directory" onClick={() => { setShowAccount(false); setShowNotifications(false); mobileDirectory.current?.showModal(); }}><span className="tab-icon"><Ellipsis size={23} /></span><span>More</span></button>
+          </nav>
+          <dialog ref={mobileDirectory} id="mobile-directory" className="mobile-directory" aria-labelledby="mobile-directory-title" onClick={event => { if (event.target === event.currentTarget) mobileDirectory.current.close(); }}>
+            <div className="directory-sheet">
+              <header className="directory-heading"><h2 id="mobile-directory-title">More</h2><button type="button" className="icon-button" aria-label="Close navigation" onClick={() => mobileDirectory.current.close()}><X size={20} /></button></header>
+              <div className="directory-groups">{mobileGroups.map(([title, items]) => <section className="directory-group" key={title}>
+                <h3>{title}</h3><div>{items.map(([id, label, Icon]) => <NavLink key={id} to={'/app/' + id} onClick={() => mobileDirectory.current.close()}><span className="mini-icon"><Icon size={18} /></span><span>{label}</span></NavLink>)}</div>
+              </section>)}</div>
+            </div>
+          </dialog>
+        </div>
+      </div> :
+      <Routes>
+        <Route path="/" element={<Navigate to="/app/today" replace />} />
+        {['login', 'register', 'forgot-password', 'reset-password', 'verify-email'].map(mode => <Route key={mode} path={'/' + mode} element={<AccountScreen mode={mode} />} />)}
+        <Route element={<div className="public-shell"><div className="brand-row"><Brand /><ThemeToggle /></div><Outlet /></div>}>
+          <Route path="/plans/:id" element={<PublicPlan />} />
+          <Route path="/developers/:handle" element={<PublicProfile />} />
+        </Route>
+        <Route path="*" element={<Navigate to="/app/today" replace />} />
+      </Routes>}
+    </Suspense>
+    {showSearch && <div className="dialog-overlay" onClick={() => setShowSearch(false)}><div className="dialog search-dialog" role="dialog" aria-modal="true" aria-label="Search workspace" onClick={event => event.stopPropagation()}>
+      <div className="search-field"><Search size={19} /><input autoFocus aria-label="Search workspace" placeholder="Search workspace pages…" value={search} onChange={event => setSearch(event.target.value)} /><button className="icon-button" aria-label="Close search" onClick={() => setShowSearch(false)}><X size={18} /></button></div>
+      {searchResults.map(([id, title, Icon]) => <Link key={id} to={'/app/' + id} onClick={() => setShowSearch(false)}><Icon size={17} />{title}<ChevronRight size={15} /></Link>)}
+      {!searchResults.length && <p className="search-empty">No pages match your search.</p>}
+    </div></div>}
+    {toast && <div className="toast" role="status">{toast}<button className="icon-button" aria-label="Dismiss message" onClick={() => notify('')}><X size={16} /></button></div>}
+  </AppContext.Provider>;
+}
+
+createRoot(document.getElementById('root')).render(<StrictMode><BrowserRouter><App /></BrowserRouter></StrictMode>);

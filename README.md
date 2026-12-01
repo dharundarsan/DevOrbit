@@ -1,7 +1,8 @@
 <div align="center">
+  <img src="public/devorbit.svg" alt="" width="64" height="64">
   <h1>DevOrbit</h1>
-  <p><strong>Become dangerously good at tech.</strong></p>
-  <p>Your daily operating system for software engineering growth.</p>
+  <p><strong>Your entire developer universe.</strong></p>
+  <p>Learn, practice, build, and connect with other developers in one workspace.</p>
   <p>
     <img alt="Status: Interactive prototype" src="https://img.shields.io/badge/status-interactive%20prototype-8B5CF6?style=flat-square">
     <img alt="Product specification: complete" src="https://img.shields.io/badge/specification-available-64748B?style=flat-square">
@@ -13,6 +14,12 @@
 </div>
 
 > **Project status:** DevOrbit is currently an interactive web prototype backed by a detailed product and engineering specification. The production React/.NET application, real authentication, shared multiplayer services and server-side persistence are planned, not yet shipped. Screenshots retain the original working name, DevGrowth. Sample activity and leaderboard values are illustrative.
+
+## Mission and vision
+
+**Our mission** is to help developers build lasting skills by bringing learning plans, coding practice, revision, and community together in one workspace.
+
+**Our vision** is to become the all-in-one ecosystem where developers can learn, build, and grow together at every stage of their careers.
 
 ## Why DevOrbit?
 

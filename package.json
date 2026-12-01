@@ -1,0 +1,36 @@
+{
+  "name": "devorbit",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": "22.x"
+  },
+  "scripts": {
+    "dev": "concurrently -k -n api,web \"npm:dev:api\" \"npm:dev:web\"",
+    "dev:api": "node --env-file-if-exists=.env --watch server/local.js",
+    "dev:web": "vite --host 127.0.0.1",
+    "build": "vite build",
+    "test": "node --test",
+    "test:browser": "node tests/browser.smoke.js",
+    "test:mongo": "node --env-file-if-exists=.env tests/mongo.integration.js",
+    "start": "node --env-file-if-exists=.env server/local.js"
+  },
+  "dependencies": {
+    "@supabase/ssr": "^0.12.7",
+    "@supabase/supabase-js": "^2.0.0",
+    "express": "^5.0.0",
+    "lucide-react": "^1.0.0",
+    "mongodb": "^7.9.1",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "react-router-dom": "^7.0.0",
+    "zod": "^4.0.0"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^6.0.0",
+    "concurrently": "^9.0.0",
+    "playwright": "^1.65.1",
+    "vite": "^8.4.0"
+  }
+}
