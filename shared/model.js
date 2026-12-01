@@ -53,6 +53,7 @@ const problemSchema = z.object({
   notes: optional(4000), date: z.iso.date().optional(),
 });
 const syncedProblemSlug = z.string().regex(problemSlug).refine(value => !Object.hasOwn(Object.prototype, value));
+const problemCount = z.number().int().nonnegative();
 export const leetcodeProgressSchema = z.object({
   handle: z.string().regex(connectorHandle),
   questions: z.array(z.object({
@@ -62,7 +63,11 @@ export const leetcodeProgressSchema = z.object({
   submissions: z.array(z.object({
     id: z.string().regex(/^\d{1,24}$/), slug: syncedProblemSlug, title: required(240), at: z.iso.datetime(),
   })).max(10000).default([]),
-  totals: z.object({ solved: z.number().int().nonnegative(), attempted: z.number().int().nonnegative() }).optional(),
+  totals: z.object({
+    solved: problemCount, attempted: problemCount,
+    solvedByDifficulty: z.object({ Easy: problemCount, Medium: problemCount, Hard: problemCount }).optional(),
+  }).refine(totals => !totals.solvedByDifficulty || Object.values(totals.solvedByDifficulty)
+    .reduce((sum, count) => sum + count, 0) === totals.solved, 'Difficulty counts must add up to solved.').optional(),
   historyVisible: boolean.optional(),
 });
 export const neetcodeProgressSchema = z.array(z.object({

@@ -32,12 +32,18 @@ test('LeetCode captures combine pages and bind private progress to the linked pr
     questionPage('SOLVED'), questionPage('ATTEMPTED'), questionPage('ATTEMPTED', 'group-anagrams'), questionPage('TO_DO', 'valid-anagram'),
     entry({ recentAcSubmissionList: [{ id: '123', title: 'Two Sum', titleSlug: 'two-sum', timestamp: '1764547200' }] }, { username: 'learner' }),
     entry({ recentAcSubmissionList: [{ id: '456', title: 'Unrelated', titleSlug: 'unrelated', timestamp: '1764547200' }] }, { username: 'another' }),
+    entry({ userProfileUserQuestionProgressV2: {
+      numAcceptedQuestions: [{ count: 112, difficulty: 'ALL' }, { count: 31, difficulty: 'EASY' },
+        { count: 68, difficulty: 'MEDIUM' }, { count: 13, difficulty: 'HARD' }],
+      numFailedQuestions: [{ count: 3 }],
+    } }, { userSlug: 'learner' }),
   ] } };
   const capture = leetcodeCapture(har, 'Learner');
   assert.deepEqual(capture.questions.map(({ slug, difficulty, status }) => [slug, difficulty, status]), [
     ['two-sum', 'Easy', 'Solved'], ['group-anagrams', 'Easy', 'Practicing'],
   ]);
   assert.deepEqual(capture.submissions.map(row => row.id), ['123']);
+  assert.deepEqual(capture.totals, { solved: 112, attempted: 3, solvedByDifficulty: { Easy: 31, Medium: 68, Hard: 13 } });
   assert.throws(() => leetcodeCapture(har, 'another'), { status: 409 });
 });
 

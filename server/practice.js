@@ -4,8 +4,8 @@ import { leetcodeSubmissions, leetcodeTotals } from '../shared/practice.js';
 const query = `query practiceProgress($username: String!, $limit: Int!) {
   matchedUser(username: $username) { username }
   userProfileUserQuestionProgressV2(userSlug: $username) {
-    numAcceptedQuestions { count }
-    numFailedQuestions { count }
+    numAcceptedQuestions { count difficulty }
+    numFailedQuestions { count difficulty }
   }
   canSeeOtherSubmissionHistory(userSlug: $username)
   recentAcSubmissionList(username: $username, limit: $limit) { id title titleSlug timestamp }

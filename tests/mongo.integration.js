@@ -66,11 +66,16 @@ try {
   const originalFetch = globalThis.fetch;
   globalThis.fetch = async (url, options) => {
     if (url !== 'https://leetcode.com/graphql/') return originalFetch(url, options);
-    assert.equal(JSON.parse(options.body).variables.username, 'alex-demo');
+    const { query, variables } = JSON.parse(options.body);
+    assert.equal(variables.username, 'alex-demo');
+    assert.match(query, /numAcceptedQuestions\s*\{ count difficulty \}/);
     assert.equal(options.headers.Cookie, undefined);
     return Response.json({ data: {
       matchedUser: { username: 'alex-demo' }, canSeeOtherSubmissionHistory: true,
-      userProfileUserQuestionProgressV2: { numAcceptedQuestions: [{ count: 2 }], numFailedQuestions: [{ count: 1 }] },
+      userProfileUserQuestionProgressV2: {
+        numAcceptedQuestions: [{ count: 1, difficulty: 'EASY' }, { count: 1, difficulty: 'MEDIUM' }, { count: 0, difficulty: 'HARD' }],
+        numFailedQuestions: [{ count: 1 }],
+      },
       recentAcSubmissionList: [{ id: '123', title: 'Example Problem', titleSlug: 'example-problem', timestamp: '1764547200' }],
     } });
   };
@@ -90,7 +95,7 @@ try {
     assert.equal(stored.practice['example-problem'].neetcode.solved, true);
     assert.equal(stored.practice['example-problem'].saved, true);
     assert.equal(stored.practice['captured-attempt'].status, 'Practicing');
-    assert.equal(stored.connectors.leetcode.progressTotals.solved, 2);
+    assert.deepEqual(stored.connectors.leetcode.progressTotals, { solved: 2, attempted: 1, solvedByDifficulty: { Easy: 1, Medium: 1, Hard: 0 } });
     assert.deepEqual((await call('b', '/workspace')).practice, {});
   } finally { globalThis.fetch = originalFetch; }
   const writes = await Promise.all([

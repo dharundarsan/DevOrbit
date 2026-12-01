@@ -5,8 +5,16 @@ export function leetcodeTotals(progress) {
   const failed = progress?.numFailedQuestions;
   const counts = rows => Array.isArray(rows) && rows.every(row => Number.isSafeInteger(row?.count) && row.count >= 0);
   if (!counts(accepted) || !counts(failed)) return undefined;
-  const sum = rows => rows.reduce((total, row) => total + row.count, 0);
-  return { solved: sum(accepted), attempted: sum(failed) };
+  const sum = rows => rows.find(row => row.difficulty === 'ALL')?.count ?? rows.reduce((total, row) => total + row.count, 0);
+  const solved = sum(accepted);
+  const solvedByDifficulty = {
+    Easy: accepted.find(row => row.difficulty === 'EASY')?.count,
+    Medium: accepted.find(row => row.difficulty === 'MEDIUM')?.count,
+    Hard: accepted.find(row => row.difficulty === 'HARD')?.count,
+  };
+  const breakdown = Object.values(solvedByDifficulty);
+  const complete = breakdown.every(Number.isSafeInteger) && breakdown.reduce((total, count) => total + count, 0) === solved;
+  return { solved, attempted: sum(failed), ...(complete ? { solvedByDifficulty } : {}) };
 }
 
 export function leetcodeSubmissions(rows) {

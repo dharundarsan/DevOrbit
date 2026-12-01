@@ -12,6 +12,7 @@ const formValues = event => Object.fromEntries(new FormData(event.currentTarget)
 const practiceProblem = id => ({ id, title: id.split('-').filter(Boolean).map(part => part[0].toUpperCase() + part.slice(1)).join(' '), topic: 'Personal practice', difficulty: '' });
 
 const statusTone = status => status === 'Solved' ? 'green' : status === 'Practicing' ? 'amber' : '';
+const practiceDifficulties = ['Easy', 'Medium', 'Hard'];
 
 async function readPracticeHar(file) {
   if (file.size > 64_000_000) throw new Error('Choose a HAR file under 64 MB.');
@@ -62,9 +63,9 @@ function PracticeSync() {
     </div>
     <ErrorBox error={sync.error} />
     {failures.map(failure => <ErrorBox key={failure} error={failure} />)}
-    {last && <p role="status" className="muted">LeetCode {last.source === 'capture' ? 'capture' : 'public sync'} · {dateText(last.at)} · {last.problems} problems received.
+    {last && <p role="status" className="muted">LeetCode {last.source === 'capture' ? 'capture' : 'public sync'} · {dateText(last.at)} · {last.problems} problem records received.
       {last.historyVisible === false && ' Submission history is private. Add a signed-in capture to import problem statuses.'}
-      {totals && ` Profile totals are ${totals.solved} solved and ${totals.attempted} attempted.`}</p>}
+      {totals && ` ${totals.attempted} attempted on LeetCode.`}</p>}
     {neetcode && <p role="status" className="muted">NeetCode capture · {dateText(neetcode.at)} · {neetcode.solved} completed and {neetcode.saved} starred.</p>}
     {user && <details>
       <summary>Add LeetCode or NeetCode captures</summary>
@@ -158,6 +159,7 @@ export function Coding() {
   });
   if (active) return <ProblemDetail key={active.id} problem={active} tab={tab} onClose={() => setParams({})} />;
   const solved = all.filter(item => state.practice[item.id]?.status === 'Solved');
+  const profileTotals = state.connectors.leetcode?.progressTotals;
   const problemStatus = id => state.practice[id]?.status || statuses[0];
   const list = all.filter(item => (tab !== 'saved' || state.practice[item.id]?.saved) && (!topic || item.topic === topic) && (!difficulty || item.difficulty === difficulty) &&
     (!query || item.title.toLowerCase().includes(query.toLowerCase())) && (!status || problemStatus(item.id) === status))
@@ -165,9 +167,15 @@ export function Coding() {
   return <Page eyebrow="Workspace" title="Coding Practice" description="Track LeetCode and NeetCode progress in one practice journal."
     action={<Button to="/app/settings" className="practice-connectors"><Link2 size={15} /> Practice connectors</Button>}>
     <div className="stack"><div className="grid four practice-metrics">
-      <Metric title="Solved" value={solved.length} note="Unique problems across both platforms" icon={CodeXml} />
-      {['Easy', 'Medium', 'Hard'].map((value, index) => <Metric key={value} title={value} value={solved.filter(item => item.difficulty === value).length} note="Solved problems" icon={Terminal} tone={['green', 'amber', 'blue'][index]} />)}
+      <Metric title={profileTotals ? 'LeetCode solved' : 'Tracked solved'} value={profileTotals?.solved ?? solved.length}
+        note={profileTotals ? 'Linked LeetCode profile' : 'Unique problems across both platforms'} icon={CodeXml} />
+      {practiceDifficulties.map((value, index) => <Metric key={value} title={value}
+        value={profileTotals ? profileTotals.solvedByDifficulty?.[value] ?? '—' : solved.filter(item => item.difficulty === value).length}
+        note={profileTotals ? 'Solved on LeetCode' : 'Solved in the tracker'}
+        icon={Terminal} tone={['green', 'amber', 'blue'][index]} />)}
     </div>
+    {profileTotals && <small className="muted">{solved.length} solved in the tracker across both platforms.
+      {!profileTotals.solvedByDifficulty && ' Select Sync practice to load the LeetCode difficulty breakdown.'}</small>}
     <Panel className="practice-tracker"><SectionTitle>Problem tracker</SectionTitle>
       <details className="practice-tools" open={showDesktopTools}>
       <summary><Link2 size={16} /> Platform links and sync <ChevronDown size={16} /></summary>
