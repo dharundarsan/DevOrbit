@@ -2,12 +2,28 @@ import { createServerClient, parseCookieHeader, serializeCookieHeader } from '@s
 import { createClient } from '@supabase/supabase-js';
 import { Router } from 'express';
 import { z } from 'zod';
-import { AppError, handleSchema, required, validate } from '../shared/model.js';
+import { AppError, handleSchema, required, safeURL, validate } from '../shared/model.js';
 
 export const authConfigured = () => Boolean(process.env.SUPABASE_URL && process.env.SUPABASE_PUBLISHABLE_KEY && process.env.APP_ORIGIN);
 export const origin = () => new URL(process.env.APP_ORIGIN || 'http://127.0.0.1:5173').origin;
 export const oauthProviders = () => (process.env.AUTH_OAUTH_PROVIDERS ?? 'google,github').split(',').map(value => value.trim()).filter(value => ['google', 'github'].includes(value));
 const callback = () => `${origin()}/api/v1/auth/callback`;
+
+export function nativeAuthConfig() {
+  if (!authConfigured()) return null;
+  const url = safeURL(process.env.SUPABASE_URL);
+  const publishableKey = process.env.SUPABASE_PUBLISHABLE_KEY.trim();
+  if (!url?.startsWith('https://') || publishableKey === process.env.SUPABASE_SERVICE_ROLE_KEY?.trim()) return null;
+  if (!/^sb_publishable_[\w-]+$/.test(publishableKey)) {
+    if (!/^[\w-]+\.[\w-]+\.[\w-]+$/.test(publishableKey)) return null;
+    try {
+      const { role } = JSON.parse(Buffer.from(publishableKey.split('.')[1], 'base64url').toString('utf8'));
+      if (role !== 'anon') return null;
+    } catch { return null; }
+  }
+  const site = origin();
+  return { url, publishableKey, ...(site.startsWith('https://') && { redirectOrigin: site }) };
+}
 
 function client(req, res, recovery = false) {
   if (!authConfigured()) throw new AppError(503, 'Supabase Auth is not configured.');
@@ -30,14 +46,28 @@ function client(req, res, recovery = false) {
 }
 
 export async function identity(req, res, requiredUser = true) {
+  if (res.locals.bearerUser) return res.locals.bearerUser;
+  const authorization = req.get('Authorization');
   if (!authConfigured()) {
-    if (!requiredUser) return null;
+    if (!requiredUser && !authorization) return null;
     throw new AppError(503, 'Supabase Auth is not configured.');
   }
-  const { data, error } = await client(req, res).auth.getUser();
+  let auth;
+  if (authorization) {
+    const token = authorization.length <= 8192 && /^Bearer ([A-Za-z0-9_.-]+)$/i.exec(authorization)?.[1];
+    if (!token) throw new AppError(401, 'Sign in with a verified account.');
+    const verifier = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_PUBLISHABLE_KEY, {
+      auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
+    });
+    auth = await verifier.auth.getUser(token);
+  } else auth = await client(req, res).auth.getUser();
+  const { data, error } = auth;
   if (error && (error.status >= 500 || error.name === 'AuthRetryableFetchError')) throw new AppError(503, 'Authentication is temporarily unavailable.');
-  if (data?.user?.email_confirmed_at) return data.user;
-  if (requiredUser) throw new AppError(401, 'Sign in with a verified account.');
+  if (data?.user?.email_confirmed_at) {
+    if (authorization) res.locals.bearerUser = data.user;
+    return data.user;
+  }
+  if (requiredUser || authorization) throw new AppError(401, 'Sign in with a verified account.');
   return null;
 }
 
@@ -60,6 +90,16 @@ const authCheck = error => {
 };
 
 export const authRouter = Router();
+for (const flow of ['callback', 'recovery']) {
+  authRouter.get(`/mobile/${flow}`, (req, res) => {
+    const destination = new URL(`devorbit://auth/${flow}`);
+    const code = req.query.code;
+    if (typeof code === 'string' && /^[A-Za-z0-9_-]{1,1000}$/.test(code)) destination.searchParams.set('code', code);
+    res.set('Referrer-Policy', 'no-referrer');
+    res.redirect(303, destination.toString());
+  });
+}
+
 authRouter.get('/oauth/:provider', async (req, res) => {
   if (!authConfigured() || !oauthProviders().includes(req.params.provider)) return res.redirect(303, '/login?auth=unavailable');
   const { data, error } = await client(req, res).auth.signInWithOAuth({ provider: req.params.provider, options: { redirectTo: callback(), skipBrowserRedirect: true } });

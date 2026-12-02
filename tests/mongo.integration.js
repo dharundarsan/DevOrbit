@@ -51,14 +51,57 @@ const call = async (key, path, data, method = data === undefined ? 'GET' : 'POST
 };
 try {
   assert.equal((await call('guest', '/health')).storageConfigured, true);
+  const testIssuer = process.env.SUPABASE_URL;
+  const testPublishable = process.env.SUPABASE_PUBLISHABLE_KEY;
+  const testAppOrigin = process.env.APP_ORIGIN;
+  const configuredIssuer = 'https://mobile-auth-test.example/';
+  const hostedApp = 'https://mobile-app-test.example';
+  const legacyKey = role => ['jwt', Buffer.from(JSON.stringify({ role })).toString('base64url'), 'signature'].join('.');
+  try {
+    process.env.SUPABASE_URL = configuredIssuer;
+    process.env.APP_ORIGIN = hostedApp;
+    for (const key of ['sb_publishable_fixture', legacyKey('anon')]) {
+      process.env.SUPABASE_PUBLISHABLE_KEY = key;
+      assert.deepEqual((await call('guest', '/config')).nativeAuth, { url: configuredIssuer, publishableKey: key, redirectOrigin: hostedApp });
+    }
+    for (const key of ['sb_secret_fixture', legacyKey('service_role')]) {
+      process.env.SUPABASE_PUBLISHABLE_KEY = key;
+      assert.equal((await call('guest', '/config')).nativeAuth, null);
+    }
+  } finally {
+    process.env.SUPABASE_URL = testIssuer;
+    process.env.SUPABASE_PUBLISHABLE_KEY = testPublishable;
+    process.env.APP_ORIGIN = testAppOrigin;
+  }
   const oauth = await call('guest', '/auth/oauth/google', undefined, 'GET', 303);
   assert.match(oauth.headers.get('location'), /provider=google/);
   assert.match(oauth.headers.get('location'), /code_challenge=/);
+  const callback = await call('guest', '/auth/mobile/callback?code=valid-pkce-code&next=https%3A%2F%2Fexample.com', undefined, 'GET', 303);
+  assert.equal(callback.headers.get('location'), 'devorbit://auth/callback?code=valid-pkce-code');
+  assert.equal(callback.headers.get('referrer-policy'), 'no-referrer');
+  const recovery = await call('guest', '/auth/mobile/recovery?code=valid-recovery-code', undefined, 'GET', 303);
+  assert.equal(recovery.headers.get('location'), 'devorbit://auth/recovery?code=valid-recovery-code');
+  const badCallback = await call('guest', '/auth/mobile/callback?code=%3Cbad%3E', undefined, 'GET', 303);
+  assert.equal(badCallback.headers.get('location'), 'devorbit://auth/callback');
   await call('guest', '/workspace', undefined, 'GET', 401);
   await call('guest', '/workspace', { timezone: 'Asia/Kolkata' }, 'PUT', 401);
   await call('a', '/auth/login', { email: a.email, password: 'test' });
   await call('b', '/auth/login', { email: b.email, password: 'test' });
   assert.equal((await call('a', '/session')).user.email, a.email);
+  const mobileToken = [...tokens].find(([, user]) => user.id === a.id)[0];
+  const mobileHeaders = { Authorization: `Bearer ${mobileToken}`, 'Content-Type': 'application/json' };
+  const mobile = (path, method = 'GET', data, headers = mobileHeaders) => fetch(base + '/api/v1' + path, {
+    method, headers, ...(data !== undefined && { body: JSON.stringify(data) }),
+  });
+  const mobileSession = await mobile('/session');
+  assert.equal(mobileSession.status, 200);
+  assert.equal((await mobileSession.json()).user.id, a.id);
+  const mobileWorkspace = await mobile('/workspace', 'PUT', { timezone: 'UTC' });
+  assert.equal(mobileWorkspace.status, 200);
+  assert.equal((await mobileWorkspace.json()).preferences.timezone, 'UTC');
+  const cookie = [...cookies.a].map(([key, value]) => key + '=' + value).join('; ');
+  assert.equal((await mobile('/workspace', 'PUT', { timezone: 'UTC' }, { ...mobileHeaders, Authorization: 'Bearer invalid.token.value', Cookie: cookie })).status, 401);
+  assert.equal((await mobile('/auth/logout', 'POST', {})).status, 403);
   await call('b', '/workspace', { timezone: 'Not/A_Timezone' }, 'PUT', 400);
   assert.equal((await call('b', '/workspace', { timezone: 'Asia/Kolkata' }, 'PUT')).preferences.timezone, 'Asia/Kolkata');
   assert.equal((await call('b', '/workspace', { timezone: 'UTC' }, 'PUT')).preferences.timezone, 'Asia/Kolkata');
@@ -118,6 +161,12 @@ try {
     const updated = await call('a', '/workspace/actions', batch);
     assert.deepEqual(updated.state.articles[id], { liked: true, saved: true });
     assert.deepEqual((await call('b', '/workspace')).articles, {});
+    const original = await mobile(`/articles/${id}/open?format=json`);
+    assert.equal(original.status, 200);
+    assert.deepEqual(await original.json(), { url: 'https://example.test/story' });
+    assert.ok((await call('a', '/workspace')).articles[id].openedAt);
+    const browserRedirect = await call('b', `/articles/${id}/open`, undefined, 'GET', 303);
+    assert.equal(browserRedirect.headers.get('location'), 'https://example.test/story');
   }
   const originalFetch = globalThis.fetch;
   globalThis.fetch = async (url, options) => {

@@ -11,9 +11,10 @@ test('Heap Heap Hurray provides public editions and event previews with cache fa
   const sitemap = site + '/sitemap.xml';
   const edition = site + '/p/heap-heap-hurray-ed-677';
   const gated = site + '/p/heap-heap-hurray-ed-676';
+  const earlier = site + '/p/heap-heap-hurray-ed-675';
   const eventURL = 'https://example.com/register?a=1&b=2';
   const structured = data => '<script type="application/ld+json">' + JSON.stringify(data) + '</script>';
-  const editionsXML = [edition, gated, 'https://example.com/p/heap-heap-hurray-ed-999'].map(url =>
+  const editionsXML = [edition, gated, earlier, 'https://example.com/p/heap-heap-hurray-ed-999'].map(url =>
     '<url><loc>' + url + '</loc><lastmod>2026-12-02</lastmod></url>').join('');
   const upcoming = {
     '@type': 'Event', name: 'Public developer meetup', url: eventURL,
@@ -36,6 +37,9 @@ test('Heap Heap Hurray provides public editions and event previews with cache fa
       headline: url === edition ? 'Public edition' : 'Subscriber edition',
       datePublished: '2026-12-02T01:30:00Z', description: 'A daily newsletter.',
     }) + '<strong>Trending Repos</strong>');
+    if (!unavailable && url === earlier) return new Response(structured({
+      '@type': 'Article', isAccessibleForFree: true, headline: 'Earlier edition', datePublished: '2026-12-01T01:30:00Z',
+    }));
     if (!unavailable && url === 'https://events.heapheaphurray.com/') return new Response(eventsHTML);
     return new Response(null, { status: 503 });
   });
@@ -44,7 +48,11 @@ test('Heap Heap Hurray provides public editions and event previews with cache fa
   assert.equal(latest.sources.find(source => source.name === publisher).status, 'live');
   assert.deepEqual(latest.items.map(item => [item.url, item.timestamp]), [[edition, '2026-12-02T01:30:00.000Z']]);
   assert.deepEqual(latest.events.items.map(item => [item.url, item.location]), [[eventURL, 'Chennai · In person']]);
-  assert.equal((await listArticles({})).items.length, 1);
+  const published = (await listArticles({})).items;
+  assert.deepEqual(published.map(item => item.url), [edition, earlier]);
+  const readingOrder = published.map(item => item.id).reverse();
+  assert.deepEqual((await listArticles({ mode: 'read', order: 'activity' }, readingOrder)).items.map(item => item.id), readingOrder);
+  assert.deepEqual((await listArticles({ mode: 'read' }, readingOrder)).items.map(item => item.url), [edition, earlier]);
   assert.deepEqual(await articlePreview(latest.items[0].id), { html: '' });
   assert.equal(request.mock.calls.some(call => String(call.arguments[0]).startsWith('https://example.com/')), false);
 
@@ -57,6 +65,6 @@ test('Heap Heap Hurray provides public editions and event previews with cache fa
   const cached = await listArticles({ source: publisher });
   assert.equal(cached.sources.find(source => source.name === publisher).status, 'cached');
   assert.equal(cached.events.status, 'cached');
-  assert.deepEqual(cached.items, latest.items);
+  assert.deepEqual(cached.items, published);
   assert.deepEqual(cached.events.items, latest.events.items);
 });

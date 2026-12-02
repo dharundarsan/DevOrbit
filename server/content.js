@@ -184,6 +184,9 @@ export async function listArticles(query, savedIds = []) {
   if (query.mode === 'trending') {
     const score = article => 0.55 * article.rank + 0.45 * Math.max(0, 1 - (Date.now() - Date.parse(article.timestamp)) / (48 * 3600000));
     items.sort((a, b) => score(b) - score(a) || dateSort(a, b));
+  } else if (query.mode === 'read' && query.order === 'activity') {
+    const position = new Map(savedIds.map((id, index) => [id, index]));
+    items.sort((a, b) => position.get(a.id) - position.get(b.id));
   } else items.sort(dateSort);
   const start = items.findIndex(article => article.id === query.cursor) + 1;
   const page = items.slice(start, start + 20);

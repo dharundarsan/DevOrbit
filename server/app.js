@@ -5,17 +5,22 @@ import { AppError, actionSchema, leetcodeHistoryBatchSchema, leetcodeHistorySolu
 import { neetcodeIdBySlug } from '../shared/neetcode.js';
 import { battleModes, changeRelationship, communityList, communityProfile, listBattles, notifications, publicationView, publish, saveProfile, standings, updateBattle } from './community.js';
 import { articlePreview, askMentor, listArticles, mentorConfigured, searchGitHub } from './content.js';
-import { authConfigured, authRouter, deleteIdentity, identity, oauthProviders, origin } from './auth.js';
+import { authConfigured, authRouter, deleteIdentity, identity, nativeAuthConfig, oauthProviders, origin } from './auth.js';
 import { leetcodeHistoryPageSchema, readLeetCodeHistory, readLeetCodeHistorySolution, readLeetCodeProgress, saveLeetCodeHistory, saveLeetCodeHistorySolutions } from './practice.js';
 import { database, initializeWorkspace, limit, mongoConfigured, mutateWorkspace, readWorkspace } from './store.js';
 
 const app = express();
 app.disable('x-powered-by');
-app.use('/api/v1', (req, res, next) => {
+app.use('/api/v1', async (req, res, next) => {
   res.set({ 'Cache-Control': 'private, no-store', 'X-Content-Type-Options': 'nosniff' });
   res.locals.traceId = randomUUID();
   if (!['GET', 'HEAD', 'OPTIONS'].includes(req.method)) {
-    if (req.get('Origin') !== origin() || req.get('X-DevGrowth-Request') !== '1') return next(new AppError(403, 'Same-origin requests are required.'));
+    const sameOrigin = req.get('Origin') === origin() && req.get('X-DevGrowth-Request') === '1';
+    if (!sameOrigin) {
+      const authRoute = /^\/auth(?:\/|$)/i.test(req.path);
+      if (!req.get('Authorization') || authRoute) throw new AppError(403, 'Same-origin requests are required.');
+      await identity(req, res);
+    }
     if (!req.is('application/json')) return next(new AppError(415, 'Use application/json.'));
   }
   next();
@@ -26,6 +31,7 @@ app.use('/api/v1', api);
 
 api.get('/config', (_req, res) => res.json({
   auth: authConfigured(), database: mongoConfigured(), oauth: authConfigured() ? oauthProviders() : [],
+  nativeAuth: mongoConfigured() ? nativeAuthConfig() : null,
   mentor: mentorConfigured(), battleModes, accountDeletion: Boolean(process.env.SUPABASE_SERVICE_ROLE_KEY),
 }));
 api.get('/health', async (_req, res) => {
@@ -129,7 +135,12 @@ api.post('/workspace/actions', async (req, res) => {
 api.get('/articles', async (req, res) => {
   const mode = req.query.mode;
   const user = ['saved', 'read'].includes(mode) ? await identity(req, res, false) : null;
-  const ids = user ? Object.entries((await readWorkspace(user.id)).articles).filter(([, item]) => item[mode]).map(([id]) => id) : [];
+  const workspace = user ? await readWorkspace(user.id) : null;
+  const ids = Object.entries(workspace?.articles ?? {}).filter(([, item]) => item[mode]).map(([id]) => id);
+  if (workspace && mode === 'read' && req.query.order === 'activity') {
+    const readAt = id => workspace.events[`read:${id}`]?.at ?? '';
+    ids.sort((a, b) => readAt(b).localeCompare(readAt(a)));
+  }
   res.json(await listArticles(req.query, ids));
 });
 api.get('/articles/:id/preview', async (req, res) => {
@@ -146,6 +157,7 @@ api.get('/articles/:id/open', async (req, res) => {
   if (!url) throw new AppError(404, 'This article is unavailable.');
   const user = await identity(req, res, false);
   if (user) await mutateWorkspace(user.id, { type: 'article-open', id }, { rankable: true });
+  if (req.query.format === 'json') return res.json({ url });
   res.redirect(303, url);
 });
 api.get('/github', async (req, res) => res.json(await searchGitHub(req.query)));
