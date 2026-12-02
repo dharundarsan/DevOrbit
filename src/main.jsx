@@ -5,7 +5,7 @@ import {
   Activity, ArrowRight, Bell, BookOpen, CalendarDays, ChartNoAxesCombined, ChevronRight, CircleHelp, CodeXml, Ellipsis,
   Film, GitBranch, Hammer, House, Layers3, LogOut, Menu, Newspaper, NotebookPen, Search, Settings2, Sparkles, Swords, Trophy, UserRound, Users, X,
 } from 'lucide-react';
-import { applyAction, articleReactionSchema, maxArticleReactions, newWorkspace } from '../shared/model.js';
+import { applyAction, articleReactionSchema, countGuestProgress, guestProgressSchema, guestProgressToImport, maxArticleReactions, newWorkspace } from '../shared/model.js';
 import { AppContext, Brand, Button, ErrorBox, ThemeToggle, api, cls, useRemote } from './ui.jsx';
 import './style.css';
 import './mobile.css';
@@ -75,6 +75,7 @@ function App() {
   const navigate = useNavigate();
   const location = useLocation();
   const [state, setState] = useState(guestWorkspace);
+  const [guestSnapshot, setGuestSnapshot] = useState(null);
   const [theme, setTheme] = useState(initialTheme);
   const stateRef = useRef(state);
   const [user, setUser] = useState(null);
@@ -111,10 +112,12 @@ function App() {
   }, []);
   const refreshSession = useCallback(() => enqueue(async () => {
     const result = await api('/session');
-    const workspace = result.user ? await api('/workspace') : guestWorkspace();
+    const guest = guestWorkspace();
+    const workspace = result.user ? await api('/workspace', { method: 'PUT', data: { timezone } }) : guest;
     const owner = result.user?.id ?? null;
     if (owner !== reelOutbox.current.owner) updateReelOutbox(owner, storedReelReactions(owner));
     setUser(result.user);
+    setGuestSnapshot(result.user ? guest : null);
     applyState(workspace);
     return result.user;
   }), [applyState, enqueue, updateReelOutbox]);
@@ -126,6 +129,12 @@ function App() {
     finally { setReady(true); }
   }, [refreshSession]);
   useEffect(() => { initialize(); }, [initialize]);
+  useEffect(() => {
+    if (!user?.id) return;
+    const update = event => { if (event.key === guestKey || event.key === null) setGuestSnapshot(guestWorkspace()); };
+    window.addEventListener('storage', update);
+    return () => window.removeEventListener('storage', update);
+  }, [user?.id]);
   useEffect(() => {
     const mobile = window.matchMedia('(max-width: 800px)');
     const closeOnDesktop = event => { if (!event.matches) mobileDirectory.current?.close(); };
@@ -244,8 +253,16 @@ function App() {
     for (const { id, value, enabled } of reelChanges.values()) articles[id] = { ...articles[id], [value]: enabled };
     return { ...state, articles };
   }, [state, reelChanges]);
+  const guestTransfer = useMemo(() => {
+    const guest = user ? guestSnapshot : state;
+    const parsed = guestProgressSchema.safeParse({ ...guest, timezone: guest?.preferences?.timezone });
+    if (!parsed.success) return null;
+    const progress = guestProgressToImport(parsed.data, user ? state : newWorkspace());
+    const counts = countGuestProgress(progress);
+    return Object.values(counts).some(Boolean) ? { progress, counts } : null;
+  }, [state, guestSnapshot, user]);
   const context = { state: displayState, user, accountName, theme, changeTheme, act, simple, pending, notify, refreshSession,
-    queueReelReaction, flushReelReactions, reelSavedRevision, config: config.data ?? {}, configRemote: config };
+    guestTransfer, queueReelReaction, flushReelReactions, reelSavedRevision, config: config.data ?? {}, configRemote: config };
   const inApp = location.pathname.startsWith('/app');
   return <AppContext.Provider value={context}>
     <Suspense fallback={<div className="app-loader"><Brand /><div className="skeleton" role="status" aria-label="Loading"><i /><i /><i /></div></div>}>
@@ -278,6 +295,7 @@ function App() {
           </div></div>
           <main id="main-content" className="content">
             {!user && <div className="guest-banner guest-mode"><CircleHelp size={15} /><span>Guest workspace <span className="guest-detail">· Progress stays in this browser.</span></span><Link to="/login">Sign in <ArrowRight size={13} /></Link></div>}
+            {user && guestTransfer && current?.[0] === 'today' && <div className="guest-banner"><CircleHelp size={15} /><span>Guest progress is available in this browser.</span><Link to="/app/settings?tab=Account">Review guest progress <ArrowRight size={13} /></Link></div>}
             {user && !user.profile && current?.[0] === 'today' && <div className="guest-banner"><UserRound size={15} /><span>Set up your profile to publish plans or join the community.</span><Link to="/app/profile">Set up profile <ArrowRight size={13} /></Link></div>}
             <Suspense fallback={<div className="skeleton" role="status" aria-label="Loading page"><i /><i /><i /></div>}><Routes>
               <Route path="/app" element={<Navigate to="/app/today" replace />} />

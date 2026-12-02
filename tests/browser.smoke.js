@@ -202,7 +202,62 @@ async function checkMentor() {
   } finally { await view.close(); }
 }
 
+async function checkGuestTransfer() {
+  const view = await browser.newPage({ timezoneId: 'America/New_York' });
+  try {
+    const guest = applyAction(newWorkspace('America/New_York'), { type: 'note', item: { title: 'Guest learning note', body: 'Keep my progress.' } }).state;
+    const user = { id: randomUUID(), email: 'learner@example.com', profile: null };
+    let workspace;
+    let signedIn = false;
+    let copied = 0;
+    await view.addInitScript(state => {
+      if (!localStorage.getItem('devgrowth-guest-v1')) localStorage.setItem('devgrowth-guest-v1', JSON.stringify(state));
+    }, guest);
+    await view.route('**/api/v1/config', route => route.fulfill({ json: { auth: true } }));
+    await view.route('**/api/v1/session', route => route.fulfill({ json: { user: signedIn ? user : null } }));
+    await view.route('**/api/v1/auth/login', route => {
+      signedIn = true;
+      return route.fulfill({ json: { ok: true } });
+    });
+    await view.route('**/api/v1/workspace', route => {
+      assert.equal(route.request().method(), 'PUT');
+      const { timezone } = route.request().postDataJSON();
+      assert.equal(timezone, 'America/New_York');
+      workspace ??= newWorkspace(timezone);
+      return route.fulfill({ json: workspace });
+    });
+    await view.route('**/api/v1/workspace/actions', route => {
+      const action = route.request().postDataJSON();
+      assert.equal(action.type, 'guest-import');
+      assert.equal(action.owner, user.id);
+      const result = applyAction(workspace, action, { account: true });
+      workspace = result.state;
+      copied++;
+      return route.fulfill({ json: result });
+    });
+
+    await view.goto(base + '/login');
+    await visible(view.getByText('Your guest progress stays in this browser.', { exact: false }));
+    await view.getByLabel('Email address').fill(user.email);
+    await view.getByLabel('Password', { exact: true }).fill('fake-password');
+    await view.getByRole('button', { name: 'Sign in', exact: true }).click();
+    await view.getByRole('link', { name: 'Review guest progress' }).click();
+    await visible(view.getByRole('heading', { name: 'Review guest progress' }));
+    await visible(view.getByText('1 note', { exact: true }));
+    assert.equal(copied, 0);
+    await view.getByRole('button', { name: 'Copy to my account' }).click();
+    await visible(view.getByText('Guest progress copied to your account.'));
+    assert.equal(copied, 1);
+    assert.equal(workspace.notes[0].title, 'Guest learning note');
+    await view.reload();
+    await visible(view.getByRole('heading', { name: 'Account workspace' }));
+    assert.equal(await view.getByRole('heading', { name: 'Review guest progress' }).count(), 0);
+    assert.deepEqual(await view.evaluate(() => JSON.parse(localStorage.getItem('devgrowth-guest-v1')).notes), guest.notes);
+  } finally { await view.close(); }
+}
+
 try {
+  await checkGuestTransfer();
   await page.goto(base);
   await visible(page.getByRole('heading', { name: 'Your daily workspace' }));
   const root = page.locator('html');
@@ -258,9 +313,15 @@ try {
   assert.equal(await page.getByRole('combobox', { name: 'Status' }).inputValue(), 'Solved');
   await page.getByRole('button', { name: 'Log attempt' }).click();
   await visible(page.getByText('Solved · LeetCode'));
+  await page.getByLabel('Language').fill('JavaScript');
   await page.getByLabel('Your code').fill('function sum(a, b) { return a + b; }');
   await page.getByRole('button', { name: 'Save solution version' }).click();
   await visible(page.getByText('function sum(a, b) { return a + b; }'));
+  await visible(page.locator('.solution-editor .solution-keyword').first());
+  await page.getByRole('button', { name: 'Edit', exact: true }).click();
+  await page.getByLabel('Your code').fill('function sum(a, b) { return a + b + 1; }');
+  await page.getByRole('button', { name: 'Save solution version' }).click();
+  await visible(page.getByText('function sum(a, b) { return a + b + 1; }'));
   await page.goto(flexibleURL);
   await visible(page.getByRole('button', { name: 'Reopen Solve Two Sum' }));
   for (let n = 0; n < 3; n++) await page.getByRole('button', { name: /^Complete / }).first().click();
@@ -415,6 +476,6 @@ try {
   await touch.detach();
   assert.equal(await mobile.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
   assert.equal(errors.length, 0, errors.join('\n'));
-  console.log('Browser check passed: themes, workspace flows, feed previews, timed reading, reel actions and mobile layouts.');
+  console.log('Browser check passed: guest transfer, themes, workspace flows, feed previews, timed reading, reel actions and mobile layouts.');
 } catch (error) { console.error(await page.locator('main').innerText().catch(() => 'No main view')); console.error(errors); throw error; }
 finally { await browser.close(); }

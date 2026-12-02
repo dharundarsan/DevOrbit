@@ -1,13 +1,13 @@
 import express from 'express';
 import { randomUUID, createHash } from 'node:crypto';
 import { z } from 'zod';
-import { AppError, actionSchema, required, safeURL, validate } from '../shared/model.js';
+import { AppError, actionSchema, leetcodeHistoryBatchSchema, leetcodeHistorySolutionsSchema, problemSlug, required, safeURL, timezoneSchema, validate } from '../shared/model.js';
 import { neetcodeIdBySlug } from '../shared/neetcode.js';
 import { battleModes, changeRelationship, communityList, communityProfile, listBattles, notifications, publicationView, publish, saveProfile, standings, updateBattle } from './community.js';
 import { articlePreview, askMentor, listArticles, mentorConfigured, searchGitHub } from './content.js';
 import { authConfigured, authRouter, deleteIdentity, identity, oauthProviders, origin } from './auth.js';
-import { readLeetCodeProgress } from './practice.js';
-import { database, limit, mongoConfigured, mutateWorkspace, readWorkspace } from './store.js';
+import { leetcodeHistoryPageSchema, readLeetCodeHistory, readLeetCodeHistorySolution, readLeetCodeProgress, saveLeetCodeHistory, saveLeetCodeHistorySolutions } from './practice.js';
+import { database, initializeWorkspace, limit, mongoConfigured, mutateWorkspace, readWorkspace } from './store.js';
 
 const app = express();
 app.disable('x-powered-by');
@@ -61,11 +61,38 @@ api.get('/session', async (req, res) => {
 api.put('/profile', async (req, res) => res.json(await saveProfile(await identity(req, res), req.body)));
 
 api.get('/workspace', async (req, res) => res.json(await readWorkspace((await identity(req, res)).id)));
+api.put('/workspace', async (req, res) => {
+  const user = await identity(req, res);
+  const { timezone } = validate(z.object({ timezone: timezoneSchema }), req.body);
+  res.json(await initializeWorkspace(user.id, timezone));
+});
+api.post('/practice/leetcode/history', async (req, res) => {
+  const { id } = await identity(req, res);
+  res.json(await saveLeetCodeHistory(id, validate(leetcodeHistoryBatchSchema, req.body)));
+});
+api.get('/practice/leetcode/history/:slug', async (req, res) => {
+  const { id } = await identity(req, res);
+  const slug = validate(z.string().regex(problemSlug), req.params.slug);
+  const page = validate(leetcodeHistoryPageSchema, req.query.page);
+  res.json(await readLeetCodeHistory(id, slug, page));
+});
+api.post('/practice/leetcode/history/solutions', async (req, res) => {
+  const { id } = await identity(req, res);
+  res.json(await saveLeetCodeHistorySolutions(id, validate(leetcodeHistorySolutionsSchema, req.body)));
+});
+api.get('/practice/leetcode/history/:slug/solution', async (req, res) => {
+  const { id } = await identity(req, res);
+  res.json(await readLeetCodeHistorySolution(id, validate(z.string().regex(problemSlug), req.params.slug)));
+});
 api.post('/workspace/actions', async (req, res) => {
   const user = await identity(req, res);
   const action = validate(actionSchema, req.body);
   const db = await database();
   const options = { rankable: true };
+  if (action.type === 'guest-import') {
+    if (action.owner !== user.id) throw new AppError(409, 'Your account changed. Review your guest progress again.');
+    options.account = true;
+  }
   if (action.type === 'neetcode-sync') {
     options.account = true;
     options.neetcodeIdBySlug = neetcodeIdBySlug;
@@ -189,6 +216,7 @@ api.delete('/account', async (req, res) => {
   await Promise.all([
     db.collection('profiles').deleteOne({ _id: user.id }),
     db.collection('workspaces').deleteOne({ _id: user.id }),
+    db.collection('leetcode_history').deleteMany({ owner: user.id }),
     db.collection('relationships').deleteMany({ users: user.id }),
     db.collection('publications').deleteMany({ owner: user.id }),
     db.collection('battles').deleteMany({ users: user.id }),

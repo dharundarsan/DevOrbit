@@ -7,7 +7,7 @@ import handler from '../api/handler.js';
 import { curatedPlans, focusTasks } from '../shared/catalog.js';
 import { neetcodeCollection, neetcodeCollections, neetcodeIdBySlug, neetcodeProblemById } from '../shared/neetcode.js';
 import { leetcodeCapture, neetcodeCapture } from '../shared/practice.js';
-import { applyAction, localDay, newWorkspace, normalizeConnector, overlappingPlanTasks, planProgress, planSchedule, planSchema, practiceStatus, reviewSchedule, summarize, validate } from '../shared/model.js';
+import { applyAction, guestProgressSchema, guestProgressToImport, localDay, newWorkspace, normalizeConnector, overlappingPlanTasks, planProgress, planSchedule, planSchema, practiceStatus, reviewSchedule, summarize, validate } from '../shared/model.js';
 
 const date = new Date('2026-12-01T21:00:00.000Z');
 const run = (state, action, now = date) => applyAction(state, action, { now });
@@ -292,6 +292,40 @@ test('local midnight and review scheduling remain deterministic', () => {
   const reviewed = run(added.state, action).state;
   assert.equal(summarize(reviewed, date).due, 0);
   assert.throws(() => run(reviewed, { ...action, requestId: randomUUID() }), { status: 409 });
+});
+
+test('guest import copies plan, note and practice history without overwriting account data', () => {
+  const adopted = run(newWorkspace('Asia/Kolkata'), { type: 'adopt', id: 'balanced30' });
+  let guest = run(adopted.state, { type: 'plan-task', id: adopted.id, day: 0, task: 0, completed: true }).state;
+  guest = run(guest, { type: 'draft', plan: draft }).state;
+  const note = run(guest, { type: 'note', item: { title: 'Guest note', body: 'Delivery guarantees' } });
+  guest = run(note.state, { type: 'note', item: { title: 'Another note', body: 'Retry policies' } }).state;
+  const item = { id: 'two-sum', status: 'Solved', provider: 'leetcode', minutes: 12 };
+  guest = run(guest, { type: 'attempt', item, requestId: randomUUID() }).state;
+  guest = run(guest, { type: 'solution', id: item.id, item: { language: 'JavaScript', code: 'return 1;' }, requestId: randomUUID() }).state;
+  guest = run(guest, { type: 'problem-save', id: item.id, saved: true }).state;
+
+  const accountNote = run(newWorkspace('America/New_York'), { type: 'note', id: note.id, item: { title: 'Account edit', body: 'Keep this edit' } });
+  const account = run(accountNote.state, { type: 'attempt', item: { ...item, status: 'Practicing', minutes: 3 }, requestId: randomUUID() }).state;
+  const progress = validate(guestProgressSchema, { ...guest, timezone: guest.preferences.timezone });
+  assert.equal(guestProgressToImport(progress, account).notes.length, 1);
+  const action = { type: 'guest-import', owner: randomUUID(), progress };
+  assert.throws(() => applyAction(account, action), error => error.status === 401);
+  const copy = current => applyAction(current, action, { account: true, rankable: true, now: date }).state;
+  const merged = copy(account);
+  assert.equal(merged.preferences.timezone, 'America/New_York');
+  assert.equal(merged.activePlan, adopted.id);
+  assert.deepEqual(merged.enrollments[0].done, guest.enrollments[0].done);
+  assert.equal(merged.enrollments[0].timezone, 'Asia/Kolkata');
+  assert.equal(merged.drafts[0].id, guest.drafts[0].id);
+  assert.deepEqual(merged.notes.map(entry => entry.title), ['Account edit', 'Another note']);
+  assert.equal(merged.practice[item.id].attempts.length, 2);
+  assert.equal(merged.practice[item.id].solutions[0].code, 'return 1;');
+  assert.equal(merged.practice[item.id].saved, true);
+  assert.equal(practiceStatus(merged.practice, item), 'Solved');
+  assert.equal(summarize(merged, date).minutes, 15);
+  assert.deepEqual(merged.xp, {});
+  assert.deepEqual(copy(merged), merged);
 });
 
 test('a Reel reaction batch applies absolute Like and Save values without changing reading activity', () => {

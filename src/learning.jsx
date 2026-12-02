@@ -4,7 +4,7 @@ import { ArrowRight, ArrowUpRight, Bookmark, BookOpen, ChevronDown, ChevronRight
 import { connectors, library, problems, roadmap, tracks } from '../shared/catalog.js';
 import { neetcodeCollection, neetcodeCollections, neetcodeProblemById } from '../shared/neetcode.js';
 import { leetcodeCapture, neetcodeCapture } from '../shared/practice.js';
-import { localDay, practiceStatus, problemSlug, ratings, safeURL, statuses } from '../shared/model.js';
+import { localDay, practiceStatus, problemSlug, ratings, safeURL, solutionCodeLimit, statuses } from '../shared/model.js';
 import { Badge, Button, Empty, ErrorBox, External, Field, Metric, Page, Panel, Progress, Remote, SectionTitle, SignInPrompt, Tabs, api, cls, dateText, downloadJSON, readJSON, useApp, useRemote, useSubmit } from './ui.jsx';
 
 const confirm = message => window.confirm(message);
@@ -16,6 +16,7 @@ const statusTone = status => status === 'Solved' ? 'green' : status === 'Practic
 const practiceDifficulties = ['Easy', 'Medium', 'Hard'];
 const practicePageSize = 50;
 const notSynced = 'Not synced';
+const CodeEditor = lazy(() => import('./code-editor.jsx'));
 
 function trackerStatus(state, item) {
   const problem = neetcodeProblemById.get(item.id) ?? item;
@@ -38,12 +39,41 @@ async function readPracticeHar(file) {
   catch { throw new Error('Choose a valid HAR file.'); }
 }
 
+function useLeetCodeHistorySync() {
+  const { notify, refreshSession } = useApp();
+  const [historySync, setHistorySync] = useState(null);
+  useEffect(() => {
+    const update = event => {
+      const result = event.detail;
+      if (!result || !['running', 'complete', 'error'].includes(result.status)) return;
+      setHistorySync(result);
+      if (result.status !== 'running') refreshSession().catch(error => notify(error.message));
+    };
+    document.addEventListener('devorbit:leetcode-history', update);
+    return () => document.removeEventListener('devorbit:leetcode-history', update);
+  }, [refreshSession, notify]);
+  return historySync;
+}
+
+function LeetCodeHistoryStatus({ result }) {
+  const { state, user } = useApp();
+  return <div id="devorbit-leetcode-history" data-owner={user?.id} data-handle={state.connectors.leetcode?.handle}>
+    {result?.status === 'running' && <p role="status">{result.expectedCode != null ?
+      `Checking accepted source code. ${result.checkingCode}/${result.expectedCode} problems checked.` :
+      `Syncing LeetCode history. ${result.count} submissions processed.`} Keep this tab open.</p>}
+    {result?.status === 'complete' && <p role="status">Full LeetCode history synced. {result.count} submissions processed.</p>}
+    {result?.status === 'complete' && result.codes != null && <p className="muted">Accepted code available for {result.codes} {result.codes === 1 ? 'problem' : 'problems'}.{result.missing > 0 && ` LeetCode did not return code for ${result.missing} ${result.missing === 1 ? 'problem' : 'problems'}.`}</p>}
+    {result?.status === 'error' && <ErrorBox error={result.message} />}
+  </div>;
+}
+
 function PracticeSync() {
   const { state, user, act, pending, notify } = useApp();
   const profile = state.connectors.leetcode;
   const last = profile?.lastSync;
   const totals = profile?.progressTotals;
   const neetcode = state.neetcodeSync;
+  const historySync = useLeetCodeHistorySync();
   const [failures, setFailures] = useState([]);
   const sync = useSubmit(async event => {
     setFailures([]);
@@ -71,7 +101,7 @@ function PracticeSync() {
     setFailures(results.flatMap((result, index) => result.status === 'rejected' ? [`${providers[index][0]} — ${result.reason.message}`] : []));
     if (messages.length) notify(messages.join(' '));
   });
-  const busy = pending || sync.pending;
+  const busy = pending || sync.pending || historySync?.status === 'running';
   return <form className="provider-strip stack" onSubmit={sync.submit}>
     <div className="row">
       {!user ? <Button kind="primary" to="/login">Sign in to DevOrbit to sync</Button> : <>
@@ -87,6 +117,15 @@ function PracticeSync() {
       {last.source === 'capture' && last.updatedSolutions > 0 && ` Accepted code updated for ${last.updatedSolutions} ${last.updatedSolutions === 1 ? 'problem' : 'problems'}.`}
       {totals && ` ${totals.attempted} attempted on LeetCode.`}</p>}
     {neetcode && <p role="status" className="muted">NeetCode capture · {dateText(neetcode.at)} · {neetcode.solved} completed and {neetcode.saved} starred.</p>}
+    <LeetCodeHistoryStatus result={historySync} />
+    {user && <details>
+      <summary>Sync full LeetCode history</summary>
+      <div className="form-stack import-box">
+        <p className="muted">Install the extension once. Unzip the download, open Chrome or Edge’s Extensions page, enable Developer mode, and select Load unpacked.</p>
+        <a className="button" href="/leetcode-sync.zip" download>Download LeetCode sync extension</a>
+        <p className="muted">Sign in on LeetCode and link that username here. Click DevOrbit LeetCode History Sync in your browser toolbar to save your full history and latest accepted code for each problem.</p>
+      </div>
+    </details>}
     {user && <details>
       <summary>Add LeetCode or NeetCode captures</summary>
       <div className="form-stack import-box">
@@ -132,35 +171,93 @@ function LeetCodeProblemImport({ slug, onSync }) {
   </details>;
 }
 
+const blankSolution = { language: 'C#', code: '', complexity: '', explanation: '', mistakes: '' };
+
+function SolutionPanel({ problem, record, nativeProblem, historySync }) {
+  const { state, user, act, pending } = useApp();
+  const [active, setActive] = useState('');
+  const [draft, setDraft] = useState(null);
+  const solutionKey = useRef(id());
+  const remote = useRemote(user && state.connectors.leetcode?.handle && !nativeProblem ?
+    `/practice/leetcode/history/${problem.id}/solution` : null, { revision: historySync?.status !== 'running' ? historySync : null });
+  const synced = [remote.data?.solution, record.leetcode?.solution].filter(Boolean).sort((a, b) =>
+    Date.parse(b.at) - Date.parse(a.at) || b.submissionId.localeCompare(a.submissionId, 'en', { numeric: true }))[0];
+  const versions = record.solutions.map((item, index) => ({ ...item, label: `Version ${record.solutions.length - index}` }));
+  if (synced) versions.push({ ...synced, id: `leetcode-${synced.submissionId}`, label: 'Accepted on LeetCode' });
+  versions.sort((a, b) => Date.parse(b.at) - Date.parse(a.at));
+  const view = versions.find(item => item.id === active) ?? versions[0];
+  const editing = draft !== null || (!view && !remote.loading);
+  const fields = draft ?? view ?? blankSolution;
+  const change = (key, value) => setDraft(previous => ({ ...(previous || blankSolution), [key]: value }));
+  const save = useSubmit(async () => {
+    if (!editing) return;
+    if (!fields.code.trim()) throw new Error('Enter code before saving a solution.');
+    if (fields.code.length > solutionCodeLimit) throw new Error(`Use ${solutionCodeLimit.toLocaleString()} characters or fewer.`);
+    const next = solutionKey.current;
+    await act({ type: 'solution', id: problem.id, item: fields, requestId: next }, { message: 'Solution version saved.' });
+    setActive(next);
+    setDraft(null);
+    solutionKey.current = id();
+  });
+  const beginEdit = () => setDraft({
+    language: view.language, code: view.code, complexity: view.complexity ?? '', explanation: view.explanation ?? '', mistakes: view.mistakes ?? '',
+  });
+
+  return <Panel className="solution-panel">
+    <SectionTitle action={view && !editing && <Button onClick={beginEdit} disabled={pending}>Edit</Button>}>Solution editor</SectionTitle>
+    <form className="form-stack" onSubmit={save.submit}>
+      {view && <Field label="View version"><select value={view.id} disabled={editing} onChange={event => setActive(event.target.value)}>
+        {versions.map(item => <option key={item.id} value={item.id}>{item.label} · {item.language} · {dateText(item.at)}</option>)}
+      </select></Field>}
+      {editing && <div className="form-grid">
+        <Field label="Language"><input name="language" value={fields.language} onChange={event => change('language', event.target.value)} maxLength={40} required /></Field>
+        <Field label="Time and space complexity"><input name="complexity" value={fields.complexity} onChange={event => change('complexity', event.target.value)} placeholder="O(n) time, O(n) space" maxLength={250} /></Field>
+      </div>}
+      <div className="field"><span>Your code</span><Suspense fallback={<div className="skeleton" role="status" aria-label="Loading code editor"><i /><i /><i /></div>}>
+        <CodeEditor key={editing ? 'edit' : view?.id || 'loading'} code={fields.code} language={fields.language} readOnly={!editing}
+          autofocus={editing && Boolean(view)} onChange={code => change('code', code)} />
+      </Suspense></div>
+      {editing ? <>
+        <Field label="Explanation"><textarea name="explanation" value={fields.explanation} onChange={event => change('explanation', event.target.value)} maxLength={4000} /></Field>
+        <Field label="Mistakes and edge cases"><input name="mistakes" value={fields.mistakes} onChange={event => change('mistakes', event.target.value)} maxLength={3000} /></Field>
+        <ErrorBox error={save.error} />
+        <div className="row"><Button kind="primary" disabled={save.pending || pending}>Save solution version</Button>
+          {view && <Button type="button" disabled={save.pending} onClick={() => { setDraft(null); save.setError(''); }}>Cancel</Button>}</div>
+      </> : view && <>
+        {view.complexity && <p className="muted">{view.complexity}</p>}{view.explanation && <p className="prewrap">{view.explanation}</p>}{view.mistakes && <p>{view.mistakes}</p>}
+        {view.submissionId && <div className="row"><External url={`https://leetcode.com/submissions/detail/${view.submissionId}/`}>View accepted submission</External></div>}
+      </>}
+    </form>
+    <ErrorBox error={remote.error} retry={remote.refresh} />
+    {!nativeProblem && <LeetCodeProblemImport slug={problem.id} onSync={() => setActive('')} />}
+  </Panel>;
+}
+
 function ProblemDetail({ problem, tab, onClose }) {
-  const { state, act, simple, pending } = useApp();
+  const { state, user, act, simple, pending } = useApp();
   const record = state.practice[problem.id] ?? { status: statuses[0], attempts: [], solutions: [] };
   const neetcodeProblem = neetcodeProblemById.get(problem.id);
   const nativeProblem = neetcodeProblem?.neetcodeOnly || record.neetcode?.native;
   const status = practiceStatus(state.practice, neetcodeProblem ?? problem);
   const attemptKey = useRef(id());
-  const solutionKey = useRef(id());
-  const [active, setActive] = useState('');
+  const [historyPage, setHistoryPage] = useState(0);
+  const historySync = useLeetCodeHistorySync();
+  const history = useRemote(user && state.connectors.leetcode?.handle && !nativeProblem ?
+    `/practice/leetcode/history/${problem.id}?page=${historyPage}` : null, {
+    revision: historySync?.status !== 'running' ? historySync : null,
+  });
   const [attemptStatus, setAttemptStatus] = useState('');
   const attempt = useSubmit(async event => {
     const values = formValues(event);
     await act({ type: 'attempt', item: { ...values, id: problem.id, status: attemptStatus || status, minutes: Number(values.minutes) }, requestId: attemptKey.current }, { message: 'Attempt recorded.' });
     attemptKey.current = id();
   });
-  const solution = useSubmit(async event => {
-    const next = solutionKey.current;
-    await act({ type: 'solution', id: problem.id, item: formValues(event), requestId: next }, { message: 'Solution version saved.' });
-    setActive(next);
-    solutionKey.current = id();
-  });
-  const synced = record.leetcode?.solution;
-  const versions = synced ? [{ ...synced, id: `leetcode-${synced.submissionId}` }, ...record.solutions] : record.solutions;
-  const view = versions.find(item => item.id === active) ?? versions[0];
   const submissions = Object.entries(record.leetcode?.submissions ?? {}).sort(([, a], [, b]) => b.localeCompare(a));
   return <Page eyebrow="Coding Practice" title={problem.title} description={problem.topic || 'Personal practice'} action={<Button onClick={onClose}>Back to tracker</Button>}>
     <div className="stack"><Panel><div className="between"><div className="row">{problem.difficulty && <Badge>{problem.difficulty}</Badge>}<Badge tone={statusTone(status)}>{trackerStatus(state, problem)}</Badge></div>
       <Button onClick={() => simple({ type: 'problem-save', id: problem.id, saved: !record.saved })} aria-pressed={Boolean(record.saved)}><Bookmark size={15} /> {record.saved ? 'Saved' : 'Save problem'}</Button></div>
       <div className="row problem-links"><External url={problem.url || 'https://leetcode.com/problems/' + problem.id + '/'} kind="primary">Open on {nativeProblem ? 'NeetCode' : 'LeetCode'}</External><External url={neetcodeProblem?.neetcodeURL || connectors.neetcode.home}>{neetcodeProblem?.neetcodeURL ? 'Open on NeetCode' : 'NeetCode roadmap'}</External></div></Panel>
+      <LeetCodeHistoryStatus result={historySync} />
       <div className="grid two">
         <Panel><SectionTitle>Log an attempt</SectionTitle><form className="form-stack" onSubmit={attempt.submit}>
           <div className="form-grid"><Field label="Platform"><select name="provider" defaultValue={tab === 'neetcode' || nativeProblem ? 'neetcode' : 'leetcode'}>{!nativeProblem && <option value="leetcode">LeetCode</option>}<option value="neetcode">NeetCode</option></select></Field><Field label="Status"><select name="status" value={attemptStatus || status} onChange={event => setAttemptStatus(event.target.value)}>{statuses.map(status => <option key={status}>{status}</option>)}</select></Field></div>
@@ -168,25 +265,19 @@ function ProblemDetail({ problem, tab, onClose }) {
           <Field label="What did you learn?"><textarea name="notes" maxLength={4000} /></Field>
           <ErrorBox error={attempt.error} /><Button kind="primary" disabled={attempt.pending || pending}>Log attempt</Button>
         </form></Panel>
-        <Panel><SectionTitle>Write a solution</SectionTitle><form className="form-stack" onSubmit={solution.submit}>
-          <div className="form-grid"><Field label="Language"><input name="language" defaultValue="C#" maxLength={40} required /></Field><Field label="Time and space complexity"><input name="complexity" placeholder="O(n) time, O(n) space" maxLength={250} /></Field></div>
-          <Field label="Your code"><textarea className="code-input" name="code" required maxLength={18000} spellCheck="false" /></Field><Field label="Explanation"><textarea name="explanation" maxLength={4000} /></Field><Field label="Mistakes and edge cases"><input name="mistakes" maxLength={3000} /></Field>
-          <ErrorBox error={solution.error} /><Button kind="primary" disabled={solution.pending || pending}>Save solution version</Button>
-        </form></Panel>
+        <SolutionPanel problem={problem} record={record} nativeProblem={nativeProblem} historySync={historySync} />
       </div>
-      <div className="grid two"><Panel><SectionTitle>Attempt history</SectionTitle>{record.attempts.map(item => <div className="list-row" key={item.id}><div><strong>{item.status} · {connectors[item.provider].name}</strong><small>{item.source === 'imported' ? 'Imported' : 'Self-reported'} · {item.confidence} · {item.minutes} min</small>{item.notes && <p>{item.notes}</p>}</div><time>{dateText(item.date || item.updatedAt)}</time></div>)}
-      {submissions.map(([id, at]) => <div className="list-row" key={id}><div><strong>Solved · LeetCode</strong><small>Accepted submission</small></div><time dateTime={at}>{dateText(at)}</time></div>)}
+      <Panel><SectionTitle>Attempt history</SectionTitle>{record.attempts.map(item => <div className="list-row" key={item.id}><div><strong>{item.status} · {connectors[item.provider].name}</strong><small>{item.source === 'imported' ? 'Imported' : 'Self-reported'} · {item.confidence} · {item.minutes} min</small>{item.notes && <p>{item.notes}</p>}</div><time>{dateText(item.date || item.updatedAt)}</time></div>)}
+      {history.data?.items?.length ? history.data.items.map(item => <div className="list-row" key={item.id}>
+        <div><strong>{item.status} · LeetCode</strong><small>{[item.language, item.runtime, item.memory].filter(Boolean).join(' · ')}</small></div><time dateTime={item.at}>{dateText(item.at)}</time>
+      </div>) : submissions.map(([id, at]) => <div className="list-row" key={id}><div><strong>Solved · LeetCode</strong><small>Accepted submission</small></div><time dateTime={at}>{dateText(at)}</time></div>)}
+      {(historyPage > 0 || history.data?.hasMore) && <div className="row">
+        <Button disabled={historyPage === 0 || history.loading} onClick={() => setHistoryPage(page => page - 1)}>Newer submissions</Button>
+        <Button disabled={!history.data?.hasMore || history.loading} onClick={() => setHistoryPage(page => page + 1)}>Older submissions</Button>
+      </div>}
+      <ErrorBox error={history.error} retry={history.refresh} />
       {record.neetcode?.solved && <div className="list-row"><div><strong>Solved · NeetCode</strong><small>Imported completion</small></div></div>}
-      {!record.attempts.length && !submissions.length && !record.neetcode?.solved && <Empty title="No attempts logged" detail={record.leetcode?.status && `LeetCode reports this problem as ${record.leetcode.status.toLowerCase()}.`} />}</Panel>
-      <Panel><SectionTitle>Solution versions</SectionTitle>{view ? <>
-        <Field label="View version"><select value={view.id} onChange={event => setActive(event.target.value)}>{versions.map((item, index) =>
-          <option key={item.id} value={item.id}>{item.submissionId ? 'Accepted on LeetCode' : `Version ${versions.length - index}`} · {item.language} · {dateText(item.at)}</option>)}</select></Field>
-        <pre className="code-block">{view.code}</pre>
-        {view.submissionId ? <External url={`https://leetcode.com/submissions/detail/${view.submissionId}/`}>View accepted submission</External> : <>
-          <p className="prewrap">{view.explanation}</p><p className="muted">{view.complexity}</p><p>{view.mistakes}</p>
-        </>}
-      </> : <Empty title="No saved solution versions" />}
-      {!nativeProblem && <LeetCodeProblemImport slug={problem.id} onSync={() => setActive('')} />}</Panel></div>
+      {!history.loading && !history.data?.items?.length && !record.attempts.length && !submissions.length && !record.neetcode?.solved && <Empty title="No attempts logged" detail={record.leetcode?.status && `LeetCode reports this problem as ${record.leetcode.status.toLowerCase()}.`} />}</Panel>
     </div>
   </Page>;
 }

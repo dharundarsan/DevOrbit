@@ -55,14 +55,55 @@ try {
   assert.match(oauth.headers.get('location'), /provider=google/);
   assert.match(oauth.headers.get('location'), /code_challenge=/);
   await call('guest', '/workspace', undefined, 'GET', 401);
+  await call('guest', '/workspace', { timezone: 'Asia/Kolkata' }, 'PUT', 401);
   await call('a', '/auth/login', { email: a.email, password: 'test' });
   await call('b', '/auth/login', { email: b.email, password: 'test' });
   assert.equal((await call('a', '/session')).user.email, a.email);
+  await call('b', '/workspace', { timezone: 'Not/A_Timezone' }, 'PUT', 400);
+  assert.equal((await call('b', '/workspace', { timezone: 'Asia/Kolkata' }, 'PUT')).preferences.timezone, 'Asia/Kolkata');
+  assert.equal((await call('b', '/workspace', { timezone: 'UTC' }, 'PUT')).preferences.timezone, 'Asia/Kolkata');
   await call('a', '/profile', { handle: 'alex', displayName: 'Alex', visibility: 'public', ranked: true }, 'PUT');
   await call('b', '/profile', { handle: 'bella', displayName: 'Bella', visibility: 'public', ranked: true }, 'PUT');
   await call('b', '/profile', { handle: 'ALEX', displayName: 'Conflicting', visibility: 'public', ranked: true }, 'PUT', 409);
   await call('a', '/workspace/actions', { type: 'connector', provider: 'leetcode', value: 'alex-demo' });
   assert.deepEqual((await call('b', '/workspace')).connectors, {});
+  const history = '/practice/leetcode/history';
+  const rows = Array.from({ length: 53 }, (_, index) => ({
+    id: String(200 + index), slug: '3sum', title: '3Sum', at: new Date(Date.UTC(2024, 0, 11, 0, 0, index)).toISOString(),
+    status: index === 0 ? 'Accepted' : 'Wrong Answer', language: 'Java', runtime: index === 0 ? '534 ms' : '',
+  }));
+  const batch = { owner: a.id, handle: 'alex-demo', submissions: rows.slice(1) };
+  await call('guest', history, batch, 'POST', 401);
+  await call('b', history, batch, 'POST', 409);
+  await call('a', history, { ...batch, handle: 'mismatched' }, 'POST', 409);
+  await call('a', history, batch);
+  assert.equal((await call('a', '/workspace')).practice['3sum'].status, 'Practicing');
+  await call('a', history, { ...batch, submissions: rows.slice(0, 3) });
+  const newestHistory = await call('a', history + '/3sum');
+  const oldestHistory = await call('a', history + '/3sum?page=1');
+  assert.equal(newestHistory.items.length, 50);
+  assert.equal(newestHistory.hasMore, true);
+  assert.equal(oldestHistory.items.length, 3);
+  assert.equal(oldestHistory.hasMore, false);
+  assert.equal(oldestHistory.items.at(-1).status, 'Accepted');
+  assert.equal(oldestHistory.items.at(-1).runtime, '534 ms');
+  assert.equal((await call('a', '/workspace')).practice['3sum'].status, 'Solved');
+  assert.deepEqual((await call('b', history + '/3sum')).items, []);
+  const importedSolution = { id: rows[0].id, slug: '3sum', language: 'Java', code: '  class Solution { }\n' };
+  const codeBatch = { owner: a.id, handle: 'alex-demo', solutions: [importedSolution] };
+  await call('b', history + '/solutions', codeBatch, 'POST', 409);
+  await call('a', history + '/solutions', { ...codeBatch, solutions: [{ ...importedSolution, id: rows[1].id }] }, 'POST', 409);
+  assert.equal((await call('a', history + '/solutions', codeBatch)).received, 1);
+  assert.deepEqual((await call('a', history, { ...batch, submissions: [rows[0]] })).withCode, [rows[0].id]);
+  const source = (await call('a', history + '/3sum/solution')).solution;
+  assert.deepEqual(source, { code: importedSolution.code, language: 'Java', submissionId: rows[0].id, at: rows[0].at });
+  assert.equal((await call('b', history + '/3sum/solution')).solution, null);
+  assert.equal((await call('a', history + '/3sum?page=1')).items.at(-1).solution, undefined);
+  const savedEdit = await call('a', '/workspace/actions', {
+    type: 'solution', id: '3sum', requestId: randomUUID(), item: { language: 'Java', code: '  class Solution { int result = 3; }\n' },
+  });
+  assert.equal(savedEdit.state.practice['3sum'].solutions[0].code, '  class Solution { int result = 3; }\n');
+  assert.deepEqual((await call('a', history + '/3sum/solution')).solution, source);
   {
     const { database } = await import('../server/store.js');
     const db = await database();
@@ -127,6 +168,15 @@ try {
   const enrollment = writes[1].id;
   assert.equal((await call('a', '/workspace')).notes.length, 1);
   assert.equal((await call('a', '/workspace')).enrollments.length, 1);
+  const guestNote = { id: randomUUID(), title: 'Guest note', body: 'Review before copying.', updatedAt: new Date().toISOString() };
+  const transfer = { type: 'guest-import', owner: b.id, progress: { timezone: 'UTC', activePlan: null, notes: [guestNote], practice: {} } };
+  await call('guest', '/workspace/actions', transfer, 'POST', 401);
+  await call('a', '/workspace/actions', transfer, 'POST', 409);
+  await Promise.all([call('b', '/workspace/actions', transfer), call('b', '/workspace/actions', transfer)]);
+  const copied = await call('b', '/workspace');
+  assert.equal(copied.preferences.timezone, 'Asia/Kolkata');
+  assert.deepEqual(copied.notes.map(note => note.id), [guestNote.id]);
+  assert.equal((await call('a', '/workspace')).notes.length, 1);
   await call('b', '/workspace/actions', { type: 'plan-task', id: enrollment, day: 0, task: 0, completed: true }, 'POST', 404);
   await call('a', '/workspace/actions', { type: 'plan-task', id: enrollment, day: 29, task: 0, completed: true }, 'POST', 409);
   const practice = await call('a', '/workspace/actions', { type: 'attempt', requestId: randomUUID(), item: { id: 'two-sum', status: 'Solved', provider: 'leetcode' } });

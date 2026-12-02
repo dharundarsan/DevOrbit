@@ -13,7 +13,7 @@ const authCopy = {
 };
 
 export function AccountScreen({ mode }) {
-  const { user, config, configRemote, refreshSession, notify } = useApp();
+  const { state, user, config, configRemote, refreshSession, notify, guestTransfer } = useApp();
   const [params] = useSearchParams();
   const navigate = useNavigate();
   const [show, setShow] = useState(false);
@@ -38,6 +38,7 @@ export function AccountScreen({ mode }) {
     <div className="auth-form"><Panel><div className="empty-icon"><LockKeyhole size={22} /></div><h1>{title}</h1><p className="muted">{copy}</p>
       <ErrorBox error={configRemote.error || error || flow.error} />
       {!config.auth && !configRemote.loading && mode !== 'verify-email' && <p className="notice">Account sign-in is unavailable until Supabase Auth is configured. You can use the guest workspace.</p>}
+      {['login', 'register'].includes(mode) && state.version > 0 && <p className="notice">Your guest progress stays in this browser.{guestTransfer && ' After signing in, you can review and copy it into your account.'}</p>}
       {['login', 'register'].includes(mode) && config.oauth?.length > 0 && <div className="oauth-list">{config.oauth.map(provider => <a key={provider} className="button oauth" href={'/api/v1/auth/oauth/' + provider}>{provider === 'github' ? <GitBranch size={17} /> : <b className="google">G</b>} Continue with {provider === 'github' ? 'GitHub' : 'Google'}</a>)}</div>}
       {mode !== 'verify-email' && <form className="form-stack" onSubmit={flow.submit}>
         {mode === 'register' && <><Field label="Display name"><input name="displayName" required minLength={2} maxLength={80} autoComplete="name" /></Field><Field label="Handle"><input name="handle" required minLength={3} maxLength={30} pattern="[A-Za-z0-9][A-Za-z0-9_\\-]{2,29}" autoComplete="username" /></Field></>}
@@ -97,8 +98,31 @@ function PreferencesForm() {
 
 const settingsTabs = ['Connectors', 'Preferences', 'Account', 'About'];
 
+const guestProgressLabels = {
+  plans: ['plan run', 'plan runs'], drafts: ['plan draft', 'plan drafts'], notes: ['note', 'notes'],
+  attempts: ['practice attempt', 'practice attempts'], solutions: ['solution version', 'solution versions'],
+  savedProblems: ['saved problem', 'saved problems'],
+};
+
+function GuestProgressTransfer({ transfer }) {
+  const { user, act, pending } = useApp();
+  const copy = useSubmit(async () => {
+    await act({ type: 'guest-import', owner: user.id, progress: transfer.progress }, { message: 'Guest progress copied to your account.' });
+  });
+  return <Panel>
+    <SectionTitle>Review guest progress</SectionTitle>
+    <p className="muted">Copy these items to {user.email}. Your guest copy stays in this browser.</p>
+    <form className="form-stack" onSubmit={copy.submit}>
+      <div className="row">{Object.entries(transfer.counts).filter(([, count]) => count > 0).map(([type, count]) =>
+        <Badge key={type}>{count} {guestProgressLabels[type][count === 1 ? 0 : 1]}</Badge>)}</div>
+      <ErrorBox error={copy.error} />
+      <Button kind="primary" disabled={pending || copy.pending}>{copy.pending ? 'Copying…' : 'Copy to my account'}</Button>
+    </form>
+  </Panel>;
+}
+
 export function Settings() {
-  const { state, user, config, notify } = useApp();
+  const { state, user, config, notify, guestTransfer } = useApp();
   const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
   const tab = params.get('tab') || 'Connectors';
@@ -117,6 +141,7 @@ export function Settings() {
     {tab === 'Account' && <div className="stack"><Panel><SectionTitle>Account workspace</SectionTitle><p className="muted">{user ? user.email : 'You’re in the guest workspace.'}</p><div className="row">
       {user ? <Button to="/app/profile">Edit your profile</Button> : <Button to="/login" kind="primary"><LogIn size={16} /> Sign in</Button>}
       <Button onClick={() => { downloadJSON('devorbit-workspace.json', state); notify('Workspace export downloaded.'); }}>Export learning data</Button></div></Panel>
+      {user && guestTransfer && <GuestProgressTransfer transfer={guestTransfer} />}
       {user && <Panel><SectionTitle>Delete account</SectionTitle><p className="muted">Deletes your DevOrbit identity, learning data, publications and connected community records.</p>
         {config.accountDeletion ? <form className="form-stack" onSubmit={remove.submit}><Field label="Type DELETE to confirm"><input value={confirm} onChange={event => setConfirm(event.target.value)} /></Field><Button kind="danger" disabled={confirm !== 'DELETE' || remove.pending}>Permanently delete account</Button><ErrorBox error={remove.error} /></form> : <p className="notice">Account deletion requires the Supabase admin key to be configured.</p>}
       </Panel>}

@@ -63,6 +63,21 @@ const problemSchema = z.object({
   notes: optional(4000), date: z.iso.date().optional(),
 });
 const syncedProblemSlug = z.string().regex(problemSlug).refine(value => !Object.hasOwn(Object.prototype, value));
+export const leetcodeSubmissionId = z.string().regex(/^\d{1,24}$/);
+export const solutionCodeLimit = 100000;
+const solutionCode = z.string().max(solutionCodeLimit).refine(code => Boolean(code.trim()), 'Code is required.');
+const leetcodeSolution = z.object({ language: required(40), code: solutionCode });
+export const leetcodeHistorySolutionsSchema = z.object({
+  owner: z.uuid(), handle: z.string().regex(connectorHandle),
+  solutions: z.array(leetcodeSolution.extend({ id: leetcodeSubmissionId, slug: syncedProblemSlug })).min(1).max(4),
+});
+export const leetcodeHistoryBatchSchema = z.object({
+  owner: z.uuid(), handle: z.string().regex(connectorHandle),
+  submissions: z.array(z.object({
+    id: leetcodeSubmissionId, slug: syncedProblemSlug, title: required(240), at: z.iso.datetime(),
+    status: required(80), language: optional(40), runtime: optional(80), memory: optional(80),
+  })).min(1).max(100),
+});
 const problemCount = z.number().int().nonnegative();
 export const leetcodeProgressSchema = z.object({
   handle: z.string().regex(connectorHandle),
@@ -71,8 +86,8 @@ export const leetcodeProgressSchema = z.object({
     difficulty: z.enum(['Easy', 'Medium', 'Hard']).optional(), topics: z.array(required(80)).max(30).optional(),
   })).max(10000).default([]),
   submissions: z.array(z.object({
-    id: z.string().regex(/^\d{1,24}$/), slug: syncedProblemSlug, title: required(240), at: z.iso.datetime(),
-    solution: z.object({ language: required(40), code: z.string().max(100000).refine(code => Boolean(code.trim()), 'Code is required.') }).optional(),
+    id: leetcodeSubmissionId, slug: syncedProblemSlug, title: required(240), at: z.iso.datetime(),
+    solution: leetcodeSolution.optional(),
   })).max(10000).default([]),
   totals: z.object({
     solved: problemCount, attempted: problemCount,
@@ -84,24 +99,56 @@ export const leetcodeProgressSchema = z.object({
 export const neetcodeProgressSchema = z.array(z.object({
   slug: syncedProblemSlug, topic: required(80), native: boolean.default(false), solved: boolean, saved: boolean,
 }).refine(row => (row.solved || row.saved) && (!row.native || /^neetcode-[a-z0-9]/.test(row.slug)))).max(10000);
-const solutionSchema = z.object({ language: required(40), code: required(18000), explanation: optional(4000), complexity: optional(250), mistakes: optional(3000) });
+const solutionSchema = leetcodeSolution.extend({ explanation: optional(4000), complexity: optional(250), mistakes: optional(3000) });
+export const timezoneSchema = required(80).refine(value => {
+  try { new Intl.DateTimeFormat('en', { timeZone: value }); return true; }
+  catch { return false; }
+}, 'Choose an IANA timezone.');
 const prefsSchema = z.object({
-  timezone: required(80).refine(value => { try { new Intl.DateTimeFormat('en', { timeZone: value }); return true; } catch { return false; } }, 'Choose an IANA timezone.'),
+  timezone: timezoneSchema,
   dailyMinutes: z.union([z.literal(30), z.literal(60), z.literal(90), z.literal(120)]),
   goals: optional(250), stack: optional(250), experience: z.enum(['', 'Beginner', 'Intermediate', 'Advanced']).default(''),
+});
+const planVersion = z.number().int().positive();
+const dated = z.iso.datetime();
+const draftSnapshot = planSchema.extend({ id, version: planVersion, origin: z.enum(['custom', 'imported']), updatedAt: dated });
+const planSnapshot = planSchema.extend({
+  id, version: planVersion, origin: z.enum(['curated', 'custom', 'imported', 'community']),
+  author: required(80).optional(), reflection: required(2000).optional(),
+});
+const enrollmentSnapshot = z.object({
+  id, plan: planSnapshot, startedAt: dated, startDay: z.iso.date().optional(), timezone: timezoneSchema.optional(),
+  done: z.record(z.string().regex(/^(0|[1-9]\d?):(0|[1-9]\d?)$/), dated),
+}).refine(entry => Object.keys(entry.done).every(key => {
+  const [day, task] = key.split(':').map(Number);
+  return Boolean(entry.plan.days[day]?.tasks[task]);
+}), 'Completed tasks must be part of the plan.');
+const savedAttempt = problemSchema.omit({ id: true }).extend({
+  id: z.string().regex(/^[a-f0-9-]{36}(:\d{1,3})?$/i), updatedAt: dated, source: z.enum(['self_reported', 'imported']),
+});
+const guestPractice = z.object({
+  status: z.enum(statuses), saved: boolean,
+  attempts: list(savedAttempt, 100), solutions: list(solutionSchema.extend({ id: requestId, at: dated }), 30),
+});
+export const guestProgressSchema = z.object({
+  timezone: timezoneSchema, activePlan: id.nullable(),
+  drafts: list(draftSnapshot, 25), enrollments: list(enrollmentSnapshot, 30),
+  notes: list(noteSchema.extend({ id, updatedAt: dated }), 150),
+  practice: z.record(syncedProblemSlug, guestPractice).refine(rows => Object.keys(rows).length <= 500, 'Use at most 500 practice records.'),
 });
 const withType = (type, fields = {}) => z.object({ type: z.literal(type), ...fields });
 export const maxArticleReactions = 100;
 export const articleReactionSchema = z.object({ id: z.string().regex(/^[a-f0-9]{28}$/), value: z.enum(['saved', 'liked']), enabled: boolean });
 export const actionSchema = z.discriminatedUnion('type', [
   withType('preferences', { values: prefsSchema }),
+  withType('guest-import', { owner: requestId, progress: guestProgressSchema }),
   withType('connector', { provider: z.enum(['leetcode', 'neetcode']), value: optional(1000) }),
   withType('leetcode-sync', { capture: leetcodeProgressSchema.optional() }),
   withType('neetcode-sync', { capture: neetcodeProgressSchema }),
   withType('focus', { id, completed: boolean }),
   withType('adopt', { id }), withType('activate', { id }), withType('pause', { id }), withType('abandon', { id }),
   withType('plan-task', { id, day: z.number().int().min(0).max(89), task: z.number().int().min(0).max(11), completed: boolean }),
-  withType('draft', { id: id.optional(), version: z.number().int().positive().optional(), plan: planSchema, imported: boolean.default(false) }),
+  withType('draft', { id: id.optional(), version: planVersion.optional(), plan: planSchema, imported: boolean.default(false) }),
   withType('draft-delete', { id }),
   withType('attempt', { item: problemSchema, requestId }),
   withType('attempt-import', { items: z.array(problemSchema).min(1).max(200), requestId }),
@@ -168,6 +215,41 @@ export function newWorkspace(timezone = 'UTC') {
     version: 0, preferences: { timezone, dailyMinutes: 60, goals: '', stack: '', experience: '' },
     connectors: {}, focus: {}, enrollments: [], activePlan: null, drafts: [], practice: {}, notes: [], cards: [], projects: [],
     resources: [], repos: [], repoCollections: [], pinnedRepos: [], articles: {}, events: {}, xp: {}, imports: [],
+  };
+}
+
+function newEntries(entries, existing) {
+  const seen = new Set(existing.map(entry => entry.id));
+  return entries.filter(entry => {
+    if (seen.has(entry.id)) return false;
+    seen.add(entry.id);
+    return true;
+  });
+}
+
+export function guestProgressToImport(guest, current) {
+  const practice = {};
+  for (const [slug, record] of Object.entries(guest.practice)) {
+    const existing = current.practice[slug];
+    const saved = record.saved && !existing?.saved;
+    const attempts = newEntries(record.attempts, existing?.attempts ?? []);
+    const solutions = newEntries(record.solutions, existing?.solutions ?? []);
+    if (saved || attempts.length || solutions.length) practice[slug] = { status: record.status, saved, attempts, solutions };
+  }
+  return {
+    timezone: guest.timezone, activePlan: guest.activePlan,
+    drafts: newEntries(guest.drafts, current.drafts), enrollments: newEntries(guest.enrollments, current.enrollments),
+    notes: newEntries(guest.notes, current.notes), practice,
+  };
+}
+
+export function countGuestProgress(progress) {
+  const records = Object.values(progress.practice);
+  return {
+    plans: progress.enrollments.length, drafts: progress.drafts.length, notes: progress.notes.length,
+    attempts: records.reduce((total, record) => total + record.attempts.length, 0),
+    solutions: records.reduce((total, record) => total + record.solutions.length, 0),
+    savedProblems: records.filter(record => record.saved).length,
   };
 }
 
@@ -337,6 +419,41 @@ export function applyAction(current, input, options = {}) {
 
   switch (action.type) {
     case 'preferences': state.preferences = action.values; break;
+    case 'guest-import': {
+      if (!options.account) throw new AppError(401, 'Sign in to copy guest progress.');
+      const incoming = guestProgressToImport(action.progress, state);
+      if (!Object.values(countGuestProgress(incoming)).some(Boolean)) return { state: current };
+      const importedEvent = (eventKey, type, title, timestamp, timezone, minutes = 0, source = 'self_reported') => {
+        state.events[eventKey] ??= { type, title, at: timestamp, timezone, day: localDay(new Date(timestamp), timezone), minutes, source };
+      };
+      for (const note of incoming.notes) upsert(state.notes, note.id, note);
+      for (const draft of incoming.drafts) upsert(state.drafts, draft.id, draft, 25);
+      if (state.enrollments.length + incoming.enrollments.length > 30) throw new AppError(409, 'You can keep up to 30 enrollments.');
+      for (const entry of incoming.enrollments) {
+        const timezone = entry.timezone ?? incoming.timezone;
+        const completions = Object.entries(entry.done);
+        for (const [taskKey, timestamp] of completions) {
+          const [dayIndex, taskIndex] = taskKey.split(':').map(Number);
+          importedEvent(`plan:${entry.id}:${taskKey}`, 'Plan task', entry.plan.days[dayIndex].tasks[taskIndex].title, timestamp, timezone);
+        }
+        if (planProgress(entry).nextDay < 0) entry.completedAt = completions.map(([, timestamp]) => timestamp).sort().at(-1);
+        else if (entry.id === incoming.activePlan) state.activePlan ??= entry.id;
+        entry.timezone = timezone;
+        state.enrollments.push(entry);
+      }
+      for (const [slug, record] of Object.entries(incoming.practice)) {
+        const target = practice(slug);
+        if (target.attempts.length + record.attempts.length > 100) throw new AppError(409, 'This problem has reached its 100-attempt limit.');
+        if (target.solutions.length + record.solutions.length > 30) throw new AppError(409, 'This problem has reached its 30-solution limit.');
+        if (record.attempts.length && statuses.indexOf(record.status) > statuses.indexOf(target.status)) target.status = record.status;
+        if (record.saved) target.saved = true;
+        target.attempts = [...target.attempts, ...record.attempts].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+        target.solutions = [...target.solutions, ...record.solutions].sort((a, b) => b.at.localeCompare(a.at));
+        const title = problems.find(problem => problem.id === slug)?.title ?? slug;
+        for (const item of record.attempts) importedEvent(`attempt:${item.id}`, 'Practice', title, item.updatedAt, incoming.timezone, item.minutes, item.source);
+      }
+      break;
+    }
     case 'connector': {
       const connection = normalizeConnector(action.provider, action.value);
       const previous = state.connectors[action.provider];
@@ -384,10 +501,11 @@ export function applyAction(current, input, options = {}) {
         }
       }
       if (progress.totals) connection.progressTotals = progress.totals;
-      result.sync = connection.lastSync = {
+      result.sync = {
         at, source: action.capture ? 'capture' : 'public', problems: synced.size, addedSubmissions, updatedSolutions: updatedSolutions.size,
         ...(progress.historyVisible === false ? { historyVisible: false } : {}),
       };
+      if (!options.historyBatch) connection.lastSync = result.sync;
       break;
     }
     case 'neetcode-sync': {

@@ -17,6 +17,7 @@ export async function database() {
         db.collection('relationships').createIndex({ users: 1, updatedAt: -1 }),
         db.collection('battles').createIndex({ users: 1, createdAt: -1 }),
         db.collection('battles').createIndex({ state: 1, completedAt: -1 }),
+        db.collection('leetcode_history').createIndex({ owner: 1, handle: 1, slug: 1, at: -1, id: -1 }),
         db.collection('rate_limits').createIndex({ expiresAt: 1 }, { expireAfterSeconds: 0 }),
       ]);
       return db;
@@ -43,6 +44,14 @@ export async function limit(key, max, minutes) {
 export async function readWorkspace(userId) {
   const db = await database();
   return (await db.collection('workspaces').findOne({ _id: userId }))?.data ?? newWorkspace();
+}
+
+export async function initializeWorkspace(userId, timezone) {
+  const db = await database();
+  const workspace = await db.collection('workspaces').findOneAndUpdate(
+    { _id: userId }, { $setOnInsert: { data: newWorkspace(timezone) } }, { upsert: true, returnDocument: 'after' },
+  );
+  return workspace.data;
 }
 
 export async function mutateWorkspace(userId, action, options) {

@@ -427,6 +427,32 @@
             }
           }
         }
+      },
+      "put": {
+        "summary": "Initialize a private workspace with the browser timezone, or return the existing workspace",
+        "operationId": "initializeWorkspace",
+        "security": [{ "sessionCookie": [] }],
+        "parameters": [{
+          "name": "X-DevGrowth-Request",
+          "in": "header",
+          "required": true,
+          "schema": { "const": "1" }
+        }],
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": {
+            "type": "object",
+            "required": ["timezone"],
+            "properties": { "timezone": { "type": "string", "example": "Asia/Kolkata" } }
+          } } }
+        },
+        "responses": {
+          "200": { "description": "Private workspace data" },
+          "default": {
+            "description": "API error",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } }
+          }
+        }
       }
     },
     "/workspace/actions": {
@@ -472,6 +498,88 @@
               }
             }
           }
+        }
+      }
+    },
+    "/practice/leetcode/history": {
+      "post": {
+        "summary": "Import a page of private LeetCode submission history",
+        "operationId": "postLeetCodeHistory",
+        "security": [{ "sessionCookie": [] }],
+        "parameters": [{ "name": "X-DevGrowth-Request", "in": "header", "required": true, "schema": { "const": "1" } }],
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": {
+            "type": "object", "required": ["owner", "handle", "submissions"],
+            "properties": {
+              "owner": { "type": "string", "format": "uuid" },
+              "handle": { "type": "string" },
+              "submissions": { "type": "array", "minItems": 1, "maxItems": 100, "items": { "$ref": "#/components/schemas/LeetCodeHistorySubmission" } }
+            }
+          } } }
+        },
+        "responses": {
+          "200": { "description": "Page saved. Returns the number of distinct submissions received." },
+          "default": { "description": "API error" }
+        }
+      }
+    },
+    "/practice/leetcode/history/solutions": {
+      "post": {
+        "summary": "Save source code for accepted submissions already in the linked account history",
+        "operationId": "postLeetCodeHistorySolutions",
+        "security": [{ "sessionCookie": [] }],
+        "parameters": [{ "name": "X-DevGrowth-Request", "in": "header", "required": true, "schema": { "const": "1" } }],
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": {
+            "type": "object", "required": ["owner", "handle", "solutions"],
+            "properties": {
+              "owner": { "type": "string", "format": "uuid" },
+              "handle": { "type": "string" },
+              "solutions": { "type": "array", "minItems": 1, "maxItems": 4, "items": {
+                "type": "object", "required": ["id", "slug", "language", "code"],
+                "properties": {
+                  "id": { "type": "string" }, "slug": { "type": "string" },
+                  "language": { "type": "string", "maxLength": 40 }, "code": { "type": "string", "maxLength": 100000 }
+                }
+              } }
+            }
+          } } }
+        },
+        "responses": { "200": { "description": "Accepted source code saved" }, "default": { "description": "API error" } }
+      }
+    },
+    "/practice/leetcode/history/{slug}/solution": {
+      "get": {
+        "summary": "Read the latest saved accepted source code for a problem",
+        "operationId": "getLeetCodeHistorySolution",
+        "security": [{ "sessionCookie": [] }],
+        "parameters": [{ "name": "slug", "in": "path", "required": true, "schema": { "type": "string" } }],
+        "responses": {
+          "200": { "description": "Latest saved solution or null" },
+          "default": { "description": "API error" }
+        }
+      }
+    },
+    "/practice/leetcode/history/{slug}": {
+      "get": {
+        "summary": "List history for a problem on the linked LeetCode account",
+        "operationId": "getLeetCodeHistory",
+        "security": [{ "sessionCookie": [] }],
+        "parameters": [
+          { "name": "slug", "in": "path", "required": true, "schema": { "type": "string" } },
+          { "name": "page", "in": "query", "schema": { "type": "integer", "minimum": 0, "default": 0 } }
+        ],
+        "responses": {
+          "200": { "description": "Up to 50 submissions, newest first", "content": { "application/json": { "schema": {
+            "type": "object", "required": ["items", "hasMore"],
+            "properties": {
+              "items": { "type": "array", "items": { "$ref": "#/components/schemas/LeetCodeHistorySubmission" } },
+              "hasMore": { "type": "boolean" }
+            }
+          } } } },
+          "default": { "description": "API error" }
         }
       }
     },
@@ -1406,6 +1514,20 @@
           }
         }
       },
+      "LeetCodeHistorySubmission": {
+        "type": "object",
+        "required": ["id", "slug", "title", "at", "status"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[0-9]{1,24}$" },
+          "slug": { "type": "string" },
+          "title": { "type": "string" },
+          "at": { "type": "string", "format": "date-time" },
+          "status": { "type": "string" },
+          "language": { "type": "string" },
+          "runtime": { "type": "string" },
+          "memory": { "type": "string" }
+        }
+      },
       "WorkspaceAction": {
         "type": "object",
         "required": [
@@ -1416,6 +1538,7 @@
             "type": "string",
             "enum": [
               "preferences",
+              "guest-import",
               "connector",
               "leetcode-sync",
               "neetcode-sync",
@@ -1456,7 +1579,20 @@
           "owner": {
             "type": "string",
             "format": "uuid",
-            "description": "The current session user ID. Required for article-reactions."
+            "description": "The current session user ID. Required for article-reactions and guest-import."
+          },
+          "progress": {
+            "type": "object",
+            "description": "Guest plan snapshots, notes, and personal practice history to copy. Required for guest-import.",
+            "required": ["timezone", "activePlan", "practice"],
+            "properties": {
+              "timezone": { "type": "string" },
+              "activePlan": { "type": ["string", "null"] },
+              "drafts": { "type": "array", "maxItems": 25, "items": { "type": "object" } },
+              "enrollments": { "type": "array", "maxItems": 30, "items": { "type": "object" } },
+              "notes": { "type": "array", "maxItems": 150, "items": { "type": "object" } },
+              "practice": { "type": "object", "maxProperties": 500 }
+            }
           },
           "changes": {
             "type": "array",
