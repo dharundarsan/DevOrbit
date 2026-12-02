@@ -1,0 +1,666 @@
+[
+  {
+    "id": "signin",
+    "width": 392,
+    "height": 844,
+    "overflow": 0,
+    "heading": "Welcome back",
+    "buttons": 6
+  },
+  {
+    "id": "goal",
+    "width": 392,
+    "height": 844,
+    "overflow": 0,
+    "heading": "What are you working on?",
+    "buttons": 8
+  },
+  {
+    "id": "register",
+    "width": 392,
+    "height": 844,
+    "overflow": 0,
+    "heading": "Create your account",
+    "buttons": 2
+  },
+  {
+    "id": "welcome",
+    "width": 392,
+    "height": 844,
+    "overflow": 0,
+    "heading": "Build your edge, one day at a time.",
+    "buttons": 3
+  },
+  {
+    "id": "verify",
+    "width": 392,
+    "height": 844,
+    "overflow": 0,
+    "heading": "Check your inbox",
+    "buttons": 3
+  },
+  {
+    "id": "recovery",
+    "width": 392,
+    "height": 844,
+    "overflow": 0,
+    "heading": "Reset your password",
+    "buttons": 2
+  },
+  {
+    "id": "today",
+    "width": 392,
+    "height": 844,
+    "overflow": 41,
+    "heading": "Good morning, Priya",
+    "buttons": 12
+  },
+  {
+    "id": "reset-password",
+    "width": 392,
+    "height": 844,
+    "overflow": 0,
+    "heading": "Choose a new password",
+    "buttons": 2
+  },
+  {
+    "id": "day-complete",
+    "width": 392,
+    "height": 844,
+    "overflow": 0,
+    "heading": "Today’s plan",
+    "buttons": 10
+  },
+  {
+    "id": "day-plan",
+    "width": 392,
+    "height": 844,
+    "overflow": 13,
+    "heading": "Today’s plan",
+    "buttons": 18
+  },
+  {
+    "id": "pattern-reader",
+    "width": 392,
+    "height": 844,
+    "overflow": 0,
+    "heading": "Sliding windows in practice",
+    "buttons": 2
+  },
+  {
+    "id": "task",
+    "width": 392,
+    "height": 844,
+    "overflow": 0,
+    "heading": "Today’s plan",
+    "buttons": 21
+  },
+  {
+    "id": "inbox-read",
+    "width": 392,
+    "height": 844,
+    "overflow": 0,
+    "heading": "Notifications",
+    "buttons": 3
+  },
+  {
+    "id": "learn",
+    "width": 392,
+    "height": 844,
+    "overflow": 188,
+    "heading": "Learn",
+    "buttons": 15
+  },
+  {
+    "id": "inbox",
+    "width": 392,
+    "height": 844,
+    "overflow": 0,
+    "heading": "Notifications",
+    "buttons": 5
+  },
+  {
+    "id": "search",
+    "width": 392,
+    "height": 844,
+    "overflow": 0,
+    "heading": "Search",
+    "buttons": 8
+  },
+  {
+    "id": "plan-detail",
+    "width": 392,
+    "height": 844,
+    "overflow": 0,
+    "heading": "DSA Pattern Sprint",
+    "buttons": 3
+  },
+  {
+    "id": "plan-builder",
+    "width": 392,
+    "height": 844,
+    "overflow": 0,
+    "heading": "Build a plan",
+    "buttons": 6
+  },
+  {
+    "id": "plan-catalog",
+    "width": 392,
+    "height": 844,
+    "overflow": 0,
+    "heading": "Learning plans",
+    "buttons": 17
+  },
+  {
+    "id": "plan-actions",
+    "width": 392,
+    "height": 844,
+    "overflow": 0,
+    "heading": "Today’s plan",
+    "buttons": 24
+  },
+  {
+    "id": "plan-import",
+    "width": 392,
+    "height": 844,
+    "overflow": 0,
+    "heading": "Import a plan",
+    "buttons": 3
+  },
+  {
+    "id": "plan-publish",
+    "width": 392,
+    "height": 844,
+    "overflow": 0,
+    "heading": "Share what worked",
+    "buttons": 2
+  },
+  {
+    "id": "community-plans",
+    "width": 392,
+    "height": 844,
+    "overflow": 0,
+    "heading": "Community plans",
+    "buttons": 11
+  },
+  {
+    "id": "feed",
+    "width": 392,
+    "height": 844,
+    "overflow": 0,
+    "heading": "Tech Feed",
+    "buttons": 14
+  },
+  {
+    "id": "reels-next",
+    "width": 392,
+    "height": 844,
+    "overflow": 0,
+    "heading": "Read the query plan",
+    "buttons": 3
+  },
+  {
+    "id": "reading-shelf",
+    "width": 392,
+    "height": 844,
+    "overflow": 0,
+    "heading": "Reading shelf",
+    "buttons": 10
+  },
+  {
+    "id": "reader",
+    "width": 392,
+    "height": 844,
+    "overflow": 0,
+    "heading": "The retry trap",
+    "buttons": 4
+  },
+  {
+    "id": "reels",
+    "width": 392,
+    "height": 844,
+    "overflow": 0,
+    "heading": "The retry trap",
+    "buttons": 5
+  },
+  {
+    "id": "events",
+    "width": 392,
+    "height": 844,
+    "overflow": 0,
+    "heading": "Upcoming events",
+    "buttons": 7
+  },
+  {
+    "id": "roadmap",
+    "width": 392,
+    "height": 844,
+    "overflow": 0,
+    "heading": "Roadmaps",
+    "buttons": 12
+  },
+  {
+    "id": "library",
+    "width": 392,
+    "height": 844,
+    "overflow": 0,
+    "heading": "Learning Library",
+    "buttons": 13
+  },
+  {
+    "id": "read-history",
+    "width": 392,
+    "height": 844,
+    "overflow": 0,
+    "heading": "Reading shelf",
+    "buttons": 10
+  },
+  {
+    "id": "github",
+    "width": 392,
+    "height": 844,
+    "overflow": 0,
+    "heading": "Repositories",
+    "buttons": 13
+  },
+  {
+    "id": "repo-save",
+    "width": 392,
+    "height": 844,
+    "overflow": 0,
+    "heading": "Repositories",
+    "buttons": 17
+  },
+  {
+    "id": "resource-add",
+    "width": 392,
+    "height": 844,
+    "overflow": 0,
+    "heading": "Learning Library",
+    "buttons": 15
+  },
+  {
+    "id": "practice",
+    "width": 392,
+    "height": 844,
+    "overflow": 19,
+    "heading": "Practice",
+    "buttons": 14
+  },
+  {
+    "id": "practice-neetcode",
+    "width": 392,
+    "height": 844,
+    "overflow": 35,
+    "heading": "Practice",
+    "buttons": 14
+  },
+  {
+    "id": "practice-saved",
+    "width": 392,
+    "height": 844,
+    "overflow": 0,
+    "heading": "Practice",
+    "buttons": 13
+  },
+  {
+    "id": "problem",
+    "width": 392,
+    "height": 844,
+    "overflow": 12,
+    "heading": "Longest Substring Without Repeating Characters",
+    "buttons": 6
+  },
+  {
+    "id": "practice-filters",
+    "width": 392,
+    "height": 844,
+    "overflow": 0,
+    "heading": "Practice",
+    "buttons": 16
+  },
+  {
+    "id": "practice-history",
+    "width": 392,
+    "height": 844,
+    "overflow": 0,
+    "heading": "Attempt history",
+    "buttons": 2
+  },
+  {
+    "id": "solution-edit",
+    "width": 392,
+    "height": 844,
+    "overflow": 0,
+    "heading": "New solution version",
+    "buttons": 2
+  },
+  {
+    "id": "attempt",
+    "width": 392,
+    "height": 844,
+    "overflow": 0,
+    "heading": "Longest Substring Without Repeating Characters",
+    "buttons": 8
+  },
+  {
+    "id": "solutions",
+    "width": 392,
+    "height": 844,
+    "overflow": 0,
+    "heading": "Solutions",
+    "buttons": 2
+  },
+  {
+    "id": "extension-info",
+    "width": 392,
+    "height": 844,
+    "overflow": 0,
+    "heading": "Set up full history",
+    "buttons": 2
+  },
+  {
+    "id": "capture-import",
+    "width": 392,
+    "height": 844,
+    "overflow": 0,
+    "heading": "Practice sync",
+    "buttons": 8
+  },
+  {
+    "id": "practice-sync",
+    "width": 392,
+    "height": 844,
+    "overflow": 0,
+    "heading": "Practice sync",
+    "buttons": 6
+  },
+  {
+    "id": "mentor",
+    "width": 392,
+    "height": 844,
+    "overflow": 0,
+    "heading": "AI Mentor",
+    "buttons": 2
+  },
+  {
+    "id": "flashcard-answer",
+    "width": 392,
+    "height": 844,
+    "overflow": 0,
+    "heading": "",
+    "buttons": 6
+  },
+  {
+    "id": "flashcard",
+    "width": 392,
+    "height": 844,
+    "overflow": 0,
+    "heading": "",
+    "buttons": 2
+  },
+  {
+    "id": "mentor-answer",
+    "width": 392,
+    "height": 844,
+    "overflow": 0,
+    "heading": "A sliding window hint",
+    "buttons": 2
+  },
+  {
+    "id": "review",
+    "width": 392,
+    "height": 844,
+    "overflow": 0,
+    "heading": "Review",
+    "buttons": 11
+  },
+  {
+    "id": "review-done",
+    "width": 392,
+    "height": 844,
+    "overflow": 0,
+    "heading": "Review saved",
+    "buttons": 2
+  },
+  {
+    "id": "review-history",
+    "width": 392,
+    "height": 844,
+    "overflow": 0,
+    "heading": "Review history",
+    "buttons": 8
+  },
+  {
+    "id": "flashcard-compose",
+    "width": 392,
+    "height": 844,
+    "overflow": 0,
+    "heading": "Edit flashcard",
+    "buttons": 2
+  },
+  {
+    "id": "flashcard-list",
+    "width": 392,
+    "height": 844,
+    "overflow": 0,
+    "heading": "Flashcards",
+    "buttons": 10
+  },
+  {
+    "id": "community",
+    "width": 392,
+    "height": 844,
+    "overflow": 0,
+    "heading": "Community",
+    "buttons": 8
+  },
+  {
+    "id": "note-details",
+    "width": 392,
+    "height": 844,
+    "overflow": 0,
+    "heading": "Add detail",
+    "buttons": 2
+  },
+  {
+    "id": "note-compose",
+    "width": 392,
+    "height": 844,
+    "overflow": 0,
+    "heading": "Edit note",
+    "buttons": 4
+  },
+  {
+    "id": "vault",
+    "width": 392,
+    "height": 844,
+    "overflow": 0,
+    "heading": "Knowledge Vault",
+    "buttons": 11
+  },
+  {
+    "id": "friend-profile",
+    "width": 392,
+    "height": 844,
+    "overflow": 0,
+    "heading": "Daniel Cho",
+    "buttons": 8
+  },
+  {
+    "id": "blocked",
+    "width": 392,
+    "height": 844,
+    "overflow": 0,
+    "heading": "Blocked accounts",
+    "buttons": 2
+  },
+  {
+    "id": "friends",
+    "width": 392,
+    "height": 844,
+    "overflow": 0,
+    "heading": "Community",
+    "buttons": 7
+  },
+  {
+    "id": "requests",
+    "width": 392,
+    "height": 844,
+    "overflow": 0,
+    "heading": "Friend requests",
+    "buttons": 7
+  },
+  {
+    "id": "battle-result",
+    "width": 392,
+    "height": 844,
+    "overflow": 0,
+    "heading": "",
+    "buttons": 3
+  },
+  {
+    "id": "battle-lobby",
+    "width": 392,
+    "height": 844,
+    "overflow": 0,
+    "heading": "Tech Quiz",
+    "buttons": 2
+  },
+  {
+    "id": "battle-question",
+    "width": 392,
+    "height": 844,
+    "overflow": 0,
+    "heading": "What makes a write safe to retry?",
+    "buttons": 6
+  },
+  {
+    "id": "arena",
+    "width": 392,
+    "height": 844,
+    "overflow": 0,
+    "heading": "Battle Arena",
+    "buttons": 8
+  },
+  {
+    "id": "projects",
+    "width": 392,
+    "height": 844,
+    "overflow": 0,
+    "heading": "Build projects",
+    "buttons": 14
+  },
+  {
+    "id": "analytics",
+    "width": 392,
+    "height": 844,
+    "overflow": 0,
+    "heading": "Learning activity",
+    "buttons": 6
+  },
+  {
+    "id": "leaderboard",
+    "width": 392,
+    "height": 844,
+    "overflow": 0,
+    "heading": "Leaderboard",
+    "buttons": 4
+  },
+  {
+    "id": "profile",
+    "width": 392,
+    "height": 844,
+    "overflow": 0,
+    "heading": "Priya Rao",
+    "buttons": 12
+  },
+  {
+    "id": "settings",
+    "width": 392,
+    "height": 844,
+    "overflow": 0,
+    "heading": "Settings",
+    "buttons": 8
+  },
+  {
+    "id": "preferences",
+    "width": 392,
+    "height": 844,
+    "overflow": 0,
+    "heading": "Learning preferences",
+    "buttons": 2
+  },
+  {
+    "id": "profile-edit",
+    "width": 392,
+    "height": 844,
+    "overflow": 0,
+    "heading": "Edit profile",
+    "buttons": 3
+  },
+  {
+    "id": "project-edit",
+    "width": 392,
+    "height": 844,
+    "overflow": 0,
+    "heading": "Edit project",
+    "buttons": 2
+  },
+  {
+    "id": "appearance",
+    "width": 392,
+    "height": 844,
+    "overflow": 0,
+    "heading": "Appearance",
+    "buttons": 5
+  },
+  {
+    "id": "connections",
+    "width": 392,
+    "height": 844,
+    "overflow": 0,
+    "heading": "Practice connections",
+    "buttons": 3
+  },
+  {
+    "id": "guest-copied",
+    "width": 392,
+    "height": 844,
+    "overflow": 0,
+    "heading": "Progress copied",
+    "buttons": 2
+  },
+  {
+    "id": "guest-copy",
+    "width": 392,
+    "height": 844,
+    "overflow": 0,
+    "heading": "Bring your progress",
+    "buttons": 3
+  },
+  {
+    "id": "about",
+    "width": 392,
+    "height": 844,
+    "overflow": 0,
+    "heading": "About DevOrbit",
+    "buttons": 1
+  },
+  {
+    "id": "account-data",
+    "width": 392,
+    "height": 844,
+    "overflow": 0,
+    "heading": "Account data",
+    "buttons": 4
+  },
+  {
+    "id": "delete-account",
+    "width": 392,
+    "height": 844,
+    "overflow": 0,
+    "heading": "Account data",
+    "buttons": 6
+  }
+]

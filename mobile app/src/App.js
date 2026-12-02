@@ -1,0 +1,117 @@
+import React, { useEffect } from 'react';
+import { ActivityIndicator, StyleSheet, View } from 'react-native';
+import { DarkTheme, DefaultTheme, NavigationContainer, useNavigationContainerRef } from '@react-navigation/native';
+import { createNativeStackNavigator } from '@react-navigation/native-stack';
+import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { StatusBar } from 'expo-status-bar';
+import { AboutScreen, AccountDataScreen, AppearanceScreen, ConnectionsScreen, EditProfileScreen, GoalScreen, GuestTransferScreen, PreferencesScreen, ProfileScreen, RecoveryScreen, RegisterScreen, ResetPasswordScreen, SettingsScreen, SignInScreen, VerifyScreen, WelcomeScreen } from './account';
+import { ArenaScreen, BattleScreen, CommunityScreen, LeaderboardScreen, NotificationsScreen, PublicProfileScreen, ReportScreen } from './community';
+import { AnalyticsScreen, FlashcardLibraryScreen, FlashcardScreen, GitHubScreen, LibraryScreen, MaterialEditorScreen, MentorAnswerScreen, MentorScreen, NoteDetailsScreen, NoteScreen, ProjectsScreen, ReviewHistoryScreen, ReviewScreen, ReviewSessionScreen, VaultScreen } from './knowledge';
+import { LearnScreen, PlanDetailsScreen, PlanEditorScreen, PlanImportScreen, PlanReaderScreen, PlansScreen, PublishScreen, SearchScreen, TodayScreen } from './learning';
+import { AttemptHistoryScreen, ExtensionSetupScreen, PracticeScreen, PracticeSyncScreen, ProblemScreen, RoadmapsScreen, SolutionEditScreen, SolutionsScreen } from './practice';
+import { ArticleScreen, EventsScreen, FeedScreen, ReadingShelfScreen, ReelsScreen } from './reading';
+import { auth } from './api';
+import { useWorkspace, WorkspaceProvider } from './state';
+import { Brand, Button, Icon, Muted, Notice, Page, useAction } from './ui';
+import { ThemeProvider, useTheme } from './theme';
+
+const Root = createNativeStackNavigator();
+const Flow = createNativeStackNavigator();
+const Tabs = createBottomTabNavigator();
+
+const stackOptions = color => ({ headerShown: false, contentStyle: { backgroundColor: color.bg } });
+const access = {
+  SignIn: SignInScreen, Register: RegisterScreen, Verify: VerifyScreen, Recovery: RecoveryScreen, ResetPassword: ResetPasswordScreen, GuestTransfer: GuestTransferScreen,
+};
+const work = {
+  Plans: PlansScreen, PlanDetails: PlanDetailsScreen, PlanEditor: PlanEditorScreen, PlanImport: PlanImportScreen, PlanReader: PlanReaderScreen, Publish: PublishScreen,
+  Feed: FeedScreen, Reels: ReelsScreen, Article: ArticleScreen, ReadingShelf: ReadingShelfScreen, Events: EventsScreen, Roadmaps: RoadmapsScreen, Library: LibraryScreen, Resource: MaterialEditorScreen, GitHub: GitHubScreen,
+  Problem: ProblemScreen, AttemptHistory: AttemptHistoryScreen, Solutions: SolutionsScreen, SolutionEdit: SolutionEditScreen, PracticeSync: PracticeSyncScreen, ExtensionSetup: ExtensionSetupScreen,
+  ReviewSession: ReviewSessionScreen, ReviewHistory: ReviewHistoryScreen, Flashcards: FlashcardLibraryScreen, Vault: VaultScreen, Note: NoteScreen, NoteDetails: NoteDetailsScreen, Flashcard: FlashcardScreen, Mentor: MentorScreen, MentorAnswer: MentorAnswerScreen,
+  Projects: ProjectsScreen, Project: MaterialEditorScreen, Analytics: AnalyticsScreen, Search: SearchScreen, Notifications: NotificationsScreen,
+  Community: CommunityScreen, PublicProfile: PublicProfileScreen, Arena: ArenaScreen, Battle: BattleScreen, Leaderboard: LeaderboardScreen, Report: ReportScreen,
+  Settings: SettingsScreen, Appearance: AppearanceScreen, Preferences: PreferencesScreen, EditProfile: EditProfileScreen, Connections: ConnectionsScreen, AccountData: AccountDataScreen, About: AboutScreen,
+  ...access,
+};
+const registered = Object.entries(work);
+const tabScreens = [
+  ['Today', TodayScreen, 'home'], ['Learn', LearnScreen, 'learn'], ['Practice', PracticeScreen, 'practice'],
+  ['Review', ReviewScreen, 'review'], ['Profile', ProfileScreen, 'profile'],
+].map(([name, component, icon]) => ({ name, icon, component: function WorkspaceFlow() {
+  const { color } = useTheme();
+  return <Flow.Navigator initialRouteName={`${name}Home`} screenOptions={stackOptions(color)}>
+    <Flow.Screen name={`${name}Home`} component={component} />
+    {registered.map(([route, Screen]) => <Flow.Screen key={route} name={route} component={Screen} />)}
+  </Flow.Navigator>;
+} }));
+
+function WorkspaceTabs() {
+  const { color } = useTheme();
+  return <Tabs.Navigator initialRouteName="Today" screenOptions={{
+    headerShown: false, tabBarStyle: { backgroundColor: color.tab, borderTopColor: color.edge, minHeight: 57 },
+    tabBarActiveTintColor: color.accentText, tabBarInactiveTintColor: color.faint,
+    tabBarLabelStyle: { fontSize: 11, fontWeight: '700' },
+  }}>
+    {tabScreens.map(item => <Tabs.Screen key={item.name} name={item.name} component={item.component} options={{
+      tabBarAccessibilityLabel: item.name,
+      tabBarIcon: ({ focused, color: tint }) => <View style={[local.tabIcon, focused && { backgroundColor: color.accentSoft }]}><Icon name={item.icon} size={20} tint={tint} /></View>,
+    }} />)}
+  </Tabs.Navigator>;
+}
+
+function AccountGate() {
+  const { color } = useTheme();
+  const { ready, bootError, bootstrap, accountId, user, recovery, accountError, refreshAccount, loadAccount } = useWorkspace();
+  const action = useAction();
+  if (ready && (recovery || !accountId || user)) return null;
+  const error = bootError || accountError;
+  return <View style={[local.gate, { backgroundColor: color.bg }]}><Page title="DevOrbit">
+    <Brand />
+    {error ? <>
+      <Notice error>{error}</Notice>
+      <Button icon="repeat" busy={action.busy} onPress={() => action.run(ready ? refreshAccount : bootstrap)}>Try again</Button>
+      {ready && !user && auth && <Button variant="secondary" icon="logOut" busy={action.busy} onPress={() => action.run(async () => {
+        const result = await auth.signOut({ scope: 'local' });
+        if (result.error) throw result.error;
+        await loadAccount(null);
+      })}>Sign out and use guest workspace</Button>}
+      {action.error && <Notice error>{action.error}</Notice>}
+    </> : <><ActivityIndicator accessibilityLabel="Loading workspace" color={color.accent} /><Muted>Opening your workspace…</Muted></>}
+  </Page></View>;
+}
+
+function Application() {
+  const { color, mode } = useTheme();
+  const base = mode === 'light' ? DefaultTheme : DarkTheme;
+  const theme = { ...base, colors: { ...base.colors, primary: color.accent, background: color.bg, card: color.panel, text: color.text, border: color.edge, notification: color.accent } };
+  const { ready, intro, accountId, recovery } = useWorkspace();
+  const ref = useNavigationContainerRef();
+  const openRecovery = () => {
+    if (ref.isReady() && ref.getCurrentRoute()?.name !== 'ResetPassword') ref.navigate('ResetPassword');
+  };
+  useEffect(() => { if (recovery) openRecovery(); }, [recovery]);
+  return <View testID="app-root" style={[local.root, { backgroundColor: color.bg }]}>
+    <StatusBar style={mode === 'light' ? 'dark' : 'light'} />
+    {ready && <NavigationContainer theme={theme} ref={ref} onReady={() => { if (recovery) openRecovery(); }}>
+      <Root.Navigator id="AppStack" initialRouteName={intro || accountId ? 'Workspace' : 'Welcome'} screenOptions={stackOptions(color)}>
+        <Root.Screen name="Workspace" component={WorkspaceTabs} />
+        <Root.Screen name="Welcome" component={WelcomeScreen} />
+        <Root.Screen name="Goal" component={GoalScreen} />
+        <Root.Screen name="Appearance" component={AppearanceScreen} />
+        {Object.entries(access).map(([route, Screen]) => <Root.Screen key={route} name={route} component={Screen} />)}
+      </Root.Navigator>
+    </NavigationContainer>}
+    <AccountGate />
+  </View>;
+}
+
+export default function App() {
+  return <SafeAreaProvider><ThemeProvider><WorkspaceProvider><Application /></WorkspaceProvider></ThemeProvider></SafeAreaProvider>;
+}
+
+const local = StyleSheet.create({
+  root: { flex: 1 },
+  gate: { ...StyleSheet.absoluteFillObject, zIndex: 20 },
+  tabIcon: { width: 39, height: 28, borderRadius: 11, alignItems: 'center', justifyContent: 'center' },
+});

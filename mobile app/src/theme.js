@@ -1,0 +1,59 @@
+import React, { createContext, useContext, useEffect, useState } from 'react';
+import { useColorScheme } from 'react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { setBackgroundColorAsync } from 'expo-system-ui';
+
+const artwork = {
+  brand: ['#7152B8', '#38215D'], brandInk: '#F4DEFF', brandBorder: '#9871CB',
+  orbit: ['#805BB5', '#392258'], orbitInk: '#F0D6FF', orbitBorder: '#D5AFE9', orbitGlow: '#C08DF4',
+  avatar: ['#8155AD', '#432A67'], avatarInk: '#FBF8FF', avatarBorder: '#9E7ACB', scrim: '#080412BA',
+};
+
+export const palettes = {
+  dark: {
+    ...artwork,
+    bg: '#110C1E', panel: '#1C152D', raised: '#251B3A', edge: '#392A54', tab: '#170F24', pageTint: '#191028',
+    text: '#FBF8FF', secondary: '#C5B5D9', faint: '#A696BF', accent: '#CCA1FF', accentSoft: '#3A2456', accentInk: '#241238', accentText: '#E9CCFF',
+    controlBorder: '#584174', featuredBorder: '#65458C', selectedBorder: '#8D62BB',
+    gold: '#FFD991', goldSurface: '#483454', danger: '#FFB6CB', dangerSurface: '#341B30', dangerBorder: '#75445E',
+    primary: ['#ECDAFF', '#BB86F2'], hero: ['#392157', '#251837', '#1B122A'], heroBorder: '#56387B',
+    art: '#1B112C', reel: '#302047', ring: '#B382ED70', spark: '#F3CCFF',
+    progress: ['#A468F4', '#DFBAFF'], track: '#493762', chart: '#744B9D', code: '#EAE1FC', literal: '#FFD3A8', keyword: '#E1ABFF',
+  },
+  light: {
+    ...artwork,
+    bg: '#FFFFFF', panel: '#FCFAFF', raised: '#F3ECFC', edge: '#DED2EC', tab: '#FFFFFF', pageTint: '#F8F3FF',
+    text: '#251835', secondary: '#524361', faint: '#6D5A7F', accent: '#682FA1', accentSoft: '#EDE0FC', accentInk: '#FFFFFF', accentText: '#5D278F',
+    controlBorder: '#C8AEDF', featuredBorder: '#C5A7E1', selectedBorder: '#976ABE',
+    gold: '#714407', goldSurface: '#F8E8D1', danger: '#9D2453', dangerSurface: '#FFF0F6', dangerBorder: '#E7AFC6',
+    primary: ['#7839B5', '#602595'], hero: ['#ECDDFF', '#F4EBFF', '#FAF6FF'], heroBorder: '#D0B5EC',
+    art: '#F1E7FC', reel: '#EEE0FE', ring: '#834DC58C', spark: '#9A59D3',
+    progress: ['#65309F', '#9253CB'], track: '#E8DAF6', chart: '#AE83D3', code: '#292139', literal: '#854524', keyword: '#622F95',
+  },
+};
+
+const key = 'devorbit-mobile.appearance.v1';
+const preferences = ['system', 'light', 'dark'];
+const ThemeContext = createContext(null);
+export const useTheme = () => useContext(ThemeContext);
+
+export function ThemeProvider({ children }) {
+  const system = useColorScheme();
+  const [preference, setPreference] = useState(null);
+  const systemMode = system === 'light' ? 'light' : 'dark';
+  const mode = preference === 'system' ? systemMode : preference ?? 'dark';
+  const color = palettes[mode];
+  useEffect(() => {
+    AsyncStorage.getItem(key).then(value => setPreference(preferences.includes(value) ? value : 'dark'), () => setPreference('dark'));
+  }, []);
+  useEffect(() => {
+    if (preference) void setBackgroundColorAsync(color.bg).catch(() => {});
+  }, [color.bg, preference]);
+  const savePreference = async value => {
+    if (!preferences.includes(value)) return;
+    await AsyncStorage.setItem(key, value);
+    setPreference(value);
+  };
+  if (!preference) return null;
+  return <ThemeContext.Provider value={{ color, mode, systemMode, preference, savePreference }}>{children}</ThemeContext.Provider>;
+}

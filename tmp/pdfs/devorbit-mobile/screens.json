@@ -1,0 +1,462 @@
+{
+  "groups": [
+    {
+      "name": "Start & access",
+      "description": "Let people start with a goal and explore before needing an account.",
+      "screens": [
+        {
+          "id": "welcome",
+          "name": "Welcome",
+          "note": "A guest can get straight to Today or choose a learning goal."
+        },
+        {
+          "id": "goal",
+          "name": "Learning goal",
+          "note": "A single short choice sets the starting lane. The next step stays in reach."
+        },
+        {
+          "id": "signin",
+          "name": "Sign in",
+          "note": "Use a provider or email. The guest workspace has its own clear path."
+        },
+        {
+          "id": "register",
+          "name": "Create account",
+          "note": "Account creation uses a short form and a visible verification step."
+        },
+        {
+          "id": "verify",
+          "name": "Verify email",
+          "note": "Show the address and the expected next action, with resend recovery."
+        },
+        {
+          "id": "recovery",
+          "name": "Recover password",
+          "note": "Recovery stays in one task, with a clear email field and back navigation."
+        },
+        {
+          "id": "reset-password",
+          "name": "Set a new password",
+          "note": "The recovery link opens a focused form for the new credential."
+        }
+      ]
+    },
+    {
+      "name": "Daily learning",
+      "description": "Find the next task, pick it up in context, and see progress on Today.",
+      "screens": [
+        {
+          "id": "today",
+          "name": "Today",
+          "note": "The next task is dominant. The review queue and timeline remain one tap away."
+        },
+        {
+          "id": "day-plan",
+          "name": "Daily plan",
+          "note": "A date strip, visible completion, and full-width task rows replace a desktop schedule grid."
+        },
+        {
+          "id": "task",
+          "name": "Task in focus",
+          "note": "A bottom sheet gives the learning task one main action and a secondary detail link."
+        },
+        {
+          "id": "pattern-reader",
+          "name": "Plan reading",
+          "note": "A plan resource opens in a readable view with a direct path back to the task."
+        },
+        {
+          "id": "day-complete",
+          "name": "Task completed",
+          "note": "The completed task stays in context with a clear next step and visible undo."
+        },
+        {
+          "id": "search",
+          "name": "Universal search",
+          "note": "Search can jump to an article, problem, or note without exposing a long app directory."
+        },
+        {
+          "id": "inbox",
+          "name": "Notifications",
+          "note": "Actionable friend and battle updates have direct destinations."
+        },
+        {
+          "id": "inbox-read",
+          "name": "Notification read state",
+          "note": "Read and unread states are named in text as well as indicated visually."
+        }
+      ]
+    },
+    {
+      "name": "Plan & explore",
+      "description": "Use Learn to choose a plan, read, and keep resources.",
+      "screens": [
+        {
+          "id": "learn",
+          "name": "Learn hub",
+          "note": "Resume a plan first. Reading and reference material have a home beside learning plans."
+        },
+        {
+          "id": "plan-catalog",
+          "name": "Plan catalog",
+          "note": "Catalog cards show duration and daily effort before opening the schedule."
+        },
+        {
+          "id": "plan-detail",
+          "name": "Plan preview",
+          "note": "A compact schedule preview describes the effort before the user commits."
+        },
+        {
+          "id": "plan-actions",
+          "name": "Plan actions",
+          "note": "Pin, clone, import, and export stay in context instead of crowding the schedule."
+        },
+        {
+          "id": "plan-builder",
+          "name": "Plan builder",
+          "note": "A vertical, day-by-day form keeps authoring manageable on a phone."
+        },
+        {
+          "id": "plan-import",
+          "name": "Import a plan",
+          "note": "The file picker leads to a preview before any draft is saved."
+        },
+        {
+          "id": "community-plans",
+          "name": "Community plans",
+          "note": "Creator reflections and plan effort are visible before opening a shared schedule."
+        },
+        {
+          "id": "plan-publish",
+          "name": "Publish a plan",
+          "note": "A separate confirmation makes the scope of a public reflection clear."
+        },
+        {
+          "id": "feed",
+          "name": "Tech Feed",
+          "note": "A compact editorial story leads the feed. Topic filters and Saved stay close."
+        },
+        {
+          "id": "reader",
+          "name": "Article reader",
+          "note": "A calm reading surface puts the article first. Save and mark read stay within reach."
+        },
+        {
+          "id": "reels",
+          "name": "Tech Reel",
+          "note": "An immersive, single-story reader includes a visible Next control and explicit actions."
+        },
+        {
+          "id": "reels-next",
+          "name": "Next Reel",
+          "note": "Paging updates the story position and keeps source and save controls stable."
+        },
+        {
+          "id": "reading-shelf",
+          "name": "Saved and read",
+          "note": "Bookmarks and completed reading live in one library with two views."
+        },
+        {
+          "id": "read-history",
+          "name": "Reading history",
+          "note": "A chronological list shows the stories marked as read."
+        },
+        {
+          "id": "events",
+          "name": "Community events",
+          "note": "Event dates and locations are visible in a scannable native-style list."
+        },
+        {
+          "id": "roadmap",
+          "name": "Roadmaps",
+          "note": "An expandable topic path replaces a dense desktop graph while keeping prerequisites visible."
+        },
+        {
+          "id": "library",
+          "name": "Learning Library",
+          "note": "Search resources and show reading progress without desktop-sized cards for every item."
+        },
+        {
+          "id": "resource-add",
+          "name": "Add a resource",
+          "note": "A focused sheet captures just the link and what the learner needs to remember."
+        },
+        {
+          "id": "github",
+          "name": "GitHub collections",
+          "note": "Repository search, collections, and pins fit a compact list."
+        },
+        {
+          "id": "repo-save",
+          "name": "Save a repository",
+          "note": "A sheet groups collection membership and pinning under a single save action."
+        }
+      ]
+    },
+    {
+      "name": "Coding practice",
+      "description": "Give problem details, quick logging, and full source versions their own space.",
+      "screens": [
+        {
+          "id": "practice",
+          "name": "Practice tracker",
+          "note": "Status moves into short labeled rows. Saved and NeetCode stay within Practice."
+        },
+        {
+          "id": "practice-neetcode",
+          "name": "NeetCode tracker",
+          "note": "Collections change the scope without losing a single shared problem history."
+        },
+        {
+          "id": "practice-saved",
+          "name": "Saved problems",
+          "note": "Saved problems have their own quick list for revisits."
+        },
+        {
+          "id": "practice-filters",
+          "name": "Practice filters",
+          "note": "Secondary filters sit in a dismissible sheet with an Apply action."
+        },
+        {
+          "id": "problem",
+          "name": "Problem detail",
+          "note": "Provider actions are secondary to logging the learner’s own attempt. History and solutions open separately."
+        },
+        {
+          "id": "attempt",
+          "name": "Log an attempt",
+          "note": "A bottom sheet puts outcome, time, and one reflection in the thumb zone."
+        },
+        {
+          "id": "practice-history",
+          "name": "Attempt history",
+          "note": "Personal notes and provider submissions have distinct labels and dates."
+        },
+        {
+          "id": "solutions",
+          "name": "Solution versions",
+          "note": "A code-first reading view opens one version at a time and shows its origin and complexity."
+        },
+        {
+          "id": "solution-edit",
+          "name": "Edit a solution",
+          "note": "Native-length fields capture complexity and edge cases beneath a dedicated code input."
+        },
+        {
+          "id": "practice-sync",
+          "name": "Sync status and import",
+          "note": "Show connected services, counts, and a clear handoff for desktop extension setup."
+        },
+        {
+          "id": "capture-import",
+          "name": "Import a provider capture",
+          "note": "A file-driven import shows the provider, file, and scope before uploading."
+        },
+        {
+          "id": "extension-info",
+          "name": "Desktop extension handoff",
+          "note": "The phone explains where to complete extension setup and retains the sync status."
+        },
+        {
+          "id": "mentor",
+          "name": "AI Mentor",
+          "note": "A teaching mode, explicit consent, and a short progressive hint keep assistance focused."
+        },
+        {
+          "id": "mentor-answer",
+          "name": "Guided hint",
+          "note": "An example and an actionable next prompt preserve the learning exercise."
+        }
+      ]
+    },
+    {
+      "name": "Recall & notes",
+      "description": "Make a short review session easy to start, finish, and repeat.",
+      "screens": [
+        {
+          "id": "review",
+          "name": "Review queue",
+          "note": "The due count is clear and one short session is the main action."
+        },
+        {
+          "id": "flashcard",
+          "name": "Recall prompt",
+          "note": "The screen keeps just the question and one reachable Reveal action."
+        },
+        {
+          "id": "flashcard-answer",
+          "name": "Reveal and rate",
+          "note": "The question stays visible, ratings are labeled, and every option is reachable."
+        },
+        {
+          "id": "review-done",
+          "name": "Review summary",
+          "note": "The completion state gives a next due date and a clear return to the queue."
+        },
+        {
+          "id": "flashcard-list",
+          "name": "Flashcard library",
+          "note": "Search and edit flashcards without entering a review session."
+        },
+        {
+          "id": "flashcard-compose",
+          "name": "Edit a flashcard",
+          "note": "The editor separates the question and answer, with a single save action."
+        },
+        {
+          "id": "review-history",
+          "name": "Review history",
+          "note": "Past ratings and future due dates are visible beneath each prompt."
+        },
+        {
+          "id": "vault",
+          "name": "Knowledge Vault",
+          "note": "Private notes use a mobile list with short excerpts and a prominent capture action."
+        },
+        {
+          "id": "note-compose",
+          "name": "Write and reuse a note",
+          "note": "The composer captures a short explanation, with a flashcard action in context."
+        },
+        {
+          "id": "note-details",
+          "name": "Note details",
+          "note": "Optional code and reference fields sit behind a separate detail screen."
+        }
+      ]
+    },
+    {
+      "name": "Community & battles",
+      "description": "Handle social updates asynchronously and give timed play a focused flow.",
+      "screens": [
+        {
+          "id": "community",
+          "name": "Developer community",
+          "note": "Community has explicit People, Friends, and Requests states with familiar mobile lists."
+        },
+        {
+          "id": "friends",
+          "name": "Friends list",
+          "note": "Accepted friends have a clear route to their profile or a timed challenge."
+        },
+        {
+          "id": "requests",
+          "name": "Friend requests",
+          "note": "Incoming and outgoing requests are separated, with clear request actions."
+        },
+        {
+          "id": "blocked",
+          "name": "Blocked accounts",
+          "note": "Privacy controls remain accessible from requests and Profile settings."
+        },
+        {
+          "id": "friend-profile",
+          "name": "Public developer profile",
+          "note": "A profile focuses on shared work and one social next step."
+        },
+        {
+          "id": "arena",
+          "name": "Battle Arena",
+          "note": "Mode, opponent, and recent results are visible without leaving the invitation screen."
+        },
+        {
+          "id": "battle-lobby",
+          "name": "Battle lobby",
+          "note": "Readiness is labeled for each player and the timer starts after both are ready."
+        },
+        {
+          "id": "battle-question",
+          "name": "Timed battle",
+          "note": "One question per screen reduces distraction. The timer and position remain easy to scan."
+        },
+        {
+          "id": "battle-result",
+          "name": "Results and answer review",
+          "note": "The result separates match outcome, earned XP, and the explanation."
+        },
+        {
+          "id": "leaderboard",
+          "name": "Leaderboard",
+          "note": "Selected scopes and the personal ranking use labels, numbers, and clear alignment."
+        }
+      ]
+    },
+    {
+      "name": "Profile & account",
+      "description": "Keep personal settings and integrations together, with an explicit guest copy step.",
+      "screens": [
+        {
+          "id": "profile",
+          "name": "Profile hub",
+          "note": "Profile organizes personal activity, projects, relationships, and workspace settings."
+        },
+        {
+          "id": "analytics",
+          "name": "Growth analytics",
+          "note": "Lead with learning time and a compact daily trend, followed by recent activity."
+        },
+        {
+          "id": "projects",
+          "name": "Build Projects",
+          "note": "Status filters replace a three-column board that would be cramped on a phone."
+        },
+        {
+          "id": "project-edit",
+          "name": "Edit a project",
+          "note": "Status, evidence, and reflection use a single-column editing flow."
+        },
+        {
+          "id": "profile-edit",
+          "name": "Profile privacy",
+          "note": "Public visibility and ranked participation are independently labeled."
+        },
+        {
+          "id": "settings",
+          "name": "Settings",
+          "note": "Native-style settings groups replace the desktop tabs and expose privacy and data controls."
+        },
+        {
+          "id": "preferences",
+          "name": "Learning preferences",
+          "note": "Daily time and the detected timezone can be reviewed and edited directly."
+        },
+        {
+          "id": "connections",
+          "name": "Practice connections",
+          "note": "Provider links are separated from the heavier sync and import tools."
+        },
+        {
+          "id": "appearance",
+          "name": "Appearance",
+          "note": "System, light, and dark choices use visible text labels with a selected state."
+        },
+        {
+          "id": "guest-copy",
+          "name": "Preview guest progress",
+          "note": "Transfer is opt-in, names the destination account, and gives counts before copying."
+        },
+        {
+          "id": "guest-copied",
+          "name": "Guest copy complete",
+          "note": "A confirmation ends the transfer with a direct route back to the learning workspace."
+        },
+        {
+          "id": "account-data",
+          "name": "Account data",
+          "note": "Export, transfer, and deletion remain distinct, with deletion in a separate confirmation."
+        },
+        {
+          "id": "delete-account",
+          "name": "Delete confirmation",
+          "note": "A typed confirmation makes the scope visible and protects against accidental taps."
+        },
+        {
+          "id": "about",
+          "name": "About DevOrbit",
+          "note": "Product information is available from Settings without introducing a separate app destination."
+        }
+      ]
+    }
+  ],
+  "count": 83
+}
