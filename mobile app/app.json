@@ -29,6 +29,11 @@
       "expo-sharing",
       "expo-status-bar",
       "expo-system-ui"
-    ]
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "bb9f5a0d-1088-4433-91ab-9dcb36749b9d"
+      }
+    }
   }
 }
