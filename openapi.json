@@ -1437,6 +1437,7 @@
               "card-delete",
               "review",
               "article",
+              "article-reactions",
               "project",
               "project-delete",
               "resource",
@@ -1451,6 +1452,26 @@
           "requestId": {
             "type": "string",
             "format": "uuid"
+          },
+          "owner": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The current session user ID. Required for article-reactions."
+          },
+          "changes": {
+            "type": "array",
+            "description": "Like and Save values to apply together. Required for article-reactions.",
+            "minItems": 1,
+            "maxItems": 100,
+            "items": {
+              "type": "object",
+              "required": ["id", "value", "enabled"],
+              "properties": {
+                "id": { "type": "string", "pattern": "^[a-f0-9]{28}$" },
+                "value": { "enum": ["liked", "saved"] },
+                "enabled": { "type": "boolean" }
+              }
+            }
           },
           "completed": {
             "type": "boolean"

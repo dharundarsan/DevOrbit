@@ -367,6 +367,17 @@ td a:hover { text-decoration: underline; }
 .code-input, .code-block { font-family: ui-monospace, "Cascadia Code", Consolas, monospace; }
 .code-input { min-height: 120px; }
 .code-block { background: #101018; color: #dcd1ee; border: 1px solid #332b42; border-radius: 8px; overflow: auto; max-height: 420px; padding: 13px; font-size: 13px; }
+.mentor-answer { max-inline-size: 78ch; line-height: 1.65; overflow-wrap: anywhere; }
+.mentor-answer :is(h3, h4, h5, h6) { margin-block: 1.3em .4em; font-size: 1.05rem; }
+.mentor-answer :is(p, ul, ol, blockquote, pre) { margin-block: .65em; }
+.mentor-answer > :first-child { margin-block-start: 0; }
+.mentor-answer > :last-child { margin-block-end: 0; }
+.mentor-answer :is(ul, ol) { padding-inline-start: 1.5em; }
+.mentor-answer li + li { margin-block-start: .3em; }
+.mentor-answer blockquote { margin-inline: 0; padding-inline-start: 12px; border-inline-start: 3px solid var(--accent-border); color: var(--muted); }
+.mentor-answer hr { margin-block: 1.1em; border: 0; border-block-start: 1px solid var(--border); }
+.mentor-answer a { color: var(--accent); text-decoration: underline; }
+.mentor-answer :not(pre) > code { padding: .1em .3em; border-radius: 4px; background: var(--panel2); }
 .roadmap-node { background: #201b2a; padding: 12px; border: 1px solid #3b324a; border-radius: 8px; display: grid; gap: 7px; text-align: left; }
 .roadmap-node small { color: #c1b0d3; }
 .roadmap-node .progress { margin-top: 2px; }

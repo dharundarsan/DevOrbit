@@ -7,7 +7,7 @@ import handler from '../api/handler.js';
 import { curatedPlans, focusTasks } from '../shared/catalog.js';
 import { neetcodeCollection, neetcodeCollections, neetcodeIdBySlug, neetcodeProblemById } from '../shared/neetcode.js';
 import { leetcodeCapture, neetcodeCapture } from '../shared/practice.js';
-import { applyAction, localDay, neetcodePracticeStatus, newWorkspace, normalizeConnector, overlappingPlanTasks, planProgress, planSchedule, planSchema, reviewSchedule, summarize, validate } from '../shared/model.js';
+import { applyAction, localDay, newWorkspace, normalizeConnector, overlappingPlanTasks, planProgress, planSchedule, planSchema, practiceStatus, reviewSchedule, summarize, validate } from '../shared/model.js';
 
 const date = new Date('2026-12-01T21:00:00.000Z');
 const run = (state, action, now = date) => applyAction(state, action, { now });
@@ -107,16 +107,16 @@ test('NeetCode roadmap reflects LeetCode solves and shares canonical IDs with Ne
   const twoSum = neetcodeProblemById.get('two-sum');
   assert.equal(twoSum.neetcodeSlug, 'two-integer-sum');
   const linked = run(newWorkspace(), { type: 'connector', provider: 'leetcode', value: 'learner' }).state;
-  assert.equal(neetcodePracticeStatus(linked.practice, twoSum), 'Not started');
+  assert.equal(practiceStatus(linked.practice, twoSum), 'Not started');
   const progress = { handle: 'learner', submissions: [{ id: '123', slug: 'two-sum', title: 'Two Sum', at: date.toISOString() }] };
   const synced = applyAction(linked, { type: 'leetcode-sync', capture: progress }, { account: true, now: date }).state;
-  assert.equal(neetcodePracticeStatus(synced.practice, twoSum), 'Solved');
+  assert.equal(practiceStatus(synced.practice, twoSum), 'Solved');
   const capture = [{ slug: 'neetcode-two-integer-sum', topic: twoSum.topic, native: true, solved: true, saved: true }];
   const merged = applyAction(synced, { type: 'neetcode-sync', capture }, { account: true, neetcodeIdBySlug, now: date }).state;
   assert.deepEqual(Object.keys(merged.practice), ['two-sum']);
   assert.equal(merged.practice['two-sum'].neetcode.solved, true);
   assert.equal(merged.practice['two-sum'].saved, true);
-  assert.equal(neetcodePracticeStatus({ 'neetcode-two-integer-sum': { status: 'Solved' } }, twoSum), 'Solved');
+  assert.equal(practiceStatus({ 'neetcode-two-integer-sum': { status: 'Solved' } }, twoSum), 'Solved');
   const coreCapture = neetcodeCapture({ log: { entries: [{
     request: { url: 'https://neetcode.io/api/callableFunctionHttp', postData: { text: '{"data":{"functionId":"getCompletedProblems"}}' } },
     response: { status: 200, content: { text: '{"data":{"Implement Data Structures":["https://neetcode.io/problems/dynamicArray/question"]}}' } },
@@ -124,7 +124,31 @@ test('NeetCode roadmap reflects LeetCode solves and shares canonical IDs with Ne
   const core = neetcodeProblemById.get('neetcode-dynamicarray');
   const withCore = applyAction(merged, { type: 'neetcode-sync', capture: coreCapture }, { account: true, neetcodeIdBySlug, now: date }).state;
   assert.equal(core.url, 'https://neetcode.io/problems/dynamicArray/question');
-  assert.equal(neetcodePracticeStatus(withCore.practice, core), 'Solved');
+  assert.equal(practiceStatus(withCore.practice, core), 'Solved');
+});
+
+test('older LeetCode solves recover without source code and survive public sync and later attempts', () => {
+  const entry = (data, variables) => ({
+    request: { url: 'https://leetcode.com/graphql/', postData: { text: JSON.stringify({ variables }) } },
+    response: { status: 200, content: { text: JSON.stringify({ data }) } },
+  });
+  const capture = leetcodeCapture({ log: { entries: [
+    entry({ userStatus: { username: 'learner', isSignedIn: true } }),
+    entry({ questionSubmissionList: { submissions: [
+      { id: '123', statusDisplay: 'Accepted', timestamp: 1764547200 }, { id: '124', statusDisplay: 'Wrong Answer', timestamp: 1764547210 },
+    ] } }, { questionSlug: '3sum' }),
+    entry({ question: { status: 'ac' } }, { titleSlug: 'two-sum' }),
+    entry({ userProgressQuestionList: { questions: [{ titleSlug: 'number-of-islands', questionStatus: 'AC' }] } }),
+  ] } }, 'learner');
+  assert.deepEqual(capture.submissions.map(item => [item.id, item.slug]), [['123', '3sum']]);
+  assert.deepEqual(capture.questions.map(item => [item.slug, item.status]), [['two-sum', 'Solved'], ['number-of-islands', 'Solved']]);
+  const linked = run(newWorkspace(), { type: 'connector', provider: 'leetcode', value: 'learner' }).state;
+  const context = { account: true, now: date };
+  const synced = applyAction(linked, { type: 'leetcode-sync', capture }, context).state;
+  const refreshed = applyAction(synced, { type: 'leetcode-sync' }, { ...context, leetcodeProgress: { handle: 'learner', questions: [], submissions: [] } }).state;
+  const later = run(refreshed, { type: 'attempt', item: { id: '3sum', provider: 'leetcode', status: 'Practicing' }, requestId: randomUUID() }).state;
+  assert.equal(practiceStatus(later.practice, { id: '3sum' }), 'Solved');
+  assert.equal(summarize(later, date).solved, 3);
 });
 
 test('LeetCode sync keeps the most recent accepted code from the linked account', () => {
@@ -268,6 +292,21 @@ test('local midnight and review scheduling remain deterministic', () => {
   const reviewed = run(added.state, action).state;
   assert.equal(summarize(reviewed, date).due, 0);
   assert.throws(() => run(reviewed, { ...action, requestId: randomUUID() }), { status: 409 });
+});
+
+test('a Reel reaction batch applies absolute Like and Save values without changing reading activity', () => {
+  const id = 'a'.repeat(28);
+  const start = run(newWorkspace(), { type: 'article', id, value: 'read', enabled: true }).state;
+  const action = { type: 'article-reactions', owner: randomUUID(), changes: [
+    { id, value: 'saved', enabled: true }, { id, value: 'liked', enabled: true },
+    { id: 'b'.repeat(28), value: 'liked', enabled: false },
+  ] };
+  const updated = run(start, action).state;
+  assert.equal(updated.version, start.version + 1);
+  assert.deepEqual(updated.articles[id], { read: true, saved: true, liked: true });
+  assert.deepEqual(run(updated, action).state.articles, updated.articles);
+  assert.deepEqual(updated.events, start.events);
+  assert.throws(() => run(start, { ...action, changes: [{ id, value: 'read', enabled: true }] }), { status: 400 });
 });
 
 test('qualified reading XP is idempotent and capped per UTC date', () => {

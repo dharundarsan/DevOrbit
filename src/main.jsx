@@ -1,11 +1,11 @@
-import { StrictMode, Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
+import { StrictMode, Suspense, lazy, useCallback, useEffect, useEffectEvent, useMemo, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter, Link, Navigate, NavLink, Outlet, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import {
   Activity, ArrowRight, Bell, BookOpen, CalendarDays, ChartNoAxesCombined, ChevronRight, CircleHelp, CodeXml, Ellipsis,
   Film, GitBranch, Hammer, House, Layers3, LogOut, Menu, Newspaper, NotebookPen, Search, Settings2, Sparkles, Swords, Trophy, UserRound, Users, X,
 } from 'lucide-react';
-import { applyAction, newWorkspace } from '../shared/model.js';
+import { applyAction, articleReactionSchema, maxArticleReactions, newWorkspace } from '../shared/model.js';
 import { AppContext, Brand, Button, ErrorBox, ThemeToggle, api, cls, useRemote } from './ui.jsx';
 import './style.css';
 import './mobile.css';
@@ -39,6 +39,20 @@ const mobileGroups = [
 const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
 const guestKey = 'devgrowth-guest-v1';
 const themeKey = 'devgrowth-theme';
+const reelStorageKey = owner => 'devgrowth-reel-reactions:' + owner;
+const reelReactionKey = ({ id, value }) => id + ':' + value;
+
+function storedReelReactions(owner) {
+  if (!owner) return new Map();
+  try {
+    const stored = JSON.parse(sessionStorage.getItem(reelStorageKey(owner))) ?? [];
+    return new Map(stored.flatMap(change => {
+      const result = articleReactionSchema.safeParse(change);
+      return result.success ? [[reelReactionKey(result.data), result.data]] : [];
+    }));
+  } catch { return new Map(); }
+}
+
 function guestWorkspace() {
   try { return JSON.parse(localStorage.getItem(guestKey)) ?? newWorkspace(timezone); }
   catch { return newWorkspace(timezone); }
@@ -75,16 +89,35 @@ function App() {
   const [showNotifications, setShowNotifications] = useState(false);
   const [showAccount, setShowAccount] = useState(false);
   const queue = useRef(Promise.resolve());
+  const reelOutbox = useRef({ owner: null, changes: new Map() });
+  const [reelChanges, setReelChanges] = useState(() => new Map());
+  const [reelSavedRevision, setReelSavedRevision] = useState(0);
   const config = useRemote('/config');
   const notificationList = useRemote(user?.profile ? '/notifications' : null, { poll: 20000 });
   const applyState = useCallback(next => { stateRef.current = next; setState(next); }, []);
-  const refreshSession = useCallback(async () => {
+  const enqueue = useCallback(run => {
+    const next = queue.current.catch(() => {}).then(run);
+    queue.current = next;
+    return next;
+  }, []);
+  const updateReelOutbox = useCallback((owner, changes) => {
+    reelOutbox.current = { owner, changes };
+    setReelChanges(changes);
+    if (!owner) return;
+    try {
+      if (changes.size) sessionStorage.setItem(reelStorageKey(owner), JSON.stringify([...changes.values()]));
+      else sessionStorage.removeItem(reelStorageKey(owner));
+    } catch { /* Queued changes are still kept in memory. */ }
+  }, []);
+  const refreshSession = useCallback(() => enqueue(async () => {
     const result = await api('/session');
     const workspace = result.user ? await api('/workspace') : guestWorkspace();
+    const owner = result.user?.id ?? null;
+    if (owner !== reelOutbox.current.owner) updateReelOutbox(owner, storedReelReactions(owner));
     setUser(result.user);
     applyState(workspace);
     return result.user;
-  }, [applyState]);
+  }), [applyState, enqueue, updateReelOutbox]);
   const initialize = useCallback(async () => {
     setProblem('');
     setReady(false);
@@ -121,6 +154,8 @@ function App() {
   }, []);
 
   const act = (action, options = {}) => {
+    const key = reelReactionKey(action);
+    const superseded = action.type === 'article' && reelOutbox.current.changes.get(key);
     const run = async () => {
       setPending(true);
       try {
@@ -131,18 +166,62 @@ function App() {
           try { localStorage.setItem(guestKey, JSON.stringify(result.state)); }
           catch { throw new Error('Guest storage is full or unavailable. Export your data or sign in.'); }
         }
+        if (superseded && reelOutbox.current.owner === user?.id && reelOutbox.current.changes.get(key) === superseded) {
+          const remaining = new Map(reelOutbox.current.changes);
+          remaining.delete(key);
+          updateReelOutbox(user.id, remaining);
+        }
         applyState(result.state);
         if (options.message) notify(options.message);
         return result;
       } finally { setPending(false); }
     };
-    const next = queue.current.catch(() => {}).then(run);
-    queue.current = next;
-    return next;
+    return enqueue(run);
   };
   const simple = (action, options) => act(action, options).catch(error => notify(error.message));
+  const queueReelReaction = ({ id, value, enabled }) => {
+    const { owner, changes } = reelOutbox.current;
+    if (!owner) return simple({ type: 'article', id, value, enabled });
+    const change = { id, value, enabled };
+    updateReelOutbox(owner, new Map(changes).set(reelReactionKey(change), change));
+  };
+  const flushReelReactions = () => {
+    const { owner, changes } = reelOutbox.current;
+    if (!owner || !changes.size) return;
+    const snapshot = [...changes];
+    return enqueue(async () => {
+      for (let start = 0; start < snapshot.length; start += maxArticleReactions) {
+        if (reelOutbox.current.owner !== owner) return;
+        const batch = snapshot.slice(start, start + maxArticleReactions).filter(([key, change]) => reelOutbox.current.changes.get(key) === change);
+        if (!batch.length) continue;
+        const updates = batch.map(([, change]) => change);
+        const result = await api('/workspace/actions', { method: 'POST', data: { type: 'article-reactions', owner, changes: updates }, keepalive: true });
+        const remaining = new Map(reelOutbox.current.changes);
+        // A tap made while this request was in flight belongs to the next batch.
+        for (const [key, change] of batch) if (remaining.get(key) === change) remaining.delete(key);
+        updateReelOutbox(owner, remaining);
+        applyState(result.state);
+        if (updates.some(change => change.value === 'saved')) setReelSavedRevision(value => value + 1);
+      }
+    }).catch(error => notify('Reel changes are queued for retry. ' + error.message));
+  };
+  const flushOnBoundary = useEffectEvent(flushReelReactions);
+  useEffect(() => { flushOnBoundary(); }, [location.key, user?.id]);
+  useEffect(() => {
+    const flush = () => { flushOnBoundary(); };
+    const flushWhenHidden = () => { if (document.hidden) flush(); };
+    window.addEventListener('online', flush);
+    window.addEventListener('pagehide', flush);
+    document.addEventListener('visibilitychange', flushWhenHidden);
+    return () => {
+      window.removeEventListener('online', flush);
+      window.removeEventListener('pagehide', flush);
+      document.removeEventListener('visibilitychange', flushWhenHidden);
+    };
+  }, []);
   const signOut = async () => {
     try {
+      await flushReelReactions();
       await api('/auth/logout', { method: 'POST' });
       await initialize();
       navigate('/login', { replace: true });
@@ -159,7 +238,14 @@ function App() {
     try { localStorage.setItem(themeKey, next); }
     catch { /* The theme still works when browser storage is unavailable. */ }
   };
-  const context = { state, user, accountName, theme, changeTheme, act, simple, pending, notify, refreshSession, config: config.data ?? {}, configRemote: config };
+  const displayState = useMemo(() => {
+    if (!reelChanges.size) return state;
+    const articles = { ...state.articles };
+    for (const { id, value, enabled } of reelChanges.values()) articles[id] = { ...articles[id], [value]: enabled };
+    return { ...state, articles };
+  }, [state, reelChanges]);
+  const context = { state: displayState, user, accountName, theme, changeTheme, act, simple, pending, notify, refreshSession,
+    queueReelReaction, flushReelReactions, reelSavedRevision, config: config.data ?? {}, configRemote: config };
   const inApp = location.pathname.startsWith('/app');
   return <AppContext.Provider value={context}>
     <Suspense fallback={<div className="app-loader"><Brand /><div className="skeleton" role="status" aria-label="Loading"><i /><i /><i /></div></div>}>

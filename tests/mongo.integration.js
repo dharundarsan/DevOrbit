@@ -63,6 +63,21 @@ try {
   await call('b', '/profile', { handle: 'ALEX', displayName: 'Conflicting', visibility: 'public', ranked: true }, 'PUT', 409);
   await call('a', '/workspace/actions', { type: 'connector', provider: 'leetcode', value: 'alex-demo' });
   assert.deepEqual((await call('b', '/workspace')).connectors, {});
+  {
+    const { database } = await import('../server/store.js');
+    const db = await database();
+    const id = 'a'.repeat(28);
+    await db.collection('articles').insertOne({ _id: id, title: 'Reaction test', url: 'https://example.test/story' });
+    const batch = { type: 'article-reactions', owner: a.id, changes: [
+      { id, value: 'liked', enabled: true }, { id, value: 'saved', enabled: true },
+    ] };
+    await call('b', '/workspace/actions', batch, 'POST', 409);
+    await call('a', '/workspace/actions', { ...batch, changes: [...batch.changes, { id: 'b'.repeat(28), value: 'saved', enabled: true }] }, 'POST', 404);
+    assert.deepEqual((await call('a', '/workspace')).articles, {});
+    const updated = await call('a', '/workspace/actions', batch);
+    assert.deepEqual(updated.state.articles[id], { liked: true, saved: true });
+    assert.deepEqual((await call('b', '/workspace')).articles, {});
+  }
   const originalFetch = globalThis.fetch;
   globalThis.fetch = async (url, options) => {
     if (url !== 'https://leetcode.com/graphql/') return originalFetch(url, options);
@@ -86,7 +101,7 @@ try {
     const results = await Promise.all([call('a', '/workspace/actions', sync), call('a', '/workspace/actions', sync)]);
     assert.equal(results.reduce((total, result) => total + result.sync.addedSubmissions, 0), 1);
     const capture = {
-      handle: 'alex-demo', questions: [{ slug: 'captured-attempt', title: 'Captured Attempt', status: 'Practicing', difficulty: 'Easy', topics: ['Array'] }],
+      handle: 'alex-demo', questions: [{ slug: '3sum', status: 'Solved' }, { slug: 'captured-attempt', title: 'Captured Attempt', status: 'Practicing', difficulty: 'Easy', topics: ['Array'] }],
       submissions: [{ id: '123', slug: 'example-problem', title: 'Example Problem', at: '2025-12-01T00:00:00.000Z', solution: { language: 'JavaScript', code: '  return 1;\n' } }],
     };
     const acceptedCode = await call('a', '/workspace/actions', { ...sync, capture });
@@ -101,6 +116,7 @@ try {
     assert.equal(stored.practice['example-problem'].neetcode.solved, true);
     assert.equal(stored.practice['example-problem'].saved, true);
     assert.equal(stored.practice['captured-attempt'].status, 'Practicing');
+    assert.equal(stored.practice['3sum'].status, 'Solved');
     assert.deepEqual(stored.connectors.leetcode.progressTotals, { solved: 2, attempted: 1, solvedByDifficulty: { Easy: 1, Medium: 1, Hard: 0 } });
     assert.deepEqual((await call('b', '/workspace')).practice, {});
   } finally { globalThis.fetch = originalFetch; }

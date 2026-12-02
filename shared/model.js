@@ -34,9 +34,10 @@ export const pages = ['today', 'plans', 'feed', 'reels', 'coding', 'roadmaps', '
 export const statuses = ['Not started', 'Practicing', 'Solved'];
 export const ratings = ['Again', 'Hard', 'Good', 'Easy'];
 
-export function neetcodePracticeStatus(practice, problem) {
+export function practiceStatus(practice, problem) {
   const records = [practice[problem.id], problem.neetcodeSlug && practice[`neetcode-${problem.neetcodeSlug.toLowerCase()}`]];
-  if (records.some(record => record?.status === 'Solved' || record?.leetcode?.status === 'Solved' || record?.neetcode?.solved)) return 'Solved';
+  if (records.some(record => record?.status === 'Solved' || record?.leetcode?.status === 'Solved' || record?.neetcode?.solved ||
+    Object.keys(record?.leetcode?.submissions ?? {}).length)) return 'Solved';
   if (records.some(record => record?.status === 'Practicing' || record?.leetcode?.status === 'Practicing')) return 'Practicing';
   return statuses[0];
 }
@@ -66,8 +67,8 @@ const problemCount = z.number().int().nonnegative();
 export const leetcodeProgressSchema = z.object({
   handle: z.string().regex(connectorHandle),
   questions: z.array(z.object({
-    slug: syncedProblemSlug, title: required(240), status: z.enum(['Practicing', 'Solved']),
-    difficulty: z.enum(['Easy', 'Medium', 'Hard']), topics: z.array(required(80)).max(30),
+    slug: syncedProblemSlug, title: required(240).optional(), status: z.enum(['Practicing', 'Solved']),
+    difficulty: z.enum(['Easy', 'Medium', 'Hard']).optional(), topics: z.array(required(80)).max(30).optional(),
   })).max(10000).default([]),
   submissions: z.array(z.object({
     id: z.string().regex(/^\d{1,24}$/), slug: syncedProblemSlug, title: required(240), at: z.iso.datetime(),
@@ -90,6 +91,8 @@ const prefsSchema = z.object({
   goals: optional(250), stack: optional(250), experience: z.enum(['', 'Beginner', 'Intermediate', 'Advanced']).default(''),
 });
 const withType = (type, fields = {}) => z.object({ type: z.literal(type), ...fields });
+export const maxArticleReactions = 100;
+export const articleReactionSchema = z.object({ id: z.string().regex(/^[a-f0-9]{28}$/), value: z.enum(['saved', 'liked']), enabled: boolean });
 export const actionSchema = z.discriminatedUnion('type', [
   withType('preferences', { values: prefsSchema }),
   withType('connector', { provider: z.enum(['leetcode', 'neetcode']), value: optional(1000) }),
@@ -108,6 +111,7 @@ export const actionSchema = z.discriminatedUnion('type', [
   withType('card', { id: id.optional(), item: cardSchema }), withType('card-delete', { id }),
   withType('review', { id, rating: z.enum(ratings), requestId }),
   withType('article', { id: z.string().regex(/^[a-z0-9_-]{1,80}$/), value: z.enum(['saved', 'liked', 'read', 'hidden']), enabled: boolean }),
+  withType('article-reactions', { owner: z.uuid(), changes: z.array(articleReactionSchema).min(1).max(maxArticleReactions) }),
   withType('article-open', { id: z.string().regex(/^[a-z0-9_-]{1,80}$/) }),
   withType('project', { id: id.optional(), item: projectSchema }), withType('project-delete', { id }),
   withType('resource', { id: id.optional(), item: resourceSchema }), withType('resource-delete', { id }),
@@ -247,7 +251,7 @@ export function summarize(workspace, date = new Date(), range = 7) {
   return {
     day, streak, activity: activity.sort((a, b) => b.at.localeCompare(a.at)),
     articles: Object.values(workspace.articles).filter(item => item.read).length,
-    solved: Object.values(workspace.practice).filter(item => item.status === 'Solved').length,
+    solved: Object.keys(workspace.practice).filter(id => practiceStatus(workspace.practice, { id }) === 'Solved').length,
     due: workspace.cards.filter(card => card.due <= day).length,
     minutes: activity.reduce((sum, item) => sum + (item.minutes || 0), 0),
   };
@@ -512,6 +516,10 @@ export function applyAction(current, input, options = {}) {
         const url = resourceKey(options.articleURL);
         if (url) completeLinkedTasks(task => task.kind === 'Read' && resourceKey(task.url) === url);
       }
+      break;
+    }
+    case 'article-reactions': {
+      for (const { id, value, enabled } of action.changes) (state.articles[id] ??= {})[value] = enabled;
       break;
     }
     case 'project': {

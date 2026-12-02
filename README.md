@@ -86,7 +86,7 @@ The engineering roadmaps extend beyond DSA into backend, databases, distributed 
 
 In **Learning Roadmaps → NeetCode** and **Coding Practice → NeetCode**, select Blind 75, NeetCode 150, NeetCode 250, NeetCode All, or Core Skills. Core Skills includes SQL, machine learning, and design patterns. DevOrbit matches synced LeetCode and imported NeetCode progress by problem ID across overlapping collections. The roadmap also links to NeetCode’s courses, cheat sheets, and company-tagged problems.
 
-To save accepted LeetCode code, record a Network capture while signed in. Reload LeetCode, open the problem’s Submissions tab, and select your latest Accepted submission. Export a sanitized HAR with response content. Use **Solution versions → Sync accepted code** on the problem page or add the HAR under **Platform links and sync** and choose **Sync practice** to import code for multiple problems.
+To recover older LeetCode solves, record a Network capture while signed in and visit the solved progress pages or a problem’s Submissions tab. Open an Accepted submission to include its code. Export a sanitized HAR with response content. Use **Solution versions → Sync LeetCode status or code** on the problem page or add the HAR under **Platform links and sync** and choose **Sync practice** to import multiple problems.
 
 ### 04. Plan Mode — the heart of DevOrbit
 

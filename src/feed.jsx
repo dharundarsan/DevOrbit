@@ -4,6 +4,8 @@ import { safeURL } from '../shared/model.js';
 import { Badge, Button, Empty, External, Page, Panel, Remote, Tabs, cls, dateText, useApp, useRemote } from './ui.jsx';
 
 const articleSourceURL = (article, user) => user ? '/api/v1/articles/' + article.id + '/open' : safeURL(article.url);
+const sourceMarks = { 'Hacker News': 'HN', 'DEV Community': 'DEV', 'Heap Heap Hurray': 'HHH' };
+const heapEventsURL = 'https://events.heapheaphurray.com/';
 
 function ReelSheet({ sheet, title, children }) {
   const heading = useId();
@@ -18,9 +20,10 @@ function ReelSheet({ sheet, title, children }) {
 }
 
 function ArticleActions({ article, readTarget, readAfter, reel }) {
-  const { state, user, simple, pending, notify } = useApp();
+  const { state, user, simple, pending, notify, queueReelReaction, flushReelReactions } = useApp();
   const item = state.articles[article.id] ?? {};
   const update = (value, enabled, message) => simple({ type: 'article', id: article.id, value, enabled }, { articleTitle: article.title, articleURL: article.url, message });
+  const react = (value, message) => reel ? queueReelReaction({ id: article.id, value, enabled: !item[value] }) : update(value, !item[value], message);
   const markRead = useEffectEvent(() => { if (!item.read) update('read', true); });
   const stopReading = useRef(null);
   const actionSheet = useRef(null);
@@ -79,10 +82,13 @@ function ArticleActions({ article, readTarget, readAfter, reel }) {
     stopReading.current?.();
     update('read', !item.read, item.read ? 'Marked unread.' : 'Marked as read.');
   }}><Check size={16} /> <span>{item.read ? 'Read' : 'Mark read'}</span></Button>;
-  const save = <Button type="button" disabled={pending} aria-pressed={Boolean(item.saved)} aria-label={item.saved ? 'Remove bookmark' : 'Save article'} kind={item.saved ? 'selected' : ''} onClick={() => update('saved', !item.saved, item.saved ? 'Bookmark removed.' : 'Article saved.')}><Bookmark size={16} />{label(item.saved ? 'Saved' : 'Save')}</Button>;
-  const like = <Button type="button" disabled={pending} aria-pressed={Boolean(item.liked)} aria-label={item.liked ? 'Remove like' : 'Like article'} kind={item.liked ? 'selected' : ''} onClick={() => update('liked', !item.liked)}><Heart size={16} />{label(item.liked ? 'Liked' : 'Like')}</Button>;
+  const save = <Button type="button" disabled={!reel && pending} aria-pressed={Boolean(item.saved)} aria-label={item.saved ? 'Remove bookmark' : 'Save article'} kind={item.saved ? 'selected' : ''} onClick={() => react('saved', item.saved ? 'Bookmark removed.' : 'Article saved.')}><Bookmark size={16} />{label(item.saved ? 'Saved' : 'Save')}</Button>;
+  const like = <Button type="button" disabled={!reel && pending} aria-pressed={Boolean(item.liked)} aria-label={item.liked ? 'Remove like' : 'Like article'} kind={item.liked ? 'selected' : ''} onClick={() => react('liked')}><Heart size={16} />{label(item.liked ? 'Liked' : 'Like')}</Button>;
   const copyLink = <Button type="button" aria-label="Copy source link" onClick={copy}><Link2 size={16} />{label('Copy link')}</Button>;
-  const hide = <Button type="button" disabled={pending} aria-label={item.hidden ? 'Show article' : 'Hide article'} onClick={() => update('hidden', !item.hidden, item.hidden ? 'Article restored to discovery.' : 'Article hidden from discovery.')}><EyeOff size={16} />{label(item.hidden ? 'Show' : 'Hide')}</Button>;
+  const hide = <Button type="button" disabled={pending} aria-label={item.hidden ? 'Show article' : 'Hide article'} onClick={() => {
+    if (reel) flushReelReactions();
+    update('hidden', !item.hidden, item.hidden ? 'Article restored to discovery.' : 'Article hidden from discovery.');
+  }}><EyeOff size={16} />{label(item.hidden ? 'Show' : 'Hide')}</Button>;
   return reel ? <div className="reel-actions">
     {like}{save}<Button type="button" aria-label="Share article" onClick={share}><Share2 size={16} /><span>Share</span></Button>{read}
     <div className="reel-desktop-actions">{source}{copyLink}{hide}</div>
@@ -142,7 +148,7 @@ function FeedArticle({ article, expanded, onToggle }) {
       const { top, bottom } = event.currentTarget.getBoundingClientRect();
       setHover(window.innerHeight - bottom < 130 && top >= 130 ? 'above' : 'below');
     }} onPointerLeave={() => setHover(null)}>
-    <div className="source-icon">{article.source === 'Hacker News' ? 'HN' : 'DEV'}</div>
+    <div className="source-icon" aria-hidden="true">{sourceMarks[article.source] || <Newspaper size={17} />}</div>
     <div className="article-main">
       <div className="article-meta">{[article.sources.join(' · '), articleDate(article), article.author, article.minutes && article.minutes + ' min read'].filter(Boolean).join(' · ')}</div>
       <h2><button className="article-toggle" type="button" aria-expanded={expanded} aria-controls={previewId} onClick={() => { setHover(null); onToggle(); }}>
@@ -224,8 +230,28 @@ function Reel({ article, index, count, previous, next }) {
 
 const modes = [['for-you', 'For you'], ['latest', 'Latest'], ['trending', 'Trending'], ['saved', 'Saved'], ['read', 'Read']];
 
+function HeapEvents({ events }) {
+  return <details className="panel">
+    <summary><strong>Upcoming events from Heap Heap Hurray</strong></summary>
+    {events.status === 'cached' && <p className="muted">Showing events from the last successful refresh.</p>}
+    {events.items.map(event => {
+      const start = dateText(event.start);
+      const end = dateText(event.end);
+      return <a className="list-row" href={safeURL(event.url)} target="_blank" rel="noopener noreferrer" key={event.url + event.start}>
+        <span><strong>{event.title}</strong><small>{[end && end !== start ? start + ' – ' + end : start, event.location].filter(Boolean).join(' · ')}</small></span>
+        <ArrowUpRight size={15} aria-hidden="true" />
+      </a>;
+    })}
+    {!events.items.length && <p className="muted">{events.status === 'unavailable' ? 'The event preview is unavailable.' : 'No public events are listed right now.'}</p>}
+    <div className="row">
+      <External url={heapEventsURL} kind="text">Full Events Hub</External>
+      <External url={heapEventsURL + 'call-for-speakers'} kind="text">Call for speakers</External>
+    </div>
+  </details>;
+}
+
 export function Feed({ reels = false }) {
-  const { state, user } = useApp();
+  const { state, user, flushReelReactions, reelSavedRevision } = useApp();
   const [mode, setMode] = useState(reels ? 'trending' : 'for-you');
   const [query, setQuery] = useState('');
   const [source, setSource] = useState('');
@@ -236,22 +262,35 @@ export function Feed({ reels = false }) {
   const browseSheet = useRef(null);
   const personal = mode === 'saved' || mode === 'read';
   const rawMode = !user && personal ? 'latest' : mode;
-  const remote = useRemote('/articles?' + new URLSearchParams({ mode: rawMode, source, q: activeQuery, cursor }));
+  const remote = useRemote('/articles?' + new URLSearchParams({ mode: rawMode, source, q: activeQuery, cursor }), { revision: user && mode === 'saved' ? reelSavedRevision : undefined });
   const items = (remote.data?.items || []).filter(article => personal ? state.articles[article.id]?.[mode] : !state.articles[article.id]?.hidden);
   const index = Math.min(selected, items.length - 1);
-  const reset = (page = '') => { setCursor(page); setSelected(0); setExpanded(null); };
+  const reset = (page = '') => {
+    if (reels) flushReelReactions();
+    setCursor(page);
+    setSelected(0);
+    setExpanded(null);
+  };
+  const moveReel = nextIndex => {
+    if (index === nextIndex) return;
+    flushReelReactions();
+    setSelected(nextIndex);
+  };
   const views = <Tabs items={modes} value={mode} onChange={value => { setMode(value); reset(); }} label="Article views" />;
   const filters = <form className="filter-row" onSubmit={event => { event.preventDefault(); setActiveQuery(query.trim()); reset(); }}>
       <label className="search-field"><Search size={17} /><input aria-label="Search articles" placeholder={reels ? 'Search stories…' : 'Search headlines or topics…'} value={query} onChange={event => setQuery(event.target.value)} /></label>
       <Button>Search</Button>
-      <select aria-label="Sources" value={source} onChange={event => { setSource(event.target.value); reset(); }}><option value="">All sources</option><option>Hacker News</option><option>DEV Community</option></select>
+      <select aria-label="Sources" value={source} onChange={event => { setSource(event.target.value); reset(); }}>
+        <option value="">All sources</option>
+        {Object.keys(sourceMarks).map(name => <option key={name}>{name}</option>)}
+      </select>
     </form>;
   const data = remote.data;
   const latest = data?.sources.map(item => item.updatedAt || '').sort().at(-1);
   const status = data && <div className="row source-row">
     {data.sources.map(item => <Badge tone={item.status === 'live' ? 'green' : item.status === 'cached' ? 'amber' : ''} key={item.name} title={item.updatedAt}>{item.name} · {item.status}</Badge>)}
     {latest && <small className="muted">Last refresh {new Date(latest).toLocaleString()}</small>}
-    <Button kind="text" onClick={remote.refresh}>Refresh</Button>
+    <Button kind="text" onClick={() => { if (reels) flushReelReactions(); remote.refresh(); }}>Refresh</Button>
   </div>;
   const pages = data && <div className="row feed-pages">
     {cursor && <Button onClick={() => reset()}>Back to first page</Button>}
@@ -274,13 +313,14 @@ export function Feed({ reels = false }) {
       {views}{filters}{status}{pages}<Button className="reel-sheet-feed" to="/app/feed">Open Tech Feed <ArrowRight size={15} /></Button>
     </ReelSheet>
     <Remote remote={remote}>{() => items.length ? <Reel article={items[index]} index={index} count={items.length}
-      previous={() => setSelected(Math.max(0, index - 1))} next={() => setSelected(Math.min(items.length - 1, index + 1))} /> : empty}</Remote>
+      previous={() => moveReel(Math.max(0, index - 1))} next={() => moveReel(Math.min(items.length - 1, index + 1))} /> : empty}</Remote>
   </div>;
   return <Page eyebrow="Workspace" title="Tech Feed" description="Read what’s happening across engineering and software development."
     action={<Button to="/app/reels">Open Tech Reels <ArrowRight size={15} /></Button>}>
     {views}{filters}
     <Remote remote={remote}>{() => <div className="stack">
       {status}
+      {!personal && data.events && <HeapEvents events={data.events} />}
       {items.length ? items.map(article => <FeedArticle key={article.id} article={article} expanded={expanded === article.id} onToggle={() => setExpanded(expanded === article.id ? null : article.id)} />) : empty}
       {pages}
     </div>}</Remote>

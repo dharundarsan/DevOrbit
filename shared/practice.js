@@ -1,4 +1,10 @@
-import { AppError, leetcodeProgressSchema, neetcodeProgressSchema, validate } from './model.js';
+import { AppError, leetcodeProgressSchema, neetcodeProgressSchema, problemSlug, validate } from './model.js';
+
+const leetcodeStatuses = new Map([
+  ['SOLVED', 'Solved'], ['AC', 'Solved'], ['ACCEPTED', 'Solved'],
+  ['ATTEMPTED', 'Practicing'], ['NOTAC', 'Practicing'], ['NOT_AC', 'Practicing'],
+]);
+const leetcodeDifficulties = new Map([['EASY', 'Easy'], ['MEDIUM', 'Medium'], ['HARD', 'Hard']]);
 
 export function leetcodeTotals(progress) {
   const accepted = progress?.numAcceptedQuestions;
@@ -60,6 +66,19 @@ export function leetcodeCapture(har, handle) {
   const submissionDetails = new Map();
   let signedIn = false;
   let totals;
+  const collectQuestion = (row, slug = row?.titleSlug) => {
+    if (!row || typeof slug !== 'string' || !problemSlug.test(slug) || Object.hasOwn(Object.prototype, slug)) return;
+    const status = leetcodeStatuses.get(String(row.questionStatus ?? row.status).toUpperCase());
+    if (!status) return;
+    const previous = questions.get(slug);
+    const difficulty = leetcodeDifficulties.get(String(row.difficulty).toUpperCase());
+    questions.set(slug, {
+      ...previous, slug, status: previous?.status === 'Solved' ? 'Solved' : status,
+      ...(typeof row.title === 'string' && row.title.trim() ? { title: row.title } : {}),
+      ...(difficulty ? { difficulty } : {}),
+      ...(Array.isArray(row.topicTags) ? { topics: row.topicTags.map(tag => tag?.name).filter(name => typeof name === 'string' && name.trim()) } : {}),
+    });
+  };
 
   for (const { url, body, request } of harResponses(har, 'https://leetcode.com/graphql')) {
     const packets = Array.isArray(body) ? body : [body];
@@ -67,29 +86,28 @@ export function leetcodeCapture(har, handle) {
     for (const [index, packet] of packets.entries()) {
       if (!packet?.data || packet.errors?.length) continue;
       const { userStatus, problemsetQuestionListV2, recentAcSubmissionList, userProfileUserQuestionProgressV2,
-        questionSubmissionList, submissionDetails: detail } = packet.data;
+        userProgressQuestionList, question, questionSubmissionList, submissionDetails: detail } = packet.data;
       if (userStatus?.isSignedIn) {
         if (!matches(userStatus.username)) throw new AppError(409, 'This capture includes activity from a different LeetCode account.');
         signedIn = true;
       }
-      const rows = problemsetQuestionListV2?.questions;
-      for (const row of Array.isArray(rows) ? rows : []) {
-        if (row?.status !== 'SOLVED' && row?.status !== 'ATTEMPTED') continue;
-        if (questions.get(row.titleSlug)?.status === 'Solved' && row.status === 'ATTEMPTED') continue;
-        questions.set(row.titleSlug, {
-          slug: row.titleSlug, title: row.title, status: row.status === 'SOLVED' ? 'Solved' : 'Practicing',
-          difficulty: { EASY: 'Easy', MEDIUM: 'Medium', HARD: 'Hard' }[row.difficulty] ?? row.difficulty,
-          topics: Array.isArray(row.topicTags) ? row.topicTags.map(tag => tag?.name) : [],
-        });
-      }
       const variables = (Array.isArray(requests) ? requests[index] : requests)?.variables;
+      for (const result of [problemsetQuestionListV2, userProgressQuestionList]) {
+        if (Array.isArray(result?.questions)) for (const row of result.questions) collectQuestion(row);
+      }
+      if (question && typeof variables?.titleSlug === 'string' && (!question.titleSlug || question.titleSlug === variables.titleSlug)) {
+        collectQuestion(question, variables.titleSlug);
+      }
       if (matches(variables?.username) && Array.isArray(recentAcSubmissionList)) {
         for (const item of leetcodeSubmissions(recentAcSubmissionList)) submissions.set(item.id, item);
       }
       const personal = questionSubmissionList?.submissions;
-      if (typeof variables?.questionSlug === 'string' && Array.isArray(personal) && (!variables.username || matches(variables.username))) {
+      if (typeof variables?.questionSlug === 'string' && problemSlug.test(variables.questionSlug) &&
+        !Object.hasOwn(Object.prototype, variables.questionSlug) && Array.isArray(personal) && (!variables.username || matches(variables.username))) {
         for (const item of personal) {
-          if (item?.statusDisplay === 'Accepted') personalAccepted.set(String(item.id), { slug: variables.questionSlug, timestamp: item.timestamp });
+          if (item?.statusDisplay === 'Accepted' && /^\d{1,24}$/.test(String(item.id))) {
+            personalAccepted.set(String(item.id), { slug: variables.questionSlug, timestamp: item.timestamp });
+          }
         }
       }
       const detailId = String(variables?.submissionId ?? detail?.id ?? '');
@@ -98,6 +116,11 @@ export function leetcodeCapture(har, handle) {
     }
   }
   if (!signedIn) throw new AppError(400, 'In the LeetCode capture, reload the site while signed in to the linked account.');
+  for (const [id, owned] of personalAccepted) {
+    if (submissions.has(id)) continue;
+    const [submission] = leetcodeSubmissions([{ id, titleSlug: owned.slug, title: questions.get(owned.slug)?.title || owned.slug, timestamp: owned.timestamp }]);
+    if (submission.at) submissions.set(id, submission);
+  }
   for (const [id, detail] of submissionDetails) {
     const recent = submissions.get(id);
     const owned = recent ?? personalAccepted.get(id);

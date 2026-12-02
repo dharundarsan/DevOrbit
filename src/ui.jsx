@@ -22,9 +22,9 @@ export function ThemeToggle() {
   return <button type="button" className="icon-button" aria-label={label} title={label} onClick={() => changeTheme(next)}><Icon size={18} aria-hidden="true" /></button>;
 }
 
-export async function api(path, { method = 'GET', data, signal } = {}) {
+export async function api(path, { method = 'GET', data, signal, keepalive = false } = {}) {
   const response = await fetch('/api/v1' + path, {
-    method, credentials: 'same-origin', signal,
+    method, credentials: 'same-origin', signal, keepalive,
     ...(method !== 'GET' ? { headers: { 'Content-Type': 'application/json', 'X-DevGrowth-Request': '1' }, body: JSON.stringify(data ?? {}) } : {}),
   });
   const body = await response.json().catch(() => null);
@@ -32,7 +32,7 @@ export async function api(path, { method = 'GET', data, signal } = {}) {
   return body;
 }
 
-export function useRemote(path, { poll = 0 } = {}) {
+export function useRemote(path, { poll = 0, revision } = {}) {
   const [state, setState] = useState({ data: null, error: '', loading: Boolean(path) });
   const [version, changeVersion] = useState(0);
   useEffect(() => {
@@ -47,7 +47,7 @@ export function useRemote(path, { poll = 0 } = {}) {
     update();
     const timer = poll ? setInterval(update, poll) : undefined;
     return () => { controller.abort(); clearInterval(timer); };
-  }, [path, version, poll]);
+  }, [path, version, poll, revision]);
   return { ...(state.path === path || !path ? state : { data: null, error: '', loading: true }), refresh: () => changeVersion(value => value + 1) };
 }
 

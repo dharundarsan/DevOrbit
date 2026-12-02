@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
+import { randomUUID } from 'node:crypto';
 import { chromium } from 'playwright';
+import { applyAction, newWorkspace } from '../shared/model.js';
 const browser = await chromium.launch({ executablePath: process.env.PLAYWRIGHT_CHROME_PATH, headless: true, args: ['--disable-gpu'] });
 const base = process.env.DEVGROWTH_TEST_ORIGIN || 'http://127.0.0.1:5173';
 const page = await browser.newPage({ viewport: { width: 1440, height: 1080 }, timezoneId: 'Asia/Kolkata' });
@@ -90,6 +92,113 @@ async function checkFeed() {
     await visible(actions.getByRole('button', { name: 'Read', exact: true, pressed: true }));
     await view.reload();
     await visible(actions.getByRole('button', { name: 'Read', exact: true, pressed: true }));
+  } finally { await view.close(); }
+}
+
+async function checkReelReactionBatch() {
+  const view = await browser.newPage({ viewport: { width: 1440, height: 1080 } });
+  const owner = randomUUID();
+  const firstWrite = Promise.withResolvers();
+  let workspace = newWorkspace();
+  let failNext = false;
+  const batches = [];
+  try {
+    await mockStories(view);
+    await view.route('**/api/v1/session', route => route.fulfill({ json: { user: { id: owner } } }));
+    await view.route('**/api/v1/workspace', route => route.fulfill({ json: workspace }));
+    await view.route('**/api/v1/articles?*', route => {
+      const saved = new URL(route.request().url()).searchParams.get('mode') === 'saved';
+      return route.fulfill({ json: { items: saved ? stories.filter(story => workspace.articles[story.id]?.saved) : stories, sources: [], cursor: null } });
+    });
+    await view.route('**/api/v1/workspace/actions', async route => {
+      const action = route.request().postDataJSON();
+      if (action.type === 'article-reactions') {
+        batches.push(action);
+        if (batches.length === 1) await firstWrite.promise;
+        if (failNext) {
+          failNext = false;
+          return route.fulfill({ status: 503, json: { message: 'Temporary failure.' } });
+        }
+      }
+      const result = applyAction(workspace, action);
+      workspace = result.state;
+      return route.fulfill({ json: result });
+    });
+    await view.goto(base + '/app/reels');
+    const rail = view.getByRole('complementary', { name: 'Story actions' });
+    await rail.getByRole('button', { name: 'Like article' }).click();
+    await rail.getByRole('button', { name: 'Remove like', pressed: true }).click();
+    await rail.getByRole('button', { name: 'Save article' }).click();
+    await visible(rail.getByRole('button', { name: 'Remove bookmark', pressed: true }));
+    assert.equal(batches.length, 0);
+
+    const send = view.waitForRequest(request => request.url().endsWith('/workspace/actions') && request.postDataJSON()?.type === 'article-reactions');
+    await rail.getByRole('button', { name: 'Next story' }).click();
+    assert.deepEqual((await send).postDataJSON(), { type: 'article-reactions', owner, changes: [
+      { id: stories[0].id, value: 'liked', enabled: false }, { id: stories[0].id, value: 'saved', enabled: true },
+    ] });
+    await visible(view.getByRole('heading', { name: stories[1].title }));
+    await rail.getByRole('button', { name: 'Previous story' }).click();
+    await rail.getByRole('button', { name: 'Like article' }).click();
+    const secondWrite = view.waitForResponse(response => response.url().endsWith('/workspace/actions') && response.request().postDataJSON()?.changes?.[0].enabled === true);
+    firstWrite.resolve();
+    await view.getByRole('button', { name: 'Saved', exact: true }).click();
+    await secondWrite;
+    await visible(rail.getByRole('button', { name: 'Remove like', pressed: true }));
+    assert.equal(batches.length, 2);
+    assert.deepEqual(batches[1].changes, [{ id: stories[0].id, value: 'liked', enabled: true }]);
+
+    await rail.getByRole('button', { name: 'Remove like', pressed: true }).click();
+    failNext = true;
+    await view.getByRole('link', { name: 'Open feed', exact: true }).click();
+    await visible(view.getByText(/Reel changes are queued for retry/));
+    const retried = view.waitForResponse(response => response.url().endsWith('/workspace/actions') && response.ok());
+    await view.reload();
+    await retried;
+    assert.equal(workspace.articles[stories[0].id].liked, false);
+  } finally { firstWrite.resolve(); await view.close(); }
+}
+
+async function checkMentor() {
+  const view = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+  try {
+    await view.route('**/api/v1/config', route => route.fulfill({ json: { mentor: true } }));
+    await view.route('**/api/v1/session', route => route.fulfill({ json: { user: { id: 'mentor-learner' } } }));
+    await view.route('**/api/v1/workspace', route => route.fulfill({ json: newWorkspace() }));
+    const submitted = [];
+    await view.route('**/api/v1/mentor', route => {
+      submitted.push(route.request().postDataJSON());
+      return route.fulfill({ json: { answer: [
+        '# Assumptions', '', '* **Target:** Find the missing value.', '', '***', '',
+        '### Hint 1', '', 'Try a map for `O(n)` time.', '',
+        '```js', 'const seen = new Map(); // ' + 'step '.repeat(30), '```', '',
+        '<div data-mentor-example>Example HTML</div>', '', '![Example image](https://example.com/mentor.png)',
+      ].join('\n') } });
+    });
+    await view.goto(base + '/app/mentor');
+    const consent = view.getByRole('checkbox', { name: 'Send the text in this form to Cloudflare Workers AI.' });
+    await visible(consent);
+    assert.equal(await consent.isChecked(), true);
+    await view.getByLabel('Question or selected context').fill('Give me a hint for Two Sum.');
+    const ask = view.getByRole('button', { name: 'Ask mentor' });
+    await consent.uncheck();
+    await ask.click();
+    assert.equal(await consent.evaluate(input => input.validity.valueMissing), true);
+    assert.equal(submitted.length, 0);
+    await consent.check();
+    await ask.click();
+
+    const answer = view.locator('.mentor-answer');
+    await visible(answer.getByRole('heading', { name: 'Assumptions', level: 3 }));
+    await visible(answer.getByRole('heading', { name: 'Hint 1', level: 3 }));
+    assert.equal(await answer.locator('li strong').textContent(), 'Target:');
+    assert.equal(await answer.locator('p code').textContent(), 'O(n)');
+    assert.match(await answer.locator('pre code').textContent(), /^const seen = new Map/);
+    assert.equal(await answer.locator('hr').count(), 1);
+    assert.equal(await answer.locator('img, [data-mentor-example]').count(), 0);
+    assert.equal(await view.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+    assert.equal(submitted.length, 1);
+    assert.equal(submitted[0].consent, true);
   } finally { await view.close(); }
 }
 
@@ -219,6 +328,8 @@ try {
   await visible(page.getByRole('button', { name: 'Switch to light mode' }));
   assert.equal(errors.length, 0, errors.join('\n'));
   await checkFeed();
+  await checkReelReactionBatch();
+  await checkMentor();
 
   const mobile = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 1 });
   mobile.on('pageerror', error => errors.push(error.message));

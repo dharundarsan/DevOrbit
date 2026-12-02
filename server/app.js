@@ -53,7 +53,7 @@ api.get('/session', async (req, res) => {
   const profile = stored ? { handle: stored.handle, displayName: stored.displayName, bio: stored.bio, role: stored.role, stack: stored.stack, visibility: stored.visibility, ranked: stored.ranked } : null;
   res.json({
     user: {
-      email: user.email, profile, suggestion: { displayName: String(user.user_metadata?.display_name || user.user_metadata?.full_name || user.user_metadata?.name || '').slice(0, 80),
+      id: user.id, email: user.email, profile, suggestion: { displayName: String(user.user_metadata?.display_name || user.user_metadata?.full_name || user.user_metadata?.name || '').slice(0, 80),
         handle: String(user.user_metadata?.handle || user.email?.split('@')[0] || '').toLowerCase().replace(/[^a-z0-9_-]/g, '').slice(0, 30) },
     },
   });
@@ -89,6 +89,12 @@ api.post('/workspace/actions', async (req, res) => {
     if (!article) throw new AppError(404, 'This article is unavailable.');
     options.articleTitle = article.title;
     options.articleURL = article.url;
+  }
+  if (action.type === 'article-reactions') {
+    if (action.owner !== user.id) throw new AppError(409, 'Your account changed. Sign in again to sync your Reel changes.');
+    const ids = [...new Set(action.changes.map(change => change.id))];
+    const available = await db.collection('articles').distinct('_id', { _id: { $in: ids } });
+    if (available.length !== ids.length) throw new AppError(404, 'A Reel in this update is unavailable.');
   }
   res.json(await mutateWorkspace(user.id, action, options));
 });
