@@ -84,6 +84,10 @@ The engineering roadmaps extend beyond DSA into backend, databases, distributed 
 
 **Integration principle:** one canonical problem can link to both providers without counting twice. The initial experience uses links and personal progress tracking. Automatic external account synchronization is conditional on a supported, authorized integration; no scraping or shared credentials are required.
 
+In **Learning Roadmaps → NeetCode** and **Coding Practice → NeetCode**, select Blind 75, NeetCode 150, NeetCode 250, NeetCode All, or Core Skills. Core Skills includes SQL, machine learning, and design patterns. DevOrbit matches synced LeetCode and imported NeetCode progress by problem ID across overlapping collections. The roadmap also links to NeetCode’s courses, cheat sheets, and company-tagged problems.
+
+To save accepted LeetCode code, record a Network capture while signed in. Reload LeetCode, open the problem’s Submissions tab, and select your latest Accepted submission. Export a sanitized HAR with response content. Use **Solution versions → Sync accepted code** on the problem page or add the HAR under **Platform links and sync** and choose **Sync practice** to import code for multiple problems.
+
 ### 04. Plan Mode — the heart of DevOrbit
 
 Adopt a structured plan, customize it for your goals, or build one from scratch. Each day combines actionable reading, study, coding, building, review and quiz tasks. Progress is tracked task by task, and the next unfinished day is reflected on Today.

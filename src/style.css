@@ -175,6 +175,14 @@ svg { flex: 0 0 auto; vertical-align: middle; }
 .task-row > .task-label, .list-row > :first-child { flex: 1; min-width: 0; }
 .task-row strong, .shortcut strong, .list-row strong { display: block; font-size: 13px; overflow-wrap: anywhere; }
 .task-row small, .shortcut small, .list-row small, td small { display: block; font-size: 11px; color: var(--muted); }
+.saved-repo { flex-wrap: wrap; }
+.saved-repo > :first-child { flex-basis: 140px; }
+.saved-repo > div > a { padding-inline: 0; }
+.repo-name { overflow-wrap: anywhere; }
+.repo-save-dialog { width: min(440px, calc(100% - 28px)); max-height: calc(100dvh - 28px); overflow: auto; color: var(--text); }
+.repo-save-dialog::backdrop { background: #0b0711b3; }
+.repo-save-dialog fieldset { display: grid; gap: 8px; min-width: 0; margin: 0; border: 1px solid var(--border); border-radius: 8px; }
+.repo-save-dialog label { overflow-wrap: anywhere; }
 .task-time { color: var(--muted); font-size: 11px; white-space: nowrap; }
 .task-row .button { padding-inline: 4px; min-height: 31px; }
 .task-links { justify-content: flex-end; gap: 5px; flex-shrink: 0; }

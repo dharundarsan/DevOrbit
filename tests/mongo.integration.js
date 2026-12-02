@@ -85,13 +85,19 @@ try {
     await call('b', '/workspace/actions', sync, 'POST', 409);
     const results = await Promise.all([call('a', '/workspace/actions', sync), call('a', '/workspace/actions', sync)]);
     assert.equal(results.reduce((total, result) => total + result.sync.addedSubmissions, 0), 1);
-    const capture = { handle: 'alex-demo', questions: [{ slug: 'captured-attempt', title: 'Captured Attempt', status: 'Practicing', difficulty: 'Easy', topics: ['Array'] }] };
-    await call('a', '/workspace/actions', { ...sync, capture });
+    const capture = {
+      handle: 'alex-demo', questions: [{ slug: 'captured-attempt', title: 'Captured Attempt', status: 'Practicing', difficulty: 'Easy', topics: ['Array'] }],
+      submissions: [{ id: '123', slug: 'example-problem', title: 'Example Problem', at: '2025-12-01T00:00:00.000Z', solution: { language: 'JavaScript', code: '  return 1;\n' } }],
+    };
+    const acceptedCode = await call('a', '/workspace/actions', { ...sync, capture });
+    assert.equal(acceptedCode.sync.addedSubmissions, 0);
+    assert.equal(acceptedCode.sync.updatedSolutions, 1);
     const neetcode = { type: 'neetcode-sync', capture: [{ slug: 'example-problem', topic: 'Array', solved: true, saved: true }] };
     await call('guest', '/workspace/actions', neetcode, 'POST', 401);
     await call('a', '/workspace/actions', neetcode);
     const stored = await call('a', '/workspace');
     assert.deepEqual(stored.practice['example-problem'].leetcode.submissions, { 123: '2025-12-01T00:00:00.000Z' });
+    assert.deepEqual(stored.practice['example-problem'].leetcode.solution, { submissionId: '123', at: '2025-12-01T00:00:00.000Z', language: 'JavaScript', code: '  return 1;\n' });
     assert.equal(stored.practice['example-problem'].neetcode.solved, true);
     assert.equal(stored.practice['example-problem'].saved, true);
     assert.equal(stored.practice['captured-attempt'].status, 'Practicing');

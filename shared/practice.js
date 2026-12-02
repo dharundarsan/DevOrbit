@@ -56,6 +56,8 @@ export function leetcodeCapture(har, handle) {
   const matches = name => typeof name === 'string' && name.toLowerCase() === handle.toLowerCase();
   const questions = new Map();
   const submissions = new Map();
+  const personalAccepted = new Map();
+  const submissionDetails = new Map();
   let signedIn = false;
   let totals;
 
@@ -64,7 +66,8 @@ export function leetcodeCapture(har, handle) {
     const requests = request ?? { variables: parseJSON(url.searchParams.get('variables')) };
     for (const [index, packet] of packets.entries()) {
       if (!packet?.data || packet.errors?.length) continue;
-      const { userStatus, problemsetQuestionListV2, recentAcSubmissionList, userProfileUserQuestionProgressV2 } = packet.data;
+      const { userStatus, problemsetQuestionListV2, recentAcSubmissionList, userProfileUserQuestionProgressV2,
+        questionSubmissionList, submissionDetails: detail } = packet.data;
       if (userStatus?.isSignedIn) {
         if (!matches(userStatus.username)) throw new AppError(409, 'This capture includes activity from a different LeetCode account.');
         signedIn = true;
@@ -83,11 +86,37 @@ export function leetcodeCapture(har, handle) {
       if (matches(variables?.username) && Array.isArray(recentAcSubmissionList)) {
         for (const item of leetcodeSubmissions(recentAcSubmissionList)) submissions.set(item.id, item);
       }
+      const personal = questionSubmissionList?.submissions;
+      if (typeof variables?.questionSlug === 'string' && Array.isArray(personal) && (!variables.username || matches(variables.username))) {
+        for (const item of personal) {
+          if (item?.statusDisplay === 'Accepted') personalAccepted.set(String(item.id), { slug: variables.questionSlug, timestamp: item.timestamp });
+        }
+      }
+      const detailId = String(variables?.submissionId ?? detail?.id ?? '');
+      if (typeof detail?.code === 'string' && detail.code.trim() && /^\d{1,24}$/.test(detailId)) submissionDetails.set(detailId, detail);
       if (matches(variables?.userSlug)) totals = leetcodeTotals(userProfileUserQuestionProgressV2) ?? totals;
     }
   }
   if (!signedIn) throw new AppError(400, 'In the LeetCode capture, reload the site while signed in to the linked account.');
-  if (!questions.size && !submissions.size) throw new AppError(400, 'This capture has no solved or attempted problems. Open your profile or the filtered Problems list while recording.');
+  for (const [id, detail] of submissionDetails) {
+    const recent = submissions.get(id);
+    const owned = recent ?? personalAccepted.get(id);
+    const username = detail.user?.username;
+    const status = detail.statusCode ?? detail.statusDisplay;
+    const accepted = ['10', 'Accepted'].includes(String(status));
+    if (username && !matches(username)) continue;
+    if ((status != null && !accepted) || (!owned && (!matches(username) || !accepted))) continue;
+    if (detail.id != null && String(detail.id) !== id) continue;
+    const slug = owned?.slug ?? detail.question?.titleSlug;
+    if (!slug || (detail.question?.titleSlug && detail.question.titleSlug !== slug)) continue;
+    const language = detail.lang?.verboseName || detail.lang?.name;
+    if (typeof language !== 'string' || !language.trim()) continue;
+    const submission = recent ?? leetcodeSubmissions([{
+      id, title: detail.question?.title || slug, titleSlug: slug, timestamp: detail.timestamp ?? owned?.timestamp,
+    }])[0];
+    if (submission.at) submissions.set(id, { ...submission, solution: { language, code: detail.code } });
+  }
+  if (!questions.size && !submissions.size) throw new AppError(400, 'This capture has no matched practice records. Open your profile or the problem’s Submissions tab while recording.');
   return validate(leetcodeProgressSchema, { handle, questions: [...questions.values()], submissions: [...submissions.values()], totals });
 }
 
@@ -111,9 +140,9 @@ export function neetcodeCapture(har) {
         const url = URL.parse(link);
         if (!url || url.username || url.password) continue;
         const leetcode = url.origin === 'https://leetcode.com' && url.pathname.match(/^\/problems\/([a-z0-9-]+)\/?$/);
-        const neetcode = url.origin === 'https://neetcode.io' && url.pathname.match(/^\/problems\/([a-z0-9-]+)(?:\/question)?\/?$/);
+        const neetcode = url.origin === 'https://neetcode.io' && url.pathname.match(/^\/problems\/([a-zA-Z0-9-]+)(?:\/question)?\/?$/);
         if (!leetcode && !neetcode) continue;
-        const slug = leetcode ? leetcode[1] : 'neetcode-' + neetcode[1];
+        const slug = leetcode ? leetcode[1] : 'neetcode-' + neetcode[1].toLowerCase();
         const question = questions.get(slug) ?? { slug, topic, native: Boolean(neetcode), solved: false, saved: false };
         if (operation === 'getCompletedProblems') question.solved = true;
         else question.saved = true;

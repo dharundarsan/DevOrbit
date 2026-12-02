@@ -1,9 +1,10 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { ArrowRight, ArrowUpRight, Bookmark, BookOpen, ChevronDown, ChevronRight, CodeXml, Copy, ExternalLink, FileUp, GitBranch, Layers3, Link2, NotebookPen, Plus, RefreshCw, RotateCcw, Search, SlidersHorizontal, Sparkles, Star, Terminal, Trash2 } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, Bookmark, BookOpen, ChevronDown, ChevronRight, CodeXml, Copy, ExternalLink, FileUp, GitBranch, Layers3, Link2, NotebookPen, Pin, Plus, RefreshCw, RotateCcw, Search, SlidersHorizontal, Sparkles, Star, Terminal, Trash2 } from 'lucide-react';
 import { connectors, library, problems, roadmap, tracks } from '../shared/catalog.js';
+import { neetcodeCollection, neetcodeCollections, neetcodeProblemById } from '../shared/neetcode.js';
 import { leetcodeCapture, neetcodeCapture } from '../shared/practice.js';
-import { localDay, problemSlug, ratings, safeURL, statuses } from '../shared/model.js';
+import { localDay, neetcodePracticeStatus, problemSlug, ratings, safeURL, statuses } from '../shared/model.js';
 import { Badge, Button, Empty, ErrorBox, External, Field, Metric, Page, Panel, Progress, Remote, SectionTitle, SignInPrompt, Tabs, api, cls, dateText, downloadJSON, readJSON, useApp, useRemote, useSubmit } from './ui.jsx';
 
 const confirm = message => window.confirm(message);
@@ -13,6 +14,13 @@ const practiceProblem = id => ({ id, title: id.split('-').filter(Boolean).map(pa
 
 const statusTone = status => status === 'Solved' ? 'green' : status === 'Practicing' ? 'amber' : '';
 const practiceDifficulties = ['Easy', 'Medium', 'Hard'];
+const practicePageSize = 50;
+
+function NeetCodeCollectionPicker({ value, onChange }) {
+  return <Field label="NeetCode collection"><select value={value} onChange={event => onChange(event.target.value)}>
+    {neetcodeCollections.map(collection => <option key={collection.id} value={collection.id}>{collection.name}</option>)}
+  </select></Field>;
+}
 
 async function readPracticeHar(file) {
   if (file.size > 64_000_000) throw new Error('Choose a HAR file under 64 MB.');
@@ -39,7 +47,8 @@ function PracticeSync() {
       const capture = leetcodeFile ? leetcodeCapture(await readPracticeHar(leetcodeFile), profile.handle) : undefined;
       const { sync } = await act({ type: 'leetcode-sync', capture });
       leetcodeHar.value = '';
-      return capture ? `${sync.problems} LeetCode problems imported.` : `${sync.addedSubmissions} new LeetCode submissions saved.`;
+      if (!capture) return `${sync.addedSubmissions} new LeetCode submissions saved.`;
+      return `${sync.problems} LeetCode problem records imported. ${sync.updatedSolutions ?? 0} accepted solutions updated.`;
     }]);
     if (neetcodeFile) providers.push(['NeetCode', async () => {
       const capture = neetcodeCapture(await readPracticeHar(neetcodeFile));
@@ -65,12 +74,14 @@ function PracticeSync() {
     {failures.map(failure => <ErrorBox key={failure} error={failure} />)}
     {last && <p role="status" className="muted">LeetCode {last.source === 'capture' ? 'capture' : 'public sync'} · {dateText(last.at)} · {last.problems} problem records received.
       {last.historyVisible === false && ' Submission history is private. Add a signed-in capture to import problem statuses.'}
+      {last.source === 'capture' && last.updatedSolutions > 0 && ` Accepted code updated for ${last.updatedSolutions} ${last.updatedSolutions === 1 ? 'problem' : 'problems'}.`}
       {totals && ` ${totals.attempted} attempted on LeetCode.`}</p>}
     {neetcode && <p role="status" className="muted">NeetCode capture · {dateText(neetcode.at)} · {neetcode.solved} completed and {neetcode.saved} starred.</p>}
     {user && <details>
       <summary>Add LeetCode or NeetCode captures</summary>
       <div className="form-stack import-box">
         <p className="muted">LeetCode syncs recent public progress from your linked profile. To import more statuses, record the Solved and Attempted pages while signed in.</p>
+        <p className="muted">To sync code, start recording and reload LeetCode while signed in. Open each problem’s Submissions tab, then open your latest Accepted submission. Add the HAR here and select Sync practice.</p>
         <p className="muted">For NeetCode, sign in and record the Practice page. Export each capture as a sanitized HAR with response content. Choose the files below, then select Sync practice.</p>
         <div className="form-grid">
           <Field label="LeetCode HAR file"><input name="leetcodeHar" type="file" accept=".har,application/json" disabled={busy} /></Field>
@@ -81,13 +92,45 @@ function PracticeSync() {
   </form>;
 }
 
+function AcceptedCodeImport({ slug, synced, onSync }) {
+  const { state, user, act, pending, notify } = useApp();
+  const handle = state.connectors.leetcode?.handle;
+  const importer = useSubmit(async event => {
+    const form = event.currentTarget;
+    const file = formValues(event).capture;
+    const capture = leetcodeCapture(await readPracticeHar(file), handle);
+    const submissions = capture.submissions.filter(item => item.slug === slug && item.solution);
+    if (!submissions.length) throw new Error('This capture has no accepted code for this problem. Open your Accepted submission while recording and export its response.');
+    const { sync } = await act({ type: 'leetcode-sync', capture: { handle, submissions } });
+    form.reset();
+    onSync();
+    notify(sync.updatedSolutions ? 'Accepted LeetCode code saved.' : 'Kept the latest accepted code already saved.');
+  });
+  if (!user) return null;
+  if (!handle) return <Button to="/app/settings">Link LeetCode to sync code</Button>;
+  const busy = pending || importer.pending;
+  return <details className="import-box">
+    <summary>{synced ? 'Update accepted code' : 'Sync accepted code'}</summary>
+    <form className="form-stack" onSubmit={importer.submit}>
+      <p className="muted">Start a Network recording, then reload LeetCode while signed in. Open your latest Accepted submission and export a sanitized HAR with response content.</p>
+      <div className="row"><External url={`https://leetcode.com/problems/${slug}/submissions/`}>Open LeetCode submissions</External></div>
+      <Field label="LeetCode submission capture"><input name="capture" type="file" accept=".har,application/json" disabled={busy} required /></Field>
+      <ErrorBox error={importer.error} />
+      <Button kind="primary" disabled={busy}>{importer.pending ? 'Syncing code…' : 'Import accepted code'}</Button>
+    </form>
+  </details>;
+}
+
 function ProblemDetail({ problem, tab, onClose }) {
   const { state, act, simple, pending } = useApp();
   const record = state.practice[problem.id] ?? { status: statuses[0], attempts: [], solutions: [] };
+  const neetcodeProblem = neetcodeProblemById.get(problem.id);
+  const nativeProblem = neetcodeProblem?.neetcodeOnly || record.neetcode?.native;
+  const status = tab === 'neetcode' && neetcodeProblem ? neetcodePracticeStatus(state.practice, neetcodeProblem) : record.status;
   const attemptKey = useRef(id());
   const solutionKey = useRef(id());
-  const [active, setActive] = useState(record.solutions[0]?.id ?? '');
-  const [attemptStatus, setAttemptStatus] = useState(record.status);
+  const [active, setActive] = useState('');
+  const [attemptStatus, setAttemptStatus] = useState(status);
   const attempt = useSubmit(async event => {
     const values = formValues(event);
     await act({ type: 'attempt', item: { ...values, id: problem.id, status: attemptStatus, minutes: Number(values.minutes) }, requestId: attemptKey.current }, { message: 'Attempt recorded.' });
@@ -99,15 +142,17 @@ function ProblemDetail({ problem, tab, onClose }) {
     setActive(next);
     solutionKey.current = id();
   });
-  const view = record.solutions.find(item => item.id === active);
+  const synced = record.leetcode?.solution;
+  const versions = synced ? [{ ...synced, id: `leetcode-${synced.submissionId}` }, ...record.solutions] : record.solutions;
+  const view = versions.find(item => item.id === active) ?? versions[0];
   const submissions = Object.entries(record.leetcode?.submissions ?? {}).sort(([, a], [, b]) => b.localeCompare(a));
   return <Page eyebrow="Coding Practice" title={problem.title} description={problem.topic || 'Personal practice'} action={<Button onClick={onClose}>Back to tracker</Button>}>
-    <div className="stack"><Panel><div className="between"><div className="row">{problem.difficulty && <Badge>{problem.difficulty}</Badge>}<Badge tone={statusTone(record.status)}>{record.status}</Badge></div>
+    <div className="stack"><Panel><div className="between"><div className="row">{problem.difficulty && <Badge>{problem.difficulty}</Badge>}<Badge tone={statusTone(status)}>{status}</Badge></div>
       <Button onClick={() => simple({ type: 'problem-save', id: problem.id, saved: !record.saved })} aria-pressed={Boolean(record.saved)}><Bookmark size={15} /> {record.saved ? 'Saved' : 'Save problem'}</Button></div>
-      <div className="row problem-links"><External url={problem.url || 'https://leetcode.com/problems/' + problem.id + '/'} kind="primary">Open on {record.neetcode?.native ? 'NeetCode' : 'LeetCode'}</External><External url={connectors.neetcode.home}>NeetCode roadmap</External></div></Panel>
+      <div className="row problem-links"><External url={problem.url || 'https://leetcode.com/problems/' + problem.id + '/'} kind="primary">Open on {nativeProblem ? 'NeetCode' : 'LeetCode'}</External><External url={neetcodeProblem?.neetcodeURL || connectors.neetcode.home}>{neetcodeProblem?.neetcodeURL ? 'Open on NeetCode' : 'NeetCode roadmap'}</External></div></Panel>
       <div className="grid two">
         <Panel><SectionTitle>Log an attempt</SectionTitle><form className="form-stack" onSubmit={attempt.submit}>
-          <div className="form-grid"><Field label="Platform"><select name="provider" defaultValue={tab === 'neetcode' ? 'neetcode' : 'leetcode'}><option value="leetcode">LeetCode</option><option value="neetcode">NeetCode</option></select></Field><Field label="Status"><select name="status" value={attemptStatus} onChange={event => setAttemptStatus(event.target.value)}>{statuses.map(status => <option key={status}>{status}</option>)}</select></Field></div>
+          <div className="form-grid"><Field label="Platform"><select name="provider" defaultValue={tab === 'neetcode' || nativeProblem ? 'neetcode' : 'leetcode'}>{!nativeProblem && <option value="leetcode">LeetCode</option>}<option value="neetcode">NeetCode</option></select></Field><Field label="Status"><select name="status" value={attemptStatus} onChange={event => setAttemptStatus(event.target.value)}>{statuses.map(status => <option key={status}>{status}</option>)}</select></Field></div>
           <div className="form-grid"><Field label="Minutes spent"><input type="number" name="minutes" min={0} max={240} defaultValue="0" required /></Field><Field label="Confidence"><select name="confidence">{['Independent', 'With hints', 'Reviewed solution'].map(item => <option key={item}>{item}</option>)}</select></Field></div>
           <Field label="What did you learn?"><textarea name="notes" maxLength={4000} /></Field>
           <ErrorBox error={attempt.error} /><Button kind="primary" disabled={attempt.pending || pending}>Log attempt</Button>
@@ -122,7 +167,15 @@ function ProblemDetail({ problem, tab, onClose }) {
       {submissions.map(([id, at]) => <div className="list-row" key={id}><div><strong>Solved · LeetCode</strong><small>Accepted submission</small></div><time dateTime={at}>{dateText(at)}</time></div>)}
       {record.neetcode?.solved && <div className="list-row"><div><strong>Solved · NeetCode</strong><small>Imported completion</small></div></div>}
       {!record.attempts.length && !submissions.length && !record.neetcode?.solved && <Empty title="No attempts logged" detail={record.leetcode?.status && `LeetCode reports this problem as ${record.leetcode.status.toLowerCase()}.`} />}</Panel>
-      <Panel><SectionTitle>Solution versions</SectionTitle>{record.solutions.length ? <><Field label="View version"><select value={active} onChange={event => setActive(event.target.value)}>{record.solutions.map((item, index) => <option key={item.id} value={item.id}>Version {record.solutions.length - index} · {item.language} · {dateText(item.at)}</option>)}</select></Field>{view && <><pre className="code-block">{view.code}</pre><p className="prewrap">{view.explanation}</p><p className="muted">{view.complexity}</p><p>{view.mistakes}</p></>}</> : <Empty title="No saved solution versions" />}</Panel></div>
+      <Panel><SectionTitle>Solution versions</SectionTitle>{view ? <>
+        <Field label="View version"><select value={view.id} onChange={event => setActive(event.target.value)}>{versions.map((item, index) =>
+          <option key={item.id} value={item.id}>{item.submissionId ? 'Accepted on LeetCode' : `Version ${versions.length - index}`} · {item.language} · {dateText(item.at)}</option>)}</select></Field>
+        <pre className="code-block">{view.code}</pre>
+        {view.submissionId ? <External url={`https://leetcode.com/submissions/detail/${view.submissionId}/`}>View accepted submission</External> : <>
+          <p className="prewrap">{view.explanation}</p><p className="muted">{view.complexity}</p><p>{view.mistakes}</p>
+        </>}
+      </> : <Empty title="No saved solution versions" />}
+      {!nativeProblem && <AcceptedCodeImport slug={problem.id} synced={synced} onSync={() => setActive('')} />}</Panel></div>
     </div>
   </Page>;
 }
@@ -130,16 +183,33 @@ function ProblemDetail({ problem, tab, onClose }) {
 export function Coding() {
   const { state, act } = useApp();
   const [params, setParams] = useSearchParams();
-  const [tab, setTab] = useState('leetcode');
+  const view = params.get('view');
+  const tab = view === 'neetcode' || view === 'saved' ? view : 'leetcode';
+  const collection = neetcodeCollection(params.get('collection'));
+  const viewParams = tab === 'neetcode' ? { view: tab, collection: collection.id } : tab === 'saved' ? { view: tab } : {};
+  const problemURL = id => '/app/coding?' + new URLSearchParams({ ...viewParams, problem: id });
   const [query, setQuery] = useState('');
   const [topic, setTopic] = useState(params.get('topic') || '');
   const [difficulty, setDifficulty] = useState('');
   const [status, setStatus] = useState('');
   const [showImport, setShowImport] = useState(false);
+  const [displayLimit, setDisplayLimit] = useState(practicePageSize);
   const [sort, setSort] = useState('topic');
   const [showDesktopTools] = useState(() => window.matchMedia('(min-width: 601px)').matches);
   const importKey = useRef(id());
+  const setTab = next => {
+    setTopic('');
+    setDisplayLimit(practicePageSize);
+    setParams(next === 'leetcode' ? {} : { view: next });
+  };
+  const setCollection = id => {
+    setTopic('');
+    setDisplayLimit(practicePageSize);
+    setParams({ view: 'neetcode', collection: id });
+  };
   const personal = Object.entries(state.practice).filter(([slug]) => !problems.some(item => item.id === slug)).map(([slug, { leetcode, neetcode }]) => {
+    const known = neetcodeProblemById.get(slug);
+    if (known) return known;
     const titleSlug = neetcode?.native ? slug.slice('neetcode-'.length) : slug;
     const problem = practiceProblem(titleSlug);
     return { id: slug, title: leetcode?.title || problem.title, topic: leetcode?.topics?.[0] || neetcode?.topic || 'Imported',
@@ -147,7 +217,9 @@ export function Coding() {
   });
   const all = [...problems, ...personal];
   const slug = params.get('problem');
-  const active = all.find(item => item.id === slug) || (problemSlug.test(slug ?? '') && !Object.hasOwn(Object.prototype, slug) ? practiceProblem(slug) : null);
+  const roadmapProblem = neetcodeProblemById.get(slug);
+  const active = (tab === 'neetcode' && roadmapProblem) || all.find(item => item.id === slug) || roadmapProblem ||
+    (problemSlug.test(slug ?? '') && !Object.hasOwn(Object.prototype, slug) ? practiceProblem(slug) : null);
   const importForm = useSubmit(async event => {
     const values = formValues(event);
     const raw = await readJSON(values.records);
@@ -157,13 +229,15 @@ export function Coding() {
     importKey.current = id();
     setShowImport(false);
   });
-  if (active) return <ProblemDetail key={active.id} problem={active} tab={tab} onClose={() => setParams({})} />;
+  if (active) return <ProblemDetail key={active.id} problem={active} tab={tab} onClose={() => setParams(viewParams)} />;
   const solved = all.filter(item => state.practice[item.id]?.status === 'Solved');
   const profileTotals = state.connectors.leetcode?.progressTotals;
-  const problemStatus = id => state.practice[id]?.status || statuses[0];
-  const list = all.filter(item => (tab !== 'saved' || state.practice[item.id]?.saved) && (!topic || item.topic === topic) && (!difficulty || item.difficulty === difficulty) &&
-    (!query || item.title.toLowerCase().includes(query.toLowerCase())) && (!status || problemStatus(item.id) === status))
+  const trackerProblems = tab === 'neetcode' ? collection.problems : all;
+  const problemStatus = item => tab === 'neetcode' ? neetcodePracticeStatus(state.practice, item) : state.practice[item.id]?.status || statuses[0];
+  const list = trackerProblems.filter(item => (tab !== 'saved' || state.practice[item.id]?.saved) && (!topic || item.topic === topic) && (!difficulty || item.difficulty === difficulty) &&
+    (!query || item.title.toLowerCase().includes(query.toLowerCase())) && (!status || problemStatus(item) === status))
     .sort((a, b) => (sort === 'title' ? a.title.localeCompare(b.title) : a.topic.localeCompare(b.topic)));
+  const visible = list.slice(0, displayLimit);
   return <Page eyebrow="Workspace" title="Coding Practice" description="Track LeetCode and NeetCode progress in one practice journal."
     action={<Button to="/app/settings" className="practice-connectors"><Link2 size={15} /> Practice connectors</Button>}>
     <div className="stack"><div className="grid four practice-metrics">
@@ -177,46 +251,91 @@ export function Coding() {
     {profileTotals && <small className="muted">{solved.length} solved in the tracker across both platforms.
       {!profileTotals.solvedByDifficulty && ' Select Sync practice to load the LeetCode difficulty breakdown.'}</small>}
     <Panel className="practice-tracker"><SectionTitle>Problem tracker</SectionTitle>
-      <details className="practice-tools" open={showDesktopTools}>
+      <details className="practice-tools" open={showDesktopTools || params.get('sync') === '1'}>
       <summary><Link2 size={16} /> Platform links and sync <ChevronDown size={16} /></summary>
       <PracticeSync />
       {tab === 'leetcode' && <div className="row provider-strip"><External url={connectors.leetcode.signIn}>Sign in to LeetCode</External><External url={state.connectors.leetcode?.url || connectors.leetcode.home}>{state.connectors.leetcode?.url ? 'View LeetCode profile' : 'Browse LeetCode problems'}</External></div>}
-      {tab === 'neetcode' && <div className="row provider-strip"><span className="muted">{state.connectors.neetcode?.handle ? 'Linked profile · ' + state.connectors.neetcode.handle : 'Progress is self-reported or imported.'}</span><External url={connectors.neetcode.signIn}>Sign in to NeetCode</External><External url={state.connectors.neetcode?.url || connectors.neetcode.home}>Open NeetCode</External></div>}
+      {tab === 'neetcode' && <div className="row provider-strip"><External url={connectors.neetcode.signIn}>Sign in to NeetCode</External><External url={collection.url}>Open on NeetCode</External></div>}
       <Button className="practice-import" aria-expanded={showImport} onClick={() => setShowImport(value => !value)}><FileUp size={15} /> Import progress</Button>
       {showImport && <form className="form-stack import-box" onSubmit={importForm.submit}><p className="muted">Import structured records you’re allowed to export. Imported progress is marked as imported.</p><div className="form-grid"><Field label="JSON records"><input type="file" name="records" accept=".json,application/json" required /></Field><Field label="Default platform"><select name="provider" defaultValue={tab === 'neetcode' ? 'neetcode' : 'leetcode'}><option value="leetcode">LeetCode</option><option value="neetcode">NeetCode</option></select></Field></div>
         <ErrorBox error={importForm.error} /><div className="row"><Button kind="primary" disabled={importForm.pending}>Import records</Button><Button type="button" onClick={() => downloadJSON('devorbit-progress-example.json', { records: [{ slug: 'two-sum', status: 'Solved', provider: 'leetcode', minutes: 25, confidence: 'Independent' }] })}>Download format example</Button></div></form>}
       </details>
       <Tabs items={[[ 'leetcode', 'LeetCode' ], [ 'neetcode', 'NeetCode' ], [ 'saved', 'Saved' ]]} value={tab} onChange={setTab} label="Practice views" />
+      {tab === 'neetcode' && <div className="row provider-strip"><NeetCodeCollectionPicker value={collection.id} onChange={setCollection} />
+        <span className="muted">{trackerProblems.filter(item => problemStatus(item) === 'Solved').length}/{trackerProblems.length} solved</span>
+        <Button to={'/app/roadmaps?collection=' + collection.id}>View roadmap</Button></div>}
       <div className="practice-search"><label className="search-field"><Search size={17} /><input type="search" aria-label="Find a problem" placeholder="Find a problem…" value={query} onChange={e => setQuery(e.target.value)} /></label>
       <details className="practice-filter-options" open={showDesktopTools}>
         <summary><SlidersHorizontal size={16} /> Filters <ChevronDown size={15} /></summary>
         <div className="filter-row">
-        <select aria-label="Pattern" value={topic} onChange={e => setTopic(e.target.value)}><option value="">All patterns</option>{[...new Set(all.map(item => item.topic))].map(item => <option key={item}>{item}</option>)}</select>
+        <select aria-label="Pattern" value={topic} onChange={e => setTopic(e.target.value)}><option value="">All patterns</option>{[...new Set(trackerProblems.map(item => item.topic))].map(item => <option key={item}>{item}</option>)}</select>
         <select aria-label="Difficulty" value={difficulty} onChange={e => setDifficulty(e.target.value)}><option value="">Any difficulty</option>{['Easy', 'Medium', 'Hard'].map(item => <option key={item}>{item}</option>)}</select>
         <select aria-label="Status" value={status} onChange={e => setStatus(e.target.value)}><option value="">Any status</option>{statuses.map(item => <option key={item}>{item}</option>)}</select>
         <select aria-label="Sort" value={sort} onChange={e => setSort(e.target.value)}><option value="topic">Sort by pattern</option><option value="title">Sort by name</option></select></div>
       </details></div>
-      {list.length ? <><div className="table-scroller practice-table"><table><thead><tr><th>Problem</th><th>Pattern</th><th>Difficulty</th><th>Status</th><th>Practice</th></tr></thead><tbody>{list.map(item => {
-        const status = problemStatus(item.id);
-        return <tr key={item.id}><td><Link to={'/app/coding?problem=' + item.id}>{item.title}</Link></td><td>{item.topic}</td><td>{item.difficulty || '—'}</td><td><Badge tone={statusTone(status)}>{status}</Badge></td><td><Button to={'/app/coding?problem=' + item.id} kind="text">Open <ArrowUpRight size={14} /></Button></td></tr>;
+      {list.length ? <><div className="table-scroller practice-table"><table><thead><tr><th>Problem</th><th>Pattern</th><th>Difficulty</th><th>Status</th><th>Practice</th></tr></thead><tbody>{visible.map(item => {
+        const status = problemStatus(item);
+        return <tr key={item.id}><td><Link to={problemURL(item.id)}>{item.title}</Link></td><td>{item.topic}</td><td>{item.difficulty || '—'}</td><td><Badge tone={statusTone(status)}>{status}</Badge></td><td><Button to={problemURL(item.id)} kind="text">Open <ArrowUpRight size={14} /></Button></td></tr>;
       })}</tbody></table></div>
-      <ul className="practice-cards">{list.map(item => {
-        const status = problemStatus(item.id);
-        return <li key={item.id}><Link to={'/app/coding?problem=' + item.id}><span className="mini-icon"><CodeXml size={18} /></span><span className="practice-card-title"><strong>{item.title}</strong><small>{[item.topic, item.difficulty].filter(Boolean).join(' · ')}</small></span><Badge tone={statusTone(status)}>{status}</Badge><ChevronRight size={16} /></Link></li>;
-      })}</ul></> : <Empty title="No problems match" detail="Try a different filter or save a problem to review later." />}
+      <ul className="practice-cards">{visible.map(item => {
+        const status = problemStatus(item);
+        return <li key={item.id}><Link to={problemURL(item.id)}><span className="mini-icon"><CodeXml size={18} /></span><span className="practice-card-title"><strong>{item.title}</strong><small>{[item.topic, item.difficulty].filter(Boolean).join(' · ')}</small></span><Badge tone={statusTone(status)}>{status}</Badge><ChevronRight size={16} /></Link></li>;
+      })}</ul>{list.length > visible.length && <div className="row"><small className="muted">Showing {visible.length} of {list.length} problems</small><Button onClick={() => setDisplayLimit(limit => limit + practicePageSize)}>Show more problems</Button></div>}</> : <Empty title="No problems match" detail="Try a different filter or save a problem to review later." />}
     </Panel></div>
   </Page>;
 }
 
+function NeetCodeRoadmapView({ collection, onChangeCollection }) {
+  const { state } = useApp();
+  const [topic, setTopic] = useState(collection.groups[0].topic);
+  const groups = collection.groups.map(group => ({ ...group,
+    solved: group.problems.filter(problem => neetcodePracticeStatus(state.practice, problem) === 'Solved').length,
+  }));
+  const current = groups.find(group => group.topic === topic);
+  const prerequisites = current.prerequisites.filter(parent => groups.some(group => group.topic === parent));
+  const solved = groups.reduce((total, group) => total + group.solved, 0);
+  const size = collection.problems.length;
+  const practiceURL = '/app/coding?view=neetcode&collection=' + collection.id;
+  return <div className="grid wide-left">
+    <Panel className="stack">
+      <SectionTitle action={<Button to={practiceURL + '&sync=1'}><RefreshCw size={15} /> Sync practice</Button>}>{collection.name}</SectionTitle>
+      <NeetCodeCollectionPicker value={collection.id} onChange={onChangeCollection} />
+      <div><strong>{solved}/{size} solved</strong><p className="muted">Matching LeetCode solves and imported NeetCode progress count toward this collection.</p><Progress value={Math.round(solved / size * 100)} /></div>
+      <div className="grid two roadmap-grid">{groups.map(group => <button type="button" key={group.topic}
+        className={cls('roadmap-node', topic === group.topic && 'selected')} onClick={() => setTopic(group.topic)} aria-pressed={topic === group.topic}>
+        <strong>{group.topic}</strong><small>{group.solved}/{group.problems.length} solved</small><Progress value={Math.round(group.solved / group.problems.length * 100)} />
+      </button>)}</div>
+    </Panel>
+    <div className="stack"><Panel>
+      <SectionTitle>{current.topic}</SectionTitle>
+      {prerequisites.length > 0 && <div className="row provider-strip"><span className="muted">Prerequisites</span>
+        {prerequisites.map(parent => <Button type="button" key={parent} onClick={() => setTopic(parent)}>{parent}</Button>)}
+      </div>}
+      {current.problems.map(problem => {
+        const status = neetcodePracticeStatus(state.practice, problem);
+        return <Link key={problem.id} className="list-row" to={practiceURL + '&problem=' + problem.id}>
+          <div><strong>{problem.title}</strong><small>{problem.difficulty}</small></div><Badge tone={statusTone(status)}>{status}</Badge>
+        </Link>;
+      })}
+    </Panel><Panel><SectionTitle>NeetCode resources</SectionTitle><div className="row">
+      <External url={collection.url}>Open {collection.name}</External><External url={connectors.neetcode.signIn}>Sign in to NeetCode</External>
+      <External url="https://neetcode.io/practice/company-tagged">Company-tagged problems</External>
+      <External url="https://neetcode.io/courses">Courses</External><External url="https://neetcode.io/cheatsheets">Cheat sheets</External>
+    </div></Panel></div>
+  </div>;
+}
+
 export function Roadmaps() {
   const { state } = useApp();
-  const [tab, setTab] = useState('DSA patterns');
+  const [params, setParams] = useSearchParams();
+  const collection = neetcodeCollection(params.get('collection'));
+  const [tab, setTab] = useState('NeetCode');
   const [selection, select] = useState(roadmap[0][0]);
   const current = roadmap.find(item => item[0] === selection);
   const linked = problems.filter(item => item.topic === selection);
   return <Page eyebrow="Workspace" title="Learning roadmaps" description="See how skills connect and choose what to learn next.">
-    <Tabs items={['DSA patterns', 'Engineering paths']} value={tab} onChange={setTab} />
-    {tab === 'DSA patterns' ? <div className="grid wide-left"><Panel><SectionTitle>DSA topic map</SectionTitle><div className="grid two roadmap-grid">{roadmap.map(([topic, , parent]) => {
+    <Tabs items={['NeetCode', 'DSA patterns', 'Engineering paths']} value={tab} onChange={setTab} />
+    {tab === 'NeetCode' ? <NeetCodeRoadmapView key={collection.id} collection={collection} onChangeCollection={id => setParams({ collection: id })} /> : tab === 'DSA patterns' ? <div className="grid wide-left"><Panel><SectionTitle>DSA topic map</SectionTitle><div className="grid two roadmap-grid">{roadmap.map(([topic, , parent]) => {
       const related = problems.filter(item => item.topic === topic);
       const done = related.filter(item => state.practice[item.id]?.status === 'Solved').length;
       return <button className={cls('roadmap-node', selection === topic && 'selected')} key={topic} onClick={() => select(topic)} aria-pressed={selection === topic}><strong>{topic}</strong><small>{parent ? 'After ' + parent : 'Start here'} · {done}/{related.length} solved</small><Progress value={Math.round(done / related.length * 100)} /></button>;
@@ -316,16 +435,117 @@ export function Library() {
   </Page>;
 }
 
+const suggestedRepos = [
+  ['facebook/react', 'React', 'UI library'],
+  ['donnemartin/system-design-primer', 'System Design Primer', 'Engineering reference'],
+  ['nodejs/node', 'Node.js', 'JavaScript runtime'],
+];
+const repoURL = name => safeURL('https://github.com/' + name);
+
+function SaveRepository({ name, saved, pinned, collections, memberships, onClose }) {
+  const { act } = useApp();
+  const dialog = useRef(null);
+  useEffect(() => { dialog.current.showModal(); }, []);
+  const save = useSubmit(async event => {
+    const values = new FormData(event.currentTarget);
+    const selected = values.getAll('collections');
+    const newName = values.get('newCollection').trim();
+    if (newName) selected.push(newName);
+    const chosen = new Set(selected.map(label => label.toLowerCase()));
+    const wasMember = new Set(memberships.map(label => label.toLowerCase()));
+    const nextPinned = values.has('pinned');
+    await act({
+      type: 'repo', name, saved: true,
+      addCollections: selected.filter(label => !wasMember.has(label.toLowerCase())),
+      removeCollections: memberships.filter(label => !chosen.has(label.toLowerCase())),
+      ...(nextPinned !== pinned && { pinned: nextPinned }),
+    }, { message: saved ? 'Saved repository updated.' : 'Repository saved.' });
+    dialog.current?.close();
+  });
+
+  return <dialog ref={dialog} className="panel repo-save-dialog" aria-labelledby="repo-save-title" onClose={onClose}
+    onCancel={event => { if (save.pending) event.preventDefault(); }}>
+    <h2 id="repo-save-title">{saved ? 'Edit saved repository' : 'Save repository'}</h2>
+    <p className="muted">{name}</p>
+    <form className="form-stack" onSubmit={save.submit}>
+      {collections.length > 0 && <fieldset><legend>Collections</legend>{collections.map(({ name: label }) =>
+        <label className="checkbox-field" key={label}><input type="checkbox" name="collections" value={label} defaultChecked={memberships.includes(label)} /><span>{label}</span></label>
+      )}</fieldset>}
+      <Field label="New collection name"><input name="newCollection" maxLength={60} placeholder="e.g. System design" /></Field>
+      <label className="checkbox-field"><input type="checkbox" name="pinned" defaultChecked={pinned} /> Pin repository</label>
+      <ErrorBox error={save.error} />
+      <div className="row">
+        <Button kind="primary" disabled={save.pending}>{save.pending ? 'Saving…' : 'Save repository'}</Button>
+        <Button type="button" disabled={save.pending} onClick={() => dialog.current.close()}>Cancel</Button>
+      </div>
+    </form>
+  </dialog>;
+}
+
 export function GithubExplore() {
-  const { state, simple } = useApp();
+  const { state, simple, pending } = useApp();
   const [request, setRequest] = useState('');
+  const [editing, setEditing] = useState(null);
+  const [filter, setFilter] = useState('');
   const remote = useRemote(request);
+  const collections = state.repoCollections ?? [];
+  const collection = collections.find(item => item.name === filter);
+  const pins = new Set(state.pinnedRepos ?? []);
+  const savedNames = new Map(state.repos.map(name => [name.toLowerCase(), name]));
+  const visible = [...(collection?.repos ?? state.repos)].sort((a, b) => Number(pins.has(b)) - Number(pins.has(a)));
+  const memberships = name => collections.filter(item => item.repos.includes(name)).map(item => item.name);
+  const saveButton = name => {
+    const saved = savedNames.get(name.toLowerCase());
+    return <Button kind={saved ? 'selected' : undefined} aria-haspopup="dialog" disabled={pending}
+      aria-label={(saved ? 'Edit saved repository ' : 'Save ') + name} onClick={() => setEditing(saved ?? name)}>
+      <Bookmark size={15} /> {saved ? 'Saved' : 'Save'}
+    </Button>;
+  };
+
   return <Page eyebrow="Explore" title="GitHub Explore" description="Find public repositories and save projects worth studying.">
-    <div className="stack"><Panel><form className="filter-row" onSubmit={event => { event.preventDefault(); setRequest('/github?' + new URLSearchParams(formValues(event))); }}>
-      <label className="search-field"><Search size={17} /><input aria-label="Search GitHub repositories" name="q" placeholder="Repository name or technical topic…" minLength={2} maxLength={120} required /></label><input aria-label="Language" name="language" placeholder="Language (optional)" maxLength={25} /><Button kind="primary">Search GitHub</Button></form></Panel>
-    {Boolean(state.repos.length) && <Panel><SectionTitle>Saved repositories</SectionTitle><div className="row">{state.repos.map(repo => <External key={repo} url={safeURL('https://github.com/' + repo)}>{repo}</External>)}</div></Panel>}
-    {!request && <div className="grid three">{[['React', 'UI library', 'https://github.com/facebook/react'], ['System Design Primer', 'Engineering reference', 'https://github.com/donnemartin/system-design-primer'], ['Node.js', 'JavaScript runtime', 'https://github.com/nodejs/node']].map(([name, description, url]) => <Panel key={name} className="resource-card"><span className="feature-icon"><GitBranch size={21} /></span><h2>{name}</h2><p>{description}</p><External url={url}>View repository</External></Panel>)}</div>}
-    <Remote remote={remote}>{result => result.items.length ? result.items.map(repo => <Panel key={repo.name}><div className="between"><h2>{repo.name}</h2><Badge><Star size={13} /> {repo.stars.toLocaleString()}</Badge></div><p className="muted">{repo.description}</p><div className="row">{repo.language && <Badge>{repo.language}</Badge>}{repo.license && <Badge>{repo.license}</Badge>}<small className="muted">Updated {dateText(repo.updatedAt)}</small><External url={repo.url}>Open GitHub</External><Button aria-pressed={state.repos.includes(repo.name)} onClick={() => simple({ type: 'repo', name: repo.name, saved: !state.repos.includes(repo.name) })}><Bookmark size={15} /> {state.repos.includes(repo.name) ? 'Saved' : 'Save'}</Button></div></Panel>) : <Panel><Empty title="No repositories found" /></Panel>}</Remote></div>
+    <div className="stack">
+      <Panel><form className="filter-row" onSubmit={event => { event.preventDefault(); setRequest('/github?' + new URLSearchParams(formValues(event))); }}>
+        <label className="search-field"><Search size={17} /><input aria-label="Search GitHub repositories" name="q" placeholder="Repository name or technical topic…" minLength={2} maxLength={120} required /></label>
+        <input aria-label="Language" name="language" placeholder="Language (optional)" maxLength={25} />
+        <Button kind="primary">Search GitHub</Button>
+      </form></Panel>
+      <Panel>
+        <SectionTitle action={collections.length > 0 && <select aria-label="Filter saved repositories by collection" value={collection?.name ?? ''} onChange={event => setFilter(event.target.value)}>
+          <option value="">All repositories</option>
+          {collections.map(item => <option key={item.name} value={item.name}>{item.name}</option>)}
+        </select>}>Saved repositories</SectionTitle>
+        {visible.length ? visible.map(name => {
+          const pinned = pins.has(name);
+          const labels = memberships(name);
+          return <div className="list-row saved-repo" key={name}>
+            <div>
+              <External className="text" url={repoURL(name)}><strong>{name}</strong></External>
+              {labels.length > 0 && <small>{labels.join(' · ')}</small>}
+            </div>
+            <div className="row">
+              <Button kind={pinned ? 'selected' : undefined} disabled={pending} aria-label={(pinned ? 'Unpin ' : 'Pin ') + name}
+                onClick={() => simple({ type: 'repo-pin', name, pinned: !pinned })}><Pin size={15} /> {pinned ? 'Unpin' : 'Pin'}</Button>
+              <Button aria-haspopup="dialog" aria-label={'Edit collections for ' + name} disabled={pending} onClick={() => setEditing(name)}>Collections</Button>
+              <Button kind="danger" aria-label={'Remove ' + name} disabled={pending}
+                onClick={() => confirm('Remove this saved repository from all collections?') && simple({ type: 'repo', name, saved: false }, { message: 'Repository removed.' })}><Trash2 size={15} /></Button>
+            </div>
+          </div>;
+        }) : <Empty title={collection ? 'No repositories in this collection' : 'No saved repositories yet'} />}
+      </Panel>
+      {!request && <div className="grid three">{suggestedRepos.map(([name, title, description]) => <Panel key={name} className="resource-card">
+        <span className="feature-icon"><GitBranch size={21} /></span><h2>{title}</h2><p>{description}</p>
+        <div className="row"><External url={repoURL(name)}>View repository</External>{saveButton(name)}</div>
+      </Panel>)}</div>}
+      <Remote remote={remote}>{result => result.items.length ? result.items.map(repo => <Panel key={repo.name}>
+        <div className="between"><h2 className="repo-name">{repo.name}</h2><Badge><Star size={13} /> {repo.stars.toLocaleString()}</Badge></div>
+        <p className="muted">{repo.description}</p>
+        <div className="row">{repo.language && <Badge>{repo.language}</Badge>}{repo.license && <Badge>{repo.license}</Badge>}
+          <small className="muted">Updated {dateText(repo.updatedAt)}</small><External url={repo.url}>Open GitHub</External>{saveButton(repo.name)}
+        </div>
+      </Panel>) : <Panel><Empty title="No repositories found" /></Panel>}</Remote>
+    </div>
+    {editing && <SaveRepository name={editing} saved={savedNames.has(editing.toLowerCase())} pinned={pins.has(editing)}
+      collections={collections} memberships={memberships(editing)} onClose={() => setEditing(null)} />}
   </Page>;
 }
 
@@ -338,9 +558,9 @@ export function Mentor() {
     setAnswer(result.answer);
   });
   return <Page eyebrow="Personal learning" title="AI mentor" description="Ask for an explanation, a progressive hint, or feedback on a solution.">
-    {!config.mentor ? <Panel><Empty icon={Sparkles} title="AI mentor is unavailable" detail="Configure an AI provider key and model to enable it." /></Panel> : !user ? <SignInPrompt detail="The AI mentor is available to verified accounts." /> :
+    {!config.mentor ? <Panel><Empty icon={Sparkles} title="AI mentor is unavailable" detail="Cloudflare Workers AI needs to be configured on the server." /></Panel> : !user ? <SignInPrompt detail="The AI mentor is available to verified accounts." /> :
       <div className="stack"><Panel><form className="form-stack" onSubmit={submit.submit}><Field label="Teaching mode"><select name="mode">{['Technical tutor', 'Article explanation', 'DSA hints', 'Code reviewer', 'Revision assistant'].map(mode => <option key={mode}>{mode}</option>)}</select></Field>
-        <Field label="Question or selected context"><textarea name="prompt" required maxLength={6000} placeholder="What would you like to understand?" /></Field><label className="checkbox-field"><input type="checkbox" name="consent" required /> Send the text in this form to the AI provider.</label>
+        <Field label="Question or selected context"><textarea name="prompt" required maxLength={6000} placeholder="What would you like to understand?" /></Field><label className="checkbox-field"><input type="checkbox" name="consent" required /> Send the text in this form to Cloudflare Workers AI.</label>
         <ErrorBox error={submit.error} /><Button kind="primary" disabled={submit.pending}><Sparkles size={15} /> {submit.pending ? 'Waiting for mentor…' : 'Ask mentor'}</Button></form></Panel>
       {answer && <Panel><SectionTitle>Mentor response</SectionTitle><p className="prewrap">{answer}</p></Panel>}</div>}
   </Page>;

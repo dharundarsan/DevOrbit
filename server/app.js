@@ -2,6 +2,7 @@ import express from 'express';
 import { randomUUID, createHash } from 'node:crypto';
 import { z } from 'zod';
 import { AppError, actionSchema, required, safeURL, validate } from '../shared/model.js';
+import { neetcodeIdBySlug } from '../shared/neetcode.js';
 import { battleModes, changeRelationship, communityList, communityProfile, listBattles, notifications, publicationView, publish, saveProfile, standings, updateBattle } from './community.js';
 import { articlePreview, askMentor, listArticles, mentorConfigured, searchGitHub } from './content.js';
 import { authConfigured, authRouter, deleteIdentity, identity, oauthProviders, origin } from './auth.js';
@@ -65,7 +66,10 @@ api.post('/workspace/actions', async (req, res) => {
   const action = validate(actionSchema, req.body);
   const db = await database();
   const options = { rankable: true };
-  if (action.type === 'neetcode-sync') options.account = true;
+  if (action.type === 'neetcode-sync') {
+    options.account = true;
+    options.neetcodeIdBySlug = neetcodeIdBySlug;
+  }
   if (action.type === 'leetcode-sync') {
     options.account = true;
     if (!action.capture) {

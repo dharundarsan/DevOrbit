@@ -5,8 +5,9 @@ import http from 'node:http';
 import test from 'node:test';
 import handler from '../api/handler.js';
 import { curatedPlans, focusTasks } from '../shared/catalog.js';
+import { neetcodeCollection, neetcodeCollections, neetcodeIdBySlug, neetcodeProblemById } from '../shared/neetcode.js';
 import { leetcodeCapture, neetcodeCapture } from '../shared/practice.js';
-import { applyAction, localDay, newWorkspace, normalizeConnector, overlappingPlanTasks, planProgress, planSchedule, planSchema, reviewSchedule, summarize, validate } from '../shared/model.js';
+import { applyAction, localDay, neetcodePracticeStatus, newWorkspace, normalizeConnector, overlappingPlanTasks, planProgress, planSchedule, planSchema, reviewSchedule, summarize, validate } from '../shared/model.js';
 
 const date = new Date('2026-12-01T21:00:00.000Z');
 const run = (state, action, now = date) => applyAction(state, action, { now });
@@ -16,6 +17,31 @@ const draft = {
     { topic: 'Retries', tasks: [{ kind: 'Practice', title: 'Compare retry policies', minutes: 20 }] },
   ],
 };
+
+test('saved repositories retain legacy entries, support named collections, and clear pins when removed', () => {
+  const name = 'facebook/react';
+  const legacy = { ...newWorkspace(), repos: [name] };
+  delete legacy.repoCollections;
+  delete legacy.pinnedRepos;
+  const save = { type: 'repo', name: 'Facebook/React', saved: true, addCollections: [' Frontend ', 'Reading'], pinned: true };
+  const first = run(legacy, save).state;
+  const retried = run(first, { ...save, addCollections: ['frontend', 'Reading'] }).state;
+  assert.deepEqual(retried.repos, [name]);
+  assert.deepEqual(retried.pinnedRepos, [name]);
+  assert.deepEqual(retried.repoCollections, [
+    { name: 'Frontend', repos: [name] },
+    { name: 'Reading', repos: [name] },
+  ]);
+
+  const removedFromCollection = run(retried, { type: 'repo', name, saved: true, removeCollections: ['frontEnd'] }).state;
+  assert.deepEqual(removedFromCollection.repoCollections.map(item => item.repos), [[], [name]]);
+  assert.deepEqual(removedFromCollection.pinnedRepos, [name]);
+  const removed = run(removedFromCollection, { type: 'repo', name, saved: false }).state;
+  assert.deepEqual(removed.repos, []);
+  assert.deepEqual(removed.pinnedRepos, []);
+  assert.deepEqual(removed.repoCollections.map(item => item.repos), [[], []]);
+  assert.throws(() => run(removed, { type: 'repo-pin', name, pinned: true }), { status: 404 });
+});
 
 test('LeetCode captures combine pages and bind private progress to the linked profile', () => {
   const entry = (data, variables, encoding) => {
@@ -72,6 +98,64 @@ test('NeetCode capture reads the latest practice snapshots and merges shared pro
   assert.equal(result.state.practice['two-sum'].attempts.length, 1);
   assert.equal(result.state.practice['two-sum'].saved, true);
   assert.deepEqual(applyAction(result.state, action, { account: true, now: date }).state.practice, result.state.practice);
+});
+
+test('NeetCode roadmap reflects LeetCode solves and shares canonical IDs with NeetCode imports', () => {
+  assert.deepEqual(neetcodeCollections.map(collection => collection.problems.length), [75, 150, 250, 1134, 116]);
+  assert.equal(neetcodeCollection('neetcode150').groups.length, 18);
+  assert.equal(neetcodeProblemById.size, 1250);
+  const twoSum = neetcodeProblemById.get('two-sum');
+  assert.equal(twoSum.neetcodeSlug, 'two-integer-sum');
+  const linked = run(newWorkspace(), { type: 'connector', provider: 'leetcode', value: 'learner' }).state;
+  assert.equal(neetcodePracticeStatus(linked.practice, twoSum), 'Not started');
+  const progress = { handle: 'learner', submissions: [{ id: '123', slug: 'two-sum', title: 'Two Sum', at: date.toISOString() }] };
+  const synced = applyAction(linked, { type: 'leetcode-sync', capture: progress }, { account: true, now: date }).state;
+  assert.equal(neetcodePracticeStatus(synced.practice, twoSum), 'Solved');
+  const capture = [{ slug: 'neetcode-two-integer-sum', topic: twoSum.topic, native: true, solved: true, saved: true }];
+  const merged = applyAction(synced, { type: 'neetcode-sync', capture }, { account: true, neetcodeIdBySlug, now: date }).state;
+  assert.deepEqual(Object.keys(merged.practice), ['two-sum']);
+  assert.equal(merged.practice['two-sum'].neetcode.solved, true);
+  assert.equal(merged.practice['two-sum'].saved, true);
+  assert.equal(neetcodePracticeStatus({ 'neetcode-two-integer-sum': { status: 'Solved' } }, twoSum), 'Solved');
+  const coreCapture = neetcodeCapture({ log: { entries: [{
+    request: { url: 'https://neetcode.io/api/callableFunctionHttp', postData: { text: '{"data":{"functionId":"getCompletedProblems"}}' } },
+    response: { status: 200, content: { text: '{"data":{"Implement Data Structures":["https://neetcode.io/problems/dynamicArray/question"]}}' } },
+  }] } });
+  const core = neetcodeProblemById.get('neetcode-dynamicarray');
+  const withCore = applyAction(merged, { type: 'neetcode-sync', capture: coreCapture }, { account: true, neetcodeIdBySlug, now: date }).state;
+  assert.equal(core.url, 'https://neetcode.io/problems/dynamicArray/question');
+  assert.equal(neetcodePracticeStatus(withCore.practice, core), 'Solved');
+});
+
+test('LeetCode sync keeps the most recent accepted code from the linked account', () => {
+  const entry = (data, variables) => ({
+    request: { url: 'https://leetcode.com/graphql/', postData: { text: JSON.stringify({ variables }) } },
+    response: { status: 200, content: { text: JSON.stringify({ data }) } },
+  });
+  const code = '  console.log("accepted");\n';
+  const detail = (id, timestamp, fields = {}) => entry({ submissionDetails: {
+    id, timestamp, statusCode: 10, lang: { verboseName: 'JavaScript' }, code: 'old code',
+    question: { titleSlug: 'two-sum', title: 'Two Sum' }, ...fields,
+  } }, { submissionId: Number(id) });
+  const capture = leetcodeCapture({ log: { entries: [
+    entry({ userStatus: { username: 'learner', isSignedIn: true } }),
+    detail('123', 1764547200),
+    entry({ questionSubmissionList: { submissions: [{ id: '123', statusDisplay: 'Accepted', timestamp: 1764547200 }] } }, { questionSlug: 'two-sum' }),
+    detail('124', 1764547200, { user: { username: 'learner' }, code }),
+    detail('125', 1764547201, { user: { username: 'learner' }, statusCode: 11, code: 'rejected' }),
+    detail('126', 1764547202, { user: { username: 'another' }, code: 'another person' }),
+    detail('127', 1764547203, { code: 'missing owner' }),
+  ] } }, 'learner');
+  assert.deepEqual(capture.submissions.map(item => item.id), ['123', '124']);
+  const linked = run(newWorkspace(), { type: 'connector', provider: 'leetcode', value: 'learner' }).state;
+  const state = run(linked, { type: 'solution', id: 'two-sum', item: { language: 'JavaScript', code: 'manual code' }, requestId: randomUUID() }).state;
+  const apply = (workspace, data) => applyAction(workspace, { type: 'leetcode-sync', capture: data }, { account: true, now: date });
+  const synced = apply(state, capture);
+  const record = synced.state.practice['two-sum'];
+  assert.deepEqual(record.leetcode.solution, { submissionId: '124', at: '2025-12-01T00:00:00.000Z', language: 'JavaScript', code });
+  assert.deepEqual(record.solutions, state.practice['two-sum'].solutions);
+  assert.equal(synced.sync.updatedSolutions, 1);
+  assert.equal(apply(synced.state, capture).sync.updatedSolutions, 0);
 });
 
 test('the curriculum seed contains exactly 8 templates, 163 days and 519 valid tasks', () => {

@@ -1441,7 +1441,8 @@
               "project-delete",
               "resource",
               "resource-delete",
-              "repo"
+              "repo",
+              "repo-pin"
             ]
           },
           "id": {
@@ -1453,6 +1454,29 @@
           },
           "completed": {
             "type": "boolean"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 200,
+            "description": "GitHub repository full name for repo and repo-pin."
+          },
+          "saved": {
+            "type": "boolean",
+            "description": "For repo, false removes the repository from Saved and all collections."
+          },
+          "pinned": {
+            "type": "boolean",
+            "description": "Required for repo-pin and optional when saving a repository."
+          },
+          "addCollections": {
+            "type": "array",
+            "description": "Collection names to add the saved repository to. Names are created as needed.",
+            "items": { "type": "string", "minLength": 1, "maxLength": 60 }
+          },
+          "removeCollections": {
+            "type": "array",
+            "description": "Collection names to remove the repository from when editing a save.",
+            "items": { "type": "string", "minLength": 1, "maxLength": 60 }
           },
           "provider": {
             "type": "string",

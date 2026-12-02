@@ -33,6 +33,13 @@ export const planModes = ['flexible', 'drip'];
 export const pages = ['today', 'plans', 'feed', 'reels', 'coding', 'roadmaps', 'projects', 'vault', 'revision', 'library', 'github', 'mentor'];
 export const statuses = ['Not started', 'Practicing', 'Solved'];
 export const ratings = ['Again', 'Hard', 'Good', 'Easy'];
+
+export function neetcodePracticeStatus(practice, problem) {
+  const records = [practice[problem.id], problem.neetcodeSlug && practice[`neetcode-${problem.neetcodeSlug.toLowerCase()}`]];
+  if (records.some(record => record?.status === 'Solved' || record?.leetcode?.status === 'Solved' || record?.neetcode?.solved)) return 'Solved';
+  if (records.some(record => record?.status === 'Practicing' || record?.leetcode?.status === 'Practicing')) return 'Practicing';
+  return statuses[0];
+}
 const taskSchema = z.object({
   kind: z.enum(kinds), title: required(240), minutes: z.number().int().min(1).max(240), source: optional(120), url,
   page: z.union([z.enum(pages), z.literal('')]).default(''),
@@ -47,6 +54,8 @@ const noteSchema = z.object({ title: required(120), body: required(10000), tag: 
 const cardSchema = z.object({ front: required(300), back: required(6000), topic: optional(80), noteId: id.optional() });
 const projectSchema = z.object({ title: required(120), goal: optional(2000), status: z.enum(['Backlog', 'In progress', 'Completed']), url, reflection: optional(3000) });
 const resourceSchema = z.object({ title: required(150), type: required(40), url: url.refine(Boolean), status: z.enum(['Not started', 'In progress', 'Completed']), notes: optional(3000) });
+const repoName = required(200);
+const collectionNames = z.array(required(60)).default([]);
 const problemSchema = z.object({
   id: z.string().regex(problemSlug), status: z.enum(statuses), provider: z.enum(['leetcode', 'neetcode']),
   minutes: z.number().int().min(0).max(240).default(0), confidence: z.enum(['Independent', 'With hints', 'Reviewed solution']).default('Independent'),
@@ -62,6 +71,7 @@ export const leetcodeProgressSchema = z.object({
   })).max(10000).default([]),
   submissions: z.array(z.object({
     id: z.string().regex(/^\d{1,24}$/), slug: syncedProblemSlug, title: required(240), at: z.iso.datetime(),
+    solution: z.object({ language: required(40), code: z.string().max(100000).refine(code => Boolean(code.trim()), 'Code is required.') }).optional(),
   })).max(10000).default([]),
   totals: z.object({
     solved: problemCount, attempted: problemCount,
@@ -101,7 +111,8 @@ export const actionSchema = z.discriminatedUnion('type', [
   withType('article-open', { id: z.string().regex(/^[a-z0-9_-]{1,80}$/) }),
   withType('project', { id: id.optional(), item: projectSchema }), withType('project-delete', { id }),
   withType('resource', { id: id.optional(), item: resourceSchema }), withType('resource-delete', { id }),
-  withType('repo', { name: required(200), saved: boolean }),
+  withType('repo', { name: repoName, saved: boolean, addCollections: collectionNames, removeCollections: collectionNames, pinned: boolean.optional() }),
+  withType('repo-pin', { name: repoName, pinned: boolean }),
 ]);
 
 export function validate(schema, value) {
@@ -152,7 +163,7 @@ export function newWorkspace(timezone = 'UTC') {
   return {
     version: 0, preferences: { timezone, dailyMinutes: 60, goals: '', stack: '', experience: '' },
     connectors: {}, focus: {}, enrollments: [], activePlan: null, drafts: [], practice: {}, notes: [], cards: [], projects: [],
-    resources: [], repos: [], articles: {}, events: {}, xp: {}, imports: [],
+    resources: [], repos: [], repoCollections: [], pinnedRepos: [], articles: {}, events: {}, xp: {}, imports: [],
   };
 }
 
@@ -352,6 +363,7 @@ export function applyAction(current, input, options = {}) {
       };
       for (const { slug, status, ...details } of progress.questions) Object.assign(recordProgress(slug, status), details);
       let addedSubmissions = 0;
+      const updatedSolutions = new Set();
       for (const submission of progress.submissions) {
         const details = recordProgress(submission.slug, 'Solved');
         details.title ??= submission.title;
@@ -360,10 +372,16 @@ export function applyAction(current, input, options = {}) {
           entries[submission.id] = submission.at;
           addedSubmissions++;
         }
+        const previous = details.solution;
+        const recency = previous ? Date.parse(submission.at) - Date.parse(previous.at) : 1;
+        if (submission.solution && (recency > 0 || (recency === 0 && BigInt(submission.id) > BigInt(previous.submissionId)))) {
+          details.solution = { ...submission.solution, submissionId: submission.id, at: submission.at };
+          updatedSolutions.add(submission.slug);
+        }
       }
       if (progress.totals) connection.progressTotals = progress.totals;
       result.sync = connection.lastSync = {
-        at, source: action.capture ? 'capture' : 'public', problems: synced.size, addedSubmissions,
+        at, source: action.capture ? 'capture' : 'public', problems: synced.size, addedSubmissions, updatedSolutions: updatedSolutions.size,
         ...(progress.historyVisible === false ? { historyVisible: false } : {}),
       };
       break;
@@ -373,18 +391,20 @@ export function applyAction(current, input, options = {}) {
       const solved = new Set();
       const saved = new Set();
       for (const { slug, topic, native, solved: completed, saved: starred } of action.capture) {
-        const record = practice(slug, true);
-        const details = record.neetcode ??= { topic, native };
+        const sharedId = native ? options.neetcodeIdBySlug?.get(slug.slice('neetcode-'.length)) : undefined;
+        const problemId = sharedId ?? slug;
+        const record = practice(problemId, true);
+        const details = record.neetcode ??= { topic, native: native && problemId === slug };
         if (completed) {
           record.status = 'Solved';
           details.solved = true;
-          solved.add(slug);
-          solvedProblems.add(slug);
+          solved.add(problemId);
+          solvedProblems.add(problemId);
         }
         if (starred) {
           record.saved = true;
           details.saved = true;
-          saved.add(slug);
+          saved.add(problemId);
         }
       }
       result.sync = state.neetcodeSync = { at, solved: solved.size, saved: saved.size };
@@ -515,7 +535,40 @@ export function applyAction(current, input, options = {}) {
       break;
     }
     case 'resource-delete': state.resources = state.resources.filter(item => item.id !== action.id); break;
-    case 'repo': state.repos = action.saved ? [...new Set([...state.repos, action.name])] : state.repos.filter(item => item !== action.name); break;
+    case 'repo':
+    case 'repo-pin': {
+      const repoKey = action.name.toLowerCase();
+      const matches = name => name.toLowerCase() === repoKey;
+      const existing = state.repos.find(matches);
+      const name = existing ?? action.name;
+      const collections = state.repoCollections ??= [];
+      const pins = state.pinnedRepos ??= [];
+      if (action.type === 'repo') {
+        if (!action.saved) {
+          state.repos = state.repos.filter(item => !matches(item));
+          state.pinnedRepos = pins.filter(item => !matches(item));
+          for (const collection of collections) collection.repos = collection.repos.filter(item => !matches(item));
+          break;
+        }
+        if (!existing) state.repos.push(name);
+        const added = new Map();
+        for (const label of action.addCollections) {
+          const collectionKey = label.toLowerCase();
+          if (!added.has(collectionKey)) added.set(collectionKey, label);
+        }
+        const removed = new Set(action.removeCollections.map(item => item.toLowerCase()));
+        for (const collection of collections) {
+          const collectionKey = collection.name.toLowerCase();
+          if (added.delete(collectionKey)) {
+            if (!collection.repos.some(matches)) collection.repos.push(name);
+          } else if (removed.has(collectionKey)) collection.repos = collection.repos.filter(item => !matches(item));
+        }
+        for (const label of added.values()) collections.push({ name: label, repos: [name] });
+      } else if (!existing) missing('Saved repository');
+      if (action.pinned === false) state.pinnedRepos = pins.filter(item => !matches(item));
+      if (action.pinned && !pins.some(matches)) pins.push(name);
+      break;
+    }
   }
   if (solvedProblems.size) completeLinkedTasks(task => solvedProblems.has(planTaskProblem(task)));
   state.version++;
