@@ -15,6 +15,9 @@ chrome.action.onClicked.addListener(async tab => {
   }
   await chrome.action.setBadgeText({ tabId: tab.id, text: '' });
   await chrome.scripting.executeScript({ target: { tabId: tab.id }, files: ['sync.js'] });
+  await chrome.scripting.executeScript({
+    target: { tabId: tab.id }, func: () => document.dispatchEvent(new Event('devorbit:leetcode-start', { cancelable: true })),
+  });
 });
 
 async function findLeetCodeTab() {
@@ -59,7 +62,7 @@ async function fetchLeetCode({ type, offset, lastKey, id }) {
   }).then(response => response.ok ? response.json() : null).catch(() => null);
   const { data, errors } = payload ?? {};
   if (!payload) return { error: 'LeetCode is unavailable. Check that you’re signed in on LeetCode and retry.' };
-  if (data?.userStatus?.isSignedIn === false) return { error: 'Sign in on LeetCode in this browser, then click the extension again.' };
+  if (data?.userStatus?.isSignedIn === false) return { error: 'Sign in on LeetCode in this browser, then retry the sync.' };
   if (errors?.length || !data?.userStatus?.username) return { error: 'LeetCode did not return the requested data.' };
   const handle = data.userStatus.username;
   if (solution) {

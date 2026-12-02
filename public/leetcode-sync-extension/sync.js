@@ -1,6 +1,14 @@
-(() => {
+if (!globalThis.devorbitLeetCodeBridgeInstalled) {
+  document.addEventListener('devorbit:leetcode-start', startLeetCodeHistorySync);
+  globalThis.devorbitLeetCodeBridgeInstalled = true;
+}
+
+function startLeetCodeHistorySync(event) {
+  if (!/^\/app\/coding\/?$/.test(location.pathname)) return;
   const marker = document.querySelector('#devorbit-leetcode-history');
-  if (!marker || globalThis.devorbitLeetCodeSyncRunning) return;
+  if (!marker) return;
+  event.preventDefault();
+  if (globalThis.devorbitLeetCodeSyncRunning) return;
   const { owner, handle } = marker.dataset;
   const account = handle?.toLowerCase();
   const report = detail => document.dispatchEvent(new CustomEvent('devorbit:leetcode-history', { detail }));
@@ -102,4 +110,4 @@
   report({ status: 'running', count: 0 });
   sync().then(result => report({ status: 'complete', ...result }), error => report({ status: 'error', message: error.message }))
     .finally(() => { globalThis.devorbitLeetCodeSyncRunning = false; });
-})();
+}

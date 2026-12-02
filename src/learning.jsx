@@ -84,9 +84,11 @@ function PracticeSync() {
     if (profile?.handle || leetcodeFile) providers.push(['LeetCode', async () => {
       if (!profile?.handle) throw new Error('Link your LeetCode username in Practice connectors first.');
       const capture = leetcodeFile ? leetcodeCapture(await readPracticeHar(leetcodeFile), profile.handle) : undefined;
+      // The extension cancels this event when it handles the full-history request.
+      if (!capture && !document.dispatchEvent(new Event('devorbit:leetcode-start', { cancelable: true }))) return null;
       const { sync } = await act({ type: 'leetcode-sync', capture });
       leetcodeHar.value = '';
-      if (!capture) return `${sync.addedSubmissions} new LeetCode submissions saved.`;
+      if (!capture) return `${sync.addedSubmissions} new LeetCode submissions saved. Set up the sync extension to import full history and accepted code.`;
       return `${sync.problems} LeetCode problem records imported. ${sync.updatedSolutions ?? 0} accepted solutions updated.`;
     }]);
     if (neetcodeFile) providers.push(['NeetCode', async () => {
@@ -97,7 +99,7 @@ function PracticeSync() {
     }]);
     if (!providers.length) throw new Error('Link your LeetCode profile or add a NeetCode capture to sync.');
     const results = await Promise.allSettled(providers.map(([, run]) => run()));
-    const messages = results.flatMap(result => result.status === 'fulfilled' ? [result.value] : []);
+    const messages = results.flatMap(result => result.status === 'fulfilled' && result.value ? [result.value] : []);
     setFailures(results.flatMap((result, index) => result.status === 'rejected' ? [`${providers[index][0]} — ${result.reason.message}`] : []));
     if (messages.length) notify(messages.join(' '));
   });
@@ -105,15 +107,14 @@ function PracticeSync() {
   return <form className="provider-strip stack" onSubmit={sync.submit}>
     <div className="row">
       {!user ? <Button kind="primary" to="/login">Sign in to DevOrbit to sync</Button> : <>
-        <Button kind="primary" disabled={busy}><RefreshCw size={15} /> {sync.pending ? 'Syncing practice…' : 'Sync practice'}</Button>
+        <Button kind="primary" disabled={busy}><RefreshCw size={15} /> {sync.pending || historySync?.status === 'running' ? 'Syncing practice…' : 'Sync practice'}</Button>
         {!profile?.handle && <Button to="/app/settings">Link LeetCode profile</Button>}
       </>}
     </div>
     <ErrorBox error={sync.error} />
     {failures.map(failure => <ErrorBox key={failure} error={failure} />)}
     {last && <p role="status" className="muted">LeetCode {last.source === 'capture' ? 'capture' : 'public sync'} · {dateText(last.at)} · {last.problems} problem records received.
-      {last.historyVisible === false && ' Submission history is private. Add a signed-in capture to import problem statuses.'}
-      {last.source === 'public' && last.historyVisible !== false && ' For older solves, import a signed-in LeetCode or NeetCode capture.'}
+      {last.historyVisible === false && ' Public submission history is private.'}
       {last.source === 'capture' && last.updatedSolutions > 0 && ` Accepted code updated for ${last.updatedSolutions} ${last.updatedSolutions === 1 ? 'problem' : 'problems'}.`}
       {totals && ` ${totals.attempted} attempted on LeetCode.`}</p>}
     {neetcode && <p role="status" className="muted">NeetCode capture · {dateText(neetcode.at)} · {neetcode.solved} completed and {neetcode.saved} starred.</p>}
@@ -123,7 +124,7 @@ function PracticeSync() {
       <div className="form-stack import-box">
         <p className="muted">Install the extension once. Unzip the download, open Chrome or Edge’s Extensions page, enable Developer mode, and select Load unpacked.</p>
         <a className="button" href="/leetcode-sync.zip" download>Download LeetCode sync extension</a>
-        <p className="muted">Sign in on LeetCode and link that username here. Click DevOrbit LeetCode History Sync in your browser toolbar to save your full history and latest accepted code for each problem.</p>
+        <p className="muted">Sign in on LeetCode and link that username here. Reload Coding Practice after installing the extension, then select Sync practice to save your full submission history and latest accepted code for each problem.</p>
       </div>
     </details>}
     {user && <details>

@@ -256,8 +256,44 @@ async function checkGuestTransfer() {
   } finally { await view.close(); }
 }
 
+async function checkPracticeSync() {
+  const view = await browser.newPage();
+  const user = { id: randomUUID() };
+  const handle = 'practice-learner';
+  let workspace = applyAction(newWorkspace(), { type: 'connector', provider: 'leetcode', value: handle }, { account: true }).state;
+  let publicSyncs = 0;
+  try {
+    await view.route('**/api/v1/session', route => route.fulfill({ json: { user } }));
+    await view.route('**/api/v1/workspace', route => route.fulfill({ json: workspace }));
+    await view.route('**/api/v1/workspace/actions', route => {
+      publicSyncs++;
+      const result = applyAction(workspace, route.request().postDataJSON(), {
+        account: true, leetcodeProgress: { handle, questions: [], submissions: [] },
+      });
+      workspace = result.state;
+      return route.fulfill({ json: result });
+    });
+    await view.goto(base + '/app/coding');
+    const sync = view.getByRole('button', { name: 'Sync practice', exact: true });
+    await sync.click();
+    await visible(view.getByText('Set up the sync extension', { exact: false }));
+
+    await view.evaluate(() => document.addEventListener('devorbit:leetcode-start', event => {
+      event.preventDefault();
+      document.dispatchEvent(new CustomEvent('devorbit:leetcode-history', {
+        detail: { status: 'complete', count: 2, codes: 1 },
+      }));
+    }, { once: true }));
+    await sync.click();
+    await visible(view.getByText('Full LeetCode history synced. 2 submissions processed.', { exact: true }));
+    await visible(view.getByText('Accepted code available for 1 problem.', { exact: true }));
+    assert.equal(publicSyncs, 1);
+  } finally { await view.close(); }
+}
+
 try {
   await checkGuestTransfer();
+  await checkPracticeSync();
   await page.goto(base);
   await visible(page.getByRole('heading', { name: 'Your daily workspace' }));
   const root = page.locator('html');

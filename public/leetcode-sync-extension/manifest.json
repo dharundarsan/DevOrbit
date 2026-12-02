@@ -1,10 +1,11 @@
 {
   "manifest_version": 3,
   "name": "DevOrbit LeetCode History Sync",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Sync your LeetCode submissions and latest accepted code to the DevOrbit tab you choose.",
   "permissions": ["activeTab", "scripting"],
   "host_permissions": ["https://leetcode.com/*"],
+  "content_scripts": [{ "matches": ["https://dev-orbit-three.vercel.app/*"], "js": ["sync.js"] }],
   "background": { "service_worker": "worker.js" },
   "action": { "default_title": "Sync LeetCode history to this DevOrbit tab" }
 }
