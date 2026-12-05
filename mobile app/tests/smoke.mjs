@@ -180,17 +180,17 @@ try {
   await capture('today-dark');
   await tab('Practice').click();
   await button('Practice sync').click();
-  await button(/Import a capture/).click();
-  await heading('Import capture').waitFor();
+  await button(/Import a NeetCode capture/).click();
+  await heading('Import NeetCode capture').waitFor();
   assert.equal(await button('Import and sync').isDisabled(), true);
   await capture('capture-sheet-dark');
   await button('Close').click();
-  await button(/Set up full history/).click();
-  await heading('Set up full history').waitFor();
+  await heading('Practice sync').waitFor();
+  assert.equal(await button(/Set up full history/).count(), 0);
   await page.setViewportSize({ width: 320, height: 740 });
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
   assert.deepEqual(errors, []);
-  console.log('Guest workflows, plan and resource previews, notes, theme persistence and system changes, and desktop handoff passed.');
+  console.log('Guest workflows, plan and resource previews, notes, appearance, and mobile practice sync passed.');
 } catch (error) {
   await capture('failure');
   console.error('Visible screen:', (await page.locator('body').innerText()).slice(0, 1700));

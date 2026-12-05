@@ -1,12 +1,12 @@
 import express from 'express';
 import { randomUUID, createHash } from 'node:crypto';
 import { z } from 'zod';
-import { AppError, actionSchema, leetcodeHistoryBatchSchema, leetcodeHistorySolutionsSchema, problemSlug, required, safeURL, timezoneSchema, validate } from '../shared/model.js';
+import { AppError, actionSchema, problemSlug, required, safeURL, timezoneSchema, validate } from '../shared/model.js';
 import { neetcodeIdBySlug } from '../shared/neetcode.js';
 import { battleModes, changeRelationship, communityList, communityProfile, listBattles, notifications, publicationView, publish, saveProfile, standings, updateBattle } from './community.js';
 import { articlePreview, askMentor, listArticles, mentorConfigured, searchGitHub } from './content.js';
 import { authConfigured, authRouter, deleteIdentity, identity, nativeAuthConfig, oauthProviders, origin } from './auth.js';
-import { leetcodeHistoryPageSchema, readLeetCodeHistory, readLeetCodeHistorySolution, readLeetCodeProgress, saveLeetCodeHistory, saveLeetCodeHistorySolutions } from './practice.js';
+import { leetcodeHistoryPageSchema, readLeetCodeHistory, readLeetCodeHistorySolution, readLeetCodeProgress } from './practice.js';
 import { database, initializeWorkspace, limit, mongoConfigured, mutateWorkspace, readWorkspace } from './store.js';
 
 const app = express();
@@ -72,19 +72,11 @@ api.put('/workspace', async (req, res) => {
   const { timezone } = validate(z.object({ timezone: timezoneSchema }), req.body);
   res.json(await initializeWorkspace(user.id, timezone));
 });
-api.post('/practice/leetcode/history', async (req, res) => {
-  const { id } = await identity(req, res);
-  res.json(await saveLeetCodeHistory(id, validate(leetcodeHistoryBatchSchema, req.body)));
-});
 api.get('/practice/leetcode/history/:slug', async (req, res) => {
   const { id } = await identity(req, res);
   const slug = validate(z.string().regex(problemSlug), req.params.slug);
   const page = validate(leetcodeHistoryPageSchema, req.query.page);
   res.json(await readLeetCodeHistory(id, slug, page));
-});
-api.post('/practice/leetcode/history/solutions', async (req, res) => {
-  const { id } = await identity(req, res);
-  res.json(await saveLeetCodeHistorySolutions(id, validate(leetcodeHistorySolutionsSchema, req.body)));
 });
 api.get('/practice/leetcode/history/:slug/solution', async (req, res) => {
   const { id } = await identity(req, res);
@@ -105,12 +97,10 @@ api.post('/workspace/actions', async (req, res) => {
   }
   if (action.type === 'leetcode-sync') {
     options.account = true;
-    if (!action.capture) {
-      const { connectors } = await readWorkspace(user.id);
-      if (!connectors.leetcode?.handle) throw new AppError(409, 'Link your LeetCode profile before syncing.');
-      await limit('leetcode-sync:' + user.id, 8, 5);
-      options.leetcodeProgress = await readLeetCodeProgress(connectors.leetcode.handle);
-    }
+    const { connectors } = await readWorkspace(user.id);
+    if (!connectors.leetcode?.handle) throw new AppError(409, 'Link your LeetCode profile before syncing.');
+    await limit('leetcode-sync:' + user.id, 8, 5);
+    options.leetcodeProgress = await readLeetCodeProgress(connectors.leetcode.handle);
   }
   if (action.type === 'article-open') throw new AppError(403, 'Open the original source to record this interaction.');
   if (action.type === 'adopt') {

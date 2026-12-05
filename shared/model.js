@@ -63,31 +63,17 @@ const problemSchema = z.object({
   notes: optional(4000), date: z.iso.date().optional(),
 });
 const syncedProblemSlug = z.string().regex(problemSlug).refine(value => !Object.hasOwn(Object.prototype, value));
-export const leetcodeSubmissionId = z.string().regex(/^\d{1,24}$/);
+const leetcodeSubmissionId = z.string().regex(/^\d{1,24}$/);
 export const solutionCodeLimit = 100000;
 const solutionCode = z.string().max(solutionCodeLimit).refine(code => Boolean(code.trim()), 'Code is required.');
-const leetcodeSolution = z.object({ language: required(40), code: solutionCode });
-export const leetcodeHistorySolutionsSchema = z.object({
-  owner: z.uuid(), handle: z.string().regex(connectorHandle),
-  solutions: z.array(leetcodeSolution.extend({ id: leetcodeSubmissionId, slug: syncedProblemSlug })).min(1).max(4),
-});
-export const leetcodeHistoryBatchSchema = z.object({
-  owner: z.uuid(), handle: z.string().regex(connectorHandle),
-  submissions: z.array(z.object({
-    id: leetcodeSubmissionId, slug: syncedProblemSlug, title: required(240), at: z.iso.datetime(),
-    status: required(80), language: optional(40), runtime: optional(80), memory: optional(80),
-  })).min(1).max(100),
-});
 const problemCount = z.number().int().nonnegative();
 export const leetcodeProgressSchema = z.object({
   handle: z.string().regex(connectorHandle),
   questions: z.array(z.object({
     slug: syncedProblemSlug, title: required(240).optional(), status: z.enum(['Practicing', 'Solved']),
-    difficulty: z.enum(['Easy', 'Medium', 'Hard']).optional(), topics: z.array(required(80)).max(30).optional(),
   })).max(10000).default([]),
   submissions: z.array(z.object({
     id: leetcodeSubmissionId, slug: syncedProblemSlug, title: required(240), at: z.iso.datetime(),
-    solution: leetcodeSolution.optional(),
   })).max(10000).default([]),
   totals: z.object({
     solved: problemCount, attempted: problemCount,
@@ -99,7 +85,8 @@ export const leetcodeProgressSchema = z.object({
 export const neetcodeProgressSchema = z.array(z.object({
   slug: syncedProblemSlug, topic: required(80), native: boolean.default(false), solved: boolean, saved: boolean,
 }).refine(row => (row.solved || row.saved) && (!row.native || /^neetcode-[a-z0-9]/.test(row.slug)))).max(10000);
-const solutionSchema = leetcodeSolution.extend({ explanation: optional(4000), complexity: optional(250), mistakes: optional(3000) });
+const solutionSchema = z.object({ language: required(40), code: solutionCode,
+  explanation: optional(4000), complexity: optional(250), mistakes: optional(3000) });
 export const timezoneSchema = required(80).refine(value => {
   try { new Intl.DateTimeFormat('en', { timeZone: value }); return true; }
   catch { return false; }
@@ -143,7 +130,7 @@ export const actionSchema = z.discriminatedUnion('type', [
   withType('preferences', { values: prefsSchema }),
   withType('guest-import', { owner: requestId, progress: guestProgressSchema }),
   withType('connector', { provider: z.enum(['leetcode', 'neetcode']), value: optional(1000) }),
-  withType('leetcode-sync', { capture: leetcodeProgressSchema.optional() }),
+  z.strictObject({ type: z.literal('leetcode-sync') }),
   withType('neetcode-sync', { capture: neetcodeProgressSchema }),
   withType('focus', { id, completed: boolean }),
   withType('adopt', { id }), withType('activate', { id }), withType('pause', { id }), withType('abandon', { id }),
@@ -465,10 +452,10 @@ export function applyAction(current, input, options = {}) {
     }
     case 'leetcode-sync': {
       if (!options.account) throw new AppError(401, 'Sign in to DevOrbit to sync practice progress.');
-      const progress = action.capture ?? options.leetcodeProgress;
+      const progress = options.leetcodeProgress;
       const connection = state.connectors.leetcode;
       if (!progress || connection?.handle?.toLowerCase() !== progress.handle.toLowerCase()) {
-        throw new AppError(409, 'The linked LeetCode profile changed or does not match the capture.');
+        throw new AppError(409, 'The linked LeetCode profile changed. Sync again.');
       }
       const synced = new Set();
       const recordProgress = (slug, status) => {
@@ -484,7 +471,6 @@ export function applyAction(current, input, options = {}) {
       };
       for (const { slug, status, ...details } of progress.questions) Object.assign(recordProgress(slug, status), details);
       let addedSubmissions = 0;
-      const updatedSolutions = new Set();
       for (const submission of progress.submissions) {
         const details = recordProgress(submission.slug, 'Solved');
         details.title ??= submission.title;
@@ -493,19 +479,13 @@ export function applyAction(current, input, options = {}) {
           entries[submission.id] = submission.at;
           addedSubmissions++;
         }
-        const previous = details.solution;
-        const recency = previous ? Date.parse(submission.at) - Date.parse(previous.at) : 1;
-        if (submission.solution && (recency > 0 || (recency === 0 && BigInt(submission.id) > BigInt(previous.submissionId)))) {
-          details.solution = { ...submission.solution, submissionId: submission.id, at: submission.at };
-          updatedSolutions.add(submission.slug);
-        }
       }
       if (progress.totals) connection.progressTotals = progress.totals;
-      result.sync = {
-        at, source: action.capture ? 'capture' : 'public', problems: synced.size, addedSubmissions, updatedSolutions: updatedSolutions.size,
+      if (progress.publicData) connection.publicData = progress.publicData;
+      result.sync = connection.lastSync = {
+        at, source: 'public', problems: synced.size, addedSubmissions,
         ...(progress.historyVisible === false ? { historyVisible: false } : {}),
       };
-      if (!options.historyBatch) connection.lastSync = result.sync;
       break;
     }
     case 'neetcode-sync': {

@@ -515,55 +515,6 @@
         }
       }
     },
-    "/practice/leetcode/history": {
-      "post": {
-        "summary": "Import a page of private LeetCode submission history",
-        "operationId": "postLeetCodeHistory",
-        "security": [{ "sessionCookie": [] }],
-        "parameters": [{ "name": "X-DevGrowth-Request", "in": "header", "required": true, "schema": { "const": "1" } }],
-        "requestBody": {
-          "required": true,
-          "content": { "application/json": { "schema": {
-            "type": "object", "required": ["owner", "handle", "submissions"],
-            "properties": {
-              "owner": { "type": "string", "format": "uuid" },
-              "handle": { "type": "string" },
-              "submissions": { "type": "array", "minItems": 1, "maxItems": 100, "items": { "$ref": "#/components/schemas/LeetCodeHistorySubmission" } }
-            }
-          } } }
-        },
-        "responses": {
-          "200": { "description": "Page saved. Returns the number of distinct submissions received." },
-          "default": { "description": "API error" }
-        }
-      }
-    },
-    "/practice/leetcode/history/solutions": {
-      "post": {
-        "summary": "Save source code for accepted submissions already in the linked account history",
-        "operationId": "postLeetCodeHistorySolutions",
-        "security": [{ "sessionCookie": [] }],
-        "parameters": [{ "name": "X-DevGrowth-Request", "in": "header", "required": true, "schema": { "const": "1" } }],
-        "requestBody": {
-          "required": true,
-          "content": { "application/json": { "schema": {
-            "type": "object", "required": ["owner", "handle", "solutions"],
-            "properties": {
-              "owner": { "type": "string", "format": "uuid" },
-              "handle": { "type": "string" },
-              "solutions": { "type": "array", "minItems": 1, "maxItems": 4, "items": {
-                "type": "object", "required": ["id", "slug", "language", "code"],
-                "properties": {
-                  "id": { "type": "string" }, "slug": { "type": "string" },
-                  "language": { "type": "string", "maxLength": 40 }, "code": { "type": "string", "maxLength": 100000 }
-                }
-              } }
-            }
-          } } }
-        },
-        "responses": { "200": { "description": "Accepted source code saved" }, "default": { "description": "API error" } }
-      }
-    },
     "/practice/leetcode/history/{slug}/solution": {
       "get": {
         "summary": "Read the latest saved accepted source code for a problem",
@@ -1684,34 +1635,19 @@
             "type": "string"
           },
           "capture": {
-            "description": "Normalized capture data. Omit for live leetcode-sync. Required for neetcode-sync.",
-            "oneOf": [
-              {
-                "type": "object",
-                "required": ["handle"],
-                "properties": {
-                  "handle": { "type": "string" },
-                  "questions": { "type": "array", "items": { "type": "object" } },
-                  "submissions": { "type": "array", "items": { "type": "object" } },
-                  "totals": { "type": "object" },
-                  "historyVisible": { "type": "boolean" }
-                }
-              },
-              {
-                "type": "array",
-                "items": {
-                  "type": "object",
-                  "required": ["slug", "topic", "solved", "saved"],
-                  "properties": {
-                    "slug": { "type": "string" },
-                    "topic": { "type": "string" },
-                    "native": { "type": "boolean" },
-                    "solved": { "type": "boolean" },
-                    "saved": { "type": "boolean" }
-                  }
-                }
+            "description": "Sanitized NeetCode progress records. The leetcode-sync action accepts only its type.",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["slug", "topic", "solved", "saved"],
+              "properties": {
+                "slug": { "type": "string" },
+                "topic": { "type": "string" },
+                "native": { "type": "boolean" },
+                "solved": { "type": "boolean" },
+                "saved": { "type": "boolean" }
               }
-            ]
+            }
           }
         },
         "description": "The type determines the required payload. Exact variant schemas live in shared/model.js."

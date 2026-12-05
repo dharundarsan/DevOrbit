@@ -1,41 +1,14 @@
-import { createHash } from 'node:crypto';
 import { z } from 'zod';
 import { AppError, leetcodeProgressSchema } from '../shared/model.js';
 import { leetcodeSubmissions, leetcodeTotals } from '../shared/practice.js';
-import { database, mutateWorkspace, readWorkspace } from './store.js';
+import { database, readWorkspace } from './store.js';
 
 export const leetcodeHistoryPageSchema = z.coerce.number().int().nonnegative().max(1_000_000).default(0);
 const historyPageSize = 50;
-const historyKey = (owner, handle, id) => createHash('sha256').update(JSON.stringify([owner, handle, id])).digest('hex');
 
 async function linkedLeetCodeHandle(owner) {
   const { connectors } = await readWorkspace(owner);
   return connectors.leetcode?.handle?.toLowerCase();
-}
-
-export async function saveLeetCodeHistory(owner, batch) {
-  if (batch.owner !== owner) throw new AppError(409, 'Your DevOrbit account changed. Restart the LeetCode sync.');
-  const handle = batch.handle.toLowerCase();
-  const questions = new Map();
-  for (const { slug, title, status } of batch.submissions) {
-    if (status === 'Pending' || questions.get(slug)?.status === 'Solved') continue;
-    questions.set(slug, { slug, title, status: status === 'Accepted' ? 'Solved' : 'Practicing' });
-  }
-  await mutateWorkspace(owner, { type: 'leetcode-sync', capture: { handle, questions: [...questions.values()] } }, {
-    account: true, historyBatch: true,
-  });
-  const history = (await database()).collection('leetcode_history');
-  const rows = [...new Map(batch.submissions.map(row => [row.id, row])).values()];
-  const operations = rows.map(row => ({
-    updateOne: {
-      filter: { _id: historyKey(owner, handle, row.id) },
-      update: { $set: { ...row, at: new Date(row.at), owner, handle } }, upsert: true,
-    },
-  }));
-  await history.bulkWrite(operations, { ordered: false });
-  const accepted = rows.filter(row => row.status === 'Accepted').map(row => historyKey(owner, handle, row.id));
-  const withCode = accepted.length ? await history.distinct('id', { _id: { $in: accepted }, solution: { $exists: true } }) : [];
-  return { received: operations.length, withCode };
 }
 
 export async function readLeetCodeHistory(owner, slug, page) {
@@ -47,18 +20,6 @@ export async function readLeetCodeHistory(owner, slug, page) {
   return { items: rows.slice(0, historyPageSize), hasMore: rows.length > historyPageSize };
 }
 
-export async function saveLeetCodeHistorySolutions(owner, batch) {
-  if (batch.owner !== owner) throw new AppError(409, 'Your DevOrbit account changed. Restart the LeetCode sync.');
-  const handle = await linkedLeetCodeHandle(owner);
-  if (handle !== batch.handle.toLowerCase()) throw new AppError(409, 'Your linked LeetCode profile changed. Restart the sync.');
-  const operations = batch.solutions.map(({ id, slug, ...solution }) => ({
-    updateOne: { filter: { _id: historyKey(owner, handle, id), slug, status: 'Accepted' }, update: { $set: { solution } } },
-  }));
-  const result = await (await database()).collection('leetcode_history').bulkWrite(operations, { ordered: false });
-  if (result.matchedCount !== operations.length) throw new AppError(409, 'Sync the accepted submission history before adding its code.');
-  return { received: result.matchedCount };
-}
-
 export async function readLeetCodeHistorySolution(owner, slug) {
   const handle = await linkedLeetCodeHandle(owner);
   if (!handle) return { solution: null };
@@ -68,37 +29,76 @@ export async function readLeetCodeHistorySolution(owner, slug) {
   return { solution: row ? { ...row.solution, submissionId: row.id, at: row.at.toISOString() } : null };
 }
 
-const query = `query practiceProgress($username: String!, $limit: Int!) {
-  matchedUser(username: $username) { username }
+const calendarYear = 2024;
+const query = `query PublicLeetCodeProfile($username: String!, $year: Int!, $limit: Int!) {
+  matchedUser(username: $username) {
+    username githubUrl linkedinUrl twitterUrl
+    profile { realName userAvatar ranking reputation aboutMe company school websites skillTags }
+    badges { id displayName icon creationDate }
+    activeBadge { id displayName icon creationDate }
+    submitStatsGlobal {
+      acSubmissionNum { difficulty count submissions }
+      totalSubmissionNum { difficulty count submissions }
+    }
+    userCalendar(year: $year) {
+      activeYears streak totalActiveDays submissionCalendar
+      dccBadges { timestamp badge { name icon } }
+    }
+    languageProblemCount { languageName problemsSolved }
+    tagProblemCounts {
+      fundamental { tagName tagSlug problemsSolved }
+      intermediate { tagName tagSlug problemsSolved }
+      advanced { tagName tagSlug problemsSolved }
+    }
+  }
+  recentSubmissionList(username: $username, limit: $limit) { title titleSlug timestamp statusDisplay lang }
+  recentAcSubmissionList(username: $username, limit: $limit) { id title titleSlug timestamp statusDisplay lang }
   userProfileUserQuestionProgressV2(userSlug: $username) {
-    numAcceptedQuestions { count difficulty }
-    numFailedQuestions { count difficulty }
+    numAcceptedQuestions { difficulty count }
+    numFailedQuestions { difficulty count }
+    numUntouchedQuestions { difficulty count }
   }
   canSeeOtherSubmissionHistory(userSlug: $username)
-  recentAcSubmissionList(username: $username, limit: $limit) { id title titleSlug timestamp }
+  userContestRanking(username: $username) {
+    attendedContestsCount rating globalRanking totalParticipants topPercentage badge { name }
+  }
+  userContestRankingHistory(username: $username) {
+    attended rating ranking problemsSolved totalProblems finishTimeInSeconds contest { title startTime }
+  }
 }`;
 
 export async function readLeetCodeProgress(handle) {
   let payload;
   try {
-    const response = await fetch('https://leetcode.com/graphql/', {
-      method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-      body: JSON.stringify({ operationName: 'practiceProgress', query, variables: { username: handle, limit: 20 } }),
-      redirect: 'error', signal: AbortSignal.timeout(8500),
+    const response = await fetch('https://leetcode.com/graphql', {
+      method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json', Referer: 'https://leetcode.com' },
+      body: JSON.stringify({ operationName: 'PublicLeetCodeProfile', query, variables: { username: handle, year: calendarYear, limit: 20 } }),
+      credentials: 'omit', redirect: 'error', signal: AbortSignal.timeout(8500),
     });
     if (response.ok) payload = await response.json();
   } catch { /* The provider may be unavailable or time out. */ }
 
   const data = payload?.data;
   if (data?.matchedUser === null) throw new AppError(404, 'LeetCode could not find the linked profile. Check the username in Practice connectors.');
-  const unavailable = () => new AppError(502, 'LeetCode progress is currently unavailable. Try again or import a capture.');
-  if (payload?.errors?.length || data?.matchedUser?.username?.toLowerCase() !== handle.toLowerCase()) throw unavailable();
-  const historyVisible = data.canSeeOtherSubmissionHistory;
-  if (historyVisible !== false && !Array.isArray(data.recentAcSubmissionList)) throw unavailable();
+  const unavailable = () => new AppError(502, 'LeetCode public progress is currently unavailable. Try again later or mark problems solved in DevOrbit.');
+  if (typeof data?.matchedUser?.username !== 'string' || data.matchedUser.username.toLowerCase() !== handle.toLowerCase()) throw unavailable();
+  const { matchedUser, userProfileUserQuestionProgressV2, userContestRanking, userContestRankingHistory,
+    canSeeOtherSubmissionHistory: historyVisible } = data;
+  const submissionFields = ['recentSubmissionList', 'recentAcSubmissionList'];
+  if (payload.errors?.some(error => historyVisible !== false || !submissionFields.includes(error.path?.[0]))) throw unavailable();
+  if (historyVisible !== false && !submissionFields.every(field => Array.isArray(data[field]))) throw unavailable();
+  const recentSubmissionList = historyVisible === false ? [] : data.recentSubmissionList;
+  const recentAcSubmissionList = historyVisible === false ? [] : data.recentAcSubmissionList;
+  const questions = recentSubmissionList.flatMap(row => {
+    const verdict = typeof row?.statusDisplay === 'string' ? row.statusDisplay.trim().toLowerCase() : '';
+    if (!verdict || /^(pending|judging|queued|running)$/.test(verdict)) return [];
+    return [{ slug: row.titleSlug, title: row.title, status: verdict === 'accepted' ? 'Solved' : 'Practicing' }];
+  });
   const progress = leetcodeProgressSchema.safeParse({
-    handle, historyVisible, totals: leetcodeTotals(data.userProfileUserQuestionProgressV2),
-    submissions: historyVisible === false ? [] : leetcodeSubmissions(data.recentAcSubmissionList),
+    handle, historyVisible, questions, totals: leetcodeTotals(userProfileUserQuestionProgressV2),
+    submissions: leetcodeSubmissions(recentAcSubmissionList),
   });
   if (!progress.success) throw unavailable();
-  return progress.data;
+  return { ...progress.data, publicData: { calendarYear, matchedUser, recentSubmissionList, recentAcSubmissionList,
+    userProfileUserQuestionProgressV2, userContestRanking, userContestRankingHistory } };
 }

@@ -6,7 +6,7 @@ import test from 'node:test';
 import handler from '../api/handler.js';
 import { curatedPlans, focusTasks } from '../shared/catalog.js';
 import { neetcodeCollection, neetcodeCollections, neetcodeIdBySlug, neetcodeProblemById } from '../shared/neetcode.js';
-import { leetcodeCapture, neetcodeCapture } from '../shared/practice.js';
+import { neetcodeCapture } from '../shared/practice.js';
 import { applyAction, guestProgressSchema, guestProgressToImport, localDay, newWorkspace, normalizeConnector, overlappingPlanTasks, planProgress, planSchedule, planSchema, practiceStatus, reviewSchedule, summarize, validate } from '../shared/model.js';
 
 const date = new Date('2026-12-01T21:00:00.000Z');
@@ -41,36 +41,6 @@ test('saved repositories retain legacy entries, support named collections, and c
   assert.deepEqual(removed.pinnedRepos, []);
   assert.deepEqual(removed.repoCollections.map(item => item.repos), [[], []]);
   assert.throws(() => run(removed, { type: 'repo-pin', name, pinned: true }), { status: 404 });
-});
-
-test('LeetCode captures combine pages and bind private progress to the linked profile', () => {
-  const entry = (data, variables, encoding) => {
-    const text = JSON.stringify({ data });
-    return {
-      request: { url: 'https://leetcode.com/graphql/', postData: { text: JSON.stringify({ variables }) } },
-      response: { status: 200, content: { encoding, text: encoding === 'base64' ? Buffer.from(text).toString('base64') : text } },
-    };
-  };
-  const questionPage = (status, titleSlug = 'two-sum') => entry({ problemsetQuestionListV2: { questions: [
-    { titleSlug, title: 'Example', status, difficulty: 'EASY', topicTags: [{ name: 'Array' }] },
-  ] } });
-  const har = { log: { entries: [entry({ userStatus: { username: 'learner', isSignedIn: true } }, {}, 'base64'),
-    questionPage('SOLVED'), questionPage('ATTEMPTED'), questionPage('ATTEMPTED', 'group-anagrams'), questionPage('TO_DO', 'valid-anagram'),
-    entry({ recentAcSubmissionList: [{ id: '123', title: 'Two Sum', titleSlug: 'two-sum', timestamp: '1764547200' }] }, { username: 'learner' }),
-    entry({ recentAcSubmissionList: [{ id: '456', title: 'Unrelated', titleSlug: 'unrelated', timestamp: '1764547200' }] }, { username: 'another' }),
-    entry({ userProfileUserQuestionProgressV2: {
-      numAcceptedQuestions: [{ count: 112, difficulty: 'ALL' }, { count: 31, difficulty: 'EASY' },
-        { count: 68, difficulty: 'MEDIUM' }, { count: 13, difficulty: 'HARD' }],
-      numFailedQuestions: [{ count: 3 }],
-    } }, { userSlug: 'learner' }),
-  ] } };
-  const capture = leetcodeCapture(har, 'Learner');
-  assert.deepEqual(capture.questions.map(({ slug, difficulty, status }) => [slug, difficulty, status]), [
-    ['two-sum', 'Easy', 'Solved'], ['group-anagrams', 'Easy', 'Practicing'],
-  ]);
-  assert.deepEqual(capture.submissions.map(row => row.id), ['123']);
-  assert.deepEqual(capture.totals, { solved: 112, attempted: 3, solvedByDifficulty: { Easy: 31, Medium: 68, Hard: 13 } });
-  assert.throws(() => leetcodeCapture(har, 'another'), { status: 409 });
 });
 
 test('NeetCode capture reads the latest practice snapshots and merges shared problem slugs', () => {
@@ -108,8 +78,8 @@ test('NeetCode roadmap reflects LeetCode solves and shares canonical IDs with Ne
   assert.equal(twoSum.neetcodeSlug, 'two-integer-sum');
   const linked = run(newWorkspace(), { type: 'connector', provider: 'leetcode', value: 'learner' }).state;
   assert.equal(practiceStatus(linked.practice, twoSum), 'Not started');
-  const progress = { handle: 'learner', submissions: [{ id: '123', slug: 'two-sum', title: 'Two Sum', at: date.toISOString() }] };
-  const synced = applyAction(linked, { type: 'leetcode-sync', capture: progress }, { account: true, now: date }).state;
+  const progress = { handle: 'learner', questions: [], submissions: [{ id: '123', slug: 'two-sum', title: 'Two Sum', at: date.toISOString() }] };
+  const synced = applyAction(linked, { type: 'leetcode-sync' }, { account: true, now: date, leetcodeProgress: progress }).state;
   assert.equal(practiceStatus(synced.practice, twoSum), 'Solved');
   const capture = [{ slug: 'neetcode-two-integer-sum', topic: twoSum.topic, native: true, solved: true, saved: true }];
   const merged = applyAction(synced, { type: 'neetcode-sync', capture }, { account: true, neetcodeIdBySlug, now: date }).state;
@@ -127,59 +97,18 @@ test('NeetCode roadmap reflects LeetCode solves and shares canonical IDs with Ne
   assert.equal(practiceStatus(withCore.practice, core), 'Solved');
 });
 
-test('older LeetCode solves recover without source code and survive public sync and later attempts', () => {
-  const entry = (data, variables) => ({
-    request: { url: 'https://leetcode.com/graphql/', postData: { text: JSON.stringify({ variables }) } },
-    response: { status: 200, content: { text: JSON.stringify({ data }) } },
-  });
-  const capture = leetcodeCapture({ log: { entries: [
-    entry({ userStatus: { username: 'learner', isSignedIn: true } }),
-    entry({ questionSubmissionList: { submissions: [
-      { id: '123', statusDisplay: 'Accepted', timestamp: 1764547200 }, { id: '124', statusDisplay: 'Wrong Answer', timestamp: 1764547210 },
-    ] } }, { questionSlug: '3sum' }),
-    entry({ question: { status: 'ac' } }, { titleSlug: 'two-sum' }),
-    entry({ userProgressQuestionList: { questions: [{ titleSlug: 'number-of-islands', questionStatus: 'AC' }] } }),
-  ] } }, 'learner');
-  assert.deepEqual(capture.submissions.map(item => [item.id, item.slug]), [['123', '3sum']]);
-  assert.deepEqual(capture.questions.map(item => [item.slug, item.status]), [['two-sum', 'Solved'], ['number-of-islands', 'Solved']]);
+test('public LeetCode refresh keeps existing solves and saved code after a failed attempt', () => {
   const linked = run(newWorkspace(), { type: 'connector', provider: 'leetcode', value: 'learner' }).state;
-  const context = { account: true, now: date };
-  const synced = applyAction(linked, { type: 'leetcode-sync', capture }, context).state;
-  const refreshed = applyAction(synced, { type: 'leetcode-sync' }, { ...context, leetcodeProgress: { handle: 'learner', questions: [], submissions: [] } }).state;
-  const later = run(refreshed, { type: 'attempt', item: { id: '3sum', provider: 'leetcode', status: 'Practicing' }, requestId: randomUUID() }).state;
-  assert.equal(practiceStatus(later.practice, { id: '3sum' }), 'Solved');
-  assert.equal(summarize(later, date).solved, 3);
-});
-
-test('LeetCode sync keeps the most recent accepted code from the linked account', () => {
-  const entry = (data, variables) => ({
-    request: { url: 'https://leetcode.com/graphql/', postData: { text: JSON.stringify({ variables }) } },
-    response: { status: 200, content: { text: JSON.stringify({ data }) } },
-  });
-  const code = '  console.log("accepted");\n';
-  const detail = (id, timestamp, fields = {}) => entry({ submissionDetails: {
-    id, timestamp, statusCode: 10, lang: { verboseName: 'JavaScript' }, code: 'old code',
-    question: { titleSlug: 'two-sum', title: 'Two Sum' }, ...fields,
-  } }, { submissionId: Number(id) });
-  const capture = leetcodeCapture({ log: { entries: [
-    entry({ userStatus: { username: 'learner', isSignedIn: true } }),
-    detail('123', 1764547200),
-    entry({ questionSubmissionList: { submissions: [{ id: '123', statusDisplay: 'Accepted', timestamp: 1764547200 }] } }, { questionSlug: 'two-sum' }),
-    detail('124', 1764547200, { user: { username: 'learner' }, code }),
-    detail('125', 1764547201, { user: { username: 'learner' }, statusCode: 11, code: 'rejected' }),
-    detail('126', 1764547202, { user: { username: 'another' }, code: 'another person' }),
-    detail('127', 1764547203, { code: 'missing owner' }),
-  ] } }, 'learner');
-  assert.deepEqual(capture.submissions.map(item => item.id), ['123', '124']);
-  const linked = run(newWorkspace(), { type: 'connector', provider: 'leetcode', value: 'learner' }).state;
-  const state = run(linked, { type: 'solution', id: 'two-sum', item: { language: 'JavaScript', code: 'manual code' }, requestId: randomUUID() }).state;
-  const apply = (workspace, data) => applyAction(workspace, { type: 'leetcode-sync', capture: data }, { account: true, now: date });
-  const synced = apply(state, capture);
-  const record = synced.state.practice['two-sum'];
-  assert.deepEqual(record.leetcode.solution, { submissionId: '124', at: '2025-12-01T00:00:00.000Z', language: 'JavaScript', code });
-  assert.deepEqual(record.solutions, state.practice['two-sum'].solutions);
-  assert.equal(synced.sync.updatedSolutions, 1);
-  assert.equal(apply(synced.state, capture).sync.updatedSolutions, 0);
+  const saved = run(linked, { type: 'solution', id: '3sum', item: { language: 'Java', code: 'class Solution {}' }, requestId: randomUUID() }).state;
+  const action = { type: 'leetcode-sync' };
+  const accepted = [{ id: '123', slug: '3sum', title: '3Sum', at: date.toISOString() }];
+  const initial = applyAction(saved, action, { account: true, now: date,
+    leetcodeProgress: { handle: 'learner', questions: [], submissions: accepted } }).state;
+  const refreshed = applyAction(initial, action, { account: true, now: date,
+    leetcodeProgress: { handle: 'learner', questions: [{ slug: '3sum', status: 'Practicing' }], submissions: [] } }).state;
+  assert.equal(practiceStatus(refreshed.practice, { id: '3sum' }), 'Solved');
+  assert.deepEqual(refreshed.practice['3sum'].solutions, saved.practice['3sum'].solutions);
+  assert.deepEqual(refreshed.practice['3sum'].leetcode.submissions, { 123: date.toISOString() });
 });
 
 test('the curriculum seed contains exactly 8 templates, 163 days and 519 valid tasks', () => {

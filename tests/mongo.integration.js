@@ -111,42 +111,19 @@ try {
   await call('a', '/workspace/actions', { type: 'connector', provider: 'leetcode', value: 'alex-demo' });
   assert.deepEqual((await call('b', '/workspace')).connectors, {});
   const history = '/practice/leetcode/history';
-  const rows = Array.from({ length: 53 }, (_, index) => ({
-    id: String(200 + index), slug: '3sum', title: '3Sum', at: new Date(Date.UTC(2024, 0, 11, 0, 0, index)).toISOString(),
-    status: index === 0 ? 'Accepted' : 'Wrong Answer', language: 'Java', runtime: index === 0 ? '534 ms' : '',
-  }));
-  const batch = { owner: a.id, handle: 'alex-demo', submissions: rows.slice(1) };
-  await call('guest', history, batch, 'POST', 401);
-  await call('b', history, batch, 'POST', 409);
-  await call('a', history, { ...batch, handle: 'mismatched' }, 'POST', 409);
-  await call('a', history, batch);
-  assert.equal((await call('a', '/workspace')).practice['3sum'].status, 'Practicing');
-  await call('a', history, { ...batch, submissions: rows.slice(0, 3) });
-  const newestHistory = await call('a', history + '/3sum');
-  const oldestHistory = await call('a', history + '/3sum?page=1');
-  assert.equal(newestHistory.items.length, 50);
-  assert.equal(newestHistory.hasMore, true);
-  assert.equal(oldestHistory.items.length, 3);
-  assert.equal(oldestHistory.hasMore, false);
-  assert.equal(oldestHistory.items.at(-1).status, 'Accepted');
-  assert.equal(oldestHistory.items.at(-1).runtime, '534 ms');
-  assert.equal((await call('a', '/workspace')).practice['3sum'].status, 'Solved');
-  assert.deepEqual((await call('b', history + '/3sum')).items, []);
-  const importedSolution = { id: rows[0].id, slug: '3sum', language: 'Java', code: '  class Solution { }\n' };
-  const codeBatch = { owner: a.id, handle: 'alex-demo', solutions: [importedSolution] };
-  await call('b', history + '/solutions', codeBatch, 'POST', 409);
-  await call('a', history + '/solutions', { ...codeBatch, solutions: [{ ...importedSolution, id: rows[1].id }] }, 'POST', 409);
-  assert.equal((await call('a', history + '/solutions', codeBatch)).received, 1);
-  assert.deepEqual((await call('a', history, { ...batch, submissions: [rows[0]] })).withCode, [rows[0].id]);
-  const source = (await call('a', history + '/3sum/solution')).solution;
-  assert.deepEqual(source, { code: importedSolution.code, language: 'Java', submissionId: rows[0].id, at: rows[0].at });
-  assert.equal((await call('b', history + '/3sum/solution')).solution, null);
-  assert.equal((await call('a', history + '/3sum?page=1')).items.at(-1).solution, undefined);
-  const savedEdit = await call('a', '/workspace/actions', {
-    type: 'solution', id: '3sum', requestId: randomUUID(), item: { language: 'Java', code: '  class Solution { int result = 3; }\n' },
+  const legacySource = { code: '  class Solution { }\n', language: 'Java' };
+  const legacyAt = new Date('2024-01-11T00:00:00.000Z');
+  const { database } = await import('../server/store.js');
+  await (await database()).collection('leetcode_history').insertOne({
+    owner: a.id, handle: 'alex-demo', id: '200', slug: '3sum', title: '3Sum', status: 'Accepted',
+    at: legacyAt, language: 'Java', solution: legacySource,
   });
-  assert.equal(savedEdit.state.practice['3sum'].solutions[0].code, '  class Solution { int result = 3; }\n');
-  assert.deepEqual((await call('a', history + '/3sum/solution')).solution, source);
+  assert.equal((await call('a', history + '/3sum')).items[0].id, '200');
+  assert.equal((await call('a', history + '/3sum')).items[0].solution, undefined);
+  assert.deepEqual((await call('a', history + '/3sum/solution')).solution, { ...legacySource, submissionId: '200', at: legacyAt.toISOString() });
+  assert.equal((await call('b', history + '/3sum/solution')).solution, null);
+  await call('a', history, {}, 'POST', 404);
+  await call('a', history + '/solutions', {}, 'POST', 404);
   {
     const { database } = await import('../server/store.js');
     const db = await database();
@@ -168,47 +145,66 @@ try {
     const browserRedirect = await call('b', `/articles/${id}/open`, undefined, 'GET', 303);
     assert.equal(browserRedirect.headers.get('location'), 'https://example.test/story');
   }
+  const publicProfile = {
+    matchedUser: {
+      username: 'alex-demo', profile: { realName: 'Alex', ranking: 10 }, badges: [{ id: '1', displayName: 'Starter' }],
+      submitStatsGlobal: { acSubmissionNum: [{ difficulty: 'All', count: 2, submissions: 3 }] },
+      userCalendar: { submissionCalendar: '{"1704585600":2}' }, languageProblemCount: [{ languageName: 'Java', problemsSolved: 2 }],
+      tagProblemCounts: { fundamental: [{ tagName: 'Array', problemsSolved: 2 }], intermediate: [], advanced: [] },
+    },
+    recentSubmissionList: [
+      { title: '3Sum', titleSlug: '3sum', statusDisplay: 'Wrong Answer', timestamp: '1764547300', lang: 'java' },
+      { title: 'Group Anagrams', titleSlug: 'group-anagrams', statusDisplay: 'Time Limit Exceeded', timestamp: '1764547400', lang: 'java' },
+    ],
+    recentAcSubmissionList: [{ id: '123', title: '3Sum', titleSlug: '3sum', timestamp: '1764547200', statusDisplay: 'Accepted', lang: 'java' }],
+    userProfileUserQuestionProgressV2: {
+      numAcceptedQuestions: [{ count: 1, difficulty: 'EASY' }, { count: 1, difficulty: 'MEDIUM' }, { count: 0, difficulty: 'HARD' }],
+      numFailedQuestions: [{ count: 1 }], numUntouchedQuestions: [{ count: 10 }],
+    },
+    userContestRanking: { rating: 1500 },
+    userContestRankingHistory: [{ attended: true, ranking: 100, contest: { title: 'Sample Contest' } }],
+  };
   const originalFetch = globalThis.fetch;
+  let restricted = false;
   globalThis.fetch = async (url, options) => {
-    if (url !== 'https://leetcode.com/graphql/') return originalFetch(url, options);
-    const { query, variables } = JSON.parse(options.body);
-    assert.equal(variables.username, 'alex-demo');
-    assert.match(query, /numAcceptedQuestions\s*\{ count difficulty \}/);
-    assert.equal(options.headers.Cookie, undefined);
-    return Response.json({ data: {
-      matchedUser: { username: 'alex-demo' }, canSeeOtherSubmissionHistory: true,
-      userProfileUserQuestionProgressV2: {
-        numAcceptedQuestions: [{ count: 1, difficulty: 'EASY' }, { count: 1, difficulty: 'MEDIUM' }, { count: 0, difficulty: 'HARD' }],
-        numFailedQuestions: [{ count: 1 }],
-      },
-      recentAcSubmissionList: [{ id: '123', title: 'Example Problem', titleSlug: 'example-problem', timestamp: '1764547200' }],
-    } });
+    if (url !== 'https://leetcode.com/graphql') return originalFetch(url, options);
+    const { query, operationName, variables } = JSON.parse(options.body);
+    assert.equal(operationName, 'PublicLeetCodeProfile');
+    assert.deepEqual(variables, { username: 'alex-demo', year: 2024, limit: 20 });
+    for (const field of Object.keys(publicProfile)) assert.ok(query.includes(field));
+    const headers = new Headers(options.headers);
+    assert.equal(headers.has('Cookie'), false);
+    assert.equal(headers.has('Authorization'), false);
+    assert.equal(options.credentials, 'omit');
+    const data = { ...publicProfile, canSeeOtherSubmissionHistory: !restricted };
+    if (!restricted) return Response.json({ data });
+    data.recentAcSubmissionList = data.recentSubmissionList = null;
+    return Response.json({ data, errors: [{ path: ['recentSubmissionList'], message: 'Private' }] });
   };
   try {
     const sync = { type: 'leetcode-sync' };
     await call('guest', '/workspace/actions', sync, 'POST', 401);
     await call('b', '/workspace/actions', sync, 'POST', 409);
+    await call('a', '/workspace/actions', { ...sync, capture: {} }, 'POST', 400);
+    assert.equal((await call('a', '/workspace')).practice['3sum'], undefined);
     const results = await Promise.all([call('a', '/workspace/actions', sync), call('a', '/workspace/actions', sync)]);
     assert.equal(results.reduce((total, result) => total + result.sync.addedSubmissions, 0), 1);
-    const capture = {
-      handle: 'alex-demo', questions: [{ slug: '3sum', status: 'Solved' }, { slug: 'captured-attempt', title: 'Captured Attempt', status: 'Practicing', difficulty: 'Easy', topics: ['Array'] }],
-      submissions: [{ id: '123', slug: 'example-problem', title: 'Example Problem', at: '2025-12-01T00:00:00.000Z', solution: { language: 'JavaScript', code: '  return 1;\n' } }],
-    };
-    const acceptedCode = await call('a', '/workspace/actions', { ...sync, capture });
-    assert.equal(acceptedCode.sync.addedSubmissions, 0);
-    assert.equal(acceptedCode.sync.updatedSolutions, 1);
-    const neetcode = { type: 'neetcode-sync', capture: [{ slug: 'example-problem', topic: 'Array', solved: true, saved: true }] };
+    const neetcode = { type: 'neetcode-sync', capture: [{ slug: '3sum', topic: 'Two Pointers', solved: true, saved: true }] };
     await call('guest', '/workspace/actions', neetcode, 'POST', 401);
-    await call('a', '/workspace/actions', neetcode);
-    const stored = await call('a', '/workspace');
-    assert.deepEqual(stored.practice['example-problem'].leetcode.submissions, { 123: '2025-12-01T00:00:00.000Z' });
-    assert.deepEqual(stored.practice['example-problem'].leetcode.solution, { submissionId: '123', at: '2025-12-01T00:00:00.000Z', language: 'JavaScript', code: '  return 1;\n' });
-    assert.equal(stored.practice['example-problem'].neetcode.solved, true);
-    assert.equal(stored.practice['example-problem'].saved, true);
-    assert.equal(stored.practice['captured-attempt'].status, 'Practicing');
-    assert.equal(stored.practice['3sum'].status, 'Solved');
-    assert.deepEqual(stored.connectors.leetcode.progressTotals, { solved: 2, attempted: 1, solvedByDifficulty: { Easy: 1, Medium: 1, Hard: 0 } });
+    const synced = await call('a', '/workspace');
+    assert.equal(synced.practice['3sum'].status, 'Solved');
+    assert.deepEqual(synced.practice['3sum'].leetcode.submissions, { 123: '2025-12-01T00:00:00.000Z' });
+    assert.equal(synced.practice['group-anagrams'].status, 'Practicing');
+    assert.deepEqual(synced.connectors.leetcode.progressTotals, { solved: 2, attempted: 1, solvedByDifficulty: { Easy: 1, Medium: 1, Hard: 0 } });
+    assert.deepEqual(synced.connectors.leetcode.publicData, { calendarYear: 2024, ...publicProfile });
     assert.deepEqual((await call('b', '/workspace')).practice, {});
+    await call('a', '/workspace/actions', neetcode);
+    restricted = true;
+    assert.equal((await call('a', '/workspace/actions', sync)).sync.historyVisible, false);
+    const stored = await call('a', '/workspace');
+    assert.equal(stored.practice['3sum'].status, 'Solved');
+    assert.equal(stored.practice['3sum'].neetcode.solved, true);
+    assert.deepEqual(stored.connectors.leetcode.publicData.recentAcSubmissionList, []);
   } finally { globalThis.fetch = originalFetch; }
   const writes = await Promise.all([
     call('a', '/workspace/actions', { type: 'note', item: { title: 'Private note', body: 'Only Alex should see this.' } }),
@@ -264,7 +260,8 @@ try {
   assert.equal((await call('b', '/developers')).blocked[0].handle, 'alex');
   await call('a', '/profiles/bella', undefined, 'GET', 404);
   await call('a', '/battles/actions', { action: 'invite', handle: 'bella', mode: 'Tech quiz', id: randomUUID() }, 'POST', 403);
-  console.log('MongoDB integration passed: server-side Supabase session contract, two-account isolation, concurrent writes, publication, friendship, notifications, battle answers, rankings and blocking.');
+
+  console.log('MongoDB integration passed: username-only LeetCode sync, legacy history reads, account isolation, concurrent writes and community flows.');
 } finally {
   await Promise.all([new Promise(resolve => server.close(resolve)), new Promise(resolve => auth.close(resolve))]);
   const { database } = await import('../server/store.js');

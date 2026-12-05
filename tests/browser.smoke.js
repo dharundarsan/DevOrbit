@@ -261,33 +261,39 @@ async function checkPracticeSync() {
   const user = { id: randomUUID() };
   const handle = 'practice-learner';
   let workspace = applyAction(newWorkspace(), { type: 'connector', provider: 'leetcode', value: handle }, { account: true }).state;
-  let publicSyncs = 0;
+  const actions = [];
   try {
     await view.route('**/api/v1/session', route => route.fulfill({ json: { user } }));
     await view.route('**/api/v1/workspace', route => route.fulfill({ json: workspace }));
+    await view.route('**/api/v1/practice/leetcode/history/3sum?page=0', route => route.fulfill({ json: { items: [], hasMore: false } }));
+    await view.route('**/api/v1/practice/leetcode/history/3sum/solution', route => route.fulfill({ json: { solution: null } }));
     await view.route('**/api/v1/workspace/actions', route => {
-      publicSyncs++;
-      const result = applyAction(workspace, route.request().postDataJSON(), {
-        account: true, leetcodeProgress: { handle, questions: [], submissions: [] },
+      const action = route.request().postDataJSON();
+      actions.push(action);
+      const result = applyAction(workspace, action, {
+        account: true, leetcodeProgress: { handle, questions: [], submissions: [
+          { id: '123', slug: '3sum', title: '3Sum', at: '2026-12-02T00:00:00.000Z' },
+        ] },
       });
       workspace = result.state;
       return route.fulfill({ json: result });
     });
     await view.goto(base + '/app/coding');
-    const sync = view.getByRole('button', { name: 'Sync practice', exact: true });
-    await sync.click();
-    await visible(view.getByText('Set up the sync extension', { exact: false }));
+    assert.equal(await view.getByRole('link', { name: 'Sign in to LeetCode', exact: true }).getAttribute('href'), 'https://leetcode.com/accounts/login/');
+    await view.getByRole('button', { name: 'Sync practice', exact: true }).click();
+    await visible(view.getByText('LeetCode public profile saved.', { exact: false }));
+    assert.deepEqual(actions, [{ type: 'leetcode-sync' }]);
+    await visible(view.getByRole('row', { name: /3Sum.*Solved/ }));
 
-    await view.evaluate(() => document.addEventListener('devorbit:leetcode-start', event => {
-      event.preventDefault();
-      document.dispatchEvent(new CustomEvent('devorbit:leetcode-history', {
-        detail: { status: 'complete', count: 2, codes: 1 },
-      }));
-    }, { once: true }));
-    await sync.click();
-    await visible(view.getByText('Full LeetCode history synced. 2 submissions processed.', { exact: true }));
-    await visible(view.getByText('Accepted code available for 1 problem.', { exact: true }));
-    assert.equal(publicSyncs, 1);
+    await view.getByRole('link', { name: '3Sum', exact: true }).click();
+    const submissions = view.getByRole('link', { name: 'View LeetCode submissions', exact: true });
+    assert.equal(await submissions.getAttribute('href'), 'https://leetcode.com/problems/3sum/submissions/');
+    await visible(view.getByText('Accepted submission', { exact: true }));
+    assert.equal(workspace.practice['3sum'].status, 'Solved');
+    await view.getByRole('button', { name: 'Back to tracker', exact: true }).click();
+    await view.getByRole('button', { name: 'NeetCode', exact: true }).click();
+    await view.getByRole('searchbox', { name: 'Find a problem' }).fill('3Sum');
+    await visible(view.getByRole('row', { name: /3Sum.*Solved/ }));
   } finally { await view.close(); }
 }
 

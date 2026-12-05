@@ -13,8 +13,6 @@ const rawOrigin = Platform.OS === 'web' ? ((!__DEV__ && override) || globalThis.
 const apiUrl = rawOrigin ? safeURL(rawOrigin) : '';
 const origin = apiUrl ? new URL(apiUrl).origin : '';
 export const apiConfigured = Boolean(origin && (origin.startsWith('https:') || __DEV__));
-const website = safeURL(configuredTarget);
-export const desktopPracticeURL = website ? `${new URL(website).origin}/app/coding` : '';
 
 // A versioned manifest keeps the previous encrypted session readable until every new chunk has been written.
 const secureSession = {

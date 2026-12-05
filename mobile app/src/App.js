@@ -9,7 +9,7 @@ import { AboutScreen, AccountDataScreen, AppearanceScreen, ConnectionsScreen, Ed
 import { ArenaScreen, BattleScreen, CommunityScreen, LeaderboardScreen, NotificationsScreen, PublicProfileScreen, ReportScreen } from './community';
 import { AnalyticsScreen, FlashcardLibraryScreen, FlashcardScreen, GitHubScreen, LibraryScreen, MaterialEditorScreen, MentorAnswerScreen, MentorScreen, NoteDetailsScreen, NoteScreen, ProjectsScreen, ReviewHistoryScreen, ReviewScreen, ReviewSessionScreen, VaultScreen } from './knowledge';
 import { LearnScreen, PlanDetailsScreen, PlanEditorScreen, PlanImportScreen, PlanReaderScreen, PlansScreen, PublishScreen, SearchScreen, TodayScreen } from './learning';
-import { AttemptHistoryScreen, ExtensionSetupScreen, PracticeScreen, PracticeSyncScreen, ProblemScreen, RoadmapsScreen, SolutionEditScreen, SolutionsScreen } from './practice';
+import { AttemptHistoryScreen, PracticeScreen, PracticeSyncScreen, ProblemScreen, RoadmapsScreen, SolutionEditScreen, SolutionsScreen } from './practice';
 import { ArticleScreen, EventsScreen, FeedScreen, ReadingShelfScreen, ReelsScreen } from './reading';
 import { auth } from './api';
 import { useWorkspace, WorkspaceProvider } from './state';
@@ -27,7 +27,7 @@ const access = {
 const work = {
   Plans: PlansScreen, PlanDetails: PlanDetailsScreen, PlanEditor: PlanEditorScreen, PlanImport: PlanImportScreen, PlanReader: PlanReaderScreen, Publish: PublishScreen,
   Feed: FeedScreen, Reels: ReelsScreen, Article: ArticleScreen, ReadingShelf: ReadingShelfScreen, Events: EventsScreen, Roadmaps: RoadmapsScreen, Library: LibraryScreen, Resource: MaterialEditorScreen, GitHub: GitHubScreen,
-  Problem: ProblemScreen, AttemptHistory: AttemptHistoryScreen, Solutions: SolutionsScreen, SolutionEdit: SolutionEditScreen, PracticeSync: PracticeSyncScreen, ExtensionSetup: ExtensionSetupScreen,
+  Problem: ProblemScreen, AttemptHistory: AttemptHistoryScreen, Solutions: SolutionsScreen, SolutionEdit: SolutionEditScreen, PracticeSync: PracticeSyncScreen,
   ReviewSession: ReviewSessionScreen, ReviewHistory: ReviewHistoryScreen, Flashcards: FlashcardLibraryScreen, Vault: VaultScreen, Note: NoteScreen, NoteDetails: NoteDetailsScreen, Flashcard: FlashcardScreen, Mentor: MentorScreen, MentorAnswer: MentorAnswerScreen,
   Projects: ProjectsScreen, Project: MaterialEditorScreen, Analytics: AnalyticsScreen, Search: SearchScreen, Notifications: NotificationsScreen,
   Community: CommunityScreen, PublicProfile: PublicProfileScreen, Arena: ArenaScreen, Battle: BattleScreen, Leaderboard: LeaderboardScreen, Report: ReportScreen,

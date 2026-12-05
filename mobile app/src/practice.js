@@ -1,12 +1,11 @@
 import React, { useMemo, useRef, useState } from 'react';
 import { Platform, Text, View } from 'react-native';
-import { setStringAsync } from 'expo-clipboard';
 import { useIsFocused } from '@react-navigation/native';
 import { connectors, problems, roadmap, tracks } from '../../shared/catalog.js';
 import { neetcodeCollection, neetcodeCollections, neetcodeProblemById } from '../../shared/neetcode.js';
 import { localDay, practiceStatus, solutionCodeLimit, statuses } from '../../shared/model.js';
-import { leetcodeCapture, neetcodeCapture } from '../../shared/practice.js';
-import { desktopPracticeURL, openLink, query } from './api';
+import { neetcodeCapture } from '../../shared/practice.js';
+import { openLink, query } from './api';
 import { pickJSON } from './files';
 import { HeaderTools, destination } from './learning';
 import { useRemote, useWorkspace } from './state';
@@ -192,7 +191,7 @@ export function SolutionsScreen({ navigation, route }) {
         {displayed.submissionId && <Button variant="quiet" icon="external" onPress={() => action.run(() => openLink(`https://leetcode.com/submissions/detail/${displayed.submissionId}/`))}>View accepted submission</Button>}
       </Actions>
     </> : <Empty icon="code" title="No saved solutions" description="Add a version with code and your explanation." />}
-    {!problem.neetcodeOnly && <Button variant="secondary" icon="repeat" onPress={() => navigation.navigate('PracticeSync', { slug: id })}>Sync LeetCode status or code</Button>}
+    {!problem.neetcodeOnly && <Button variant="secondary" icon="external" onPress={() => action.run(() => openLink(`https://leetcode.com/problems/${id}/submissions/`))}>View LeetCode submissions</Button>}
     {action.error && <Notice error>{action.error}</Notice>}
   </Page>;
 }
@@ -216,16 +215,13 @@ export function SolutionEditScreen({ navigation, route }) {
   </Page>;
 }
 
-export function PracticeSyncScreen({ navigation, route }) {
+export function PracticeSyncScreen({ navigation }) {
   const { state, user, act } = useWorkspace();
   const action = useAction();
   const [message, setMessage] = useState('');
   const [captureOpen, setCaptureOpen] = useState(false);
-  const [provider, setProvider] = useState('leetcode');
   const [selection, setSelection] = useState(null);
   const linked = state.connectors.leetcode;
-  const slug = route.params?.slug;
-  const ready = Boolean(user && (provider === 'neetcode' || linked?.handle));
   const closeCapture = () => {
     setSelection(null);
     setCaptureOpen(false);
@@ -234,23 +230,14 @@ export function PracticeSyncScreen({ navigation, route }) {
     const file = await pickJSON(64_000_000);
     if (!file) return;
     setSelection(null);
-    let capture = provider === 'leetcode' ? leetcodeCapture(file.data, linked.handle) : neetcodeCapture(file.data);
-    if (slug && provider === 'leetcode') {
-      capture = { handle: capture.handle, questions: capture.questions.filter(item => item.slug === slug), submissions: capture.submissions.filter(item => item.slug === slug) };
-      if (!capture.questions.length && !capture.submissions.length) throw new Error('This capture does not contain progress for the selected problem.');
-    }
-    setSelection({ name: file.name, capture });
+    setSelection({ name: file.name, capture: neetcodeCapture(file.data) });
   });
-  const sync = (source, capture) => action.run(async () => {
-    const result = await act({ type: source === 'neetcode' ? 'neetcode-sync' : 'leetcode-sync', ...(capture && { capture }) });
-    const summary = result.sync;
-    setMessage(source === 'neetcode' ? `${summary.solved} completions and ${summary.saved} saved problems imported.`
-      : `${summary.problems} problem records synced. ${summary.updatedSolutions ?? 0} accepted solutions updated.`);
+  const sync = capture => action.run(async () => {
+    const { sync: summary } = await act(capture ? { type: 'neetcode-sync', capture } : { type: 'leetcode-sync' });
+    setMessage(capture ? `${summary.solved} completions and ${summary.saved} saved problems imported.`
+      : `LeetCode public profile saved. ${summary.problems} tracked problems synced.`);
     if (capture) closeCapture();
   });
-  const captureCount = selection && (provider === 'leetcode'
-    ? `${selection.capture.questions.length} problem records · ${selection.capture.submissions.length} submissions`
-    : `${selection.capture.length} solved or saved problems`);
   return <Page navigation={navigation} title="Practice sync"><Title compact subtitle="Bring provider progress into your practice journal.">Practice sync</Title>
     {!user && <Notice icon="lock">Sign in to sync or import provider results.</Notice>}
     {message && <Notice icon="done">{message}</Notice>}{action.error && !captureOpen && <Notice error>{action.error}</Notice>}
@@ -261,44 +248,18 @@ export function PracticeSyncScreen({ navigation, route }) {
     </Section>
     {!user && <Button icon="lock" onPress={() => navigation.navigate('SignIn')}>Sign in</Button>}
     <Section title="Import progress">
-      {user && !slug && <Button icon="repeat" busy={action.busy} disabled={!linked?.handle} onPress={() => sync('leetcode')}>Sync public LeetCode progress</Button>}
-      <Row icon="upload" title={slug ? 'Import this problem’s capture' : 'Import a capture'} description="Preview a sanitized HAR file before uploading"
-        onPress={() => { action.setError(''); setProvider('leetcode'); setCaptureOpen(true); }} />
-      <Row icon="desktop" title="Set up full history" description="Continue on desktop with the LeetCode extension" onPress={() => navigation.navigate('ExtensionSetup')} />
+      {user && <Button icon="repeat" busy={action.busy} disabled={!linked?.handle} onPress={() => sync()}>Sync public LeetCode progress</Button>}
+      <Row icon="upload" title="Import a NeetCode capture" description="Preview a sanitized HAR file before uploading"
+        onPress={() => { action.setError(''); setCaptureOpen(true); }} />
     </Section>
-    {captureOpen && <Sheet title="Import capture" onClose={() => { if (!action.busy) closeCapture(); }} dock={<Button icon="upload" busy={action.busy} disabled={!ready || !selection}
-      onPress={() => sync(provider, selection.capture)}>Import and sync</Button>}>
+    {captureOpen && <Sheet title="Import NeetCode capture" onClose={() => { if (!action.busy) closeCapture(); }} dock={<Button icon="upload" busy={action.busy} disabled={!user || !selection}
+      onPress={() => sync(selection.capture)}>Import and sync</Button>}>
       <Body>Choose a sanitized HAR file with response content. Preview the records before syncing them to your account.</Body>
-      <Select inline label="Provider" value={provider} items={slug ? ['leetcode'] : providers} format={item => connectors[item].name}
-        onChange={value => { setProvider(value); setSelection(null); action.setError(''); }} />
-      {!ready && <Notice icon="lock">{user ? 'Link a LeetCode profile before choosing a capture.' : 'Sign in before choosing a capture.'}</Notice>}
-      {selection && <><Notice icon="done">{selection.name} selected</Notice><Muted>{captureCount}</Muted></>}
-      <Button variant="secondary" icon="folder" disabled={!ready || action.busy} onPress={choose}>{selection ? 'Choose a different file' : 'Choose HAR file'}</Button>
+      {!user && <Notice icon="lock">Sign in before choosing a capture.</Notice>}
+      {selection && <><Notice icon="done">{selection.name} selected</Notice><Muted>{selection.capture.length} solved or saved problems</Muted></>}
+      <Button variant="secondary" icon="folder" disabled={!user || action.busy} onPress={choose}>{selection ? 'Choose a different file' : 'Choose HAR file'}</Button>
       {action.error && <Notice error>{action.error}</Notice>}
     </Sheet>}
-  </Page>;
-}
-
-export function ExtensionSetupScreen({ navigation }) {
-  const { state } = useWorkspace();
-  const [copied, setCopied] = useState(false);
-  const action = useAction();
-  const destination = desktopPracticeURL || 'the DevOrbit website’s Coding Practice page';
-  return <Page navigation={navigation} title="Full history">
-    <Hero icon="desktop" label="LeetCode" title="Set up full history" description="Install the DevOrbit sync extension in Chrome or Edge on your computer." />
-    <Section title="On desktop">
-      <Row icon="download" title="Download the extension" description="Open Coding Practice and expand Sync full LeetCode history" />
-      <Row icon="folder" title="Load the unpacked extension" description="Unzip the download, then use Developer mode on the browser’s Extensions page" />
-      <Row icon="repeat" title="Run practice sync" description="Sign in to LeetCode, link the same username in DevOrbit, then sync from Coding Practice" />
-    </Section>
-    {state.connectors.leetcode?.lastSync && <Notice icon="history">Last synced {sameDate(state.connectors.leetcode.lastSync.at)}</Notice>}
-    <Button icon="copy" busy={action.busy} onPress={() => action.run(async () => {
-      if (!await setStringAsync(`On desktop, visit ${destination}. Download and unzip the DevOrbit sync extension, load it unpacked in Chrome or Edge, then run practice sync with your linked LeetCode account.`)) throw new Error('Clipboard access is unavailable.');
-      setCopied(true);
-    })}>Copy setup reminder</Button>
-    {desktopPracticeURL ? <Button variant="quiet" icon="external" onPress={() => action.run(() => openLink(desktopPracticeURL))}>Open Coding Practice on the web</Button> : null}
-    {copied && <Notice icon="done">Setup reminder copied.</Notice>}
-    {action.error && <Notice error>{action.error}</Notice>}
   </Page>;
 }
 

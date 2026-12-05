@@ -25,7 +25,7 @@ The guest workspace stores plans, attempts, notes, flashcards, projects, and pre
 
 The app discovers the Supabase project and publishable key from `/api/v1/config`. The API verifies the native Supabase access token independently of the website session. Native sessions use the device’s secure storage. MongoDB, Supabase admin, GitHub, and AI provider credentials stay on the API host. AI Mentor needs Cloudflare credentials on the host. Account deletion appears when the API has a Supabase admin key configured.
 
-Full LeetCode history uses the existing desktop extension. After sync, the native app can read submissions and accepted solutions from the account. Mobile also supports public progress sync and the existing sanitized HAR import flow.
+Link a LeetCode username to sync the public profile, statistics, recent submissions and the 2024 activity calendar. For NeetCode progress, import a sanitized NeetCode HAR from Practice sync.
 
 Battle Arena uses the API's Tech Quiz, Bug Hunt, and System Design modes. A judged coding duel requires a separate code-execution service.
 
