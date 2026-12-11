@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useCallback, useEffect, useRef } from 'react';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 import { DarkTheme, DefaultTheme, NavigationContainer, useNavigationContainerRef } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
@@ -11,6 +11,8 @@ import { AnalyticsScreen, FlashcardLibraryScreen, FlashcardScreen, GitHubScreen,
 import { LearnScreen, PlanDetailsScreen, PlanEditorScreen, PlanImportScreen, PlanReaderScreen, PlansScreen, PublishScreen, SearchScreen, TodayScreen } from './learning';
 import { AttemptHistoryScreen, PracticeScreen, PracticeSyncScreen, ProblemScreen, RoadmapsScreen, SolutionEditScreen, SolutionsScreen } from './practice';
 import { ArticleScreen, EventsScreen, FeedScreen, ReadingShelfScreen, ReelsScreen } from './reading';
+import { SmartRevisionSessionScreen } from './revision';
+import { listenForRevisionPush, refreshRevisionPush } from './revision-push';
 import { auth } from './api';
 import { useWorkspace, WorkspaceProvider } from './state';
 import { Brand, Button, Icon, Muted, Notice, Page, useAction } from './ui';
@@ -28,7 +30,7 @@ const work = {
   Plans: PlansScreen, PlanDetails: PlanDetailsScreen, PlanEditor: PlanEditorScreen, PlanImport: PlanImportScreen, PlanReader: PlanReaderScreen, Publish: PublishScreen,
   Feed: FeedScreen, Reels: ReelsScreen, Article: ArticleScreen, ReadingShelf: ReadingShelfScreen, Events: EventsScreen, Roadmaps: RoadmapsScreen, Library: LibraryScreen, Resource: MaterialEditorScreen, GitHub: GitHubScreen,
   Problem: ProblemScreen, AttemptHistory: AttemptHistoryScreen, Solutions: SolutionsScreen, SolutionEdit: SolutionEditScreen, PracticeSync: PracticeSyncScreen,
-  ReviewSession: ReviewSessionScreen, ReviewHistory: ReviewHistoryScreen, Flashcards: FlashcardLibraryScreen, Vault: VaultScreen, Note: NoteScreen, NoteDetails: NoteDetailsScreen, Flashcard: FlashcardScreen, Mentor: MentorScreen, MentorAnswer: MentorAnswerScreen,
+  SmartRevisionSession: SmartRevisionSessionScreen, ReviewSession: ReviewSessionScreen, ReviewHistory: ReviewHistoryScreen, Flashcards: FlashcardLibraryScreen, Vault: VaultScreen, Note: NoteScreen, NoteDetails: NoteDetailsScreen, Flashcard: FlashcardScreen, Mentor: MentorScreen, MentorAnswer: MentorAnswerScreen,
   Projects: ProjectsScreen, Project: MaterialEditorScreen, Analytics: AnalyticsScreen, Search: SearchScreen, Notifications: NotificationsScreen,
   Community: CommunityScreen, PublicProfile: PublicProfileScreen, Arena: ArenaScreen, Battle: BattleScreen, Leaderboard: LeaderboardScreen, Report: ReportScreen,
   Settings: SettingsScreen, Appearance: AppearanceScreen, Preferences: PreferencesScreen, EditProfile: EditProfileScreen, Connections: ConnectionsScreen, AccountData: AccountDataScreen, About: AboutScreen,
@@ -85,15 +87,32 @@ function Application() {
   const { color, mode } = useTheme();
   const base = mode === 'light' ? DefaultTheme : DarkTheme;
   const theme = { ...base, colors: { ...base.colors, primary: color.accent, background: color.bg, card: color.panel, text: color.text, border: color.edge, notification: color.accent } };
-  const { ready, intro, accountId, recovery } = useWorkspace();
+  const { ready, intro, accountId, recovery, user, api, config, refreshAccount } = useWorkspace();
   const ref = useNavigationContainerRef();
+  const owner = user?.id;
+  const activeOwner = useRef(owner);
+  activeOwner.current = owner;
+  const revisionLink = useRef(null);
+  const openRevision = useCallback(() => {
+    const link = revisionLink.current;
+    if (!link || !ref.isReady() || !owner || recovery) return;
+    revisionLink.current = null;
+    if (link.owner !== owner) return;
+    const screen = link.destination === 'session' ? 'SmartRevisionSession' : link.destination === 'flashcards' ? 'ReviewSession' : 'ReviewHome';
+    void refreshAccount().catch(() => null).then(() => {
+      if (activeOwner.current === owner && ref.isReady()) ref.navigate('Workspace', { screen: 'Review', params: { screen, initial: false } });
+    });
+  }, [owner, recovery, ref, refreshAccount]);
+  useEffect(() => listenForRevisionPush(link => { revisionLink.current = link; openRevision(); }), [openRevision]);
+  useEffect(() => { openRevision(); }, [openRevision]);
+  useEffect(() => owner && config.revisionPush ? refreshRevisionPush(api, owner) : undefined, [api, config.revisionPush, owner]);
   const openRecovery = () => {
     if (ref.isReady() && ref.getCurrentRoute()?.name !== 'ResetPassword') ref.navigate('ResetPassword');
   };
   useEffect(() => { if (recovery) openRecovery(); }, [recovery]);
   return <View testID="app-root" style={[local.root, { backgroundColor: color.bg }]}>
     <StatusBar style={mode === 'light' ? 'dark' : 'light'} />
-    {ready && <NavigationContainer theme={theme} ref={ref} onReady={() => { if (recovery) openRecovery(); }}>
+    {ready && <NavigationContainer theme={theme} ref={ref} onReady={() => { if (recovery) openRecovery(); else openRevision(); }}>
       <Root.Navigator id="AppStack" initialRouteName={intro || accountId ? 'Workspace' : 'Welcome'} screenOptions={stackOptions(color)}>
         <Root.Screen name="Workspace" component={WorkspaceTabs} />
         <Root.Screen name="Welcome" component={WelcomeScreen} />

@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { connectors, curatedPlans, focusTasks, problems } from './catalog.js';
+import { ingestRevisionActivity, makeRevisionItem, newRevision, practiceRevisionSnapshot, revisionActions, revisionCounts, revisionInterval } from './revision.js';
 
 export class AppError extends Error {
   constructor(status, message, code = 'request_failed') {
@@ -144,6 +145,7 @@ export const actionSchema = z.discriminatedUnion('type', [
   withType('note', { id: id.optional(), item: noteSchema }), withType('note-delete', { id }),
   withType('card', { id: id.optional(), item: cardSchema }), withType('card-delete', { id }),
   withType('review', { id, rating: z.enum(ratings), requestId }),
+  ...revisionActions,
   withType('article', { id: z.string().regex(/^[a-z0-9_-]{1,80}$/), value: z.enum(['saved', 'liked', 'read', 'hidden']), enabled: boolean }),
   withType('article-reactions', { owner: z.uuid(), changes: z.array(articleReactionSchema).min(1).max(maxArticleReactions) }),
   withType('article-open', { id: z.string().regex(/^[a-z0-9_-]{1,80}$/) }),
@@ -201,7 +203,7 @@ export function newWorkspace(timezone = 'UTC') {
   return {
     version: 0, preferences: { timezone, dailyMinutes: 60, goals: '', stack: '', experience: '' },
     connectors: {}, focus: {}, enrollments: [], activePlan: null, drafts: [], practice: {}, notes: [], cards: [], projects: [],
-    resources: [], repos: [], repoCollections: [], pinnedRepos: [], articles: {}, events: {}, xp: {}, imports: [],
+    resources: [], repos: [], repoCollections: [], pinnedRepos: [], articles: {}, events: {}, xp: {}, imports: [], revision: newRevision(),
   };
 }
 
@@ -322,6 +324,7 @@ export function summarize(workspace, date = new Date(), range = 7) {
     articles: Object.values(workspace.articles).filter(item => item.read).length,
     solved: Object.keys(workspace.practice).filter(id => practiceStatus(workspace.practice, { id }) === 'Solved').length,
     due: workspace.cards.filter(card => card.due <= day).length,
+    ...revisionCounts(workspace, day),
     minutes: activity.reduce((sum, item) => sum + (item.minutes || 0), 0),
   };
 }
@@ -344,6 +347,8 @@ export function applyAction(current, input, options = {}) {
   const day = localDay(now, state.preferences.timezone);
   const key = () => globalThis.crypto.randomUUID();
   const result = {};
+  const revision = () => state.revision ??= newRevision();
+  const revisionItem = () => revision().items.find(item => item.id === action.id) ?? missing('Revision problem');
   const event = (eventKey, type, title, minutes = 0, source = 'self_reported') => {
     state.events[eventKey] ??= { type, title, minutes, source, at, day, timezone: state.preferences.timezone };
   };
@@ -400,6 +405,9 @@ export function applyAction(current, input, options = {}) {
     if (record.attempts.length >= 100) throw new AppError(409, 'This problem has reached its 100-attempt limit.');
     record.status = item.status;
     record.attempts.unshift({ ...item, id: attemptId, updatedAt: at, source });
+    if (item.status !== 'Not started' && !revision().items.some(entry => entry.id === item.id)) {
+      revision().items.push(makeRevisionItem(item.id, undefined, 'suggested'));
+    }
     if (item.status === 'Solved') solvedProblems.add(item.id);
     event(`attempt:${attemptId}`, 'Practice', problems.find(problem => problem.id === item.id)?.title || item.id, item.minutes, source);
   };
@@ -482,8 +490,12 @@ export function applyAction(current, input, options = {}) {
       }
       if (progress.totals) connection.progressTotals = progress.totals;
       if (progress.publicData) connection.publicData = progress.publicData;
+      const recent = progress.publicData?.recentSubmissionList ?? [];
+      const snapshot = practiceRevisionSnapshot(recent, progress.submissions);
+      const activity = ingestRevisionActivity(revision(), snapshot, { snapshot: progress.handle.toLowerCase() });
       result.sync = connection.lastSync = {
         at, source: 'public', problems: synced.size, addedSubmissions,
+        revisionSuggestions: activity.suggested, ...(activity.possibleGap && { possibleRevisionGap: true }),
         ...(progress.historyVisible === false ? { historyVisible: false } : {}),
       };
       break;
@@ -598,6 +610,38 @@ export function applyAction(current, input, options = {}) {
       award(`review:${card.id}:${previousDue}`, 'Review', 10, 50);
       break;
     }
+    case 'revision-import': {
+      result.revision = ingestRevisionActivity(revision(), action.submissions);
+      break;
+    }
+    case 'revision-add': {
+      const item = revision().items.find(entry => entry.id === action.id);
+      if (!item) revision().items.push(makeRevisionItem(action.id, action.title, 'queued', day));
+      else if (item.status !== 'queued') {
+        item.status = 'queued';
+        item.due ??= day;
+      }
+      break;
+    }
+    case 'revision-dismiss': revisionItem().status = 'dismissed'; break;
+    case 'revision-note': {
+      const { notes, question, answer } = action;
+      Object.assign(revisionItem(), { notes, question, answer });
+      break;
+    }
+    case 'revision-rate': {
+      const item = revisionItem();
+      if (item.history.some(review => review.id === action.requestId)) break;
+      if (item.status !== 'queued' || item.due > day) throw new AppError(409, 'This problem is no longer due. Reopen the revision queue.');
+      const previousDue = item.due;
+      item.due = addDays(day, revisionInterval(action.rating, item.history));
+      item.history.unshift({ id: action.requestId, mode: action.mode, rating: action.rating, due: item.due, at });
+      if (item.history.length > 200) item.history.pop();
+      event(`revision:${item.id}:${day}`, 'Review', item.title);
+      award(`revision:${item.id}:${previousDue}`, 'Review', 10, 50);
+      break;
+    }
+    case 'revision-digest': revision().digest = { enabled: action.enabled, time: action.time }; break;
     case 'article-open': {
       if (!options.rankable || Object.hasOwn(Object.prototype, action.id)) throw new AppError(403, 'Opening activity must come from the original source link.');
       const article = state.articles[action.id] ??= {};

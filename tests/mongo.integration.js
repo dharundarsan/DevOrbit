@@ -261,7 +261,41 @@ try {
   await call('a', '/profiles/bella', undefined, 'GET', 404);
   await call('a', '/battles/actions', { action: 'invite', handle: 'bella', mode: 'Tech quiz', id: randomUUID() }, 'POST', 403);
 
-  console.log('MongoDB integration passed: username-only LeetCode sync, legacy history reads, account isolation, concurrent writes and community flows.');
+  process.env.CRON_SECRET = 'local-revision-integration';
+  const pushToken = 'ExpoPushToken[local-test-device-1]';
+  const devices = (await database()).collection('revision_devices');
+  const deliveries = (await database()).collection('revision_deliveries');
+  await call('a', '/workspace/actions', { type: 'revision-add', id: 'two-sum' });
+  assert.equal((await call('b', '/workspace')).revision.items.some(item => item.id === 'two-sum'), false);
+  await call('a', '/workspace/actions', { type: 'revision-digest', enabled: true, time: '00:00' });
+  assert.equal((await mobile('/revision/device', 'PUT', { token: pushToken })).status, 200);
+  await call('b', '/revision/device', { token: pushToken }, 'DELETE');
+  assert.equal((await devices.findOne({ _id: pushToken })).owner, a.id);
+  await call('guest', '/revision/dispatch', undefined, 'GET', 401);
+  const pushes = [];
+  globalThis.fetch = async (url, init) => {
+    if (url === 'https://exp.host/--/api/v2/push/send') {
+      pushes.push(...JSON.parse(init.body));
+      return Response.json({ data: [{ status: 'ok', id: 'ticket-1' }] });
+    }
+    if (url === 'https://exp.host/--/api/v2/push/getReceipts') {
+      return Response.json({ data: { 'ticket-1': { status: 'error', details: { error: 'DeviceNotRegistered' } } } });
+    }
+    return originalFetch(url, init);
+  };
+  try {
+    const dispatch = () => mobile('/revision/dispatch', 'GET', undefined, { Authorization: `Bearer ${process.env.CRON_SECRET}` });
+    const responses = await Promise.all([dispatch(), dispatch()]);
+    assert.ok(responses.every(response => response.ok));
+    assert.equal(pushes.length, 1);
+    assert.deepEqual(pushes[0].data, { kind: 'smart-revision', destination: 'session', owner: a.id });
+    await deliveries.updateOne({ ticket: 'ticket-1' }, { $set: { checkAt: new Date(0) } });
+    assert.equal((await dispatch()).status, 200);
+    assert.equal(await devices.findOne({ _id: pushToken }), null);
+    assert.equal((await deliveries.findOne({ ticket: 'ticket-1' })).error, 'DeviceNotRegistered');
+  } finally { globalThis.fetch = originalFetch; }
+
+  console.log('MongoDB integration passed: LeetCode sync, account isolation, concurrent writes, community flows and daily revision dispatch.');
 } finally {
   await Promise.all([new Promise(resolve => server.close(resolve)), new Promise(resolve => auth.close(resolve))]);
   const { database } = await import('../server/store.js');

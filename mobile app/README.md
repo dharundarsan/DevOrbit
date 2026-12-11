@@ -27,6 +27,15 @@ The app discovers the Supabase project and publishable key from `/api/v1/config`
 
 Link a LeetCode username to sync the public profile, statistics, recent submissions and the 2024 activity calendar. For NeetCode progress, import a sanitized NeetCode HAR from Practice sync.
 
+In **Review**, use **Today’s smart revision** to queue practice suggestions or add problems. **Import activity** accepts an array of submissions, or an object wrapping the array in `submissions`. Each entry can use `slug`, `title`, `at` (ISO date-time), `accepted` (boolean), and an optional numeric `id`. LeetCode-shaped entries with `titleSlug`, `title`, `timestamp` (Unix seconds), `statusDisplay`, and optional `id` also work.
+
+### Daily revision push
+
+1. Configure Android FCM and iOS APNs credentials on the Expo project and create a native build. For Android, set `GOOGLE_SERVICES_JSON` to the path of the Firebase services file locally, or upload the file to the matching EAS environment under that name. [Expo push setup](https://docs.expo.dev/push-notifications/push-notifications-setup/) · [EAS file variables](https://docs.expo.dev/eas/environment-variables/manage/)
+2. Set `CRON_SECRET` on the API host. Set `EXPO_ACCESS_TOKEN` if the Expo project requires authenticated push requests.
+3. Configure your scheduler to send `GET /api/v1/revision/dispatch` with `Authorization: Bearer <CRON_SECRET>` every 15 minutes. The endpoint sends the daily digest after the user's local reminder time and checks delivery receipts.
+4. In the native app, sign in and select **Review → Daily reminder → Enable push on this device**. The digest defaults to 9:00 p.m. in the workspace timezone.
+
 Battle Arena uses the API's Tech Quiz, Bug Hunt, and System Design modes. A judged coding duel requires a separate code-execution service.
 
 ## Verify changes

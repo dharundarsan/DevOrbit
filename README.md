@@ -153,6 +153,8 @@ Learning plans connect to established references such as [NeetCode](https://neet
 
 Turn what you consume into knowledge you can recall. Save technical notes, code snippets, trade-offs and mistakes; turn them into flashcards and review them at scheduled intervals. Keep a personal library of books, documentation, papers and talks, and connect practical projects to the topics you study.
 
+In **Revision → Problems**, add a LeetCode URL or pick suggestions from your DevOrbit attempts, the LeetCode **Sync practice** action, or a JSON activity import. Download the example from Revision for the file format. Review using Quick Recall, Deep Revision, Flashcards, or Re-solve. Your confidence rating sets the next due date, and **Reviewed** shows recall by topic. The mobile app has the same tools in **Review**.
+
 AI Mentor offers concept explanations, progressive DSA hints, solution feedback, and revision prompts when Cloudflare Workers AI is configured.
 
 ### 06. Developer Community — grow together

@@ -409,6 +409,13 @@ td a:hover { text-decoration: underline; }
 .flashcard { max-width: 760px; width: 100%; min-height: 180px; }
 .flashcard h2 { margin: 17px 0; font-size: 25px; }
 .flashcard .answer { background: #20192b; padding: 14px; border: 1px solid #3f3155; border-radius: 9px; }
+.revision-today { background: var(--accent-bg); border-color: var(--accent-border); }
+.revision-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 0 0 18px; }
+.revision-stats div { display: flex; flex-direction: column-reverse; min-width: 0; gap: 4px; }
+.revision-stats dt { color: var(--muted); font-size: .88rem; }
+.revision-stats dd { margin: 0; font-size: 1.6rem; font-weight: 700; }
+.revision-row { flex-wrap: wrap; }
+.revision-session > * + * { margin-top: 12px; }
 .board-card p, .review-answer p { color: var(--muted); margin: 7px 0; }
 .question { padding: 12px; border: 1px solid #42364e; border-radius: 8px; display: grid; gap: 7px; min-width: 0; }
 .question legend { font-weight: 650; color: #ecdefc; }

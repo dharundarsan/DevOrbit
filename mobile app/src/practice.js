@@ -106,6 +106,8 @@ export function ProblemScreen({ navigation, route }) {
     <Actions>{problem.difficulty && <Pill>{problem.difficulty}</Pill>}<Pill>{status}</Pill></Actions>
     {action.error && !attemptOpen && <Notice error>{action.error}</Notice>}
     <Section title="Your practice">
+      {state.revision?.items.some(item => item.id === id && item.status === 'queued') ? <Row icon="review" title="Open revision" onPress={() => destination(navigation, 'ReviewHome')} />
+        : <Row icon="review" title="Add to revision" onPress={() => action.run(() => act({ type: 'revision-add', id, title: problem.title }))} />}
       <Row icon="history" title="Attempt history" description={`${record?.attempts?.length ?? 0} logged attempts`} onPress={() => navigation.navigate('AttemptHistory', { id })} />
       <Row icon="code" title="Solution versions" description="Compare saved and accepted solutions" onPress={() => navigation.navigate('Solutions', { id })} />
       <Row icon="mentor" title="Ask for a hint" description="Get a nudge before looking at a solution" onPress={() => navigation.navigate('Mentor', { topic: problem.title })} />
@@ -244,6 +246,8 @@ export function PracticeSyncScreen({ navigation }) {
     <Section title="Connections"><Row icon="link" title="LeetCode" description={linked?.handle || 'Link a profile to begin'} onPress={() => navigation.navigate('Connections')} />
       <Row icon="link" title="NeetCode" description={state.connectors.neetcode?.handle || 'Optional provider profile'} onPress={() => navigation.navigate('Connections')} />
       {linked?.lastSync && <Muted>{`Last LeetCode sync ${sameDate(linked.lastSync.at)} · ${linked.lastSync.problems} records`}</Muted>}
+      {linked?.lastSync?.revisionSuggestions > 0 && <Row icon="review" title={`${linked.lastSync.revisionSuggestions} new revision suggestions`} onPress={() => destination(navigation, 'ReviewHome')} />}
+      {linked?.lastSync?.possibleRevisionGap && <Notice>The latest submission window may have gaps. Import older activity from Revision.</Notice>}
       {state.neetcodeSync && <Muted>{`Last NeetCode import ${sameDate(state.neetcodeSync.at)} · ${state.neetcodeSync.solved} completed`}</Muted>}
     </Section>
     {!user && <Button icon="lock" onPress={() => navigation.navigate('SignIn')}>Sign in</Button>}

@@ -18,6 +18,11 @@ export async function database() {
         db.collection('battles').createIndex({ users: 1, createdAt: -1 }),
         db.collection('battles').createIndex({ state: 1, completedAt: -1 }),
         db.collection('leetcode_history').createIndex({ owner: 1, handle: 1, slug: 1, at: -1, id: -1 }),
+        db.collection('revision_devices').createIndex({ owner: 1 }),
+        db.collection('revision_devices').createIndex({ expiresAt: 1 }, { expireAfterSeconds: 0 }),
+        db.collection('revision_deliveries').createIndex({ status: 1, checkAt: 1 }),
+        db.collection('revision_deliveries').createIndex({ owner: 1 }),
+        db.collection('revision_deliveries').createIndex({ expiresAt: 1 }, { expireAfterSeconds: 0 }),
         db.collection('rate_limits').createIndex({ expiresAt: 1 }, { expireAfterSeconds: 0 }),
       ]);
       return db;

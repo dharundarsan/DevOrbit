@@ -6,6 +6,7 @@ import { neetcodeCollection, neetcodeCollections, neetcodeProblemById } from '..
 import { neetcodeCapture } from '../shared/practice.js';
 import { localDay, practiceStatus, problemSlug, ratings, safeURL, solutionCodeLimit, statuses } from '../shared/model.js';
 import { Badge, Button, Empty, ErrorBox, External, Field, Metric, Page, Panel, Progress, Remote, SectionTitle, SignInPrompt, Tabs, api, cls, dateText, downloadJSON, readJSON, useApp, useRemote, useSubmit } from './ui.jsx';
+import { SmartRevision } from './revision.jsx';
 
 const confirm = message => window.confirm(message);
 const id = () => globalThis.crypto.randomUUID();
@@ -80,6 +81,8 @@ function PracticeSync() {
     {failures.map(failure => <ErrorBox key={failure} error={failure} />)}
     {last && <p role="status" className="muted">LeetCode public sync · {dateText(last.at)} · {last.problems} problem records received.
       {last.historyVisible === false && ' Public submission history is private.'}
+      {last.revisionSuggestions > 0 && <> <Link to="/app/revision">{last.revisionSuggestions} new revision suggestions</Link>.</>}
+      {last.possibleRevisionGap && ' The latest submission window may have gaps. Import older activity from Revision.'}
       {totals && ` ${totals.attempted} attempted on LeetCode.`}</p>}
     {neetcode && <p role="status" className="muted">NeetCode capture · {dateText(neetcode.at)} · {neetcode.solved} completed and {neetcode.saved} starred.</p>}
     {user && <details>
@@ -179,6 +182,8 @@ function ProblemDetail({ problem, tab, onClose }) {
     <div className="stack"><Panel><div className="between"><div className="row">{problem.difficulty && <Badge>{problem.difficulty}</Badge>}<Badge tone={statusTone(status)}>{trackerStatus(state, problem)}</Badge></div>
       <Button onClick={() => simple({ type: 'problem-save', id: problem.id, saved: !record.saved })} aria-pressed={Boolean(record.saved)}><Bookmark size={15} /> {record.saved ? 'Saved' : 'Save problem'}</Button></div>
       <div className="row problem-links"><External url={problem.url || 'https://leetcode.com/problems/' + problem.id + '/'} kind="primary">Open on {nativeProblem ? 'NeetCode' : 'LeetCode'}</External><External url={neetcodeProblem?.neetcodeURL || connectors.neetcode.home}>{neetcodeProblem?.neetcodeURL ? 'Open on NeetCode' : 'NeetCode roadmap'}</External>
+        {state.revision?.items.some(item => item.id === problem.id && item.status === 'queued') ? <Button to="/app/revision">Open revision</Button>
+          : <Button disabled={pending} onClick={() => simple({ type: 'revision-add', id: problem.id, title: problem.title }, { message: 'Added to your revision queue.' })}>Add to revision</Button>}
         {status !== 'Solved' && <Button onClick={attempt.submit} disabled={attempt.pending || pending}>Mark solved</Button>}</div></Panel>
       <div className="grid two">
         <Panel><SectionTitle>Log an attempt</SectionTitle><form className="form-stack" onSubmit={attempt.submit}>
@@ -395,9 +400,22 @@ export function Vault() {
 }
 
 export function Revision() {
+  const [params, setParams] = useSearchParams();
+  const [editing, setEditing] = useState(null);
+  const view = params.get('view') === 'flashcards' && !params.has('session') ? 'Flashcards' : 'Problems';
+  return <Page eyebrow="Personal learning" title="Daily revision" description="Recall what you learned and review it when it’s due." action={
+    <Button onClick={() => { setParams({ view: 'flashcards' }); setEditing('new'); }}><Plus size={17} /> New flashcard</Button>
+  }>
+    <div className="stack">
+      <Tabs label="Revision materials" items={['Problems', 'Flashcards']} value={view} onChange={value => setParams(value === 'Flashcards' ? { view: 'flashcards' } : {})} />
+      {view === 'Problems' ? <SmartRevision /> : <FlashcardRevision editing={editing} setEditing={setEditing} />}
+    </div>
+  </Page>;
+}
+
+function FlashcardRevision({ editing, setEditing }) {
   const { state, act, simple } = useApp();
   const [revealed, reveal] = useState('');
-  const [editing, setEditing] = useState(null);
   const [tab, setTab] = useState('Due for review');
   const today = localDay(new Date(), state.preferences.timezone);
   const due = state.cards.filter(item => item.due <= today).sort((a, b) => a.due.localeCompare(b.due));
@@ -407,7 +425,7 @@ export function Revision() {
     await act({ type: 'card', id: edit?.id, item: formValues(event) }, { message: 'Flashcard saved.' }); setEditing(null);
   });
   const rate = rating => simple({ type: 'review', id: card.id, rating, requestId: id() }, { message: 'Review recorded.' });
-  return <Page eyebrow="Personal learning" title="Daily revision" description="Recall what you learned and review it when it’s due." action={<Button kind="primary" onClick={() => setEditing('new')}><Plus size={17} /> New flashcard</Button>}>
+  return <div className="stack">
     <Tabs items={['Due for review', 'All flashcards', 'Review history']} value={tab} onChange={setTab} />
     <div className="stack">
       {editing && <Panel><SectionTitle>{edit ? 'Edit flashcard' : 'New flashcard'}</SectionTitle><form key={editing} className="form-stack" onSubmit={save.submit}>
@@ -422,7 +440,7 @@ export function Revision() {
       {tab === 'All flashcards' && <Panel>{state.cards.length ? state.cards.map(item => <div className="list-row" key={item.id}><div><strong>{item.front}</strong><small>Due {dateText(item.due)} · {item.history.length} reviews</small></div><div className="row"><Button onClick={() => setEditing(item.id)}>Edit</Button><Button kind="danger" aria-label={'Delete ' + item.front} onClick={() => confirm('Delete this flashcard?') && simple({ type: 'card-delete', id: item.id }, { message: 'Flashcard deleted.' })}><Trash2 size={15} /></Button></div></div>) : <Empty title="No flashcards yet" />}</Panel>}
       {tab === 'Review history' && <Panel>{state.cards.some(item => item.history.length) ? state.cards.flatMap(item => item.history.map(row => ({ ...row, title: item.front }))).sort((a, b) => b.at.localeCompare(a.at)).slice(0, 40).map(item => <div className="list-row" key={item.id}><div><strong>{item.title}</strong><small>Rated {item.rating} · Next due {dateText(item.due)}</small></div><time>{dateText(item.at)}</time></div>) : <Empty title="No reviews recorded" />}</Panel>}
     </div>
-  </Page>;
+  </div>;
 }
 
 export function Projects() {

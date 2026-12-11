@@ -56,6 +56,8 @@ export function TodayScreen({ navigation }) {
       })}
     </Section>}
     <Section title="Up next">
+      <Row icon="review" title="Smart Revision" description={`${stats.revisionDue} due · ${stats.revisionSuggested} suggestions`} onPress={() => stats.revisionDue
+        ? navigation.getParent()?.navigate('Review', { screen: 'SmartRevisionSession', initial: false }) : destination(navigation, 'ReviewHome')} />
       <Row icon="review" title="Review flashcards" description={`${stats.due} due today`} onPress={() => destination(navigation, 'ReviewHome')} />
       <Row icon="feed" title="Read the Tech Feed" description="Find an engineering story worth keeping" onPress={() => navigation.navigate('Feed')} />
     </Section>

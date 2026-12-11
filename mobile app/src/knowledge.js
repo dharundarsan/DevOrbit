@@ -6,6 +6,7 @@ import { addDays, localDay, ratings, safeURL, summarize } from '../../shared/mod
 import { openLink, query } from './api';
 import { exportJSON } from './files';
 import { HeaderTools } from './learning';
+import { SmartRevision } from './revision';
 import { useRemote, useWorkspace } from './state';
 import { useTheme } from './theme';
 import { Actions, Body, Button, Card, Confirm, Empty, Field, Hero, Icon, IconButton, Label, Metrics, Muted, Notice, Page, Pill, Progress, Remote, Row, SearchField, Section, Segments, Select, Sheet, ThemeSwitch, Title, useAction } from './ui';
@@ -14,13 +15,16 @@ const todayFor = state => localDay(new Date(), state.preferences.timezone);
 const scheduled = state => state.cards.filter(card => card.due <= todayFor(state)).sort((a, b) => a.due.localeCompare(b.due));
 
 export function ReviewScreen({ navigation }) {
-  const { state } = useWorkspace();
+  const { state, user, refreshAccount } = useWorkspace();
+  const refresh = useAction();
   const due = scheduled(state);
-  return <Page main trailing={<HeaderTools navigation={navigation} />}>
+  return <Page main trailing={<HeaderTools navigation={navigation} />} refresh={user ? () => refresh.run(refreshAccount) : undefined} refreshing={refresh.busy}>
     <Title subtitle="Recall an idea, rate it, and let DevOrbit schedule it again.">Daily Revision</Title>
-    {due.length ? <Hero label="Due today" title={`${due.length} ${due.length === 1 ? 'flashcard' : 'flashcards'}`} description="A short review session" icon="review">
+    {refresh.error && <Notice error>{refresh.error}</Notice>}
+    <SmartRevision navigation={navigation} />
+    {due.length > 0 && <Hero label="Due today" title={`${due.length} ${due.length === 1 ? 'flashcard' : 'flashcards'}`} description="A short review session" icon="review">
       <Button icon="arrow" onPress={() => navigation.navigate('ReviewSession')}>Start review</Button>
-    </Hero> : <Empty icon="review" title="You’re caught up" description="Make a flashcard from a note or add one yourself." />}
+    </Hero>}
     <Section title="Your materials">
       <Row icon="review" title="Flashcards" description={`${state.cards.length} in your library`} onPress={() => navigation.navigate('Flashcards')} />
       <Row icon="history" title="Review history" description="Past ratings and next due dates" onPress={() => navigation.navigate('ReviewHistory')} />

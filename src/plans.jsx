@@ -89,7 +89,9 @@ export function Today() {
           })}</Panel>}
           <Panel className="streak-panel"><div className="row"><span className="feature-icon amber"><Flame size={22} /></span><div><strong>{summary.streak} day streak</strong><p>A completed learning activity counts toward your streak.</p></div></div></Panel>
           <Panel><SectionTitle>Next up</SectionTitle>
-            {[[CalendarDays, 'Continue a learning plan', '/app/plans', 'Build a routine that fits'], [CodeXml, 'Practice a problem', '/app/coding', 'LeetCode and NeetCode'], [RotateCcw, 'Review flashcards', '/app/revision', summary.due + ' due today']].map(([Icon, label, href, details]) =>
+            {[[CalendarDays, 'Continue a learning plan', '/app/plans', 'Build a routine that fits'], [CodeXml, 'Practice a problem', '/app/coding', 'LeetCode and NeetCode'],
+              [RotateCcw, 'Smart Revision', summary.revisionDue ? '/app/revision?session=due' : '/app/revision', `${summary.revisionDue} due · ${summary.revisionSuggested} suggestions`],
+              [RotateCcw, 'Review flashcards', '/app/revision?view=flashcards', summary.due + ' due today']].map(([Icon, label, href, details]) =>
               <Link className="shortcut" key={href} to={href}><span className="mini-icon"><Icon size={16} /></span><span><strong>{label}</strong><small>{details}</small></span><ChevronRight size={16} /></Link>)}
           </Panel>
         </div>

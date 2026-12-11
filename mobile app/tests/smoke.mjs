@@ -117,6 +117,15 @@ try {
   await page.getByLabel('Solution code').waitFor();
 
   await tab('Review').click();
+  await button('Add to queue').click();
+  await button('Start revision').click();
+  await heading('Two Sum').waitFor();
+  await button('Reveal explanation').click();
+  await visible(/Store earlier values and their indices/);
+  await button('Good').click();
+  await heading('Review saved').waitFor();
+  await button('Finish revision').click();
+  await button('Back to revision').click();
   await button('New flashcard').click();
   await page.getByLabel('Question', { exact: true }).fill('Why reuse a request ID?');
   await page.getByLabel('Answer', { exact: true }).fill('Repeated requests represent one operation.');
@@ -190,7 +199,7 @@ try {
   await page.setViewportSize({ width: 320, height: 740 });
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
   assert.deepEqual(errors, []);
-  console.log('Guest workflows, plan and resource previews, notes, appearance, and mobile practice sync passed.');
+  console.log('Guest workflows, plan and resource previews, notes, appearance, practice sync, and Smart Revision passed.');
 } catch (error) {
   await capture('failure');
   console.error('Visible screen:', (await page.locator('body').innerText()).slice(0, 1700));

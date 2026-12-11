@@ -7,6 +7,7 @@ import { battleModes, changeRelationship, communityList, communityProfile, listB
 import { articlePreview, askMentor, listArticles, mentorConfigured, searchGitHub } from './content.js';
 import { authConfigured, authRouter, deleteIdentity, identity, nativeAuthConfig, oauthProviders, origin } from './auth.js';
 import { leetcodeHistoryPageSchema, readLeetCodeHistory, readLeetCodeHistorySolution, readLeetCodeProgress } from './practice.js';
+import { dispatchRevisionDigests, registerRevisionDevice, removeRevisionDevice, revisionPushConfigured } from './revision-push.js';
 import { database, initializeWorkspace, limit, mongoConfigured, mutateWorkspace, readWorkspace } from './store.js';
 
 const app = express();
@@ -33,6 +34,7 @@ api.get('/config', (_req, res) => res.json({
   auth: authConfigured(), database: mongoConfigured(), oauth: authConfigured() ? oauthProviders() : [],
   nativeAuth: mongoConfigured() ? nativeAuthConfig() : null,
   mentor: mentorConfigured(), battleModes, accountDeletion: Boolean(process.env.SUPABASE_SERVICE_ROLE_KEY),
+  revisionPush: revisionPushConfigured(),
 }));
 api.get('/health', async (_req, res) => {
   if (mongoConfigured()) await (await database()).command({ ping: 1 });
@@ -72,6 +74,13 @@ api.put('/workspace', async (req, res) => {
   const { timezone } = validate(z.object({ timezone: timezoneSchema }), req.body);
   res.json(await initializeWorkspace(user.id, timezone));
 });
+api.put('/revision/device', async (req, res) => {
+  const { id } = await identity(req, res);
+  await limit('revision-device:' + id, 20, 60);
+  res.json(await registerRevisionDevice(id, req.body));
+});
+api.delete('/revision/device', async (req, res) => res.json(await removeRevisionDevice((await identity(req, res)).id, req.body)));
+api.get('/revision/dispatch', async (req, res) => res.json(await dispatchRevisionDigests(req.get('Authorization'))));
 api.get('/practice/leetcode/history/:slug', async (req, res) => {
   const { id } = await identity(req, res);
   const slug = validate(z.string().regex(problemSlug), req.params.slug);
@@ -219,6 +228,8 @@ api.delete('/account', async (req, res) => {
     db.collection('profiles').deleteOne({ _id: user.id }),
     db.collection('workspaces').deleteOne({ _id: user.id }),
     db.collection('leetcode_history').deleteMany({ owner: user.id }),
+    db.collection('revision_devices').deleteMany({ owner: user.id }),
+    db.collection('revision_deliveries').deleteMany({ owner: user.id }),
     db.collection('relationships').deleteMany({ users: user.id }),
     db.collection('publications').deleteMany({ owner: user.id }),
     db.collection('battles').deleteMany({ users: user.id }),

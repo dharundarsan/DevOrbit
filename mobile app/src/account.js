@@ -6,6 +6,7 @@ import { apiConfigured, auth, authBrowser, authRedirect, fromAuth, openLink } fr
 import { exportJSON } from './files';
 import { HeaderTools } from './learning';
 import { useWorkspace } from './state';
+import { disableRevisionPush } from './revision-push';
 import { palettes, useTheme } from './theme';
 import { Actions, Avatar, Body, Brand, Button, Card, Empty, Field, Hero, Icon, IconButton, Metrics, Muted, Notice, OrbitArt, Page, Pill, Row, Section, Select, Sheet, ThemeSwitch, Title, useAction } from './ui';
 
@@ -137,7 +138,7 @@ export function RecoveryScreen({ navigation }) {
 }
 
 export function ResetPasswordScreen({ navigation }) {
-  const { recovery, setRecovery } = useWorkspace();
+  const { recovery, setRecovery, api, accountId } = useWorkspace();
   const [password, setPassword] = useState('');
   const [confirm, setConfirm] = useState('');
   const action = useAction();
@@ -146,6 +147,7 @@ export function ResetPasswordScreen({ navigation }) {
     <Field label="Confirm password" value={confirm} secureTextEntry onChangeText={setConfirm} maxLength={100} />
     <Button icon="check" busy={action.busy} disabled={!auth || !recovery || password.length < 10 || password !== confirm} onPress={() => action.run(async () => {
       fromAuth(await auth.updateUser({ password }));
+      await disableRevisionPush(api, accountId).catch(() => {});
       fromAuth(await auth.signOut({ scope: 'local' }));
       setRecovery(false); navigation.replace('SignIn', { initial: !navigation.canGoBack() });
     })}>Set password</Button>
@@ -227,7 +229,7 @@ export function EditProfileScreen({ navigation }) {
 
 export function SettingsScreen({ navigation }) {
   const { preference } = useTheme();
-  const { user, refreshAccount } = useWorkspace();
+  const { user, api, refreshAccount } = useWorkspace();
   const action = useAction();
   return <Page navigation={navigation} title="Settings"><Title>Settings</Title>
     <Section title="Learning"><Row icon="settings" title="Learning preferences" description="Daily time, timezone, and goals" onPress={() => navigation.navigate('Preferences')} />
@@ -240,6 +242,7 @@ export function SettingsScreen({ navigation }) {
     <Section title="DevOrbit"><Row icon="sun" title="Appearance" description={appearance.find(item => item[0] === preference)[1]} onPress={() => navigation.navigate('Appearance')} />
       <Row icon="orbit" title="About DevOrbit" onPress={() => navigation.navigate('About')} />
       {user ? <Button variant="secondary" icon="logOut" busy={action.busy} onPress={() => action.run(async () => {
+        await disableRevisionPush(api, user.id).catch(() => {});
         fromAuth(await auth.signOut({ scope: 'local' })); await refreshAccount();
         navigation.getParent('AppStack')?.reset({ routes: [{ name: 'Workspace' }] });
       })}>Sign out</Button>

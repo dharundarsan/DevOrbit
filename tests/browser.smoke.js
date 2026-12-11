@@ -414,6 +414,16 @@ try {
   await visible(page.getByRole('heading', { name: 'JavaScript practice' }));
   await visible(page.getByText('Drip', { exact: true }));
   await page.getByRole('link', { name: 'Daily Revision' }).click();
+  await page.getByRole('button', { name: 'Add to queue', exact: true }).click();
+  await page.getByRole('button', { name: 'Start revision', exact: true }).click();
+  await visible(page.getByRole('heading', { name: 'Two Sum', exact: true }));
+  await page.getByRole('button', { name: 'Reveal explanation' }).click();
+  await visible(page.getByText(/Store earlier values and their indices/));
+  await page.getByRole('button', { name: 'Good', exact: true }).click();
+  await visible(page.getByRole('heading', { name: 'Review saved' }));
+  await page.getByRole('button', { name: 'Back to revision' }).click();
+  await page.getByRole('button', { name: 'Reviewed', exact: true }).click();
+  await visible(page.getByRole('heading', { name: 'Recall by topic' }));
   await page.getByRole('button', { name: 'New flashcard' }).click();
   await page.getByLabel('Question').fill('What is idempotence?');
   await page.getByLabel('Answer').fill('A repeated request has the same result.');
