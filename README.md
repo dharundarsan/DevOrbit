@@ -123,6 +123,20 @@ Adopt a structured plan, customize it for your goals, or build one from scratch.
 - Import/export portable JSON schedules without exposing private notes, code or personal progress.
 - Preserve adopted plan versions when the original creator edits a template.
 
+#### Learning availability and Flexible plan editing
+
+Plans now bring the goal, day-by-day activities, learning windows, reminders and session suggestions together. Open **Plans → Edit availability** to choose selected days, a start time and a custom duration in hours/minutes. Presets include 1, 2, 3 and 5 hours. Windows are shared across plans; the plan pinned to Today uses the next window. Quiet hours and reminders are optional.
+
+Open an enrolled plan's **Today** tab to prepare a session from its original unfinished activities. Choose a shorter or custom duration, preview relevant due review suggestions, and start, pause or end a session. Completing a session activity updates the same plan task. Breaks and review records are separate from the plan's task count. **Schedule** retains the day browser and task checklist.
+
+For **Flexible** plans, select any day in Schedule and choose **Edit this day** to change its topic, add/remove/reorder activities, update time estimates or resource links. This includes today and future days. **Add plan day** extends the schedule. Stable task identities and edit-version checks protect saved progress. Completed activities must be reopened before changing or removing them. Future tasks can be edited immediately; their completion still opens on the scheduled date. Drip keeps its existing daily completion and read-only history rules.
+
+The **Suggestions** tab is the extension point for future AI recommendations. Current suggestions use relevant due reviews from actual learning history and require a preview; no model-generated plan changes are applied automatically.
+
+In-app reminders work in guest and account workspaces. Background mobile notifications reuse the existing Expo push device registration and authenticated `/api/v1/revision/dispatch` scheduler. Run it every minute for learning-window reminders; quiet hours, started sessions, completed plans, snooze and skip are respected. Only one device receives each plan reminder. Configure the API's `CRON_SECRET` and native Expo credentials as described in [the mobile setup guide](mobile%20app/README.md#daily-revision-push). No background web push is configured by this change.
+
+Run `npm run test:planning` and `npm run test:planning:browser` for model and web interaction checks. In `mobile app`, run `npm run build:web` followed by `npm run test:planning` for the native UI's browser export checks.
+
 #### Eight curated starter plans
 
 The repository includes the original seed catalog: **8 plans, 163 learning days and 519 tasks**. These are original DevOrbit schedules inspired by publicly available learning resources, not official courses or guaranteed outcomes.

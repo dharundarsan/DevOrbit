@@ -27,7 +27,9 @@ export function SmartRevision() {
 
   useEffect(() => {
     if (params.get('session') !== 'due') return;
-    if (daily.length) setSession(daily);
+    const problem = params.get('problem');
+    const selected = problem ? due.filter(item => item.id === problem).map(item => item.id) : daily;
+    if (selected.length) setSession(selected);
     else setView('My queue');
     setParams(previous => { const next = new URLSearchParams(previous); next.delete('session'); return next; }, { replace: true });
   }, [params, daily, setParams]);

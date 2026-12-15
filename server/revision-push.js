@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { AppError, localDay, validate } from '../shared/model.js';
 import { defaultRevisionDigest, revisionCounts } from '../shared/revision.js';
 import { database, mongoConfigured } from './store.js';
+import { learningReminder, routineFor } from '../shared/planning.js';
 
 const tokenSchema = z.object({ token: z.string().regex(/^(ExpoPushToken|ExponentPushToken)\[[\w-]{10,200}\]$/) });
 const channelId = 'smart-revision';
@@ -26,6 +27,7 @@ export async function removeRevisionDevice(owner, input) {
 }
 
 export function revisionDigest(state, now) {
+  if (state.activePlan && routineFor(state).review && routineFor(state).windows.some(window => window.remind)) return null;
   const preferences = state.revision?.digest ?? defaultRevisionDigest;
   if (!preferences.enabled) return null;
   const localTime = new Intl.DateTimeFormat('en-GB', { timeZone: state.preferences.timezone, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(now);
@@ -106,18 +108,27 @@ export async function dispatchRevisionDigests(authorization, now = new Date()) {
   const devices = db.collection('revision_devices');
   const deliveries = db.collection('revision_deliveries');
   await checkReceipts(devices, deliveries, now);
-  const cursor = devices.find({ expiresAt: { $gt: now } }).sort({ owner: 1 });
+  const cursor = devices.find({ expiresAt: { $gt: now } }).sort({ owner: 1, registeredAt: -1 });
   let owner;
   let digest;
+  let planReminder;
+  let planClaimed = false;
   let sent = 0;
   const batch = [];
   for await (const { _id: token, owner: deviceOwner, registeredAt } of cursor) {
     if (owner !== deviceOwner) {
       owner = deviceOwner;
-      const workspace = await db.collection('workspaces').findOne({ _id: owner }, { projection: {
-        'data.preferences.timezone': 1, 'data.cards.due': 1, 'data.revision.digest': 1, 'data.revision.items.status': 1, 'data.revision.items.due': 1,
-      } });
+      const workspace = await db.collection('workspaces').findOne({ _id: owner }, { projection: { data: 1 } });
       digest = workspace?.data ? revisionDigest(workspace.data, now) : null;
+      planReminder = workspace?.data ? learningReminder(workspace.data, now) : null;
+      planClaimed = false;
+    }
+    if (planReminder && !planClaimed) {
+      planClaimed = true;
+      const row = { _id: `plan:${owner}:${planReminder.id}:${planReminder.snoozeKey ?? 'initial'}`, owner, token, registeredAt, createdAt: now, expiresAt: new Date(+now + 7 * dayMs), status: 'claimed' };
+      batch.push({ row, message: { to: token, title: planReminder.title, body: planReminder.body, channelId: 'learning-plans', categoryId: 'learningPlan', ttl: Math.min(planReminder.remaining * 60, 3600),
+        data: { kind: 'learning-plan', owner, enrollmentId: planReminder.enrollmentId, windowKey: planReminder.id } } });
+      if (batch.length === 100) sent += await sendBatch(devices, deliveries, batch.splice(0), now);
     }
     if (!digest) continue;
     const row = { _id: `${owner}:${token}:${digest.day}`, owner, token, registeredAt, createdAt: now, expiresAt: new Date(+now + 7 * dayMs), status: 'claimed' };

@@ -4,6 +4,8 @@ import { ArrowDown, ArrowDownToLine, ArrowLeft, ArrowRight, ArrowUp, BookOpen, C
 import { curatedPlans, focusTasks } from '../shared/catalog.js';
 import { addDays, categories, kinds, levels, overlappingPlanTasks, planDayAccess, planModes, planProgress, planSchedule, planSchema, planTaskProblem, safeURL, summarize, validate } from '../shared/model.js';
 import { Badge, Button, Empty, ErrorBox, External, Field, Metric, Page, Panel, Progress, Remote, SectionTitle, Tabs, api, cls, dateText, downloadJSON, readJSON, useApp, useRemote, useSubmit } from './ui.jsx';
+import { routineFor, taskIdentity } from '../shared/planning.js';
+import { AvailabilityPanel, PlanDayEditor, PlanningOverview, PlanSession, RoutineFields, SuggestionsPanel } from './planning.jsx';
 
 const dateHeading = day => new Date(day + 'T12:00:00').toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' });
 const meanMinutes = plan => Math.round(plan.days.flatMap(day => day.tasks).reduce((n, task) => n + task.minutes, 0) / plan.days.length);
@@ -12,7 +14,7 @@ const planIcon = { Balanced: Target, Coding: CodeXml, Backend: Layers3, 'System 
 const taskIcon = { Read: Newspaper, Study: BookOpen, Practice: CodeXml, Build: Layers3, Review: RotateCcw, Quiz: Target };
 const modeLabel = { flexible: 'Flexible', drip: 'Drip' };
 const planDayIndex = (plan, index) => Math.min(Math.max(index, 0), plan.days.length - 1);
-const modeDescription = { flexible: 'You can update today and earlier days.', drip: 'You can update today. Earlier days are read-only.' };
+const modeDescription = { flexible: 'Edit today and future days to suit your goals. Complete today or catch up on earlier days.', drip: 'You can update today. Earlier days are read-only.' };
 
 function usePlanClock() {
   const [now, setNow] = useState(() => new Date());
@@ -70,7 +72,7 @@ export function Today() {
           {day && <p className="muted">{day.topic}</p>}<Progress value={Math.round(done / total * 100)} />
           <div className="task-list">{day ? day.tasks.map((task, index) =>
             <TaskRow key={index} {...task} label={task.kind + (task.source ? ' · ' + task.source : '')} checked={entry.done[dayIndex + ':' + index]} disabled={pending} practice={editable && planTaskProblem(task)}
-              toggle={editable ? () => simple({ type: 'plan-task', id: entry.id, day: dayIndex, task: index, completed: !entry.done[dayIndex + ':' + index] }) : undefined} />) :
+              toggle={editable ? () => simple({ type: 'plan-task', id: entry.id, day: dayIndex, task: index, taskId: taskIdentity(entry, dayIndex, index), completed: !entry.done[dayIndex + ':' + index] }) : undefined} />) :
             focusTasks.map(([id, title, label, minutes, page]) => <TaskRow key={id} {...{ title, label, minutes, page }} checked={checklist[id]} disabled={pending} toggle={() => simple({ type: 'focus', id, completed: !checklist[id] })} />)}</div>
         </Panel>
         <section className="today-metrics" aria-labelledby="today-progress-title">
@@ -103,10 +105,11 @@ export function Today() {
 }
 
 function PlanCard({ plan, entry, action }) {
+  const { state } = useApp();
   const Icon = planIcon[plan.category] || CalendarDays;
   const progress = entry && planProgress(entry);
   return <Panel className="plan-card"><span className="feature-icon"><Icon size={22} /></span>
-    <div><h2>{plan.title}</h2><PlanTags plan={plan} /><p>{plan.desc || plan.goal}</p></div>
+    <div><h2>{plan.title}</h2><PlanTags plan={plan} />{entry?.id === state.activePlan && <Badge tone="violet">Pinned to Today</Badge>}<p>{plan.desc || plan.goal}</p></div>
     <div className="row plan-meta"><span><CalendarDays size={15} /> {plan.days.length} days</span></div>
     {entry && <><Progress value={progress.percent} /><small className="muted">{progress.percent}% complete</small></>}
     <div className="card-footer"><small>{plan.origin === 'community' ? plan.author : plan.origin === 'imported' ? 'Imported · unverified' : plan.origin === 'custom' ? 'Private draft' : ''}</small>{action}</div>
@@ -124,16 +127,19 @@ const importExample = {
 };
 const caution = text => window.confirm(text);
 
-function Builder({ source, draft, imported, onExit, onSaved }) {
+function Builder({ source, draft, imported, onExit, onSaved, onStarted }) {
   const { act, state } = useApp();
   const [plan, setPlan] = useState(() => source ? structuredClone(source) : blankPlan());
   const [dayIndex, setDayIndex] = useState(0);
   const [dirty, setDirty] = useState(false);
+  const [routine, setRoutine] = useState(() => structuredClone(routineFor(state)));
   const modify = callback => { const next = structuredClone(plan); callback(next); setPlan(next); setDirty(true); };
   const day = plan.days[dayIndex];
-  const form = useSubmit(async () => {
-    const result = await act({ type: 'draft', id: draft?.id, version: draft?.version, plan, imported }, { message: 'Plan draft saved.' });
-    onSaved(result.id);
+  const form = useSubmit(async event => {
+    const start = event?.nativeEvent?.submitter?.value === 'start';
+    const result = await act({ type: 'draft', id: draft?.id, version: draft?.version, plan, imported, routine }, { message: 'Plan draft saved.' });
+    if (start) { const adopted = await act({ type: 'adopt', id: result.id }); onStarted(adopted.id); }
+    else onSaved(result.id);
   });
   return <Page eyebrow="Plans / Builder" title={draft ? 'Edit plan draft' : imported ? 'Review imported plan' : 'Build a learning plan'} description="Set your goal, break it into days, and add tasks you can complete at your own pace."
     action={<Button onClick={() => (!dirty || caution('Leave without saving your changes?')) && onExit()}><ArrowLeft size={15} /> Back to plans</Button>}>
@@ -166,7 +172,8 @@ function Builder({ source, draft, imported, onExit, onSaved }) {
       <Panel><SectionTitle action={<Button type="button" disabled={(plan.sources?.length ?? 0) >= 30} onClick={() => modify(item => { (item.sources ??= []).push({ name: '', url: '' }); })}><Plus size={16} /> Add source</Button>}>Learning resources</SectionTitle>
         <div className="stack">{(plan.sources ?? []).map((source, index) => <div className="source-edit" key={index}><Field label="Title"><input value={source.name} required onChange={e => modify(item => { item.sources[index].name = e.target.value; })} /></Field><Field label="URL"><input type="url" value={source.url} required onChange={e => modify(item => { item.sources[index].url = e.target.value; })} /></Field><Button type="button" aria-label="Remove source" onClick={() => modify(item => item.sources.splice(index, 1))}><Trash2 size={15} /></Button></div>)}</div>
       </Panel>
-      <ErrorBox error={form.error} /><div className="row"><Button kind="primary" disabled={form.pending}>Save draft</Button></div>
+      <Panel><SectionTitle>Time & reminders</SectionTitle><RoutineFields value={routine} onChange={value => { setRoutine(value); setDirty(true); }} /><small className="muted">Times use {state.preferences.timezone}. Availability is shared across your enrolled plans.</small></Panel>
+      <ErrorBox error={form.error} /><div className="row"><Button type="submit" disabled={form.pending}>Save draft</Button><Button type="submit" value="start" kind="primary" disabled={form.pending}>Save & start plan</Button></div>
     </form>
   </Page>;
 }
@@ -176,6 +183,8 @@ function PlanSchedule({ plan, entry, progress, initialDay, navigateDay }) {
   const now = usePlanClock();
   const schedule = entry ? planSchedule(entry, state.preferences.timezone, now) : null;
   const [selected, setSelected] = useState(0);
+  const [editing, setEditing] = useState(false);
+  const [adding, setAdding] = useState(false);
   const [inspected, setInspected] = useState(null);
   const [showCalendar] = useState(() => window.matchMedia('(min-width: 601px)').matches);
   const details = useRef(null);
@@ -193,6 +202,7 @@ function PlanSchedule({ plan, entry, progress, initialDay, navigateDay }) {
   const overviewIndex = inspected ?? dayIndex;
   const overview = stats[overviewIndex];
   const choose = index => {
+    setEditing(false);
     setInspected(null);
     if (navigateDay) navigateDay(index);
     else setSelected(index);
@@ -202,7 +212,8 @@ function PlanSchedule({ plan, entry, progress, initialDay, navigateDay }) {
     if (details.current.getBoundingClientRect().top > window.innerHeight - 100) details.current.scrollIntoView({ block: 'start' });
   };
   return <Panel className="plan-schedule">
-    <SectionTitle action={<Badge tone="violet">Day {dayIndex + 1} of {plan.days.length}</Badge>}>{entry ? 'Plan workspace' : 'Preview schedule'}</SectionTitle>
+    <SectionTitle action={<div className="row"><Badge tone="violet">Day {dayIndex + 1} of {plan.days.length}</Badge>{entry?.plan.mode === 'flexible' && <Button disabled={plan.days.length >= 90} onClick={() => setAdding(value => !value)}><Plus size={15} /> Add plan day</Button>}</div>}>{entry ? 'Plan workspace' : 'Preview schedule'}</SectionTitle>
+    {adding && <PlanDayEditor entry={entry} day={plan.days.length} onClose={() => setAdding(false)} />}
     {entry && <div className="schedule-progress"><Progress value={progress.percent} /><small className="muted">{progress.completedDays} of {plan.days.length} days complete · {progress.completed} of {progress.total} tasks · {progress.percent}%</small></div>}
     <details className="schedule-calendar" open={showCalendar}>
       <summary><CalendarDays size={17} /> Browse schedule <ChevronDown size={16} /></summary>
@@ -224,27 +235,32 @@ function PlanSchedule({ plan, entry, progress, initialDay, navigateDay }) {
       </div>
     </details>
     <div className="plan-day-details" ref={details}>
-      <div className="between"><h3>{day.topic}</h3><div className="row">{selectedStats.today && <Badge tone="violet">Today</Badge>}{entry && selectedStats.completed === selectedStats.total && <Badge tone="green"><Check size={13} /> Day complete</Badge>}</div></div>
+      <div className="between"><h3>{day.topic}</h3><div className="row">{selectedStats.today && <Badge tone="violet">Today</Badge>}{entry && selectedStats.completed === selectedStats.total && <Badge tone="green"><Check size={13} /> Day complete</Badge>}{entry?.plan.mode === 'flexible' && <Button onClick={() => setEditing(value => !value)}>{editing ? 'Close editor' : 'Edit this day'}</Button>}</div></div>
       <small className="plan-day-meta muted">{selectedStats.date && dateText(selectedStats.date) + ' · '}{selectedStats.minutes} min planned</small>
-      {selectedStats.access === 'future' && <p className="plan-access muted"><LockKeyhole size={14} /> Progress opens on {dateText(selectedStats.date)}.</p>}
+      {selectedStats.access === 'future' && <p className="plan-access muted"><LockKeyhole size={14} /> Progress opens on {dateText(selectedStats.date)}.{entry?.plan.mode === 'flexible' && ' You can edit these activities now.'}</p>}
       {selectedStats.access === 'past' && <p className="plan-access muted"><LockKeyhole size={14} /> Earlier days in Drip plans are read-only.</p>}
       <div className="task-list">{day.tasks.map((task, index) => {
         const checked = entry?.done[dayIndex + ':' + index];
         const editable = selectedStats.access === 'editable';
         return <TaskRow key={index} {...task} Icon={taskIcon[task.kind]} label={task.kind + (task.source ? ' · ' + task.source : '')} disabled={pending} checked={checked}
-          practice={editable && planTaskProblem(task)} toggle={editable ? () => simple({ type: 'plan-task', id: entry.id, day: dayIndex, task: index, completed: !checked }) : undefined} />;
+          practice={editable && planTaskProblem(task)} toggle={editable ? () => simple({ type: 'plan-task', id: entry.id, day: dayIndex, task: index, taskId: taskIdentity(entry, dayIndex, index), completed: !checked }) : undefined} />;
       })}</div>
+      {editing && <PlanDayEditor key={dayIndex} entry={entry} day={dayIndex} onClose={() => setEditing(false)} />}
     </div>
     <div className="between plan-pagination"><Button disabled={dayIndex === 0} onClick={() => choose(dayIndex - 1)}><ArrowLeft size={15} /> Previous day</Button><Button disabled={dayIndex === plan.days.length - 1} onClick={() => choose(dayIndex + 1)}>Next day <ArrowRight size={15} /></Button></div>
   </Panel>;
 }
 
-function PlanDetail({ plan, entry, initialDay, navigateDay, isPublic }) {
+function PlanDetail({ plan, entry, initialDay, navigateDay, initialView, navigateView, isPublic }) {
   const { state, user, act, simple, pending, notify } = useApp();
   const navigate = useNavigate();
   const progress = entry ? planProgress(entry) : null;
   const [showPublish, setShowPublish] = useState(false);
   const [published, setPublished] = useState('');
+  const [view, changeView] = useState(initialView ?? (initialDay != null ? 'Schedule' : 'Today'));
+  const setView = next => { changeView(next); navigateView?.(next); };
+  useEffect(() => { if (initialView) changeView(initialView); }, [initialView]);
+  const [review, setReview] = useState(null);
   const isPinned = entry && state.activePlan === entry.id;
   const overlaps = entry ? [] : overlappingPlanTasks(plan, state.enrollments);
   const adopt = useSubmit(async () => {
@@ -261,7 +277,7 @@ function PlanDetail({ plan, entry, initialDay, navigateDay, isPublic }) {
     await api('/publications/' + published, { method: 'DELETE' });
     notify('Plan unpublished.'); setPublished('');
   });
-  return <Page eyebrow={isPublic ? 'Community plan' : entry ? 'Plans / My plans' : 'Plans / Preview'} title={plan.title} meta={<PlanTags plan={plan} />} description={plan.desc}
+  return <Page eyebrow={isPublic ? 'Community plan' : entry ? 'Plans / My plans' : 'Plans / Preview'} title={plan.title} meta={<PlanTags plan={plan} />} description={plan.desc || plan.goal}
     action={<div className="row plan-actions"><Button to="/app/plans"><ArrowLeft size={15} /> All plans</Button>
       {!entry && <Button kind="primary" disabled={adopt.pending} onClick={adopt.submit}>Start this plan <ArrowRight size={15} /></Button>}
       <details className="menu-anchor plan-options" onKeyDown={event => {
@@ -291,7 +307,12 @@ function PlanDetail({ plan, entry, initialDay, navigateDay, isPublic }) {
         <ul>{overlaps.map(item => <li key={item.id}><Link className="inline-link" to={planPath('run', item.id)}>{item.title}</Link> · {item.matches.length} shared {item.matches.length === 1 ? 'task' : 'tasks'}, including {item.matches.slice(0, 2).join(' and ')}</li>)}</ul>
       </div>}
       {showPublish && <Panel><form className="form-stack" onSubmit={share.submit}><Field label="Public reflection"><textarea autoFocus name="reflection" minLength={20} maxLength={1200} required placeholder="What worked, what you learned, and any prerequisites…" /></Field><p className="muted">Your schedule and reflection will be public. Your private learning records stay in your workspace.</p><ErrorBox error={share.error} /><div className="row"><Button kind="primary" disabled={share.pending}>Confirm publication</Button><Button type="button" onClick={() => setShowPublish(false)}>Cancel</Button></div></form></Panel>}
-      <PlanSchedule {...{ plan, entry, progress, initialDay, navigateDay }} />
+      {entry ? <><Tabs items={['Today', 'Schedule', 'Suggestions', 'Settings']} value={view} onChange={setView} label="Plan workspace views" />
+        {view === 'Today' && <><PlanSession {...{ entry, review }} clearReview={() => setReview(null)} /><Button onClick={() => setView('Schedule')}>Browse schedule & edit activities</Button></>}
+        {view === 'Schedule' && <PlanSchedule {...{ plan, entry, progress, initialDay, navigateDay }} />}
+        {view === 'Suggestions' && <SuggestionsPanel entry={entry} onChoose={suggestion => { setReview(suggestion); setView('Today'); }} />}
+        {view === 'Settings' && <><Panel><SectionTitle>Plan details</SectionTitle><p>{plan.goal || plan.desc}</p><p className="muted">{modeDescription[plan.mode]}</p><Button to={planPath('clone', plan.id)}>Clone as draft</Button></Panel><AvailabilityPanel /></>}
+      </> : <PlanSchedule {...{ plan, entry, progress, initialDay, navigateDay }} />}
     </div>
   </Page>;
 }
@@ -325,10 +346,11 @@ export function Plans() {
   const dismiss = () => { setImported(null); setParams({ tab: 'Created by me' }); };
   const save = id => { setImported(null); setParams({ plan: id }); };
   const dayNumber = params.has('day') ? Math.floor(Number(params.get('day'))) || 0 : undefined;
-  const goDay = (key, id) => day => setParams({ [key]: id, day: String(day) });
-  if (run || preview) return <PlanDetail key={(run || preview).id} plan={run?.plan || preview} entry={run} initialDay={dayNumber} navigateDay={goDay(run ? 'run' : 'plan', (run || preview).id)} />;
+  const goDay = (key, id) => day => setParams(previous => { const next = new URLSearchParams(previous); next.set(key, id); next.set('day', String(day)); if (key === 'run') next.set('view', 'Schedule'); return next; });
+  if (params.has('availability')) return <Page eyebrow="Plans / Time & reminders" title="Your learning availability" description="Choose when to work on your plans, and for how long." action={<Button to="/app/plans">Back to plans</Button>}><AvailabilityPanel /></Page>;
+  if (run || preview) return <PlanDetail key={(run || preview).id} plan={run?.plan || preview} entry={run} initialDay={dayNumber} initialView={['Today', 'Schedule', 'Suggestions', 'Settings'].includes(params.get('view')) ? params.get('view') : undefined} navigateView={value => setParams(previous => { const next = new URLSearchParams(previous); next.set('view', value); return next; })} navigateDay={goDay(run ? 'run' : 'plan', (run || preview).id)} />;
   if (clone && !localClone && !remoteClone.data) return <Remote remote={remoteClone}>{() => null}</Remote>;
-  if (draft || clone || params.has('new')) return <Builder key={draft?.id || clone || 'new'} source={draft || localClone || remoteClone.data || imported} draft={draft} imported={Boolean(imported)} onExit={dismiss} onSaved={save} />;
+  if (draft || clone || params.has('new')) return <Builder key={draft?.id || clone || 'new'} source={draft || localClone || remoteClone.data || imported} draft={draft} imported={Boolean(imported)} onExit={dismiss} onSaved={save} onStarted={id => setParams({ run: id })} />;
   const filtered = list => list.filter(plan => (!query || [plan.title, plan.desc, plan.author].join(' ').toLowerCase().includes(query.toLowerCase())) &&
     (!category || plan.category === category) && (!level || plan.level === level) && (!duration || plan.days.length <= Number(duration)) && (!budget || meanMinutes(plan) <= Number(budget)));
   const list = tab === 'Discover plans' ? curatedPlans : tab === 'Created by me' ? drafts : community.data ?? [];
@@ -343,9 +365,9 @@ export function Plans() {
     </div>}
     <ErrorBox error={community.error} retry={community.refresh} /><ErrorBox error={myPublications.error} retry={myPublications.refresh} />
     {tab === 'Created by me' && <Panel><form className="row import-form" onSubmit={importForm.submit}><Field label="Import a DevOrbit plan"><input type="file" name="plan" accept=".json,application/json" required /></Field><Button disabled={importForm.pending}><FileUp size={15} /> Preview import</Button><Button type="button" onClick={() => planExport(importExample, 'devorbit-plan-template.json')}><ArrowDownToLine size={15} /> Download import template</Button></form><ErrorBox error={importForm.error} /></Panel>}
-    {tab === 'My plans' ? <div className="grid three">{state.enrollments.map(entry => <PlanCard key={entry.id} plan={entry.plan} entry={entry}
+    {tab === 'My plans' ? <div className="plans-home"><div className="grid three">{state.enrollments.map(entry => <PlanCard key={entry.id} plan={entry.plan} entry={entry}
       action={<Button to={planPath('run', entry.id)}>{entry.id === state.activePlan ? 'Resume' : 'Open'} <ArrowRight size={15} /></Button>} />)}
-      {!state.enrollments.length && <Panel className="span-all plans-empty"><Empty icon={CalendarDays} title="No plans yet" detail="Choose a curated plan or create your own." action={<Button kind="primary" onClick={() => setParams({ tab: 'Discover plans' })}>Browse plans <ArrowRight size={15} /></Button>} /></Panel>}</div> :
+      {!state.enrollments.length && <Panel className="span-all plans-empty"><Empty icon={CalendarDays} title="No plans yet" detail="Choose a curated plan or create your own." action={<Button kind="primary" onClick={() => setParams({ tab: 'Discover plans' })}>Browse plans <ArrowRight size={15} /></Button>} /></Panel>}</div><PlanningOverview /></div> :
       <div className="grid three">{filtered(list).map(plan => <PlanCard key={plan.id} plan={plan} action={tab === 'Created by me' ?
         <div className="row"><Button to={planPath('edit', plan.id)}>Edit</Button><Button to={planPath('plan', plan.id)}>Open</Button><Button aria-label={'Delete ' + plan.title} onClick={() => caution('Delete this private draft?') && act({ type: 'draft-delete', id: plan.id }, { message: 'Draft deleted.' }).catch(error => notify(error.message))}><Trash2 size={14} /></Button></div> :
         <Button to={tab === 'Community' ? '/plans/' + plan.id : planPath('plan', plan.id)}>View plan <ArrowRight size={15} /></Button>} />)}

@@ -172,7 +172,7 @@ export function WorkspaceProvider({ children }) {
 
   const transfer = useMemo(() => {
     if (!account) return null;
-    const check = guestProgressSchema.safeParse({ ...guest, timezone: guest.preferences.timezone });
+    const check = guestProgressSchema.safeParse({ ...guest, timezone: guest.preferences.timezone, learningRoutine: guest.preferences.learningRoutine });
     if (!check.success) return null;
     const progress = guestProgressToImport(check.data, account.state);
     const counts = countGuestProgress(progress);

@@ -1537,6 +1537,11 @@
               "pause",
               "abandon",
               "plan-task",
+              "plan-edit-day",
+              "learning-routine",
+              "plan-session-start",
+              "plan-session-state",
+              "plan-reminder",
               "draft",
               "draft-delete",
               "attempt",
@@ -1607,6 +1612,12 @@
           "completed": {
             "type": "boolean"
           },
+          "taskId": { "type": "string", "description": "Stable task ID used with plan-task to reject stale task positions." },
+          "revision": { "type": "integer", "minimum": 0, "description": "Expected enrollment editVersion for plan-edit-day." },
+          "sessionId": { "type": "string", "description": "Plan session ID for plan-session-state." },
+          "minutes": { "type": "integer", "minimum": 5, "maximum": 1440, "description": "Custom plan session budget, including breaks." },
+          "windowKey": { "type": "string", "description": "Local date and learning window ID for plan-reminder." },
+          "values": { "type": "object", "description": "Preferences, or a shared learning routine (windows, review and quiet hours) for learning-routine. Exact validation is in shared/planning.js." },
           "name": {
             "type": "string",
             "maxLength": 200,

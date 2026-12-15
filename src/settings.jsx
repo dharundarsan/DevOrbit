@@ -88,7 +88,8 @@ function PreferencesForm() {
   });
   const preferences = state.preferences;
   return <Panel><SectionTitle>Learning preferences</SectionTitle><form className="form-stack" onSubmit={form.submit}>
-    <div className="form-grid"><Field label="Daily learning budget"><select name="dailyMinutes" defaultValue={preferences.dailyMinutes}>{[30, 60, 90, 120].map(value => <option key={value} value={value}>{value} minutes</option>)}</select></Field><Field label="Timezone"><input name="timezone" required defaultValue={preferences.timezone} placeholder="Asia/Kolkata" /></Field></div>
+    <p className="muted">Manage your shared learning windows and reminders in Plans.</p><Button to="/app/plans?availability=1">Learning availability in Plans</Button>
+    <div className="form-grid"><Field label="Default session minutes"><input type="number" name="dailyMinutes" min="5" max="1440" required defaultValue={preferences.dailyMinutes} /></Field><Field label="Timezone"><input name="timezone" required defaultValue={preferences.timezone} placeholder="Asia/Kolkata" /></Field></div>
     <Field label="Experience"><select name="experience" defaultValue={preferences.experience}><option value="">Select experience</option>{['Beginner', 'Intermediate', 'Advanced'].map(value => <option key={value}>{value}</option>)}</select></Field>
     <Field label="Learning goals"><textarea name="goals" maxLength={250} defaultValue={preferences.goals} placeholder="System design, interviews, open source…" /></Field>
     <Field label="Languages and tools"><input name="stack" maxLength={250} defaultValue={preferences.stack} placeholder="TypeScript, Node.js, MongoDB…" /></Field>

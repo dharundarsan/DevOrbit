@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { useIsFocused } from '@react-navigation/native';
 import { query } from './api';
 import { useRemote, useWorkspace } from './state';
+import { MobilePlanReminder } from './planning';
 import { Actions, Avatar, Body, Button, Card, Confirm, Empty, Field, Hero, Icon, IconButton, Metrics, Muted, Notice, Page, Pill, Progress, Remote, Row, SearchField, Section, Segments, Select, Title, useAction } from './ui';
 
 function CommunityAccess({ navigation, profile = true }) {
@@ -85,6 +86,7 @@ export function NotificationsScreen({ navigation }) {
   const action = useAction();
   return <Page navigation={navigation} title="Inbox" refresh={user?.profile ? result.refresh : undefined} refreshing={result.loading}>
     <Title>Notifications</Title>
+    <MobilePlanReminder navigation={navigation} />
     <ViewForProfile navigation={navigation}><Remote result={result}>{items => <>
       {items.some(item => item.unread) && <Button variant="secondary" icon="check" busy={action.busy} onPress={() => action.run(async () => {
         await api('/notifications/read', { method: 'PUT' }); result.refresh();

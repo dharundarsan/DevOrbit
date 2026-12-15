@@ -341,6 +341,7 @@ try {
   await page.keyboard.press('Escape');
   assert.equal(await page.getByRole('button', { name: 'Export schedule' }).isVisible(), false);
   await page.getByRole('button', { name: 'Start this plan' }).click();
+  await page.getByRole('button', { name: 'Schedule', exact: true }).click();
   await visible(page.getByRole('heading', { name: 'Plan workspace' }));
   const flexibleURL = page.url();
   assert.equal(await dayOne.getAttribute('aria-current'), 'date');
@@ -365,6 +366,7 @@ try {
   await page.getByRole('button', { name: 'Save solution version' }).click();
   await visible(page.getByText('function sum(a, b) { return a + b + 1; }'));
   await page.goto(flexibleURL);
+  await page.getByRole('button', { name: 'Schedule', exact: true }).click();
   await visible(page.getByRole('button', { name: 'Reopen Solve Two Sum' }));
   for (let n = 0; n < 3; n++) await page.getByRole('button', { name: /^Complete / }).first().click();
   await visible(page.getByText('Day complete', { exact: true }));
@@ -376,6 +378,7 @@ try {
   await visible(page.getByText('Shared tasks in your plans'));
   await visible(page.getByRole('link', { name: '30-Day Developer Edge', exact: true }));
   await page.getByRole('button', { name: 'Start this plan' }).click();
+  await page.getByRole('button', { name: 'Schedule', exact: true }).click();
   await visible(page.getByRole('heading', { name: 'Plan workspace' }));
   await page.getByRole('link', { name: 'All plans' }).click();
   await visible(page.getByRole('heading', { name: '21-Day DSA Pattern Sprint' }));
@@ -383,6 +386,7 @@ try {
   await discover.click();
   await openPlan('7-Day Tech Radar');
   await page.getByRole('button', { name: 'Start this plan' }).click();
+  await page.getByRole('button', { name: 'Schedule', exact: true }).click();
   await visible(dayOne);
   await visible(page.getByRole('heading', { name: 'Plan workspace' }));
   const dripURL = page.url();

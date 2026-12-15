@@ -415,11 +415,12 @@ export function Revision() {
 
 function FlashcardRevision({ editing, setEditing }) {
   const { state, act, simple } = useApp();
+  const [params] = useSearchParams();
   const [revealed, reveal] = useState('');
   const [tab, setTab] = useState('Due for review');
   const today = localDay(new Date(), state.preferences.timezone);
   const due = state.cards.filter(item => item.due <= today).sort((a, b) => a.due.localeCompare(b.due));
-  const card = due[0];
+  const card = params.has('card') ? due.find(item => item.id === params.get('card')) : due[0];
   const edit = state.cards.find(item => item.id === editing);
   const save = useSubmit(async event => {
     await act({ type: 'card', id: edit?.id, item: formValues(event) }, { message: 'Flashcard saved.' }); setEditing(null);

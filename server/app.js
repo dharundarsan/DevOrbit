@@ -1,4 +1,5 @@
 import express from 'express';
+import { decide, intelligenceConfigured } from './intelligence.js';
 import { randomUUID, createHash } from 'node:crypto';
 import { z } from 'zod';
 import { AppError, actionSchema, problemSlug, required, safeURL, timezoneSchema, validate } from '../shared/model.js';
@@ -35,6 +36,7 @@ api.get('/config', (_req, res) => res.json({
   nativeAuth: mongoConfigured() ? nativeAuthConfig() : null,
   mentor: mentorConfigured(), battleModes, accountDeletion: Boolean(process.env.SUPABASE_SERVICE_ROLE_KEY),
   revisionPush: revisionPushConfigured(),
+  intelligence: intelligenceConfigured(),
 }));
 api.get('/health', async (_req, res) => {
   if (mongoConfigured()) await (await database()).command({ ping: 1 });
@@ -164,6 +166,11 @@ api.post('/mentor', async (req, res) => {
   const user = await identity(req, res);
   await limit('mentor:' + user.id, 15, 60);
   res.json(await askMentor(req.body));
+});
+api.post('/intelligence/decide', async (req, res) => {
+  const user = await identity(req, res);
+  await limit('intelligence:' + user.id, 30, 60);
+  res.json(await decide(req.body));
 });
 
 api.get('/publications', async (_req, res) => {

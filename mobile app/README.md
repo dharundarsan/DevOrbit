@@ -33,8 +33,18 @@ In **Review**, use **Today’s smart revision** to queue practice suggestions or
 
 1. Configure Android FCM and iOS APNs credentials on the Expo project and create a native build. For Android, set `GOOGLE_SERVICES_JSON` to the path of the Firebase services file locally, or upload the file to the matching EAS environment under that name. [Expo push setup](https://docs.expo.dev/push-notifications/push-notifications-setup/) · [EAS file variables](https://docs.expo.dev/eas/environment-variables/manage/)
 2. Set `CRON_SECRET` on the API host. Set `EXPO_ACCESS_TOKEN` if the Expo project requires authenticated push requests.
-3. Configure your scheduler to send `GET /api/v1/revision/dispatch` with `Authorization: Bearer <CRON_SECRET>` every 15 minutes. The endpoint sends the daily digest after the user's local reminder time and checks delivery receipts.
+3. Configure your scheduler to send `GET /api/v1/revision/dispatch` with `Authorization: Bearer <CRON_SECRET>` every minute for learning-window reminders (every 15 minutes is sufficient for the standalone revision digest). The endpoint handles both plan reminders and revision digests and checks delivery receipts.
 4. In the native app, sign in and select **Review → Daily reminder → Enable push on this device**. The digest defaults to 9:00 p.m. in the workspace timezone.
+
+### Plans, availability and Flexible editing
+
+In **Plans → Time & reminders**, choose weekdays, a start time and an editable duration in hours/minutes. Presets include 1, 2, 3 and 5 hours. Multiple windows, quiet hours and revision suggestions are supported. Availability is shared across enrolled plans; the pinned plan uses the next window. Reminders are opt-in per window.
+
+**Open plan session** fits eligible original plan tasks into a custom time budget, preserving order and allowing breaks. Pause or end the session without completing unfinished work. Completions update the same plan records. Optional review suggestions can be previewed before adding to a session; no AI service is required.
+
+Flexible enrollments allow editing today's and future days: open a day and select **Edit this day** to change its topic, add/remove or reorder activities, edit durations and resource links. **Add plan day** extends the schedule. Completed activities are protected until explicitly reopened, and stable identities preserve completion after reordering. Future progress still opens on its date. Drip retains today's completion and read-only earlier days.
+
+For background plan reminders, enable **Mobile push** in Time & reminders. This reuses the existing device registration; the plan channel is separate from the revision channel. The dispatcher selects the most recently registered device and claims each window once, with an optional snoozed follow-up. The native notification's actions open the app to apply the change with authentication. A plan with enabled review reminders suppresses its competing standalone revision digest. Expo/OS delivery may be delayed; in-app reminders also work for guests. Push requires a configured native build and the server scheduler above. See [Expo notification categories](https://docs.expo.dev/versions/latest/sdk/notifications/#setnotificationcategoryasyncidentifier-actions-options).
 
 Battle Arena uses the API's Tech Quiz, Bug Hunt, and System Design modes. A judged coding duel requires a separate code-execution service.
 

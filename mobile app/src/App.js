@@ -17,6 +17,7 @@ import { auth } from './api';
 import { useWorkspace, WorkspaceProvider } from './state';
 import { Brand, Button, Icon, Muted, Notice, Page, useAction } from './ui';
 import { ThemeProvider, useTheme } from './theme';
+import { PlanAvailabilityScreen, PlanEditDayScreen, PlanSessionScreen } from './planning';
 
 const Root = createNativeStackNavigator();
 const Flow = createNativeStackNavigator();
@@ -27,6 +28,7 @@ const access = {
   SignIn: SignInScreen, Register: RegisterScreen, Verify: VerifyScreen, Recovery: RecoveryScreen, ResetPassword: ResetPasswordScreen, GuestTransfer: GuestTransferScreen,
 };
 const work = {
+  PlanAvailability: PlanAvailabilityScreen, PlanEditDay: PlanEditDayScreen, PlanSession: PlanSessionScreen,
   Plans: PlansScreen, PlanDetails: PlanDetailsScreen, PlanEditor: PlanEditorScreen, PlanImport: PlanImportScreen, PlanReader: PlanReaderScreen, Publish: PublishScreen,
   Feed: FeedScreen, Reels: ReelsScreen, Article: ArticleScreen, ReadingShelf: ReadingShelfScreen, Events: EventsScreen, Roadmaps: RoadmapsScreen, Library: LibraryScreen, Resource: MaterialEditorScreen, GitHub: GitHubScreen,
   Problem: ProblemScreen, AttemptHistory: AttemptHistoryScreen, Solutions: SolutionsScreen, SolutionEdit: SolutionEditScreen, PracticeSync: PracticeSyncScreen,
@@ -87,7 +89,7 @@ function Application() {
   const { color, mode } = useTheme();
   const base = mode === 'light' ? DefaultTheme : DarkTheme;
   const theme = { ...base, colors: { ...base.colors, primary: color.accent, background: color.bg, card: color.panel, text: color.text, border: color.edge, notification: color.accent } };
-  const { ready, intro, accountId, recovery, user, api, config, refreshAccount } = useWorkspace();
+  const { ready, intro, accountId, recovery, user, api, config, refreshAccount, act } = useWorkspace();
   const ref = useNavigationContainerRef();
   const owner = user?.id;
   const activeOwner = useRef(owner);
@@ -98,11 +100,17 @@ function Application() {
     if (!link || !ref.isReady() || !owner || recovery) return;
     revisionLink.current = null;
     if (link.owner !== owner) return;
-    const screen = link.destination === 'session' ? 'SmartRevisionSession' : link.destination === 'flashcards' ? 'ReviewSession' : 'ReviewHome';
+    const screen = link.kind === 'learning-plan' ? 'PlanSession' : link.destination === 'session' ? 'SmartRevisionSession' : link.destination === 'flashcards' ? 'ReviewSession' : 'ReviewHome';
     void refreshAccount().catch(() => null).then(() => {
-      if (activeOwner.current === owner && ref.isReady()) ref.navigate('Workspace', { screen: 'Review', params: { screen, initial: false } });
+      if (activeOwner.current !== owner || !ref.isReady()) return;
+      ref.navigate('Workspace', { screen: link.kind === 'learning-plan' ? 'Learn' : 'Review', params: { screen, params: link.kind === 'learning-plan' ? { enrollmentId: link.enrollmentId } : undefined, initial: false } });
+      if (link.kind === 'learning-plan' && ['snoozePlan', 'skipPlan'].includes(link.action)) {
+        void act({ type: 'plan-reminder', windowKey: link.windowKey, action: link.action === 'snoozePlan' ? 'snooze' : 'skip' }).catch(error => {
+          if (activeOwner.current === owner && ref.isReady()) ref.navigate('Workspace', { screen: 'Learn', params: { screen: 'PlanSession', params: { enrollmentId: link.enrollmentId, notice: 'Reminder preference was not saved: ' + error.message }, initial: false } });
+        });
+      }
     });
-  }, [owner, recovery, ref, refreshAccount]);
+  }, [owner, recovery, ref, refreshAccount, act]);
   useEffect(() => listenForRevisionPush(link => { revisionLink.current = link; openRevision(); }), [openRevision]);
   useEffect(() => { openRevision(); }, [openRevision]);
   useEffect(() => owner && config.revisionPush ? refreshRevisionPush(api, owner) : undefined, [api, config.revisionPush, owner]);

@@ -56,7 +56,7 @@ export function useSubmit(callback) {
   const [error, setError] = useState('');
   const running = useRef(false);
   const submit = async event => {
-    event?.preventDefault();
+    event?.preventDefault?.();
     if (running.current) return;
     running.current = true;
     setPending(true);

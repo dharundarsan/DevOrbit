@@ -12,7 +12,7 @@ let deviceQueue = Promise.resolve();
 
 if (Platform.OS !== 'web') {
   Notifications.setNotificationHandler({ handleNotification: async notification => {
-    const isRevision = notification.request.content.data?.kind === 'smart-revision';
+    const isRevision = ['smart-revision', 'learning-plan'].includes(notification.request.content.data?.kind);
     return { shouldShowBanner: isRevision, shouldShowList: isRevision, shouldPlaySound: isRevision, shouldSetBadge: false };
   } });
 }
@@ -40,6 +40,7 @@ export function enableRevisionPush(api, owner) {
     if (Platform.OS === 'android') {
       await Notifications.setNotificationChannelAsync('smart-revision', { name: 'Daily revision', importance: Notifications.AndroidImportance.DEFAULT });
     }
+    await registerPlanActions();
     const permissions = await Notifications.getPermissionsAsync();
     if (!canNotify(permissions) && !canNotify(await Notifications.requestPermissionsAsync())) {
       throw new Error('Allow notifications for DevOrbit in your device settings to enable push.');
@@ -72,6 +73,7 @@ export function useRevisionPushStatus(owner) {
 
 export function refreshRevisionPush(api, owner) {
   if (Platform.OS === 'web') return undefined;
+  void registerPlanActions().catch(() => {});
   let running = false;
   const refresh = async devicePushToken => {
     if (running) return;
@@ -99,12 +101,20 @@ export function listenForRevisionPush(callback) {
   if (Platform.OS === 'web') return undefined;
   const handle = response => {
     const data = response?.notification.request.content.data;
-    if (data?.kind === 'smart-revision' && response.actionIdentifier === Notifications.DEFAULT_ACTION_IDENTIFIER) {
-      callback(data);
+    if (['smart-revision', 'learning-plan'].includes(data?.kind)) {
+      callback({ ...data, action: response.actionIdentifier });
       Notifications.clearLastNotificationResponse();
     }
   };
   const listener = Notifications.addNotificationResponseReceivedListener(handle);
   handle(Notifications.getLastNotificationResponse());
   return () => listener.remove();
+}
+
+async function registerPlanActions() {
+  if (Platform.OS === 'android') await Notifications.setNotificationChannelAsync('learning-plans', { name: 'Learning plans', importance: Notifications.AndroidImportance.DEFAULT });
+  return Notifications.setNotificationCategoryAsync('learningPlan', [
+    { identifier: 'snoozePlan', buttonTitle: 'In 15 min', options: { opensAppToForeground: true } },
+    { identifier: 'skipPlan', buttonTitle: 'Skip today', options: { opensAppToForeground: true } },
+  ]);
 }

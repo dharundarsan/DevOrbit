@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { connectors, curatedPlans, focusTasks, problems } from './catalog.js';
 import { ingestRevisionActivity, makeRevisionItem, newRevision, practiceRevisionSnapshot, revisionActions, revisionCounts, revisionInterval } from './revision.js';
+import { activeLearningWindow, buildPlanSession, learningRoutineSchema, taskIdentity } from './planning.js';
 
 export class AppError extends Error {
   constructor(status, message, code = 'request_failed') {
@@ -43,6 +44,7 @@ export function practiceStatus(practice, problem) {
   return statuses[0];
 }
 const taskSchema = z.object({
+  id: id.optional(),
   kind: z.enum(kinds), title: required(240), minutes: z.number().int().min(1).max(240), source: optional(120), url,
   page: z.union([z.enum(pages), z.literal('')]).default(''),
 });
@@ -94,7 +96,8 @@ export const timezoneSchema = required(80).refine(value => {
 }, 'Choose an IANA timezone.');
 const prefsSchema = z.object({
   timezone: timezoneSchema,
-  dailyMinutes: z.union([z.literal(30), z.literal(60), z.literal(90), z.literal(120)]),
+  dailyMinutes: z.number().int().min(5).max(1440),
+  learningRoutine: learningRoutineSchema.optional(),
   goals: optional(250), stack: optional(250), experience: z.enum(['', 'Beginner', 'Intermediate', 'Advanced']).default(''),
 });
 const planVersion = z.number().int().positive();
@@ -106,6 +109,7 @@ const planSnapshot = planSchema.extend({
 });
 const enrollmentSnapshot = z.object({
   id, plan: planSnapshot, startedAt: dated, startDay: z.iso.date().optional(), timezone: timezoneSchema.optional(),
+  editVersion: z.number().int().nonnegative().optional(),
   done: z.record(z.string().regex(/^(0|[1-9]\d?):(0|[1-9]\d?)$/), dated),
 }).refine(entry => Object.keys(entry.done).every(key => {
   const [day, task] = key.split(':').map(Number);
@@ -120,6 +124,7 @@ const guestPractice = z.object({
 });
 export const guestProgressSchema = z.object({
   timezone: timezoneSchema, activePlan: id.nullable(),
+  learningRoutine: learningRoutineSchema.optional(),
   drafts: list(draftSnapshot, 25), enrollments: list(enrollmentSnapshot, 30),
   notes: list(noteSchema.extend({ id, updatedAt: dated }), 150),
   practice: z.record(syncedProblemSlug, guestPractice).refine(rows => Object.keys(rows).length <= 500, 'Use at most 500 practice records.'),
@@ -129,14 +134,20 @@ export const maxArticleReactions = 100;
 export const articleReactionSchema = z.object({ id: z.string().regex(/^[a-f0-9]{28}$/), value: z.enum(['saved', 'liked']), enabled: boolean });
 export const actionSchema = z.discriminatedUnion('type', [
   withType('preferences', { values: prefsSchema }),
+  withType('learning-routine', { values: learningRoutineSchema }),
+  withType('plan-edit-day', { id, revision: z.number().int().nonnegative(), day: z.number().int().min(0).max(89),
+    topic: required(120), tasks: z.array(taskSchema.extend({ id })).min(1).max(12) }),
+  withType('plan-session-start', { id, minutes: z.number().int().min(5).max(1440), review: z.object({ type: z.enum(['flashcard', 'revision']), id }).optional() }),
+  withType('plan-session-state', { id, sessionId: id, status: z.enum(['paused', 'active', 'ended']) }),
+  withType('plan-reminder', { windowKey: required(120), action: z.enum(['snooze', 'skip', 'dismiss']) }),
   withType('guest-import', { owner: requestId, progress: guestProgressSchema }),
   withType('connector', { provider: z.enum(['leetcode', 'neetcode']), value: optional(1000) }),
   z.strictObject({ type: z.literal('leetcode-sync') }),
   withType('neetcode-sync', { capture: neetcodeProgressSchema }),
   withType('focus', { id, completed: boolean }),
   withType('adopt', { id }), withType('activate', { id }), withType('pause', { id }), withType('abandon', { id }),
-  withType('plan-task', { id, day: z.number().int().min(0).max(89), task: z.number().int().min(0).max(11), completed: boolean }),
-  withType('draft', { id: id.optional(), version: planVersion.optional(), plan: planSchema, imported: boolean.default(false) }),
+  withType('plan-task', { id, day: z.number().int().min(0).max(89), task: z.number().int().min(0).max(11), taskId: id.optional(), completed: boolean }),
+  withType('draft', { id: id.optional(), version: planVersion.optional(), plan: planSchema, routine: learningRoutineSchema.optional(), imported: boolean.default(false) }),
   withType('draft-delete', { id }),
   withType('attempt', { item: problemSchema, requestId }),
   withType('attempt-import', { items: z.array(problemSchema).min(1).max(200), requestId }),
@@ -227,6 +238,7 @@ export function guestProgressToImport(guest, current) {
   }
   return {
     timezone: guest.timezone, activePlan: guest.activePlan,
+    ...(guest.learningRoutine && !current.preferences.learningRoutine && { learningRoutine: guest.learningRoutine }),
     drafts: newEntries(guest.drafts, current.drafts), enrollments: newEntries(guest.enrollments, current.enrollments),
     notes: newEntries(guest.notes, current.notes), practice,
   };
@@ -236,6 +248,7 @@ export function countGuestProgress(progress) {
   const records = Object.values(progress.practice);
   return {
     plans: progress.enrollments.length, drafts: progress.drafts.length, notes: progress.notes.length,
+    ...(progress.learningRoutine && { learningAvailability: 1 }),
     attempts: records.reduce((total, record) => total + record.attempts.length, 0),
     solutions: records.reduce((total, record) => total + record.solutions.length, 0),
     savedProblems: records.filter(record => record.saved).length,
@@ -370,7 +383,7 @@ export function applyAction(current, input, options = {}) {
   const completePlanTask = (entry, dayIndex, taskIndex, task) => {
     const taskKey = `${dayIndex}:${taskIndex}`;
     entry.done[taskKey] ??= at;
-    event(`plan:${entry.id}:${taskKey}`, 'Plan task', task.title);
+    event(`plan:${entry.id}:${task.id ?? taskKey}`, 'Plan task', task.title);
   };
   const completeLinkedTasks = matches => {
     for (const entry of state.enrollments) {
@@ -413,10 +426,76 @@ export function applyAction(current, input, options = {}) {
   };
 
   switch (action.type) {
-    case 'preferences': state.preferences = action.values; break;
+    case 'preferences': state.preferences = { ...state.preferences, ...action.values }; break;
+    case 'learning-routine': state.preferences.learningRoutine = action.values; break;
+    case 'plan-edit-day': {
+      const entry = enrollment();
+      if (entry.plan.mode !== 'flexible') throw new AppError(409, 'Only Flexible plans allow editing the enrolled schedule.');
+      if ((entry.editVersion ?? 0) !== action.revision) throw new AppError(409, 'This plan changed elsewhere. Reopen the editor before saving.');
+      if (action.day > entry.plan.days.length) throw new AppError(400, 'Add new plan days in order.');
+      const oldDay = entry.plan.days[action.day] ?? { topic: '', tasks: [] };
+      const ids = new Set(action.tasks.map(task => task.id));
+      if (ids.size !== action.tasks.length) throw new AppError(400, 'Each activity must have a unique ID.');
+      entry.plan.days.forEach((day, dayIndex) => day.tasks.forEach((task, taskIndex) => {
+        const identity = taskIdentity(entry, dayIndex, taskIndex);
+        if (dayIndex !== action.day && ids.has(identity)) throw new AppError(400, 'An activity cannot belong to two days.');
+        if (dayIndex === action.day && entry.done[`${dayIndex}:${taskIndex}`]) {
+          const saved = action.tasks.find(item => item.id === identity);
+          if (!saved || ['title', 'kind', 'minutes', 'url', 'source', 'page'].some(field => (saved[field] ?? '') !== (task[field] ?? ''))) {
+            throw new AppError(409, 'Completed activities are kept in your history. Reopen an activity before changing or removing it.');
+          }
+        }
+      }));
+      // Upgrade old snapshots before reordering; completion and activity history follow IDs, not positions.
+      entry.plan.days.forEach((day, dayIndex) => day.tasks.forEach((task, taskIndex) => {
+        const identity = taskIdentity(entry, dayIndex, taskIndex);
+        const oldKey = `plan:${entry.id}:${dayIndex}:${taskIndex}`;
+        const nextKey = `plan:${entry.id}:${identity}`;
+        if (state.events[oldKey]) { state.events[nextKey] ??= state.events[oldKey]; delete state.events[oldKey]; }
+        task.id = identity;
+      }));
+      const completed = new Map(oldDay.tasks.map((task, index) => [task.id, entry.done[`${action.day}:${index}`]]));
+      Object.keys(entry.done).filter(key => key.startsWith(action.day + ':')).forEach(key => delete entry.done[key]);
+      action.tasks.forEach((task, index) => { if (completed.get(task.id)) entry.done[`${action.day}:${index}`] = completed.get(task.id); });
+      entry.plan.days[action.day] = { topic: action.topic, tasks: action.tasks };
+      entry.editVersion = (entry.editVersion ?? 0) + 1;
+      updatePlanCompletion(entry);
+      break;
+    }
+    case 'plan-session-start': {
+      const entry = enrollment();
+      const window = activeLearningWindow(state, now);
+      if (window && action.minutes > window.remaining) throw new AppError(409, `Only ${window.remaining} minutes remain in your window. Shorten the session.`);
+      const existing = (state.planSessions ?? []).find(item => item.enrollmentId === entry.id && ['active', 'paused'].includes(item.status));
+      if (existing) { result.id = existing.id; existing.status = 'active'; break; }
+      const session = buildPlanSession(state, entry, action.minutes, now, action.review);
+      if (!session.blocks.some(item => item.kind !== 'break')) throw new AppError(409, 'No activity fits this time budget. Edit the plan or choose a longer session.');
+      result.id = key();
+      state.planSessions = [{ ...session, id: result.id, enrollmentId: entry.id, startedAt: at, status: 'active', windowKey: window?.key ?? null }, ...(state.planSessions ?? [])].slice(0, 100);
+      break;
+    }
+    case 'plan-session-state': {
+      enrollment();
+      const session = state.planSessions?.find(item => item.id === action.sessionId && item.enrollmentId === action.id) ?? missing('Session');
+      if (session.status === 'ended') throw new AppError(409, 'This session has ended. Start a new session from your plan.');
+      session.status = action.status;
+      session.updatedAt = at;
+      break;
+    }
+    case 'plan-reminder': {
+      const window = activeLearningWindow(state, now);
+      if (!window || window.key !== action.windowKey) throw new AppError(409, 'This learning window has ended or changed.');
+      const prefs = state.planReminderState ??= { responses: {} };
+      if (action.action === 'skip') prefs.skipDay = day;
+      prefs.responses ??= {};
+      prefs.responses[window.key] = { action: action.action, ...(action.action === 'snooze' && { until: new Date(+now + 15 * 60000).toISOString() }) };
+      Object.keys(prefs.responses).filter(key => key.slice(0, 10) < addDays(day, -7)).forEach(key => delete prefs.responses[key]);
+      break;
+    }
     case 'guest-import': {
       if (!options.account) throw new AppError(401, 'Sign in to copy guest progress.');
       const incoming = guestProgressToImport(action.progress, state);
+      if (incoming.learningRoutine) state.preferences.learningRoutine = incoming.learningRoutine;
       if (!Object.values(countGuestProgress(incoming)).some(Boolean)) return { state: current };
       const importedEvent = (eventKey, type, title, timestamp, timezone, minutes = 0, source = 'self_reported') => {
         state.events[eventKey] ??= { type, title, at: timestamp, timezone, day: localDay(new Date(timestamp), timezone), minutes, source };
@@ -539,6 +618,7 @@ export function applyAction(current, input, options = {}) {
       if (!entry) {
         if (state.enrollments.length >= 30) throw new AppError(409, 'You can keep up to 30 enrollments.');
         entry = { id: key(), plan: structuredClone(plan), done: {}, startedAt: at, startDay: day, timezone: state.preferences.timezone };
+        entry.plan.days.forEach(day => day.tasks.forEach(task => { task.id = key(); }));
         state.enrollments.unshift(entry);
       }
       state.activePlan ??= entry.id;
@@ -551,6 +631,7 @@ export function applyAction(current, input, options = {}) {
     case 'plan-task': {
       const entry = enrollment();
       const task = entry.plan.days[action.day]?.tasks[action.task] ?? missing('Plan task');
+      if (action.taskId && action.taskId !== taskIdentity(entry, action.day, action.task)) throw new AppError(409, 'This activity moved. Refresh your plan before updating it.');
       const { start, currentDay } = planSchedule(entry, state.preferences.timezone, now);
       const access = planDayAccess(entry.plan, action.day, currentDay);
       if (access === 'future') throw new AppError(409, 'This plan day is scheduled for ' + addDays(start, action.day) + '.');
@@ -563,6 +644,7 @@ export function applyAction(current, input, options = {}) {
     case 'draft': {
       const draft = action.id ? state.drafts.find(item => item.id === action.id) ?? missing('Draft') : undefined;
       if (draft && draft.version !== action.version) throw new AppError(409, 'This draft changed in another tab. Reopen it before saving.');
+      if (action.routine) state.preferences.learningRoutine = action.routine;
       result.id = draft?.id ?? key();
       upsert(state.drafts, result.id, { ...action.plan, origin: draft?.origin ?? (action.imported ? 'imported' : 'custom'), version: (draft?.version ?? 0) + 1, updatedAt: at }, 25);
       break;

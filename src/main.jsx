@@ -9,12 +9,15 @@ import { applyAction, articleReactionSchema, countGuestProgress, guestProgressSc
 import { AppContext, Brand, Button, ErrorBox, ThemeToggle, api, cls, useRemote } from './ui.jsx';
 import './style.css';
 import './mobile.css';
+import { PlanReminderCard, usePlanningClock } from './planning.jsx';
+import { learningReminder } from '../shared/planning.js';
 
 const selectPage = (load, name) => lazy(() => load().then(module => ({ default: module[name] })));
 const planPages = () => import('./plans.jsx');
 const settings = () => import('./settings.jsx');
 const learning = () => import('./learning.jsx');
 const community = () => import('./community.jsx');
+const Intelligence = selectPage(() => import('./intelligence.jsx'), 'Intelligence');
 const [Today, Plans, PublicPlan, Analytics] = ['Today', 'Plans', 'PublicPlan', 'Analytics'].map(name => selectPage(planPages, name));
 const [AccountScreen, Settings, PublicProfile, MyProfile] = ['AccountScreen', 'Settings', 'PublicProfile', 'MyProfile'].map(name => selectPage(settings, name));
 const [Coding, GithubExplore, Library, Mentor, Projects, Revision, Roadmaps, Vault] = ['Coding', 'GithubExplore', 'Library', 'Mentor', 'Projects', 'Revision', 'Roadmaps', 'Vault'].map(name => selectPage(learning, name));
@@ -26,7 +29,7 @@ export const groups = [
   ['Explore', [['github', 'GitHub Explore', GitBranch, GithubExplore], ['library', 'Learning Library', BookOpen, Library], ['projects', 'Build Projects', Hammer, Projects]]],
   ['Personal learning', [['vault', 'Knowledge Vault', NotebookPen, Vault], ['revision', 'Daily Revision', Activity, Revision], ['mentor', 'AI Mentor', Sparkles, Mentor], ['analytics', 'Growth Analytics', ChartNoAxesCombined, Analytics]]],
   ['Community', [['friends', 'Friends & Developers', Users, Friends], ['battles', 'Battle Arena', Swords, Battles], ['leaderboard', 'Leaderboard', Trophy, Leaderboard], ['profile', 'Your Profile', UserRound, MyProfile]]],
-  ['Preferences', [['settings', 'Settings & Integrations', Settings2, Settings]]],
+  ['Preferences', [['intelligence', 'Orbit Intelligence', Sparkles, Intelligence], ['settings', 'Settings & Integrations', Settings2, Settings]]],
 ];
 const sections = groups.flatMap(([, items]) => items);
 const mobileTabs = [['today', 'Today', House], ['plans', 'Plans', CalendarDays], ['coding', 'Practice', CodeXml], ['reels', 'Reels', Film]];
@@ -72,6 +75,7 @@ const initialTheme = savedTheme();
 applyTheme(initialTheme);
 
 function App() {
+  const planningNow = usePlanningClock();
   const navigate = useNavigate();
   const location = useLocation();
   const [state, setState] = useState(guestWorkspace);
@@ -239,7 +243,8 @@ function App() {
   const current = sections.find(([id]) => location.pathname.split('/')[2] === id);
   const secondaryPage = current && !mobileTabs.some(([id]) => id === current[0]);
   const searchResults = sections.filter(([, title]) => title.toLowerCase().includes(search.trim().toLowerCase())).slice(0, 10);
-  const unread = notificationList.data?.filter(item => item.unread).length || 0;
+  const planReminder = learningReminder(state, planningNow);
+  const unread = (notificationList.data?.filter(item => item.unread).length || 0) + Number(Boolean(planReminder));
   const accountName = user?.profile?.displayName || user?.suggestion?.displayName || 'Guest learner';
   const changeTheme = next => {
     applyTheme(next);
@@ -255,7 +260,7 @@ function App() {
   }, [state, reelChanges]);
   const guestTransfer = useMemo(() => {
     const guest = user ? guestSnapshot : state;
-    const parsed = guestProgressSchema.safeParse({ ...guest, timezone: guest?.preferences?.timezone });
+    const parsed = guestProgressSchema.safeParse({ ...guest, timezone: guest?.preferences?.timezone, learningRoutine: guest?.preferences?.learningRoutine });
     if (!parsed.success) return null;
     const progress = guestProgressToImport(parsed.data, user ? state : newWorkspace());
     const counts = countGuestProgress(progress);
@@ -284,7 +289,11 @@ function App() {
             <button className="search-button" onClick={() => { setSearch(''); setShowSearch(true); }} aria-label="Search workspace"><Search size={17} /><span>Search workspace</span><kbd>Ctrl K</kbd></button>
             <div className="top-theme"><ThemeToggle /></div>
             <div className="menu-anchor"><button className="icon-button bell" aria-label={'Notifications' + (unread ? ', ' + unread + ' unread' : '')} aria-expanded={showNotifications} onClick={() => { setShowNotifications(value => !value); setShowAccount(false); }}><Bell size={18} />{unread > 0 && <i />}</button>
-              {showNotifications && <div className="popover"><div className="popover-title">Notifications {unread > 0 && <Button kind="text" onClick={() => api('/notifications/read', { method: 'PUT' }).then(notificationList.refresh).catch(error => notify(error.message))}>Mark all read</Button>}</div>
+              {showNotifications && <div className="popover"><div className="popover-title">Notifications {unread > 0 && <Button kind="text" onClick={() => Promise.all([
+                ...(user ? [api('/notifications/read', { method: 'PUT' })] : []),
+                ...(planReminder ? [act({ type: 'plan-reminder', windowKey: planReminder.id, action: 'dismiss' })] : []),
+              ]).then(notificationList.refresh).catch(error => notify(error.message))}>Mark all read</Button>}</div>
+                {planReminder && <PlanReminderCard />}
                 <ErrorBox error={notificationList.error} retry={notificationList.refresh} />
                 {notificationList.data?.length ? notificationList.data.map(item => <Link to={item.path} key={item.id} onClick={() => setShowNotifications(false)}>{item.text}{item.unread && <span className="online-dot" />}</Link>) : <p>{user ? 'You’re caught up.' : 'Sign in for friend and battle updates.'}</p>}</div>}
             </div>
@@ -297,6 +306,7 @@ function App() {
             {!user && <div className="guest-banner guest-mode"><CircleHelp size={15} /><span>Guest workspace <span className="guest-detail">· Progress stays in this browser.</span></span><Link to="/login">Sign in <ArrowRight size={13} /></Link></div>}
             {user && guestTransfer && current?.[0] === 'today' && <div className="guest-banner"><CircleHelp size={15} /><span>Guest progress is available in this browser.</span><Link to="/app/settings?tab=Account">Review guest progress <ArrowRight size={13} /></Link></div>}
             {user && !user.profile && current?.[0] === 'today' && <div className="guest-banner"><UserRound size={15} /><span>Set up your profile to publish plans or join the community.</span><Link to="/app/profile">Set up profile <ArrowRight size={13} /></Link></div>}
+            {!showNotifications && <PlanReminderCard />}
             <Suspense fallback={<div className="skeleton" role="status" aria-label="Loading page"><i /><i /><i /></div>}><Routes>
               <Route path="/app" element={<Navigate to="/app/today" replace />} />
               {sections.map(([id, , , View]) => <Route path={'/app/' + id + '/*'} key={id} element={<View key={id} />} />)}
@@ -331,6 +341,7 @@ function App() {
       <div className="search-field"><Search size={19} /><input autoFocus aria-label="Search workspace" placeholder="Search workspace pages…" value={search} onChange={event => setSearch(event.target.value)} /><button className="icon-button" aria-label="Close search" onClick={() => setShowSearch(false)}><X size={18} /></button></div>
       {searchResults.map(([id, title, Icon]) => <Link key={id} to={'/app/' + id} onClick={() => setShowSearch(false)}><Icon size={17} />{title}<ChevronRight size={15} /></Link>)}
       {!searchResults.length && <p className="search-empty">No pages match your search.</p>}
+      <Link to="/app/intelligence" onClick={() => setShowSearch(false)}><Sparkles size={17} />Describe what you want to do with Orbit<ChevronRight size={15} /></Link>
     </div></div>}
     {toast && <div className="toast" role="status">{toast}<button className="icon-button" aria-label="Dismiss message" onClick={() => notify('')}><X size={16} /></button></div>}
   </AppContext.Provider>;

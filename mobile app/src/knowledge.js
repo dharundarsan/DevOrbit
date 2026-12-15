@@ -68,9 +68,9 @@ export function ReviewHistoryScreen({ navigation }) {
   </Page>;
 }
 
-export function ReviewSessionScreen({ navigation }) {
+export function ReviewSessionScreen({ navigation, route }) {
   const { state, act } = useWorkspace();
-  const [ids] = useState(() => scheduled(state).map(card => card.id));
+  const [ids] = useState(() => scheduled(state).filter(card => !route?.params?.ids || route.params.ids.includes(card.id)).map(card => card.id));
   const [index, setIndex] = useState(0);
   const [revealed, setRevealed] = useState(false);
   const [summary, setSummary] = useState(null);

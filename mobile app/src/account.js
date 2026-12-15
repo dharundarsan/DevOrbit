@@ -34,18 +34,16 @@ export function WelcomeScreen({ navigation }) {
 }
 
 export function GoalScreen({ navigation }) {
-  const { state, act, continueIntro } = useWorkspace();
+  const { continueIntro } = useWorkspace();
   const [goal, setGoal] = useState('Prepare for interviews');
-  const [budget, setBudget] = useState(30);
   const action = useAction();
   return <Page navigation={navigation} title="Your learning goal" dock={<Button icon="arrow" busy={action.busy} onPress={() => action.run(async () => {
-    await act({ type: 'preferences', values: { ...state.preferences, dailyMinutes: budget, goals: goal } });
-    await continueIntro(); goToApp(navigation, true);
-  })}>Start learning</Button>}>
-    <Title subtitle="Choose a starting goal. You can update it in Settings.">What are you working on?</Title>
+    await continueIntro();
+    navigation.reset({ routes: [{ name: 'Workspace', params: { screen: 'Learn', params: { screen: 'PlanEditor', params: { initialGoal: goal }, initial: false } } }] });
+  })}>Create my plan</Button>}>
+    <Title subtitle="Your goal and learning time will live together in your plan.">What are you working on?</Title>
     <Section title="Focus">{['Prepare for interviews', 'Build better software', 'Explore a new topic'].map((item, i) => <Row key={item} icon={['practice','work','mentor'][i]} title={item}
       selected={goal === item} trailing={goal === item ? <Icon name="check" /> : undefined} onPress={() => setGoal(item)} />)}</Section>
-    <Select label="Daily time budget" items={budgets} value={budget} format={displayBudget} onChange={setBudget} />
     {action.error && <Notice error>{action.error}</Notice>}
   </Page>;
 }
@@ -284,7 +282,8 @@ export function PreferencesScreen({ navigation }) {
     await act({ type: 'preferences', values: form }); navigation.goBack();
   })}>Save preferences</Button>}>
     <Title compact subtitle="Set a daily budget and how tasks roll over.">Learning preferences</Title>
-    <Select label="Daily time" items={budgets} value={form.dailyMinutes} onChange={value => update('dailyMinutes', value)} format={displayBudget} />
+    <Button variant="secondary" onPress={() => navigation.navigate('PlanAvailability')}>Learning availability in Plans</Button>
+    <Field label="Default session minutes" keyboardType="number-pad" value={String(form.dailyMinutes)} onChangeText={value => update('dailyMinutes', Number(value))} />
     <Field label="Timezone" value={form.timezone} maxLength={80} onChangeText={value => update('timezone',value)} placeholder="Asia/Kolkata" />
     <Select label="Experience" items={['','Beginner','Intermediate','Advanced']} value={form.experience} onChange={value => update('experience',value)} format={value => value || 'Choose experience'} />
     <Field label="Learning goals" value={form.goals} multiline maxLength={250} onChangeText={value => update('goals',value)} />
