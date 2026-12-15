@@ -1,0 +1,41 @@
+.routine-window { border: 1px solid var(--border); border-radius: 12px; padding: 17px; display: grid; gap: 16px; min-width: 0; }
+.routine-window legend { padding: 0 8px; font-weight: 650; }
+.routine-time-fields { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 12px; }
+.routine-days { gap: 6px; }
+.routine-days .button { min-width: 39px; min-height: 40px; }
+.routine-end { display: flex; align-items: center; gap: 8px; color: var(--green); }
+.routine-toggle { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-block: 9px; }
+.routine-toggle small { display: block; color: var(--muted); margin-top: 3px; }
+.routine-toggle input, .session-block > input { accent-color: var(--accent-solid); width: 21px; height: 21px; flex: 0 0 auto; }
+.availability-summary { display: flex; align-items: center; gap: 12px; margin-block: 15px; }
+.availability-summary small { display: block; color: var(--muted); }
+.plans-home { display: grid; grid-template-columns: minmax(0, 2fr) minmax(260px, 1fr); gap: 18px; align-items: start; }
+.plans-home > .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.plan-session { display: grid; gap: 16px; }
+.plan-session .section-title { margin-bottom: 0; }
+.session-window { display: flex; gap: 12px; align-items: center; padding: 14px; background: var(--accent-bg); border: 1px solid var(--accent-border); border-radius: 9px; }
+.session-window > div { flex: 1; }
+.session-window small, .session-block small { display: block; color: var(--muted); }
+.plan-session > .field { max-width: 260px; }
+.session-block { display: flex; align-items: center; gap: 12px; padding: 14px 0; border-bottom: 1px solid var(--border); }
+.session-block > div { flex: 1; min-width: 0; }
+.session-block > span { white-space: nowrap; color: var(--muted); font-size: 12px; }
+.plan-day-editor > p { margin-bottom: 16px; }
+.plan-day-editor fieldset { min-width: 0; padding: 14px; border: 1px solid var(--border); border-radius: 9px; }
+.plan-day-editor fieldset > .row { margin-bottom: 14px; }
+.plan-suggestion { display: grid; gap: 10px; padding-block: 18px; border-top: 1px solid var(--border); margin-top: 16px; }
+.plan-reminder { display: flex; align-items: flex-start; gap: 12px; padding: 15px; margin-bottom: 18px; border: 1px solid var(--accent-border); background: var(--accent-bg); border-radius: 12px; }
+.plan-reminder > div { flex: 1; min-width: 0; }
+.plan-reminder p { color: var(--muted); margin: 5px 0 12px; }
+.popover:has(.plan-reminder) { width: min(430px, calc(100vw - 32px)); }
+@media (max-width: 1050px) { .plans-home { grid-template-columns: 1fr; } }
+@media (max-width: 600px) {
+  .plans-home > .grid { grid-template-columns: 1fr; }
+  .routine-time-fields { grid-template-columns: 1.4fr 1fr 1fr; gap: 8px; }
+  .routine-window { padding: 12px; }
+  .routine-window .button { min-height: 44px; }
+  .session-block { gap: 8px; flex-wrap: wrap; }
+  .session-block strong { font-size: 13px; }
+  .session-window { flex-wrap: wrap; }
+  .plan-reminder .button { min-height: 44px; }
+}

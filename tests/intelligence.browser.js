@@ -1,0 +1,38 @@
+import assert from 'node:assert/strict';
+import { mkdir } from 'node:fs/promises';
+import { chromium } from 'playwright';
+const browser = await chromium.launch({ headless: true });
+const page = await browser.newPage({ viewport: { width: 1440, height: 1150 } });
+const errors = [];
+page.on('pageerror', error => errors.push(error.message));
+await mkdir('output/orbit-intelligence', { recursive: true });
+try {
+  await page.goto('http://127.0.0.1:5173/app/intelligence');
+  await page.getByRole('heading', { name: 'Orbit Intelligence', exact: true }).waitFor();
+  await page.getByRole('button', { name: 'Find my next step' }).click();
+  await page.getByRole('link', { name: 'Open Coding Practice' }).waitFor();
+  await page.screenshot({ path: 'output/orbit-intelligence/desktop.png', fullPage: true });
+  await page.getByRole('button', { name: 'Topic suggestions', exact: false }).click();
+  await page.getByRole('button', { name: 'Find my next step' }).click();
+  await page.getByRole('heading', { name: 'Databases', exact: true }).waitFor();
+  await page.getByRole('button', { name: 'Decision Lab', exact: true }).click();
+  await page.getByLabel('Simulate provider outage').check();
+  await page.getByRole('button', { name: 'Find my next step' }).click();
+  await page.getByText('Provider outage simulated. This request stayed on your device.').waitFor();
+  await page.getByRole('button', { name: 'Clear history' }).click();
+  await page.getByText('Run your first request to inspect a decision here.').waitFor();
+  await page.getByRole('button', { name: 'Workspace', exact: true }).click();
+  await page.getByRole('button', { name: 'Orbit Command', exact: false }).click();
+  await page.getByRole('textbox', { name: 'Your request' }).fill('buy a bicycle');
+  await page.getByRole('button', { name: 'Find my next step' }).click();
+  await page.getByText('Add a topic or a clear action and try again.').waitFor();
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.getByRole('textbox', { name: 'Your request' }).fill('I have 15 minutes today');
+  await page.getByRole('button', { name: 'Find my next step' }).click();
+  await page.getByRole('link', { name: 'Open Today', exact: true }).waitFor();
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.screenshot({ path: 'output/orbit-intelligence/mobile.png', fullPage: true });
+  assert.deepEqual(errors, []);
+  console.log('Intelligence UI: navigation, topics, unknown intent, outage, history and mobile layout passed.');
+} finally { await browser.close(); }

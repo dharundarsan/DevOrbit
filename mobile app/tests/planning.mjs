@@ -1,0 +1,71 @@
+import assert from 'node:assert/strict';
+import { createServer } from 'node:http';
+import { mkdir } from 'node:fs/promises';
+import { fileURLToPath } from 'node:url';
+import express from 'express';
+import { chromium } from 'playwright';
+import { applyAction, newWorkspace } from '../../shared/model.js';
+const now = new Date();
+const draft = applyAction(newWorkspace(), { type: 'draft', plan: { title: 'React Dashboard', goal: 'Build a React dashboard', category: 'Coding', level: 'Beginner', mode: 'flexible', days: [
+  { topic: 'Hooks', tasks: [{ title: 'Study React state', minutes: 15, kind: 'Study' }, { title: 'Practise Hooks', minutes: 20, kind: 'Practice' }] },
+  { topic: 'Forms', tasks: [{ title: 'Build a React form', minutes: 30, kind: 'Build' }] },
+] } }, { now });
+const adopted = applyAction(draft.state, { type: 'adopt', id: draft.id }, { now });
+const site = express();
+site.use(express.static(fileURLToPath(new URL('../dist/', import.meta.url))));
+const server = createServer(site).listen(0, '127.0.0.1');
+await new Promise(resolve => server.once('listening', resolve));
+const browser = await chromium.launch({ headless: true });
+const page = await browser.newPage({ viewport: { width: 390, height: 844 }, hasTouch: true });
+page.setDefaultTimeout(9000);
+const errors = [];
+page.on('pageerror', error => errors.push(error.message));
+const button = name => page.getByRole('button', { name, exact: typeof name === 'string' }).first();
+const captures = new URL('../.expo/planning/', import.meta.url);
+await mkdir(captures, { recursive: true });
+try {
+  await page.addInitScript(state => { if (!localStorage.getItem('planning-test')) { localStorage.setItem('devorbit-mobile.workspace.v1', JSON.stringify(state)); localStorage.setItem('devorbit-mobile.intro.v1', '1'); localStorage.setItem('planning-test', '1'); } }, adopted.state);
+  await page.goto(`http://127.0.0.1:${server.address().port}`);
+  await button('Continue your plan').click();
+  await button('Next day').click();
+  await button('Edit this day').click();
+  await page.getByLabel('Day topic', { exact: true }).fill('My future topic');
+  await page.getByLabel('Activity title', { exact: true }).fill('Build my custom React dashboard');
+  await button('Add activity').click();
+  await page.getByLabel('Activity title', { exact: true }).nth(1).fill('Practise React Router');
+  await button('Save day changes').click();
+  await button(/Build my custom React dashboard/).waitFor();
+  await button('Time & reminders').click();
+  await button('Add learning window').click();
+  await button('5 hr').click();
+  await page.getByLabel('Hours', { exact: true }).fill('2');
+  await page.getByLabel('Minutes', { exact: true }).fill('30');
+  await button('Save availability').click();
+  await button('Open plan session').click();
+  await button('Start plan session').click();
+  await button('Mark complete').click();
+  await button('Pause').click();
+  await button('Resume').waitFor();
+  const stored = await page.evaluate(() => JSON.parse(localStorage.getItem('devorbit-mobile.workspace.v1')));
+  assert.equal(stored.preferences.learningRoutine.windows[0].minutes, 150);
+  assert.equal(stored.enrollments[0].plan.days[1].tasks[0].title, 'Build my custom React dashboard');
+  assert.equal(Object.keys(stored.enrollments[0].done).length, 1);
+  assert.equal(stored.planSessions[0].status, 'paused');
+  await page.screenshot({ path: fileURLToPath(new URL('plan-session.png', captures)), fullPage: true });
+  await page.setViewportSize({ width: 320, height: 740 });
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+  assert.deepEqual(errors, []);
+  const onboarding = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  onboarding.on('pageerror', error => errors.push(error.message));
+  await onboarding.goto(`http://127.0.0.1:${server.address().port}`);
+  await onboarding.getByRole('button', { name: 'Choose a learning goal', exact: true }).click();
+  await onboarding.getByRole('button', { name: 'Create my plan', exact: true }).click();
+  await onboarding.getByLabel('Learning goal', { exact: true }).waitFor();
+  assert.equal(await onboarding.getByLabel('Learning goal', { exact: true }).inputValue(), 'Prepare for interviews');
+  assert.deepEqual(errors, []);
+  await onboarding.close();
+  console.log('Native UI export: future plan editing, custom windows, original completion, pause/resume and narrow layout passed.');
+} catch (error) {
+  console.error((await page.locator('body').innerText()).slice(0, 2000));
+  throw error;
+} finally { await browser.close(); server.close(); }
