@@ -3,11 +3,11 @@ import { ActivityIndicator, KeyboardAvoidingView, Modal, Platform, Pressable, Re
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
 import * as Icons from 'lucide-react-native';
-import { palettes, useTheme } from './theme';
+import { palettes, stitchPalettes, StitchTheme, useTheme } from './theme';
 
 function useUI() {
   const { mode, color } = useTheme();
-  return { color, mode, styles: themedStyles[mode] };
+  return { color, mode, styles: color.stitch ? stitchStyles[mode] : themedStyles[mode] };
 }
 
 const iconMap = {
@@ -88,15 +88,18 @@ export function Button({ children, onPress, icon, variant = 'primary', disabled 
 
 export const Actions = ({ children }) => <View style={actionsStyle}>{children}</View>;
 
-export function Page({ children, navigation, title, trailing, main = false, dock, scroll = true, refresh, refreshing = false }) {
+export const DesignPage = props => <StitchTheme><Page {...props} design /></StitchTheme>;
+
+export function Page({ children, navigation, title, trailing, main = false, dock, scroll = true, refresh, refreshing = false, design = false }) {
   const { color, styles } = useUI();
   const edges = main ? ['top', 'left', 'right'] : ['top', 'bottom', 'left', 'right'];
   return <SafeAreaView style={styles.page} edges={edges}>
     <LinearGradient pointerEvents="none" colors={[color.pageTint, color.bg, color.bg]} locations={[0, 0.42, 1]} style={StyleSheet.absoluteFill} />
     <View style={styles.header}>
-      {main ? <Brand small /> : <View style={styles.navStart}>
+      {main && !design ? <Brand small /> : <View style={styles.navStart}>
+        {design && (!navigation || !navigation.canGoBack()) && <View style={{ width: 32, height: 32, borderRadius: 8, backgroundColor: '#A078FF', alignItems: 'center', justifyContent: 'center', marginRight: 8 }}><Icon name="orbit" size={20} tint="#14003B" /></View>}
         {navigation?.canGoBack() && <IconButton name="back" label="Back" onPress={() => navigation.goBack()} />}
-        <Text numberOfLines={1} style={styles.navTitle}>{title}</Text>
+        <Text accessibilityRole={design ? 'header' : undefined} numberOfLines={1} style={styles.navTitle}>{title}</Text>
       </View>}
       <View style={styles.headerActions}>{trailing}</View>
     </View>
@@ -204,10 +207,10 @@ export function Metrics({ items }) {
   </View>)}</View>;
 }
 
-export function Field({ label, multiline, style, ...props }) {
+export function Field({ label, labelHidden = false, multiline, style, ...props }) {
   const { color, mode, styles } = useUI();
   return <View style={styles.field}>
-    <Text style={styles.fieldLabel}>{label}</Text><TextInput accessibilityLabel={label} placeholderTextColor={color.faint} selectionColor={color.accent}
+    {!labelHidden && <Text style={styles.fieldLabel}>{label}</Text>}<TextInput accessibilityLabel={label} placeholderTextColor={color.faint} selectionColor={color.accent}
       autoCapitalize="none" keyboardAppearance={mode} multiline={multiline} {...props} style={[styles.input, multiline && styles.multiline, style]} />
   </View>;
 }
@@ -360,3 +363,39 @@ const createStyles = color => StyleSheet.create({
 });
 
 const themedStyles = { dark: createStyles(palettes.dark), light: createStyles(palettes.light) };
+
+const stitchStyles = Object.fromEntries(Object.entries(stitchPalettes).map(([mode, color]) => {
+  const base = createStyles(color);
+  const styles = Object.fromEntries(Object.entries(base).map(([key, value]) => [key, { ...StyleSheet.flatten(value), ...(StyleSheet.flatten(value).fontSize && { fontFamily: 'Geist', fontWeight: '400' }) }]));
+  const set = (key, value) => { styles[key] = { ...styles[key], ...value }; };
+  set('header', { minHeight: 64, paddingHorizontal: 16, borderBottomWidth: 1, borderBottomColor: color.edge });
+  set('navTitle', { fontFamily: 'SpaceGrotesk', fontSize: 22, lineHeight: 28, color: color.text });
+  set('content', { padding: 16, paddingTop: 16, gap: 20 });
+  set('title', { fontFamily: 'SpaceGroteskBold', fontSize: 24, lineHeight: 30, letterSpacing: -.2 });
+  set('compactTitle', { fontFamily: 'SpaceGrotesk', fontSize: 22, lineHeight: 28, letterSpacing: -.15 });
+  set('subtitle', { fontSize: 12, lineHeight: 17 });
+  set('body', { fontSize: 14, lineHeight: 20 });
+  set('muted', { fontSize: 12, lineHeight: 17 });
+  set('label', { fontFamily: 'GeistMedium', fontSize: 11, letterSpacing: .2 });
+  set('button', { minHeight: 40, borderRadius: 8, paddingVertical: 9, paddingHorizontal: 14 });
+  set('buttonText', { fontFamily: 'GeistSemiBold', fontSize: 12, fontWeight: '400' });
+  set('buttonSecondary', { backgroundColor: mode === 'dark' ? '#2C2832' : '#EDE5F3', borderColor: color.edge });
+  set('sectionTitle', { fontFamily: 'SpaceGrotesk', fontSize: 16, lineHeight: 24, letterSpacing: 0 });
+  set('section', { gap: 12, marginTop: 0 });
+  set('card', { padding: 16, gap: 12, borderRadius: 12 });
+  set('row', { borderRadius: 12, paddingVertical: 14, paddingHorizontal: 16, minHeight: 58 });
+  set('rowTitle', { fontFamily: 'GeistSemiBold', fontSize: 13, lineHeight: 18 });
+  set('tile', { width: 36, height: 36, borderRadius: 8 });
+  set('pill', { paddingVertical: 2, paddingHorizontal: 8, minHeight: 18, borderRadius: 20 });
+  set('pillText', { fontFamily: 'GeistMedium', fontSize: 10, maxWidth: 170 });
+  set('input', { fontFamily: 'Geist', fontSize: 14, minHeight: 44, borderRadius: 8, paddingVertical: 10 });
+  set('search', { borderRadius: 8 });
+  set('searchInput', { fontFamily: 'Geist', fontSize: 14, minHeight: 42 });
+  set('fieldLabel', { fontFamily: 'GeistMedium', fontSize: 12 });
+  set('number', { fontFamily: 'SpaceGroteskBold', fontSize: 28 });
+  set('metric', { borderRadius: 12, padding: 16 });
+  set('notice', { borderRadius: 10, backgroundColor: color.raised });
+  set('iconButton', { width: 40, height: 40, borderRadius: 20 });
+  set('sheet', { borderTopLeftRadius: 16, borderTopRightRadius: 16 });
+  return [mode, styles];
+}));

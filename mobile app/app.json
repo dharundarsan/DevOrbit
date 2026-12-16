@@ -30,7 +30,8 @@
       "expo-sharing",
       ["expo-notifications", { "defaultChannel": "smart-revision" }],
       "expo-status-bar",
-      "expo-system-ui"
+      "expo-system-ui",
+      "expo-font"
     ],
     "extra": {
       "eas": {

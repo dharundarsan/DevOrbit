@@ -7,17 +7,19 @@ import { openLink } from './api';
 import { PlanHeading, PlanSurface, PlanTabs } from './plan-ui';
 import { useWorkspace } from './state';
 import { enableRevisionPush, disableRevisionPush, useRevisionPushStatus } from './revision-push';
-import { Actions, Body, Button, Card, Empty, Field, Muted, Notice, Page, Pill, Row, Section, Segments, Select, ThemeSwitch, Title, useAction } from './ui';
+import { Actions, Body, Button, Card, Empty, Field, Muted, Notice, DesignPage as Page, Pill, Row, Section, Segments, Select, ThemeSwitch, Title, useAction } from './ui';
 
 const days = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'];
 const newWindow = () => ({ id: Crypto.randomUUID(), days: [1, 2, 3, 4, 5], start: '19:00', minutes: 120, remind: false });
-export function MobileRoutineFields({ value, onChange }) {
+export function MobileRoutineFields({ value, onChange, compact = false }) {
+  const [editing, setEditing] = useState(null);
   const change = (index, values) => onChange({ ...value, windows: value.windows.map((window, i) => index === i ? { ...window, ...values } : window) });
   return <>
-    <Notice>Shared across your plans. Your pinned plan uses the next window.</Notice>
+    {!compact && <Notice>Shared across your plans. Your pinned plan uses the next window.</Notice>}
     <Actions>{routinePresets.map(preset => <Button key={preset.label} variant="secondary" disabled={value.windows.length >= 14} onPress={() => onChange({ ...value, windows: [...value.windows, { ...preset, id: Crypto.randomUUID(), remind: false }] })}>+ {preset.label}</Button>)}</Actions>
     {value.windows.map((window, index) => <Card key={window.id}>
-      <Body>Learning window {index + 1}</Body>
+      {compact && <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}><View style={{ flex: 1 }}><Body style={{ fontFamily: 'GeistSemiBold' }}>{window.days.map(day => days[day]).join(', ')}</Body><Muted style={{ fontFamily: 'SpaceMono', fontSize: 10 }}>{`${window.start} – ${windowEnd(window)} · ${window.minutes} min`}</Muted></View><Button variant="secondary" onPress={() => setEditing(editing === window.id ? null : window.id)}>{editing === window.id ? 'Done' : 'Edit'}</Button></View>}
+      <View style={{ gap: 12, display: !compact || editing === window.id ? 'flex' : 'none' }}><Body>Learning window {index + 1}</Body>
       <Actions>{[1, 2, 3, 4, 5, 6, 0].map(day => <Button key={day} variant={window.days.includes(day) ? 'primary' : 'secondary'} onPress={() => change(index, { days: window.days.includes(day) ? window.days.filter(item => item !== day) : [...window.days, day] })}>{days[day]}</Button>)}</Actions>
       <Field label="Start time (HH:MM)" value={window.start} maxLength={5} onChangeText={start => change(index, { start })} />
       <Actions><View style={{ flex: 1 }}><Field label="Hours" keyboardType="number-pad" value={String(Math.floor(window.minutes / 60))} onChangeText={text => change(index, { minutes: Number(text) * 60 + window.minutes % 60 })} /></View><View style={{ flex: 1 }}><Field label="Minutes" keyboardType="number-pad" value={String(window.minutes % 60)} onChangeText={text => change(index, { minutes: Math.floor(window.minutes / 60) * 60 + Number(text) })} /></View></Actions>
@@ -25,9 +27,9 @@ export function MobileRoutineFields({ value, onChange }) {
       <Muted>Custom durations: edit hours and minutes above.</Muted>
       <Notice icon="time">Ends at {windowEnd(window)}</Notice>
       <Row title="Remind at window start" description="One reminder per enabled window" trailing={<ThemeSwitch accessibilityLabel={'Reminder for window ' + (index + 1)} value={window.remind} onValueChange={remind => change(index, { remind })} />} />
-      <Button variant="quiet" icon="trash" onPress={() => onChange({ ...value, windows: value.windows.filter((_, i) => index !== i) })}>Remove window</Button>
+      <Button variant="quiet" icon="trash" onPress={() => onChange({ ...value, windows: value.windows.filter((_, i) => index !== i) })}>Remove window</Button></View>
     </Card>)}
-    <Button variant="secondary" icon="plus" disabled={value.windows.length >= 14} onPress={() => onChange({ ...value, windows: [...value.windows, newWindow()] })}>Add learning window</Button>
+    <Button variant="secondary" icon="plus" disabled={value.windows.length >= 14} onPress={() => { const next = newWindow(); onChange({ ...value, windows: [...value.windows, next] }); setEditing(next.id); }}>Add learning window</Button>
     <Row title="Review in my session" description="Relevant due reviews stay optional" trailing={<ThemeSwitch accessibilityLabel="Include review suggestions" value={value.review} onValueChange={review => onChange({ ...value, review })} />} />
     <Row title="Quiet hours" trailing={<ThemeSwitch accessibilityLabel="Quiet hours" value={value.quiet.enabled} onValueChange={enabled => onChange({ ...value, quiet: { ...value.quiet, enabled } })} />} />
     {value.quiet.enabled && <><Field label="Quiet hours start (HH:MM)" value={value.quiet.start} maxLength={5} onChangeText={start => onChange({ ...value, quiet: { ...value.quiet, start } })} /><Field label="Quiet hours end (HH:MM)" value={value.quiet.end} maxLength={5} onChangeText={end => onChange({ ...value, quiet: { ...value.quiet, end } })} /></>}
@@ -39,10 +41,9 @@ export function PlanAvailabilityScreen({ navigation }) {
   const [value, setValue] = useState(() => structuredClone(routineFor(state)));
   const [push, setPush] = useRevisionPushStatus(user?.id);
   const action = useAction();
-  return <Page navigation={navigation} title="Time & reminders" dock={<Button busy={action.busy} onPress={() => action.run(async () => { await act({ type: 'learning-routine', values: value }); navigation.goBack(); })}>Save availability</Button>}>
-    <Title compact subtitle="Choose any start time and duration. These windows are shared by your plans.">Your learning availability</Title>
+  return <Page navigation={navigation} title="Learning availability" dock={<Button busy={action.busy} onPress={() => action.run(async () => { await act({ type: 'learning-routine', values: value }); navigation.goBack(); })}>Save availability</Button>}>
     <PlanSurface highlighted><Body>Weekly capacity</Body><Title compact subtitle={routineSummary(state, value).next}>{`${Math.round(routineSummary(state, value).minutes / 6) / 10} hrs / week`}</Title><Muted>{`Across ${routineSummary(state, value).windows} study windows · ${state.preferences.timezone}`}</Muted></PlanSurface>
-    <Section title="Study windows"><MobileRoutineFields value={value} onChange={setValue} /></Section>
+    <Section title="Study windows"><MobileRoutineFields compact value={value} onChange={setValue} /></Section>
     <Muted>Times use {state.preferences.timezone}. Change timezone in Settings.</Muted>
     {user && config.revisionPush ? <Row icon="bell" title="Mobile push" description="Uses your existing DevOrbit notification registration" trailing={<ThemeSwitch accessibilityLabel="Mobile learning push" value={push} disabled={action.busy} onValueChange={enabled => action.run(async () => { await (enabled ? enableRevisionPush : disableRevisionPush)(api, user.id); setPush(enabled); })} />} /> : <Muted>{user ? 'Background push is unavailable on this server. Your reminder still appears in the app.' : 'Reminders appear in the app. Sign in to enable background push.'}</Muted>}
     {action.error && <Notice error>{action.error}</Notice>}

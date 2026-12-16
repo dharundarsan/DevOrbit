@@ -23,8 +23,8 @@ try {
   await page.addInitScript(state => { if (!localStorage.getItem('planning-fixture')) { localStorage.setItem('devgrowth-guest-v1', JSON.stringify(state)); localStorage.setItem('planning-fixture', '1'); } }, adopted.state);
   await page.route('**/api/v1/session', route => route.fulfill({ json: { user: null } }));
   await page.goto(base + '/app/plans');
-  await visible(page.getByRole('heading', { name: 'Your learning availability' }));
-  await page.getByRole('link', { name: 'Edit availability' }).click();
+  await visible(page.getByRole('heading', { name: 'Active plans (1)' }));
+  await page.getByRole('link', { name: /Study window:/ }).click();
   await page.getByRole('button', { name: 'Add learning window' }).click();
   await page.getByRole('button', { name: '5 hr', exact: true }).click();
   await visible(page.getByText('Ends at 00:00 (+1 day) · 5 hr'));
@@ -76,6 +76,7 @@ try {
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
   await page.screenshot({ path: 'artifacts/planning/mobile-session.png', fullPage: true });
   await page.goto(base + '/app/plans?availability=1');
+  await page.getByRole('button', { name: 'Edit', exact: true }).first().click();
   await visible(page.getByLabel('Hours', { exact: true }));
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
   await page.screenshot({ path: 'artifacts/planning/mobile-availability.png', fullPage: true });

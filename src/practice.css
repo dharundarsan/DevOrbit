@@ -1,5 +1,5 @@
-.practice-redesign .tabs { flex-wrap: nowrap; overflow-x: auto; gap: 22px; }
-.practice-redesign .tab { font-size: 13px; flex-shrink: 0; }
+.plans-redesign.practice-redesign .tabs { flex-wrap: nowrap; overflow-x: auto; gap: 22px; }
+.plans-redesign.practice-redesign .tab { font-size: 13px; flex-shrink: 0; }
 .practice-content { gap: 24px; }
 .practice-content > section { min-width: 0; }
 .practice-split { display: grid; grid-template-columns: minmax(0, 1.8fr) minmax(260px, 1fr); gap: 24px; align-items: start; }
@@ -43,12 +43,12 @@
 .availability-quick-add { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
 @media (max-width: 1000px) { .practice-split, .availability-layout { grid-template-columns: 1fr; } .reflection-panel { position: static; } }
 @media (max-width: 600px) {
-  .practice-redesign .page-heading { flex-wrap: wrap; }
-  .practice-redesign .page-heading h1 { font-size: 26px; }
-  .practice-redesign .page-heading > .row { width: 100%; }
-  .practice-redesign .tabs { justify-content: flex-start; gap: 8px; }
-  .practice-redesign .tab { flex: 0 0 auto; padding-inline: 8px; font-size: 12px; }
-  .practice-redesign .grid.two, .practice-redesign .grid.four { grid-template-columns: 1fr; }
+  .plans-redesign.practice-redesign .page-heading { flex-wrap: wrap; }
+  .plans-redesign.practice-redesign .page-heading h1 { font-size: 26px; }
+  .plans-redesign.practice-redesign .page-heading > .row { width: 100%; }
+  .plans-redesign.practice-redesign .tabs { justify-content: flex-start; gap: 8px; }
+  .plans-redesign.practice-redesign .tab { flex: 0 0 auto; padding-inline: 8px; font-size: 12px; }
+  .plans-redesign.practice-redesign .grid.two, .plans-redesign.practice-redesign .grid.four { grid-template-columns: 1fr; }
   .practice-revision-banner { flex-wrap: wrap; padding: 18px; }
   .practice-revision-banner > .button { width: 100%; }
   .practice-content > .grid.four { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -57,4 +57,147 @@
   .quick-log-inline > input { width: 100%; min-width: 0; }
   .quick-log-inline > .button { width: 100%; }
   .availability-layout > aside { order: -1; }
+}
+
+.plans-redesign.practice-redesign .tabs { gap: 4px; }
+.plans-redesign.practice-redesign .tab { font-size: 12px; padding: 6px 12px; }
+.practice-overview-columns { display: grid; grid-template-columns: minmax(0,2.08fr) minmax(260px,1fr); gap: 24px; align-items: start; }
+.practice-overview-main { gap: 24px; }
+.practice-overview-sidebar { gap: 16px; }
+.plans-redesign.practice-redesign .quick-log { padding: 20px; background: #211e27; }
+.plans-redesign.practice-redesign .quick-log .section-title { margin-bottom: 12px; }
+.plans-redesign.practice-redesign .quick-log form { gap: 8px; }
+.plans-redesign.practice-redesign .quick-log .search-field { background: #1d1a23; border-color: var(--border); }
+.plans-redesign.practice-redesign .quick-log .search-field input { font-size: 14px; }
+.plans-redesign.practice-redesign .quick-log .button.primary { min-height: 44px; padding-inline: 18px; }
+.plans-redesign.practice-redesign .quick-log .section-title h2 { display: flex; align-items: center; gap: 8px; }
+.practice-revision-banner { background: var(--panel); padding: 14px 20px; border-color: var(--border); }
+.practice-revision-banner .feature-icon { width: 36px; height: 36px; background: #513e7f; }
+.practice-revision-banner strong { font-size: 16px; font-weight: 600; }
+.practice-revision-banner p { margin-top: 0; }
+.plans-redesign.practice-redesign .practice-plan-card { padding: 20px; gap: 16px; }
+.practice-plan-label { color: var(--accent); font-size: 11px; text-transform: uppercase; display: flex; align-items: center; gap: 8px; font-weight: 600; }
+.practice-plan-label i { width: 8px; height: 8px; background: #4ade80; border-radius: 50%; }
+.practice-plan-card .between > small { font-family: 'Space Mono',monospace; font-size: 11px; color: var(--muted); }
+.practice-plan-heading h2 { font-size: 22px; }
+.practice-plan-heading p { font-size: 12px; }
+.practice-plan-heading > .button { white-space: nowrap; }
+.practice-plan-stats { margin: 0; border-top: 1px solid var(--border); padding: 12px 0 0; justify-content: space-between; }
+.practice-plan-stats strong { font-family: 'Space Mono',monospace; color: var(--text); font-size: 12px; font-weight: 400; }
+.practice-plan-stats small { font-family: 'Geist',sans-serif; font-size: 12px; margin-top: 2px; }
+.plans-redesign.practice-redesign .suggested-drill { padding: 16px; gap: 10px; border-radius: 12px; }
+.plans-redesign.practice-redesign .suggested-drill h2 { font-size: 16px; line-height: 24px; }
+.plans-redesign.practice-redesign .suggested-drill p { font-size: 12px; line-height: 17px; }
+.plans-redesign.practice-redesign .suggested-drill > .button { width: 100%; min-height: 36px; font-size: 12px; margin-top: 4px; }
+.practice-overview-sidebar .panel { padding: 20px; }
+.practice-overview-sidebar p { font-size: 12px; line-height: 17px; }
+.practice-overview-sidebar .section-title { margin-bottom: 8px; }
+.practice-overview-sidebar .blind-spot { display: grid; gap: 5px; padding: 12px 0 0; border: 0; font-size: 12px; }
+.practice-overview-sidebar .blind-spot > div { width: 100%; }
+.practice-overview-sidebar .blind-spot small { font-family: 'Space Mono',monospace; font-size: 11px; color: var(--accent); }
+.practice-overview-sidebar .blind-spot .progress { height: 6px; background: #37333d; }
+.feed-practice-card { display: grid; gap: 12px; background: #211e27 !important; }
+.feed-practice-card > small { color: var(--accent); font-size: 11px; }
+.feed-practice-card h2 { font-size: 16px; }
+.feed-practice-card .button { width: 100%; min-height: 36px; font-size: 12px; }
+.overview-log > .panel { padding: 0; overflow: hidden; }
+.overview-log .pattern-log-row { padding: 16px; gap: 8px; }
+.overview-log .pattern-log-row p, .overview-log .pattern-log-row > div > small, .overview-log .pattern-log-row > .button:last-child { display: none; }
+.overview-log .pattern-log-row > div > .row { margin-top: 4px; }
+.overview-log .pattern-log-row .problem-title-button { font-family: 'Space Grotesk',sans-serif; font-size: 16px; }
+.practice-log .pattern-log-row > div > p, .practice-log .pattern-log-row > div > small { display: none; }
+.practice-log .reflection-layout { grid-template-columns: minmax(0,1.9fr) minmax(300px,1fr); }
+.practice-log .reflection-layout > .panel { padding: 20px; }
+@media(max-width:1000px) { .practice-overview-columns { grid-template-columns: 1fr; } .practice-overview-sidebar { display: none; } }
+@media(max-width:600px) {
+  .plans-redesign.practice-redesign .page-heading > .row { display: none; }
+  .plans-redesign.practice-redesign .page-heading { margin-bottom: 16px; }
+  .plans-redesign.practice-redesign .tabs { padding: 0; border: 0; background: transparent; gap: 8px; width: 100%; border-radius: 0; }
+  .plans-redesign.practice-redesign .tab { border-radius: 999px; border: 1px solid var(--border); padding: 8px 14px; }
+  .plans-redesign.practice-redesign .tab.selected { background: #513e7f; border-color: #513e7f; }
+  .practice-content { gap: 20px; }
+  .plans-redesign.practice-redesign .quick-log { border-radius: 16px; padding: 16px; }
+  .plans-redesign.practice-redesign .quick-log .section-title > small { font-size: 0; }
+  .plans-redesign.practice-redesign .quick-log .section-title > small::after { content: 'Auto-dedupe'; font: 11px 'Space Mono',monospace; color: var(--accent); }
+  .plans-redesign.practice-redesign .quick-log .recent-patterns { display: none; }
+  .practice-revision-banner { padding: 14px; flex-wrap: nowrap; gap: 10px; }
+  .practice-revision-banner strong { font-size: 13px; }
+  .practice-revision-banner .button { font-size: 0; width: 24px; min-width: 24px; padding: 0; min-height: 24px; background: transparent; border: 0; }
+  .practice-revision-banner .button svg { width: 16px; }
+  .practice-plan-heading h2 { font-size: 16px; }
+  .practice-plan-heading p { display: none; }
+  .practice-plan-card .practice-plan-stats strong { font-size: 12px; }
+  .practice-plan-label { font-size: 10px; }
+  .plans-redesign.practice-redesign .mobile-drill-rail { display: flex; overflow-x: auto; min-width: 0; max-width: 100%; }
+  .mobile-drill-rail > .panel { flex: 0 0 256px; }
+  .practice-overview-main > section { min-width: 0; }
+  .practice-log .reflection-layout { display: flex; flex-direction: column; }
+  .practice-log .reflection-layout > .panel { width: 100%; }
+  .practice-log .reflection-layout > .reflection-panel { order: -1; }
+}
+
+.reference-availability { grid-template-columns: minmax(0,2.08fr) minmax(260px,1fr); }
+.reference-availability > .stack { gap: 24px; }
+.availability-window-card { border: 1px solid var(--border); border-radius: 8px; background: var(--panel2); padding: 16px; }
+.availability-window-summary { display: flex; align-items: center; gap: 12px; }
+.availability-window-summary > div { flex: 1; min-width: 0; }
+.availability-window-summary h3 { font-size: 16px; line-height: 24px; }
+.availability-window-summary small { font: 11px 'Space Mono',monospace; color: var(--muted); }
+.availability-window-summary .button { font-size: 12px; min-height: 28px; padding: 5px 12px; }
+.availability-window-editor { margin-top: 16px; }
+.availability-window-editor .routine-fields > :is(p,.button,.routine-toggle,.form-grid) { display: none; }
+.availability-window-editor .routine-window { border: 0; padding: 0; margin: 0; }
+.availability-window-editor legend { display: none; }
+.reference-availability .availability-quick-add { align-items: center; gap: 8px; }
+.reference-availability .availability-quick-add .button { border: 1px solid var(--border); border-radius: 20px; min-height: 24px; font-size: 11px; padding: 2px 10px; }
+.reference-availability .availability-preferences { display: grid; gap: 20px; }
+.availability-preferences .routine-toggle { padding: 0 0 20px; border-bottom: 1px solid var(--border); }
+.availability-preferences .routine-toggle small { margin-top: 6px; font-size: 12px; }
+.availability-preferences .routine-toggle input { border-radius: 50%; width: 20px; height: 20px; accent-color: var(--accent); }
+.availability-preferences .between p { font-size: 12px; }
+.reference-availability .availability-capacity { padding: 20px; gap: 10px; border-color: var(--accent-border); }
+.availability-capacity > small:first-child { font-size: 11px; color: var(--accent); }
+.availability-capacity > div > strong { font: 700 36px 'Space Grotesk',sans-serif; }
+.availability-capacity > div > span { font-size: 12px; }
+.availability-capacity hr { margin: 10px 0; }
+.availability-capacity h3 { font-size: 16px; }
+.availability-save { position: fixed; top: 14px; right: 32px; z-index: 12; }
+.layout:has(.reference-availability) .top-actions { visibility: hidden; }
+@media(max-width:800px) { .reference-availability { grid-template-columns: 1fr; } .reference-availability > aside { order: -1; } }
+@media(max-width:600px) { .availability-window-card { padding: 12px; } .availability-window-summary { gap: 8px; flex-wrap: wrap; } .availability-window-summary h3 { font-size: 14px; } .availability-save { position: sticky; bottom: 80px; top: auto; width: 100%; } }
+
+.plans-redesign.practice-redesign .page-heading { margin-bottom: 16px; }
+.plans-redesign.practice-redesign .tab { min-height: 28px; font-size: 12px; }
+.plans-redesign.practice-redesign .recent-patterns .button { min-height: 24px; padding: 2px 10px; border-radius: 20px; font-size: 11px; }
+.plans-redesign.practice-redesign .overview-log > .panel { padding: 0; }
+.plans-redesign.practice-redesign .practice-overview-sidebar .blind-spot { display: grid; width: 100%; }
+.plans-redesign.practice-redesign .practice-overview-sidebar .blind-spot > div { width: 100%; }
+
+.plans-redesign.practice-redesign .practice-overview-sidebar .blind-spot { display: block; }
+.plans-redesign.practice-redesign .practice-overview-sidebar .blind-spot .between { display: flex; width: 100%; margin-bottom: 5px; }
+.plans-redesign.practice-redesign .practice-overview-sidebar .blind-spot .progress { width: 100%; }
+.plans-redesign.practice-redesign .practice-overview-main .suggested-drill { height: 100%; grid-template-rows: auto auto 1fr auto; }
+
+.plans-redesign.practice-redesign .suggested-drill .between > small { font: 11px 'Space Mono',monospace; }
+.practice-tracker-link { padding-top: 8px; }
+
+@media(max-width:600px) {
+ .plans-redesign.practice-redesign .quick-log .section-title > small { display: block; }
+ .plans-redesign.practice-redesign .practice-revision-banner .button { font-size: 0; width: 20px; min-width: 20px; min-height: 24px; padding: 0; background: transparent; border: 0; }
+ .plans-redesign.practice-redesign .practice-revision-banner strong { font-size: 13px; line-height: 18px; }
+ .plans-redesign.practice-redesign .practice-revision-banner p { font-size: 12px; line-height: 17px; }
+ .plans-redesign.practice-redesign .practice-revision-banner { padding: 14px; gap: 10px; }
+ .plans-redesign.practice-redesign .practice-plan-card { position: relative; padding: 16px; gap: 14px; }
+ .plans-redesign.practice-redesign .practice-plan-heading h2 { font-size: 16px; line-height: 22px; }
+ .plans-redesign.practice-redesign .practice-plan-heading > .button { position: absolute; bottom: 8px; right: 16px; font-size: 12px; background: transparent; border: 0; padding: 0; }
+ .plans-redesign.practice-redesign .practice-plan-stats { padding-top: 10px; padding-right: 95px; gap: 6px; justify-content: flex-start; }
+ .plans-redesign.practice-redesign .practice-plan-stats strong { display: flex; align-items: center; gap: 3px; font: 11px 'Geist',sans-serif; }
+ .plans-redesign.practice-redesign .practice-plan-stats small { display: inline; margin: 0; font-size: 11px; white-space: nowrap; }
+ .plans-redesign.practice-redesign .practice-plan-stats strong:last-child { display: none; }
+ .plans-redesign.practice-redesign .practice-plan-heading { padding-bottom: 0; }
+ .plans-redesign.practice-redesign .practice-plan-heading p { display: none; }
+ .plans-redesign.practice-redesign .mobile-drill-rail > .suggested-drill { flex: 0 0 256px; padding: 16px; }
+ .plans-redesign.practice-redesign .suggested-drill h2 { font-size: 16px; line-height: 22px; }
+ .plans-redesign.practice-redesign .overview-log .pattern-log-row { padding: 14px; }
+ .plans-redesign.practice-redesign .overview-log .pattern-log-row > div { min-width: 0; }
 }

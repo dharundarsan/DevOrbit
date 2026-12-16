@@ -7,10 +7,10 @@ export const useApp = () => useContext(AppContext);
 export const cls = (...names) => names.filter(Boolean).join(' ');
 export const brandTagline = 'Your entire developer universe.';
 
-export function Brand({ compact, showTagline = !compact }) {
+export function Brand({ compact, showTagline = !compact, label = 'DevOrbit' }) {
   return <Link to="/app/today" className={cls('brand', compact && 'mobile-brand')} aria-label="DevOrbit home">
     <img className="brand-mark" src="/devorbit.svg" alt="" width={39} height={39} />
-    <span><b>DevOrbit</b>{showTagline && <small>{brandTagline}</small>}</span>
+    <span><b>{label}</b>{showTagline && <small>{brandTagline}</small>}</span>
   </Link>;
 }
 

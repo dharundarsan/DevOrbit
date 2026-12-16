@@ -9,6 +9,7 @@ import { applyAction, articleReactionSchema, countGuestProgress, guestProgressSc
 import { AppContext, Brand, Button, ErrorBox, ThemeToggle, api, cls, useRemote } from './ui.jsx';
 import './style.css';
 import './mobile.css';
+import './design-fonts.css';
 import { PlanReminderCard, usePlanningClock } from './planning.jsx';
 import { learningReminder } from '../shared/planning.js';
 
@@ -282,10 +283,11 @@ function App() {
           <div className="sidebar-bottom"><span className="online-dot" /><span>{user ? 'Account workspace' : 'Guest workspace'}</span></div>
         </aside>
         <div className="main-area">
-          <div className="topbar"><Brand compact /><div className="breadcrumb">
+          <div className="topbar"><Brand compact label={current?.[0] === 'plans' ? 'Plans' : current?.[0] === 'coding' ? 'Practice' : 'DevOrbit'} /><div className="breadcrumb">
             <button className="icon-button menu-desktop" aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'} onClick={() => setCollapsed(value => !value)}><Menu size={18} /></button>
             <span className="breadcrumb-root">Workspace</span><ChevronRight size={14} className="breadcrumb-root" /><strong>{current?.[1] || 'Today'}</strong>
           </div><div className="top-actions">
+            <div className="stitch-mobile-tools">{current?.[0] === 'plans' ? <><Button to="/app/plans?availability=1" aria-label="Learning availability"><CalendarDays size={17} /></Button><Button kind="primary" aria-label="Create plan" to="/app/plans?new=1"><span>+</span> New</Button></> : current?.[0] === 'coding' ? <Button kind="primary" to="/app/coding#practice-quick-log">+ Quick log</Button> : null}</div>
             <button className="search-button" onClick={() => { setSearch(''); setShowSearch(true); }} aria-label="Search workspace"><Search size={17} /><span>Search workspace</span><kbd>Ctrl K</kbd></button>
             <div className="top-theme"><ThemeToggle /></div>
             <div className="menu-anchor"><button className="icon-button bell" aria-label={'Notifications' + (unread ? ', ' + unread + ' unread' : '')} aria-expanded={showNotifications} onClick={() => { setShowNotifications(value => !value); setShowAccount(false); }}><Bell size={18} />{unread > 0 && <i />}</button>

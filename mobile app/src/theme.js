@@ -3,6 +3,7 @@ import { useColorScheme } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { setBackgroundColorAsync } from 'expo-system-ui';
 import { StartupSplash } from './startup';
+import { useFonts } from 'expo-font';
 
 const artwork = {
   brand: ['#7152B8', '#38215D'], brandInk: '#F4DEFF', brandBorder: '#9871CB',
@@ -38,7 +39,25 @@ const preferences = ['system', 'light', 'dark'];
 const ThemeContext = createContext(null);
 export const useTheme = () => useContext(ThemeContext);
 
+export const stitchPalettes = {
+  dark: { ...palettes.dark, stitch: true, bg: '#15121B', panel: '#1D1A23', raised: '#211E27', edge: '#494454', tab: '#15121B', pageTint: '#15121B', text: '#E7E0ED', secondary: '#CBC3D7', faint: '#958EA0', accent: '#D0BCFF', accentSoft: '#513E7F', accentInk: '#3C0091', accentText: '#D0BCFF', controlBorder: '#494454', featuredBorder: '#706184', selectedBorder: '#D0BCFF', primary: ['#D0BCFF', '#D0BCFF'], progress: ['#D0BCFF', '#D0BCFF'], track: '#37333D' },
+  light: { ...palettes.light, stitch: true, bg: '#FEF7FF', panel: '#F8F1FE', raised: '#F3EBF8', edge: '#CBC3D7', tab: '#FEF7FF', pageTint: '#FEF7FF', text: '#1D1A23', secondary: '#494454', accent: '#6B38D4', accentSoft: '#E8DEF8', accentInk: '#FFFFFF', accentText: '#6B38D4', primary: ['#6B38D4', '#6B38D4'], progress: ['#6B38D4', '#6B38D4'] },
+};
+export function StitchTheme({ children }) {
+  const theme = useTheme();
+  return <ThemeContext.Provider value={{ ...theme, color: stitchPalettes[theme.mode] }}>{children}</ThemeContext.Provider>;
+}
+
 export function ThemeProvider({ children }) {
+  const [fontsLoaded, fontError] = useFonts({
+    Geist: require('../../shared/assets/fonts/Geist-400.ttf'),
+    GeistMedium: require('../../shared/assets/fonts/Geist-500.ttf'),
+    GeistSemiBold: require('../../shared/assets/fonts/Geist-600.ttf'),
+    GeistBold: require('../../shared/assets/fonts/Geist-700.ttf'),
+    SpaceGrotesk: require('../../shared/assets/fonts/SpaceGrotesk-600.ttf'),
+    SpaceGroteskBold: require('../../shared/assets/fonts/SpaceGrotesk-700.ttf'),
+    SpaceMono: require('../../shared/assets/fonts/SpaceMono-400.ttf'),
+  });
   const system = useColorScheme();
   const [preference, setPreference] = useState(null);
   const systemMode = system === 'light' ? 'light' : 'dark';
@@ -55,6 +74,6 @@ export function ThemeProvider({ children }) {
     await AsyncStorage.setItem(key, value);
     setPreference(value);
   };
-  if (!preference) return <StartupSplash />;
+  if (!preference || (!fontsLoaded && !fontError)) return <StartupSplash />;
   return <ThemeContext.Provider value={{ color, mode, systemMode, preference, savePreference }}>{children}</ThemeContext.Provider>;
 }

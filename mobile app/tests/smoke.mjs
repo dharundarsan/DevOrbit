@@ -59,7 +59,7 @@ try {
   await button('Continue as guest').click();
   await heading('Your daily workspace').waitFor();
   await button('Explore plans').click();
-  await heading('Learning plans').waitFor();
+  await heading('Plans').waitFor();
   await button('Discover').click();
   await button(/30-Day Developer Edge/).click();
   await button('Start this plan').click();

@@ -4,6 +4,7 @@ import { chromium } from 'playwright';
 import { applyAction, newWorkspace } from '../shared/model.js';
 const browser = await chromium.launch({ headless: true });
 const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
+page.setDefaultTimeout(8000);
 const errors = [];
 page.on('pageerror', error => errors.push(error.message));
 const fixture = applyAction(newWorkspace(), { type: 'adopt', id: 'dsa21' }).state;
@@ -23,7 +24,8 @@ try {
   await page.locator('.reflection-panel').waitFor({ state: 'hidden' });
   await page.locator('.pattern-log-row').filter({ hasText: 'Daily Temperatures' }).waitFor();
   await page.reload();
-  await page.getByText('Gotcha: Equal values are not warmer.', { exact: true }).waitFor();
+  await page.getByRole('button', { name: 'Daily Temperatures', exact: true }).click();
+  assert.equal(await page.getByLabel('Key edge case / gotcha', { exact: true }).inputValue(), 'Equal values are not warmer.');
   const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('devgrowth-guest-v1')));
   assert.equal(saved.practice['daily-temperatures'].reflection.time, 'O(n)');
   assert.equal(saved.revision.items.find(item => item.id === 'daily-temperatures').status, 'queued');
@@ -47,10 +49,10 @@ try {
   }
   await page.goto('http://127.0.0.1:5173/app/plans?availability=1');
   await page.getByRole('button', { name: 'Evening 60m', exact: false }).click();
-  await page.getByText('5 hrs / week', { exact: true }).waitFor();
+  await page.getByText('5 hrs', { exact: true }).waitFor();
   await page.screenshot({ path: 'tmp/practice-review/availability.png', fullPage: true });
   await page.getByRole('button', { name: 'Save availability', exact: true }).click();
   await page.getByRole('status').filter({ hasText: 'Learning availability saved' }).waitFor();
   assert.deepEqual(errors, []);
   console.log('Practice: reflection persistence, revision enrollment, drill feedback, quick windows, and responsive screens passed.');
-} finally { await browser.close(); }
+} catch(error) { console.error(page.url(), (await page.locator('body').innerText()).slice(-2400), errors); await page.screenshot({path:'tmp/practice-review/failure.png',fullPage:true}); throw error; } finally { await browser.close(); }
