@@ -25,7 +25,7 @@ const [Feed, Reels] = ['Feed', 'Reels'].map(name => selectPage(() => import('./f
 const [Battles, Friends, Leaderboard] = ['Battles', 'Friends', 'Leaderboard'].map(name => selectPage(community, name));
 
 export const groups = [
-  ['Workspace', [['today', 'Today', House, Today], ['plans', 'Plans', CalendarDays, Plans], ['feed', 'Tech Feed', Newspaper, Feed], ['reels', 'Tech Reels', Film, Reels], ['coding', 'Coding Practice', CodeXml, Coding], ['roadmaps', 'Learning Roadmaps', Layers3, Roadmaps]]],
+  ['Workspace', [['today', 'Today', House, Today], ['plans', 'Plans', CalendarDays, Plans], ['feed', 'Tech Feed', Newspaper, Feed], ['reels', 'Tech Reels', Film, Reels], ['coding', 'Practice', CodeXml, Coding], ['roadmaps', 'Learning Roadmaps', Layers3, Roadmaps]]],
   ['Explore', [['github', 'GitHub Explore', GitBranch, GithubExplore], ['library', 'Learning Library', BookOpen, Library], ['projects', 'Build Projects', Hammer, Projects]]],
   ['Personal learning', [['vault', 'Knowledge Vault', NotebookPen, Vault], ['revision', 'Daily Revision', Activity, Revision], ['mentor', 'AI Mentor', Sparkles, Mentor], ['analytics', 'Growth Analytics', ChartNoAxesCombined, Analytics]]],
   ['Community', [['friends', 'Friends & Developers', Users, Friends], ['battles', 'Battle Arena', Swords, Battles], ['leaderboard', 'Leaderboard', Trophy, Leaderboard], ['profile', 'Your Profile', UserRound, MyProfile]]],

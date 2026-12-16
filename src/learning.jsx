@@ -40,7 +40,7 @@ async function readPracticeHar(file) {
   catch { throw new Error('Choose a valid HAR file.'); }
 }
 
-function PracticeSync() {
+export function PracticeSync() {
   const { state, user, act, pending, notify } = useApp();
   const profile = state.connectors.leetcode;
   const last = profile?.lastSync?.source === 'public' ? profile.lastSync : null;
@@ -178,7 +178,7 @@ function ProblemDetail({ problem, tab, onClose }) {
     attemptKey.current = id();
   });
   const submissions = Object.entries(record.leetcode?.submissions ?? {}).sort(([, a], [, b]) => b.localeCompare(a));
-  return <Page eyebrow="Coding Practice" title={problem.title} description={problem.topic || 'Personal practice'} action={<Button onClick={onClose}>Back to tracker</Button>}>
+  return <Page eyebrow="Practice" title={problem.title} description={problem.topic || 'Personal practice'} action={<Button onClick={onClose}>Back to tracker</Button>}>
     <div className="stack"><Panel><div className="between"><div className="row">{problem.difficulty && <Badge>{problem.difficulty}</Badge>}<Badge tone={statusTone(status)}>{trackerStatus(state, problem)}</Badge></div>
       <Button onClick={() => simple({ type: 'problem-save', id: problem.id, saved: !record.saved })} aria-pressed={Boolean(record.saved)}><Bookmark size={15} /> {record.saved ? 'Saved' : 'Save problem'}</Button></div>
       <div className="row problem-links"><External url={problem.url || 'https://leetcode.com/problems/' + problem.id + '/'} kind="primary">Open on {nativeProblem ? 'NeetCode' : 'LeetCode'}</External><External url={neetcodeProblem?.neetcodeURL || connectors.neetcode.home}>{neetcodeProblem?.neetcodeURL ? 'Open on NeetCode' : 'NeetCode roadmap'}</External>
@@ -209,13 +209,13 @@ function ProblemDetail({ problem, tab, onClose }) {
   </Page>;
 }
 
-export function Coding() {
+export function CodingTracker() {
   const { state, act } = useApp();
   const [params, setParams] = useSearchParams();
   const view = params.get('view');
   const tab = view === 'neetcode' || view === 'saved' ? view : 'leetcode';
   const collection = neetcodeCollection(params.get('collection'));
-  const viewParams = tab === 'neetcode' ? { view: tab, collection: collection.id } : tab === 'saved' ? { view: tab } : {};
+  const viewParams = tab === 'neetcode' ? { view: tab, collection: collection.id } : tab === 'saved' ? { view: tab } : { view: 'leetcode' };
   const problemURL = id => '/app/coding?' + new URLSearchParams({ ...viewParams, problem: id });
   const [query, setQuery] = useState('');
   const [topic, setTopic] = useState(params.get('topic') || '');
@@ -229,7 +229,7 @@ export function Coding() {
   const setTab = next => {
     setTopic('');
     setDisplayLimit(practicePageSize);
-    setParams(next === 'leetcode' ? {} : { view: next });
+    setParams({ view: next });
   };
   const setCollection = id => {
     setTopic('');
@@ -241,8 +241,9 @@ export function Coding() {
     if (known) return known;
     const titleSlug = neetcode?.native ? slug.slice('neetcode-'.length) : slug;
     const problem = practiceProblem(titleSlug);
-    return { id: slug, title: leetcode?.title || problem.title, topic: leetcode?.topics?.[0] || neetcode?.topic || 'Imported',
-      difficulty: leetcode?.difficulty || '', url: neetcode?.native ? `https://neetcode.io/problems/${titleSlug}/question` : undefined };
+    const reflection = state.practice[slug]?.reflection;
+    return { id: slug, title: reflection?.title || leetcode?.title || problem.title, topic: reflection?.pattern || leetcode?.topics?.[0] || neetcode?.topic || 'Imported',
+      difficulty: leetcode?.difficulty || '', url: reflection?.url || (neetcode?.native ? `https://neetcode.io/problems/${titleSlug}/question` : undefined) };
   });
   const all = [...problems, ...personal];
   const slug = params.get('problem');
@@ -268,7 +269,7 @@ export function Coding() {
     (!query || item.title.toLowerCase().includes(query.toLowerCase())) && (!status || problemStatus(item) === status))
     .sort((a, b) => (sort === 'title' ? a.title.localeCompare(b.title) : a.topic.localeCompare(b.topic)));
   const visible = list.slice(0, displayLimit);
-  return <Page eyebrow="Workspace" title="Coding Practice" description="Track LeetCode and NeetCode progress in one practice journal."
+  return <Page eyebrow="Workspace" title="Practice" description="Track LeetCode and NeetCode progress in one practice journal."
     action={<Button to="/app/settings" className="practice-connectors"><Link2 size={15} /> Practice connectors</Button>}>
     <div className="stack"><div className="grid four practice-metrics">
       <Metric title={profileTotals ? 'LeetCode solved' : 'Tracked solved'} value={profileTotals?.solved ?? solved.length}
@@ -620,3 +621,5 @@ export function Mentor() {
       </div></Panel>}</div>}
   </Page>;
 }
+
+export { PracticeHub as Coding } from './practice-hub.jsx';

@@ -278,7 +278,7 @@ async function checkPracticeSync() {
       workspace = result.state;
       return route.fulfill({ json: result });
     });
-    await view.goto(base + '/app/coding');
+    await view.goto(base + '/app/coding?view=leetcode');
     assert.equal(await view.getByRole('link', { name: 'Sign in to LeetCode', exact: true }).getAttribute('href'), 'https://leetcode.com/accounts/login/');
     await view.getByRole('button', { name: 'Sync practice', exact: true }).click();
     await visible(view.getByText('LeetCode public profile saved.', { exact: false }));
@@ -328,7 +328,7 @@ try {
   const openPlan = title => page.locator('.plan-card').filter({ has: page.getByRole('heading', { name: title, exact: true }) }).getByRole('link', { name: 'Preview' }).click();
   assert.equal(await page.getByRole('button', { name: 'My plans', exact: true }).getAttribute('aria-pressed'), 'true');
   await discover.click();
-  await page.getByRole('link', { name: 'Preview' }).first().click();
+  await openPlan('30-Day Developer Edge');
   await visible(page.getByRole('heading', { name: '30-Day Developer Edge', exact: true }));
   const dayOne = page.getByRole('button', { name: /^Day 1,/ });
   const dayTwo = page.getByRole('button', { name: /^Day 2,/ });
@@ -482,6 +482,7 @@ try {
   assert.equal(await mobile.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
   const mobileNav = mobile.getByRole('navigation', { name: 'Mobile workspace' });
   await mobileNav.getByRole('link', { name: 'Practice' }).tap();
+  await mobile.getByRole('link', { name: 'Problem tracker', exact: true }).tap();
   const practiceFilters = mobile.locator('.practice-filter-options');
   await visible(practiceFilters.locator('summary'));
   assert.equal(await practiceFilters.getAttribute('open'), null);

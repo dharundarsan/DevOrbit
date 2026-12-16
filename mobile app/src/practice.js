@@ -20,13 +20,13 @@ const sameDate = input => input ? new Date(input).toLocaleDateString() : '';
 
 export function lookupProblem(state, id) {
   return neetcodeProblemById.get(id) ?? problems.find(item => item.id === id) ?? {
-    id, title: state.practice[id]?.leetcode?.title || titleOf(id), topic: state.practice[id]?.neetcode?.topic || 'Personal practice',
+    id, title: state.practice[id]?.reflection?.title || state.practice[id]?.leetcode?.title || titleOf(id), topic: state.practice[id]?.reflection?.pattern || state.practice[id]?.neetcode?.topic || 'Personal practice',
     difficulty: state.practice[id]?.leetcode?.difficulty, neetcodeOnly: state.practice[id]?.neetcode?.native,
-    url: id.startsWith('neetcode-') ? `https://neetcode.io/problems/${id.slice(9)}/question` : `https://leetcode.com/problems/${id}/`,
+    url: state.practice[id]?.reflection?.url || (id.startsWith('neetcode-') ? `https://neetcode.io/problems/${id.slice(9)}/question` : `https://leetcode.com/problems/${id}/`),
   };
 }
 
-export function PracticeScreen({ navigation, route }) {
+export function PracticeTrackerScreen({ navigation, route }) {
   const { state, act } = useWorkspace();
   const action = useAction();
   const [view, setView] = useState(route.params?.view ?? 'LeetCode');
@@ -52,7 +52,7 @@ export function PracticeScreen({ navigation, route }) {
   const next = problem => navigation.navigate('Problem', { id: problem.id, provider: view === 'NeetCode' ? 'neetcode' : 'leetcode' });
   const recommended = source.find(problem => practiceStatus(records, problem) !== 'Solved');
   return <Page main trailing={<HeaderTools navigation={navigation} />}>
-    <Title subtitle="Log attempts, compare solutions, and return to problems worth revisiting.">Coding Practice</Title>
+    <Title subtitle="Log attempts, compare solutions, and return to problems worth revisiting.">Practice</Title>
     <Metrics items={[[lcTotal ?? completed, lcTotal != null ? 'LeetCode solved' : 'Tracked solves'], [all.filter(problem => practiceStatus(records, problem) === 'Practicing').length, 'Practicing'], [Object.values(records).filter(item => item.saved).length, 'Saved']]} />
     {recommended && view === 'LeetCode' && !search && <Hero label="Recommended problem" title={recommended.title} description={`${recommended.topic} · ${recommended.difficulty ?? 'Practice'}`} icon="code">
       <Button onPress={() => next(recommended)} icon="arrow">Open problem</Button></Hero>}
@@ -291,3 +291,5 @@ export function RoadmapsScreen({ navigation }) {
     {action.error && <Notice error>{action.error}</Notice>}
   </Page>;
 }
+
+export { NativePracticeHub as PracticeScreen } from './practice-hub';

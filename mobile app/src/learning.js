@@ -16,7 +16,7 @@ const featureRoutes = {
   projects: 'Projects', vault: 'Vault', revision: 'ReviewHome', library: 'Library', github: 'GitHub', mentor: 'Mentor',
 };
 const featureNames = {
-  today: 'Today', plans: 'Learning plans', feed: 'Tech Feed', reels: 'Tech Reels', coding: 'Coding Practice', roadmaps: 'Roadmaps',
+  today: 'Today', plans: 'Learning plans', feed: 'Tech Feed', reels: 'Tech Reels', coding: 'Practice', roadmaps: 'Roadmaps',
   projects: 'Projects', vault: 'Knowledge Vault', revision: 'Daily Revision', library: 'Learning Library', github: 'GitHub Explore', mentor: 'AI Mentor',
 };
 const rootTabs = { TodayHome: 'Today', PracticeHome: 'Practice', ReviewHome: 'Review' };
@@ -112,7 +112,7 @@ export function SearchScreen({ navigation }) {
   const stories = useRemote(apiConfigured && search.length > 1 ? query('/articles', { q: search, mode: 'latest' }) : null);
   const listings = [
     ...learnLinks.map(([route, icon, title, description]) => ({ id: route, route, icon, title, description })),
-    { id: 'Practice', route: 'PracticeHome', icon: 'practice', title: 'Coding Practice', description: 'Problems, attempts, and solutions' },
+    { id: 'Practice', route: 'PracticeHome', icon: 'practice', title: 'Practice', description: 'Problems, attempts, and solutions' },
     { id: 'Review', route: 'ReviewHome', icon: 'review', title: 'Daily Revision', description: 'Due flashcards and review history' },
     { id: 'Vault', route: 'Vault', icon: 'pen', title: 'Knowledge Vault', description: 'Private notes' },
     ...state.notes.map(note => ({ id: note.id, route: 'Note', icon: 'pen', title: note.title, description: note.tag || 'Private note', params: { id: note.id } })),

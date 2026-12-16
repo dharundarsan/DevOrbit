@@ -9,7 +9,7 @@ export const curatedPlans = seed.plans.map(plan => ({ ...plan, version: 1 }));
 export const focusTasks = [
   ['digest', 'Read the daily tech digest', 'Tech Feed', 10, 'feed'],
   ['deep-dive', 'Read an engineering deep dive', 'Engineering blogs', 15, 'reels'],
-  ['practice', 'Practice a coding problem', 'Coding Practice', 25, 'coding'],
+  ['practice', 'Practice a coding problem', 'Practice', 25, 'coding'],
   ['learn', 'Study an engineering concept', 'Learning Roadmaps', 15, 'roadmaps'],
   ['review', 'Review due flashcards', 'Daily Revision', 10, 'revision'],
 ];

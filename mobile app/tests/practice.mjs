@@ -1,0 +1,50 @@
+import assert from 'node:assert/strict';
+import { createServer } from 'node:http';
+import { mkdir } from 'node:fs/promises';
+import { fileURLToPath } from 'node:url';
+import express from 'express';
+import { chromium } from 'playwright';
+import { newWorkspace } from '../../shared/model.js';
+const site = express();
+site.use(express.static(fileURLToPath(new URL('../dist/', import.meta.url))));
+const server = createServer(site).listen(0, '127.0.0.1');
+await new Promise(resolve => server.once('listening', resolve));
+const browser = await chromium.launch({ headless: true });
+const page = await browser.newPage({ viewport: { width: 390, height: 844 }, hasTouch: true });
+page.setDefaultTimeout(10000);
+const errors = [];
+page.on('pageerror', error => errors.push(error.message));
+const button = name => page.getByRole('button', { name, exact: true }).first();
+await mkdir(fileURLToPath(new URL('../../tmp/practice-review/', import.meta.url)), { recursive: true });
+try {
+  await page.addInitScript(state => { if (!localStorage.getItem('practice-test')) { localStorage.setItem('devorbit-mobile.workspace.v1', JSON.stringify(state)); localStorage.setItem('devorbit-mobile.intro.v1', '1'); localStorage.setItem('practice-test', '1'); } }, newWorkspace());
+  await page.goto(`http://127.0.0.1:${server.address().port}`);
+  await page.getByRole('tab', { name: 'Practice', exact: true }).click();
+  await page.getByLabel('Problem URL or title', { exact: true }).fill('https://leetcode.com/problems/daily-temperatures/');
+  await button('Log & reflect').click();
+  await page.getByLabel('Core pattern', { exact: true }).fill('Monotonic Stack');
+  await page.getByLabel('Pattern / invariant', { exact: true }).fill('Keep unresolved indices in a decreasing stack');
+  await page.getByLabel('Time complexity', { exact: true }).fill('O(n)');
+  await page.getByLabel('Key edge case / gotcha', { exact: true }).fill('Equal values are not warmer.');
+  await page.getByRole('switch', { name: 'Include in Smart Revision', exact: true }).click();
+  await button('Save reflection').click();
+  await button('Daily Temperatures').waitFor();
+  let saved = await page.evaluate(() => JSON.parse(localStorage.getItem('devorbit-mobile.workspace.v1')));
+  assert.equal(saved.practice['daily-temperatures'].reflection.time, 'O(n)');
+  assert.equal(saved.revision.items[0].status, 'queued');
+  await button('Quick Drills').click();
+  await button('Monotonic Decreasing Stack').click();
+  await button('O(n) / O(n)').click();
+  await button('Reveal breakdown').click();
+  await page.getByText(/Correct approach/).waitFor();
+  await page.screenshot({ path: fileURLToPath(new URL('../../tmp/practice-review/native-drill.png', import.meta.url)), fullPage: true });
+  for (const [name, label] of [['overview', 'Overview'], ['log', 'Problem Log'], ['plans', 'Plans'], ['progress', 'LeetCode']]) {
+    await button(label).click();
+    await page.screenshot({ path: fileURLToPath(new URL(`../../tmp/practice-review/native-${name}.png`, import.meta.url)), fullPage: true });
+    await page.setViewportSize({ width: 320, height: 740 });
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+    await page.setViewportSize({ width: 390, height: 844 });
+  }
+  assert.deepEqual(errors, []);
+  console.log('Native Practice: quick log, saved reflection, revision enrollment, drill feedback, and all sections passed.');
+} finally { await browser.close(); server.close(); }

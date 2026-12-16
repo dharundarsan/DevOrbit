@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { View } from 'react-native';
 import * as Crypto from 'expo-crypto';
 import { kinds, planDayAccess, planSchedule, planTaskProblem } from '../../shared/model.js';
-import { activeLearningWindow, buildPlanSession, durationLabel, learningReminder, planSuggestions, routineFor, taskIdentity, windowEnd } from '../../shared/planning.js';
+import { activeLearningWindow, buildPlanSession, durationLabel, learningReminder, planSuggestions, routineFor, routinePresets, routineSummary, taskIdentity, windowEnd } from '../../shared/planning.js';
 import { openLink } from './api';
 import { PlanHeading, PlanSurface, PlanTabs } from './plan-ui';
 import { useWorkspace } from './state';
@@ -15,6 +15,7 @@ export function MobileRoutineFields({ value, onChange }) {
   const change = (index, values) => onChange({ ...value, windows: value.windows.map((window, i) => index === i ? { ...window, ...values } : window) });
   return <>
     <Notice>Shared across your plans. Your pinned plan uses the next window.</Notice>
+    <Actions>{routinePresets.map(preset => <Button key={preset.label} variant="secondary" disabled={value.windows.length >= 14} onPress={() => onChange({ ...value, windows: [...value.windows, { ...preset, id: Crypto.randomUUID(), remind: false }] })}>+ {preset.label}</Button>)}</Actions>
     {value.windows.map((window, index) => <Card key={window.id}>
       <Body>Learning window {index + 1}</Body>
       <Actions>{[1, 2, 3, 4, 5, 6, 0].map(day => <Button key={day} variant={window.days.includes(day) ? 'primary' : 'secondary'} onPress={() => change(index, { days: window.days.includes(day) ? window.days.filter(item => item !== day) : [...window.days, day] })}>{days[day]}</Button>)}</Actions>
@@ -40,7 +41,8 @@ export function PlanAvailabilityScreen({ navigation }) {
   const action = useAction();
   return <Page navigation={navigation} title="Time & reminders" dock={<Button busy={action.busy} onPress={() => action.run(async () => { await act({ type: 'learning-routine', values: value }); navigation.goBack(); })}>Save availability</Button>}>
     <Title compact subtitle="Choose any start time and duration. These windows are shared by your plans.">Your learning availability</Title>
-    <MobileRoutineFields value={value} onChange={setValue} />
+    <PlanSurface highlighted><Body>Weekly capacity</Body><Title compact subtitle={routineSummary(state, value).next}>{`${Math.round(routineSummary(state, value).minutes / 6) / 10} hrs / week`}</Title><Muted>{`Across ${routineSummary(state, value).windows} study windows · ${state.preferences.timezone}`}</Muted></PlanSurface>
+    <Section title="Study windows"><MobileRoutineFields value={value} onChange={setValue} /></Section>
     <Muted>Times use {state.preferences.timezone}. Change timezone in Settings.</Muted>
     {user && config.revisionPush ? <Row icon="bell" title="Mobile push" description="Uses your existing DevOrbit notification registration" trailing={<ThemeSwitch accessibilityLabel="Mobile learning push" value={push} disabled={action.busy} onValueChange={enabled => action.run(async () => { await (enabled ? enableRevisionPush : disableRevisionPush)(api, user.id); setPush(enabled); })} />} /> : <Muted>{user ? 'Background push is unavailable on this server. Your reminder still appears in the app.' : 'Reminders appear in the app. Sign in to enable background push.'}</Muted>}
     {action.error && <Notice error>{action.error}</Notice>}

@@ -69,7 +69,7 @@ function ConnectorCard({ provider }) {
   const Icon = provider === 'leetcode' ? Terminal : Braces;
   return <Panel className="connector-card">
     <div className="connector-header"><span className={'connector-icon ' + provider}><Icon size={24} /></span><div><h2>{connector.name}</h2><p>Practice connector</p></div><Badge tone={connection ? 'green' : ''}>{connection ? 'Profile linked' : 'Not linked'}</Badge></div>
-    <p>{provider === 'leetcode' ? 'Save your LeetCode username to sync your public profile, statistics and recent submissions from Coding Practice.' : 'Sign in on NeetCode and add a practice capture in Coding Practice to import completed and starred problems.'}</p>
+    <p>{provider === 'leetcode' ? 'Save your LeetCode username to sync your public profile, statistics and recent submissions from Practice.' : 'Sign in on NeetCode and add a practice capture in Practice to import completed and starred problems.'}</p>
     <div className="row"><External url={connector.signIn} kind="primary">Sign in to {connector.name}</External><External url={connection?.url || connector.home}>{connection?.url ? 'View profile' : provider === 'neetcode' ? 'Open roadmap' : 'Browse problems'}</External></div>
     <form className="form-stack connector-form" onSubmit={save.submit}>
       <Field label="Profile URL or username"><input value={value} onChange={event => setValue(event.target.value)} maxLength={1000} placeholder={provider === 'leetcode' ? 'https://leetcode.com/u/username/' : 'Username or neetcode.io profile URL'} /></Field>
@@ -135,7 +135,7 @@ export function Settings() {
   return <Page eyebrow="Preferences" title="Settings & Integrations" description="Manage your learning preferences, connectors and account.">
     <Tabs items={settingsTabs} value={tab} onChange={value => setParams({ tab: value })} className="settings-tabs" label="Settings sections" />
     {tab === 'Connectors' && <div className="stack settings-stack">
-      <div className="settings-intro"><span className="feature-icon"><Cable size={22} /></span><div><h2>Practice connectors</h2><p>Link your profiles, then open Coding Practice to sync or import progress.</p></div><Button to="/app/coding" kind="text">Coding Practice <ArrowUpRight size={15} /></Button></div>
+      <div className="settings-intro"><span className="feature-icon"><Cable size={22} /></span><div><h2>Practice connectors</h2><p>Link your profiles, then open Practice to sync or import progress.</p></div><Button to="/app/coding" kind="text">Practice <ArrowUpRight size={15} /></Button></div>
       <div className="grid two"><ConnectorCard provider="leetcode" /><ConnectorCard provider="neetcode" /></div>
     </div>}
     {tab === 'Preferences' && <PreferencesForm />}

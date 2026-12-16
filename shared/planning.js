@@ -28,6 +28,22 @@ export const learningRoutineSchema = z.object({
 });
 
 export const routineFor = state => state.preferences.learningRoutine ?? defaultRoutine();
+export const routinePresets = [
+  { label: 'Morning 30m', days: [1, 2, 3, 4, 5], start: '07:30', minutes: 30 },
+  { label: 'Evening 60m', days: [1, 2, 3, 4, 5], start: '19:00', minutes: 60 },
+  { label: 'Weekend 90m', days: [6], start: '10:00', minutes: 90 },
+];
+export function routineSummary(state, routine = routineFor(state), now = new Date()) {
+  const clock = localClock(state, now);
+  const candidates = routine.windows.flatMap(window => window.days.map(day => {
+    let offset = (day - clock.weekday + 7) % 7;
+    if (!offset && minutesAt(window.start) <= clock.minute) offset = 7;
+    return { ...window, offset, distance: offset * 1440 + minutesAt(window.start) - clock.minute };
+  })).sort((a, b) => a.distance - b.distance);
+  const next = candidates[0];
+  return { minutes: routine.windows.reduce((sum, window) => sum + window.minutes * window.days.length, 0), windows: routine.windows.reduce((sum, window) => sum + window.days.length, 0),
+    next: next ? `${next.offset === 0 ? 'Today' : next.offset === 1 ? 'Tomorrow' : 'In ' + next.offset + ' days'} at ${next.start}` : 'Start a flexible session anytime' };
+}
 export const taskIdentity = (entry, day, task) => entry.plan.days[day].tasks[task].id ?? `legacy-${day}-${task}`;
 export const windowEnd = window => {
   if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(window.start) || !Number.isFinite(window.minutes)) return 'Choose a valid time';

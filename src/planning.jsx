@@ -2,9 +2,10 @@ import { useEffect, useState } from 'react';
 import { Bell, CalendarDays, Check, Clock3, Coffee, Pencil, Plus, RotateCcw, Trash2, ArrowUp, ArrowDown, ChevronDown } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { kinds, planDayAccess, planSchedule, planTaskProblem } from '../shared/model.js';
-import { activeLearningWindow, buildPlanSession, durationLabel, learningReminder, planSuggestions, routineFor, sessionBlockDone, taskIdentity, windowEnd } from '../shared/planning.js';
+import { activeLearningWindow, buildPlanSession, durationLabel, learningReminder, planSuggestions, routineFor, routinePresets, routineSummary, sessionBlockDone, taskIdentity, windowEnd } from '../shared/planning.js';
 import { Badge, Button, Empty, ErrorBox, External, Field, Panel, SectionTitle, Tabs, useApp, useSubmit } from './ui.jsx';
 import './planning.css';
+import './practice.css';
 
 const days = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'];
 const presets = [30, 60, 120, 180, 300];
@@ -40,12 +41,14 @@ export function RoutineFields({ value, onChange }) {
 export function AvailabilityPanel({ onSaved }) {
   const { state, act } = useApp();
   const [value, setValue] = useState(() => structuredClone(routineFor(state)));
+  const summary = routineSummary(state, value);
+  const pinned = state.enrollments.find(entry => entry.id === state.activePlan);
   const submit = useSubmit(async () => { await act({ type: 'learning-routine', values: value }, { message: 'Learning availability saved for your plans.' }); onSaved?.(); });
-  return <Panel><SectionTitle>Your learning availability</SectionTitle><form className="form-stack" onSubmit={submit.submit}>
+  return <div className="availability-layout"><Panel><SectionTitle>Study windows</SectionTitle><p className="muted availability-description">Choose when you prefer to study and how long each session should run. You can also start a flexible session anytime.</p><div className="availability-quick-add">{routinePresets.map(preset => <Button type="button" key={preset.label} disabled={value.windows.length >= 14} onClick={() => setValue({ ...value, windows: [...value.windows, { ...preset, id: crypto.randomUUID(), remind: false }] })}><Plus size={14} /> {preset.label}</Button>)}</div><form className="form-stack" onSubmit={submit.submit}>
     <RoutineFields value={value} onChange={setValue} /><small className="muted">Times use {state.preferences.timezone}. Change timezone in Settings. Changes here apply to all your plans.</small>
     <p className="muted">Reminders appear in your inbox while the app is open. Enable mobile push in the native app for reminders while it is closed.</p>
     <ErrorBox error={submit.error} /><Button kind="primary" disabled={submit.pending}>Save availability</Button>
-  </form></Panel>;
+  </form></Panel><aside className="stack"><Panel className="availability-capacity"><h2>Weekly capacity</h2><strong>{Math.round(summary.minutes / 6) / 10} hrs / week</strong><p>Across {summary.windows} study windows</p><hr /><h3>Next scheduled session</h3><p>{summary.next} · {state.preferences.timezone}</p><p>{pinned ? 'Pinned: ' + pinned.plan.title : 'Pin a plan to prioritize its next session.'}</p></Panel></aside></div>;
 }
 
 export function PlanningOverview() {

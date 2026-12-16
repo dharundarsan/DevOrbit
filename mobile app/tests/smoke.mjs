@@ -114,7 +114,8 @@ try {
   await heading('Reliable APIs in a week').waitFor();
 
   await tab('Practice').click();
-  await heading('Coding Practice').waitFor();
+  await heading('Practice').waitFor();
+  await button('Browse problem tracker').click();
   await capture('practice');
   await button('Open problem').click();
   await heading('Two Sum').waitFor();
@@ -204,7 +205,7 @@ try {
   await button('Continue your plan').waitFor();
   await capture('today-dark');
   await tab('Practice').click();
-  await button('Practice sync').click();
+  await button('Practice connectors').click();
   await button(/Import a NeetCode capture/).click();
   await heading('Import NeetCode capture').waitFor();
   assert.equal(await button('Import and sync').isDisabled(), true);

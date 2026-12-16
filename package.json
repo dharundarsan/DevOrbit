@@ -16,7 +16,8 @@
     "test:planning": "node --test tests/planning.test.js",
     "test:planning:browser": "node tests/planning.browser.js",
     "test:mongo": "node --env-file-if-exists=.env tests/mongo.integration.js",
-    "start": "node --env-file-if-exists=.env server/local.js"
+    "start": "node --env-file-if-exists=.env server/local.js",
+    "test:practice:browser": "node tests/practice.browser.js"
   },
   "dependencies": {
     "@codemirror/language": "^6.13.1",

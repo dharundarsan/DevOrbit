@@ -60,6 +60,11 @@ const projectSchema = z.object({ title: required(120), goal: optional(2000), sta
 const resourceSchema = z.object({ title: required(150), type: required(40), url: url.refine(Boolean), status: z.enum(['Not started', 'In progress', 'Completed']), notes: optional(3000) });
 const repoName = required(200);
 const collectionNames = z.array(required(60)).default([]);
+export const practiceReflectionSchema = z.object({
+  title: required(240), url, pattern: optional(120), invariant: optional(1000),
+  time: optional(120), space: optional(120), gotcha: optional(1500),
+  struggle: z.enum(['Solved solo', 'Needed hint', 'Looked up']).default('Solved solo'),
+});
 const problemSchema = z.object({
   id: z.string().regex(problemSlug), status: z.enum(statuses), provider: z.enum(['leetcode', 'neetcode']),
   minutes: z.number().int().min(0).max(240).default(0), confidence: z.enum(['Independent', 'With hints', 'Reviewed solution']).default('Independent'),
@@ -119,6 +124,7 @@ const savedAttempt = problemSchema.omit({ id: true }).extend({
   id: z.string().regex(/^[a-f0-9-]{36}(:\d{1,3})?$/i), updatedAt: dated, source: z.enum(['self_reported', 'imported']),
 });
 const guestPractice = z.object({
+  reflection: practiceReflectionSchema.optional(),
   status: z.enum(statuses), saved: boolean,
   attempts: list(savedAttempt, 100), solutions: list(solutionSchema.extend({ id: requestId, at: dated }), 30),
 });
@@ -150,6 +156,7 @@ export const actionSchema = z.discriminatedUnion('type', [
   withType('draft', { id: id.optional(), version: planVersion.optional(), plan: planSchema, routine: learningRoutineSchema.optional(), imported: boolean.default(false) }),
   withType('draft-delete', { id }),
   withType('attempt', { item: problemSchema, requestId }),
+  withType('practice-reflection', { id: syncedProblemSlug, values: practiceReflectionSchema, solved: boolean.default(true) }),
   withType('attempt-import', { items: z.array(problemSchema).min(1).max(200), requestId }),
   withType('problem-save', { id, saved: boolean }),
   withType('solution', { id, item: solutionSchema, requestId }),
@@ -234,7 +241,8 @@ export function guestProgressToImport(guest, current) {
     const saved = record.saved && !existing?.saved;
     const attempts = newEntries(record.attempts, existing?.attempts ?? []);
     const solutions = newEntries(record.solutions, existing?.solutions ?? []);
-    if (saved || attempts.length || solutions.length) practice[slug] = { status: record.status, saved, attempts, solutions };
+    const reflection = record.reflection && !existing?.reflection ? record.reflection : undefined;
+    if (saved || attempts.length || solutions.length || reflection) practice[slug] = { status: record.status, saved, attempts, solutions, ...(reflection && { reflection }) };
   }
   return {
     timezone: guest.timezone, activePlan: guest.activePlan,
@@ -252,6 +260,7 @@ export function countGuestProgress(progress) {
     attempts: records.reduce((total, record) => total + record.attempts.length, 0),
     solutions: records.reduce((total, record) => total + record.solutions.length, 0),
     savedProblems: records.filter(record => record.saved).length,
+    ...(records.some(record => record.reflection) && { reflections: records.filter(record => record.reflection).length }),
   };
 }
 
@@ -517,9 +526,10 @@ export function applyAction(current, input, options = {}) {
       }
       for (const [slug, record] of Object.entries(incoming.practice)) {
         const target = practice(slug);
+        if (record.reflection) target.reflection = record.reflection;
         if (target.attempts.length + record.attempts.length > 100) throw new AppError(409, 'This problem has reached its 100-attempt limit.');
         if (target.solutions.length + record.solutions.length > 30) throw new AppError(409, 'This problem has reached its 30-solution limit.');
-        if (record.attempts.length && statuses.indexOf(record.status) > statuses.indexOf(target.status)) target.status = record.status;
+        if ((record.attempts.length || record.reflection) && statuses.indexOf(record.status) > statuses.indexOf(target.status)) target.status = record.status;
         if (record.saved) target.saved = true;
         target.attempts = [...target.attempts, ...record.attempts].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
         target.solutions = [...target.solutions, ...record.solutions].sort((a, b) => b.at.localeCompare(a.at));
@@ -650,6 +660,25 @@ export function applyAction(current, input, options = {}) {
       break;
     }
     case 'draft-delete': state.drafts = state.drafts.filter(item => item.id !== action.id); break;
+    case 'practice-reflection': {
+      const record = practice(action.id);
+      record.reflection = action.values;
+      if (action.solved) {
+        record.status = 'Solved';
+        solvedProblems.add(action.id);
+        event(`reflection:${action.id}`, 'Practice', action.values.title, 0, 'self_reported');
+      }
+      if (!revision().items.some(item => item.id === action.id)) revision().items.push(makeRevisionItem(action.id, action.values.title, 'suggested'));
+      const review = revision().items.find(item => item.id === action.id);
+      const reflection = action.values;
+      review.title = reflection.title;
+      if (reflection.pattern) review.topic = reflection.pattern;
+      if (reflection.invariant || reflection.gotcha) {
+        review.question = `Explain the approach and key edge case for ${reflection.title}.`.slice(0, 300);
+        review.answer = [reflection.invariant, reflection.time && `Time: ${reflection.time}`, reflection.space && `Space: ${reflection.space}`, reflection.gotcha].filter(Boolean).join('\n\n');
+      }
+      break;
+    }
     case 'attempt': attempt(action.item, action.requestId, 'self_reported'); break;
     case 'attempt-import': {
       if (state.imports.includes(action.requestId)) break;
