@@ -4,6 +4,7 @@ import * as Crypto from 'expo-crypto';
 import { kinds, planDayAccess, planSchedule, planTaskProblem } from '../../shared/model.js';
 import { activeLearningWindow, buildPlanSession, durationLabel, learningReminder, planSuggestions, routineFor, taskIdentity, windowEnd } from '../../shared/planning.js';
 import { openLink } from './api';
+import { PlanHeading, PlanSurface, PlanTabs } from './plan-ui';
 import { useWorkspace } from './state';
 import { enableRevisionPush, disableRevisionPush, useRevisionPushStatus } from './revision-push';
 import { Actions, Body, Button, Card, Empty, Field, Muted, Notice, Page, Pill, Row, Section, Segments, Select, ThemeSwitch, Title, useAction } from './ui';
@@ -120,7 +121,7 @@ function Session({ navigation, entry, notice }) {
   return <Page navigation={navigation} title="Your plan session" dock={view === 'Session' && (!session ? <Button busy={action.busy} disabled={!blocks.length} onPress={() => action.run(() => act({ type: 'plan-session-start', id: entry.id, minutes: Math.min(budget, window?.remaining ?? budget), ...(review && { review: { id: review.id, type: review.type } }) }))}>Start plan session</Button> : <Actions><Button variant="secondary" busy={action.busy} onPress={() => action.run(() => act({ type: 'plan-session-state', id: entry.id, sessionId: session.id, status: session.status === 'paused' ? 'active' : 'paused' }))}>{session.status === 'paused' ? 'Resume' : 'Pause'}</Button><Button busy={action.busy} onPress={() => action.run(() => act({ type: 'plan-session-state', id: entry.id, sessionId: session.id, status: 'ended' }))}>End & save</Button></Actions>)}>
     <Title compact subtitle={entry.plan.goal}>{entry.plan.title}</Title><Pill>{entry.plan.mode === 'drip' ? 'Drip' : 'Flexible'}</Pill>
     {notice && <Notice error>{notice}</Notice>}
-    <Segments items={['Session', 'Suggestions']} value={view} onChange={setView} />
+    <PlanTabs items={['Session', 'Suggestions'].map(value => [value, value])} value={view} onChange={setView} />
     <Row icon="time" title={window ? `${window.start}–${windowEnd(window)}` : 'Learn when you have time'} description={window ? durationLabel(window.remaining) + ' remaining' : 'Choose your duration'} onPress={() => navigation.navigate('PlanAvailability')} />
     {view === 'Suggestions' ? <>
       <Muted>Optional reviews. Preview before changing your session.</Muted>
@@ -129,6 +130,7 @@ function Session({ navigation, entry, notice }) {
     </> : <>
       {!session && <><Segments label="Session length" items={[30, 60, 120, 180, 300].map(minutes => [minutes, durationLabel(minutes)])} value={budget} onChange={setBudget} /><Field label="Custom session minutes" keyboardType="number-pad" value={String(budget)} onChangeText={value => setBudget(Number(value))} /></>}
       {review && !session && <Notice>Preview includes {review.title}. Plan activities stay within the same time budget.</Notice>}
+      <Section title="Session checklist" />
       {blocks.map((block, blockIndex) => {
         if (block.kind === 'break') return <Row key={'break' + blockIndex} icon="time" title="Take a break" description="Session only" trailing={`${block.minutes} min`} />;
         if (block.kind === 'review') return <Row key={block.id} icon="review" title={block.title} description={`Revision · ${block.minutes} min`} onPress={() => navigation.navigate(block.type === 'flashcard' ? 'ReviewSession' : 'SmartRevisionSession', { ids: [block.id] })} />;
@@ -138,10 +140,10 @@ function Session({ navigation, entry, notice }) {
         const done = Boolean(entry.done[`${block.day}:${index}`]);
         const editable = planDayAccess(entry.plan, block.day, planSchedule(entry, state.preferences.timezone, now).currentDay) === 'editable';
         const problem = planTaskProblem(task);
-        return <Card key={block.taskId}><Row title={task.title} description={`Day ${block.day + 1} · ${task.kind} · ${task.minutes} min`} icon={done ? 'done' : 'book'} />
+        return <PlanSurface key={block.taskId}><View style={{ flexDirection: 'row', justifyContent: 'space-between' }}><Pill>{task.kind}</Pill><Muted>{task.minutes} min</Muted></View><PlanHeading title={task.title} detail={`Day ${block.day + 1}${done ? ' · Complete' : ''}`} icon={done ? 'done' : task.kind === 'Practice' ? 'code' : 'book'} />
           {task.url && <Button variant="quiet" onPress={() => action.run(() => problem ? navigation.navigate('Problem', { id: problem }) : openLink(task.url))}>Open resource</Button>}
           {session && <Button variant="secondary" disabled={!editable} busy={action.busy} onPress={() => action.run(() => act({ type: 'plan-task', id: entry.id, day: block.day, task: index, taskId: block.taskId, completed: !done }))}>{done ? 'Reopen activity' : 'Mark complete'}</Button>}
-        </Card>;
+        </PlanSurface>;
       })}
       {!blocks.length && <Empty title="No activity fits yet" description="Try a longer session, or edit your plan activities." />}
       <Muted>{session?.minutes ?? preview.minutes} min estimated, including breaks. Progress updates this plan.</Muted>

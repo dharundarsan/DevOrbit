@@ -324,12 +324,12 @@ try {
   await visible(leetcode.getByRole('link', { name: 'View profile' }));
   assert.equal(await leetcode.getByLabel('Profile URL or username').inputValue(), 'https://leetcode.com/u/qa-learner/');
   await page.getByRole('link', { name: 'Plans', exact: true }).click();
-  const discover = page.getByRole('button', { name: 'Discover plans', exact: true });
-  const openPlan = title => page.locator('.plan-card').filter({ has: page.getByRole('heading', { name: title, exact: true }) }).getByRole('link', { name: 'View plan' }).click();
+  const discover = page.getByRole('button', { name: 'Discover tracks', exact: true });
+  const openPlan = title => page.locator('.plan-card').filter({ has: page.getByRole('heading', { name: title, exact: true }) }).getByRole('link', { name: 'Preview' }).click();
   assert.equal(await page.getByRole('button', { name: 'My plans', exact: true }).getAttribute('aria-pressed'), 'true');
   await discover.click();
-  await page.getByRole('link', { name: 'View plan' }).first().click();
-  await visible(page.getByRole('heading', { name: '30-Day Developer Edge' }));
+  await page.getByRole('link', { name: 'Preview' }).first().click();
+  await visible(page.getByRole('heading', { name: '30-Day Developer Edge', exact: true }));
   const dayOne = page.getByRole('button', { name: /^Day 1,/ });
   const dayTwo = page.getByRole('button', { name: /^Day 2,/ });
   await dayTwo.hover();
@@ -382,7 +382,7 @@ try {
   await visible(page.getByRole('heading', { name: 'Plan workspace' }));
   await page.getByRole('link', { name: 'All plans' }).click();
   await visible(page.getByRole('heading', { name: '21-Day DSA Pattern Sprint' }));
-  await visible(page.getByRole('heading', { name: '30-Day Developer Edge' }));
+  await visible(page.getByRole('heading', { name: '30-Day Developer Edge', exact: true }));
   await discover.click();
   await openPlan('7-Day Tech Radar');
   await page.getByRole('button', { name: 'Start this plan' }).click();
@@ -406,10 +406,10 @@ try {
   await visible(page.getByText('Earlier days in Drip plans are read-only.'));
   assert.equal(await page.getByRole('button', { name: /^Complete / }).count(), 0);
   await page.getByRole('link', { name: 'All plans' }).click();
-  await page.getByRole('button', { name: 'Created by me', exact: true }).click();
+  await page.getByRole('button', { name: 'Drafts & import', exact: true }).click();
   const [templateDownload] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Download import template' }).click()]);
   assert.equal(templateDownload.suggestedFilename(), 'devorbit-plan-template.json');
-  await page.getByLabel('Import a DevOrbit plan').setInputFiles({ name: templateDownload.suggestedFilename(), mimeType: 'application/json', buffer: await readFile(await templateDownload.path()) });
+  await page.getByLabel('Choose JSON file').setInputFiles({ name: templateDownload.suggestedFilename(), mimeType: 'application/json', buffer: await readFile(await templateDownload.path()) });
   await page.getByRole('button', { name: 'Preview import' }).click();
   await visible(page.getByRole('heading', { name: 'Review imported plan' }));
   assert.equal(await page.getByLabel(/Plan type/).inputValue(), 'flexible');

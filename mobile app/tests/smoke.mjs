@@ -29,8 +29,23 @@ const light = 'rgb(255, 255, 255)';
 const dark = 'rgb(17, 12, 30)';
 
 try {
+  await page.addInitScript(() => {
+    window.observedStartup = false;
+    new MutationObserver(() => {
+      const splash = document.querySelector('[data-testid="startup-splash"]');
+      if (splash) {
+        window.observedStartup = true;
+        const bounds = splash.getBoundingClientRect();
+        if (bounds.height > 0) window.startupBounds = { width: bounds.width, height: bounds.height, viewport: innerHeight };
+      }
+    }).observe(document, { childList: true, subtree: true });
+  });
   await page.goto(base);
   await heading('Build your developer edge').waitFor();
+  await page.getByTestId('startup-splash').waitFor({ state: 'hidden' });
+  assert.equal(await page.evaluate(() => window.observedStartup), true);
+  const startupBounds = await page.evaluate(() => window.startupBounds);
+  assert.ok(startupBounds.height >= startupBounds.viewport, 'Splash must cover the entire viewport while loading');
   await appearance(dark);
   await capture('welcome');
   await button('Appearance').click();
@@ -45,6 +60,7 @@ try {
   await heading('Your daily workspace').waitFor();
   await button('Explore plans').click();
   await heading('Learning plans').waitFor();
+  await button('Discover').click();
   await button(/30-Day Developer Edge/).click();
   await button('Start this plan').click();
   await visible(/0 of \d+ tasks complete/);
@@ -87,7 +103,7 @@ try {
   await button('Back').click();
   await button(/Learning plans/).click();
   await button('Drafts').click();
-  await button('Import plan JSON').click();
+  await button('Choose JSON file').click();
   const [filePicker] = await Promise.all([page.waitForEvent('filechooser'), button('Choose plan JSON').click()]);
   const plan = { ...curatedPlans[0], title: 'Reliable APIs in a week', days: curatedPlans[0].days.slice(0, 1) };
   await filePicker.setFiles({ name: 'reliable-apis.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify({ format: 'devgrowth-plan-v1', plan })) });

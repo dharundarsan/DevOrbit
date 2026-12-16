@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef } from 'react';
-import { ActivityIndicator, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { DarkTheme, DefaultTheme, NavigationContainer, useNavigationContainerRef } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
@@ -17,6 +17,7 @@ import { auth } from './api';
 import { useWorkspace, WorkspaceProvider } from './state';
 import { Brand, Button, Icon, Muted, Notice, Page, useAction } from './ui';
 import { ThemeProvider, useTheme } from './theme';
+import { hideNativeSplash, StartupSplash } from './startup';
 import { PlanAvailabilityScreen, PlanEditDayScreen, PlanSessionScreen } from './planning';
 
 const Root = createNativeStackNavigator();
@@ -68,8 +69,9 @@ function AccountGate() {
   const { color } = useTheme();
   const { ready, bootError, bootstrap, accountId, user, recovery, accountError, refreshAccount, loadAccount } = useWorkspace();
   const action = useAction();
-  if (ready && (recovery || !accountId || user)) return null;
+  const blocked = !ready || (!recovery && accountId && !user);
   const error = bootError || accountError;
+  if (!blocked || !error) return <StartupSplash visible={Boolean(blocked)} />;
   return <View style={[local.gate, { backgroundColor: color.bg }]}><Page title="DevOrbit">
     <Brand />
     {error ? <>
@@ -118,7 +120,7 @@ function Application() {
     if (ref.isReady() && ref.getCurrentRoute()?.name !== 'ResetPassword') ref.navigate('ResetPassword');
   };
   useEffect(() => { if (recovery) openRecovery(); }, [recovery]);
-  return <View testID="app-root" style={[local.root, { backgroundColor: color.bg }]}>
+  return <View testID="app-root" onLayout={hideNativeSplash} style={[local.root, { backgroundColor: color.bg }]}>
     <StatusBar style={mode === 'light' ? 'dark' : 'light'} />
     {ready && <NavigationContainer theme={theme} ref={ref} onReady={() => { if (recovery) openRecovery(); else openRevision(); }}>
       <Root.Navigator id="AppStack" initialRouteName={intro || accountId ? 'Workspace' : 'Welcome'} screenOptions={stackOptions(color)}>
@@ -134,7 +136,8 @@ function Application() {
 }
 
 export default function App() {
-  return <SafeAreaProvider><ThemeProvider><WorkspaceProvider><Application /></WorkspaceProvider></ThemeProvider></SafeAreaProvider>;
+  const { height } = useWindowDimensions();
+  return <View style={{ flex: 1, minHeight: height, backgroundColor: '#110C1E' }}><SafeAreaProvider style={{ flex: 1 }}><ThemeProvider><WorkspaceProvider><Application /></WorkspaceProvider></ThemeProvider></SafeAreaProvider></View>;
 }
 
 const local = StyleSheet.create({

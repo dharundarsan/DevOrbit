@@ -34,7 +34,7 @@ try {
   await button('Add activity').click();
   await page.getByLabel('Activity title', { exact: true }).nth(1).fill('Practise React Router');
   await button('Save day changes').click();
-  await button(/Build my custom React dashboard/).waitFor();
+  await page.getByText('Build my custom React dashboard', { exact: true }).waitFor();
   await button('Time & reminders').click();
   await button('Add learning window').click();
   await button('5 hr').click();

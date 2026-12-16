@@ -50,6 +50,10 @@ Battle Arena uses the API's Tech Quiz, Bug Hunt, and System Design modes. A judg
 
 ## Verify changes
 
+### Startup experience
+
+The native launch screen uses DevOrbit's existing icon on the dark plum background. It hands off to an orbit animation while appearance preferences and workspace/account state load, then fades into the app. Reduced-motion preferences disable the looping animation. Startup errors show the existing retry controls. The native splash is configured through `expo-splash-screen` in `app.json`; rebuild the Android/iOS app to include that native configuration. Expo Go does not reproduce the full standalone launch screen; verify cold launches on a release build. [Expo splash screen guidance](https://docs.expo.dev/develop/user-interface/splash-screen-and-app-icon/).
+
 ```sh
 npm run check
 npm run build:web

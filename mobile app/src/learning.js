@@ -8,7 +8,8 @@ import { exportJSON, pickJSON } from './files';
 import { apiConfigured, openLink, query } from './api';
 import { Actions, Body, Button, Card, Confirm, Empty, Field, Hero, Icon, IconButton, Metrics, Muted, Notice, Page, Pill, Progress, Remote, Row, SearchField, Section, Segments, Select, Sheet, Title, useAction } from './ui';
 import { routineFor, taskIdentity } from '../../shared/planning.js';
-import { MobilePlanningOverview, MobilePlanReminder, MobileRoutineFields } from './planning';
+import { MobilePlanReminder, MobileRoutineFields } from './planning';
+import { PlanHeading, PlanSurface, PlanTabs, SprintDays } from './plan-ui';
 
 const featureRoutes = {
   today: 'TodayHome', plans: 'Plans', feed: 'Feed', reels: 'Reels', coding: 'PracticeHome', roadmaps: 'Roadmaps',
@@ -126,14 +127,14 @@ export function SearchScreen({ navigation }) {
   </Page>;
 }
 
-const choices = [['discover', 'Discover'], ['mine', 'My plans'], ['drafts', 'Drafts'], ['community', 'Community']];
+const choices = [['mine', 'My plans'], ['discover', 'Discover'], ['drafts', 'Drafts']];
 const minutesFor = day => day.tasks.reduce((total, task) => total + task.minutes, 0);
 const planLine = plan => [plan.author, `${plan.days.length} days`, `~${Math.round(plan.days.reduce((total, day) => total + minutesFor(day), 0) / plan.days.length)} min/day`, plan.category, plan.level].filter(Boolean).join(' · ');
 const planFormat = plan => ({ format: 'devgrowth-plan-v1', plan: validate(planSchema, plan) });
 
 export function PlansScreen({ navigation, route }) {
-  const { state, user, api } = useWorkspace();
-  const [tab, setTab] = useState(route.params?.tab ?? 'discover');
+  const { state, user, api, act } = useWorkspace();
+  const [tab, setTab] = useState(route.params?.tab ?? 'mine');
   const [filter, setFilter] = useState('');
   const [category, setCategory] = useState('All categories');
   const [level, setLevel] = useState('Any level');
@@ -143,6 +144,10 @@ export function PlansScreen({ navigation, route }) {
   const community = useRemote(tab === 'community' ? '/publications' : null, { enabled: isFocused });
   const publications = useRemote(user && tab === 'drafts' ? '/my-publications' : null, { enabled: isFocused });
   const action = useAction();
+  const pinned = state.enrollments.find(item => item.id === state.activePlan && !item.completedAt);
+  const schedule = pinned && planSchedule(pinned, state.preferences.timezone);
+  const currentDay = pinned ? Math.min(Math.max(schedule.currentDay, 0), pinned.plan.days.length - 1) : 0;
+  const next = pinned?.plan.days[currentDay];
   const render = (plans, mode) => {
     const list = plans.filter(item => {
       const plan = mode === 'mine' ? item.plan : item;
@@ -150,33 +155,38 @@ export function PlansScreen({ navigation, route }) {
         && (category === 'All categories' || category === plan.category) && (level === 'Any level' || level === plan.level)
         && (duration === 'Any duration' || plan.days.length <= Number(duration));
     });
-    return list.length ? list.map((item, index) => {
+    return list.length ? list.map(item => {
       const plan = mode === 'mine' ? item.plan : item;
-      const next = mode === 'mine' ? { enrollmentId: item.id } : mode === 'community' ? { publicationId: item.id } : { planId: plan.id };
-      const details = () => navigation.navigate('PlanDetails', next);
-      if (index === 0 && mode === 'discover') return <Hero key={item.id} icon="map" label={planLine(plan)} title={plan.title} description={plan.desc || plan.goal}>
-        <Button icon="arrow" onPress={details}>Preview {plan.title}</Button>
-      </Hero>;
-      if (mode === 'community') return <Card key={item.id} emphasized={index === 0}>
-        <Row icon="plan" title={plan.title} description={planLine(plan)} onPress={details} />
-        {!!plan.reflection && <Muted numberOfLines={2}>{plan.reflection}</Muted>}
-      </Card>;
-      return <Row key={item.id} icon={mode === 'drafts' ? 'pen' : 'plan'} title={plan.title} description={planLine(plan)}
-        trailing={mode === 'mine' ? `${planProgress(item).percent}%` : undefined}
-        onPress={mode === 'drafts' ? () => navigation.navigate('PlanEditor', { id: item.id }) : details} />;
-    }) : <Empty icon="plan" title={plans.length ? 'No plans match' : 'No plans here yet'} description="Change filters or explore the curated plans." />;
+      const enrolled = mode === 'mine' ? item : state.enrollments.find(entry => entry.plan.id === plan.id);
+      const details = () => navigation.navigate('PlanDetails', enrolled ? { enrollmentId: enrolled.id } : mode === 'community' ? { publicationId: plan.id } : { planId: plan.id });
+      const progress = enrolled && planProgress(enrolled);
+      const daily = Math.round(plan.days.reduce((sum, day) => sum + minutesFor(day), 0) / plan.days.length);
+      return <PlanSurface key={item.id} highlighted={item.id === state.activePlan}>
+        <PlanHeading title={plan.title} onPress={mode === 'drafts' ? () => navigation.navigate('PlanEditor', { id: plan.id }) : details} icon={plan.category === 'Coding' ? 'code' : plan.category === 'System design' ? 'design' : mode === 'drafts' ? 'pen' : 'plan'} detail={`${plan.category} · ${mode === 'mine' ? plan.level : `${plan.days.length} days · ${daily} min/day`}`} badge={item.id === state.activePlan ? 'Pinned' : enrolled ? 'Enrolled' : mode === 'drafts' ? 'Draft' : undefined} />
+        {mode !== 'mine' && <Muted>{plan.desc || plan.goal}</Muted>}
+        {progress && <><View style={{ flexDirection: 'row', justifyContent: 'space-between' }}><Muted>{`Day ${Math.min(progress.completedDays + 1, plan.days.length)} of ${plan.days.length} · ${progress.completed}/${progress.total} tasks`}</Muted><Muted>{progress.percent}%</Muted></View><Progress value={progress.percent} /></>}
+        {enrolled ? <Button variant="secondary" icon="arrow" onPress={details}>Open workspace</Button> : mode === 'drafts' ? <Actions><Button variant="secondary" onPress={() => navigation.navigate('PlanEditor', { id: plan.id })}>Edit draft</Button><Button onPress={details}>Start plan</Button></Actions> : <Actions><Button variant="secondary" onPress={details}>Preview</Button><Button busy={action.busy} onPress={() => action.run(async () => { const result = await act({ type: 'adopt', id: plan.id }, mode === 'community' ? { publication: plan } : undefined); navigation.navigate('PlanDetails', { enrollmentId: result.id }); })}>Enroll</Button></Actions>}
+      </PlanSurface>;
+    }) : <Empty icon="plan" title={plans.length ? 'No plans match' : mode === 'drafts' ? 'No private drafts' : 'No plans yet'} description="Explore a curated track or build your own learning schedule." />;
   };
-  return <Page navigation={navigation} title="Plans" trailing={<><IconButton name="filter" label="Filter plans" onPress={() => setFilterOpen(true)} /><IconButton name="plus" label="Create plan" onPress={() => navigation.navigate('PlanEditor')} /></>}>
-    <Title subtitle={tab === 'community' ? 'Browse schedules and reflections shared by other developers.' : 'Find a schedule or build your own.'}>{tab === 'community' ? 'Community plans' : 'Learning plans'}</Title>
-    <Segments items={choices} value={tab} onChange={setTab} label="Plan views" />
-    {tab === 'mine' && <MobilePlanningOverview navigation={navigation} />}
-    <SearchField value={filter} onChangeText={setFilter} placeholder="Find a plan" />
+  const template = () => action.run(() => exportJSON('devorbit-plan-template.json', planFormat({ ...emptyPlan(), title: 'My learning plan', days: [{ topic: 'First topic', tasks: [{ ...blankTask(), title: 'Study the first concept' }] }] })));
+  return <Page navigation={navigation} title="Learning plans" trailing={<><IconButton name="filter" label="Filter plans" onPress={() => setFilterOpen(true)} /><IconButton name="plus" label="Create plan" onPress={() => navigation.navigate('PlanEditor')} /></>}>
+    <Title compact subtitle="Turn your goals into a daily practice.">Learning plans</Title>
+    <PlanTabs items={tab === 'community' ? [...choices, ['community', 'Community']] : choices} value={tab} onChange={setTab} />
+    {tab === 'mine' && <>
+      {pinned && <PlanSurface highlighted><View style={{ flexDirection: 'row', justifyContent: 'space-between' }}><Pill>Up next · Pinned</Pill><Muted>{minutesFor(next)} min</Muted></View><Title compact subtitle={`${pinned.plan.title} · ${next.tasks.filter((_, i) => !pinned.done[`${currentDay}:${i}`]).length} tasks queued`}>{`Day ${currentDay + 1}: ${next.topic}`}</Title><Button icon="watch" onPress={() => navigation.navigate('PlanSession', { enrollmentId: pinned.id })}>{`Start Day ${currentDay + 1} session`}</Button></PlanSurface>}
+      <Row icon="time" title={routineFor(state).windows[0] ? `Study window: ${routineFor(state).windows[0].start}` : 'Study window: Flexible'} description={`${routineFor(state).windows[0]?.minutes ?? state.preferences.dailyMinutes} min/day target${routineFor(state).quiet.enabled ? ' · Quiet hours ' + routineFor(state).quiet.start + '–' + routineFor(state).quiet.end : ''}`} onPress={() => navigation.navigate('PlanAvailability')} />
+      <Section title={`Active plans (${state.enrollments.filter(item => !item.completedAt).length})`} action={<Muted>{summarize(state).streak}-day streak</Muted>}>{render(state.enrollments.filter(item => !item.completedAt), 'mine')}</Section>
+      {state.enrollments.some(item => item.completedAt) && <Section title="Completed plans">{render(state.enrollments.filter(item => item.completedAt), 'mine')}</Section>}
+      <Section title="Recommended next" action={<Button variant="quiet" onPress={() => setTab('discover')}>See all {curatedPlans.length}</Button>}>{render(curatedPlans.filter(plan => ['System design', 'Databases', 'AI'].includes(plan.category) && !state.enrollments.some(entry => entry.plan.id === plan.id)).slice(0, 2), 'discover')}</Section>
+    </>}
+    {['discover', 'community'].includes(tab) && <><SearchField value={filter} onChangeText={setFilter} placeholder="Search learning tracks" /><PlanTabs items={['All categories', 'Coding', 'Backend', 'AI'].map(value => [value, value === 'All categories' ? 'All tracks' : value])} value={category} onChange={setCategory} />{tab === 'community' ? <Remote result={community}>{list => render(list, tab)}</Remote> : render(curatedPlans, tab)}<Button variant="quiet" icon="people" onPress={() => setTab(tab === 'community' ? 'discover' : 'community')}>{tab === 'community' ? 'Browse curated tracks' : 'Explore community plans'}</Button></>}
     {tab === 'drafts' && <>
-      <Button variant="secondary" icon="upload" onPress={() => navigation.navigate('PlanImport')}>Import plan JSON</Button>
-      <Button variant="quiet" icon="download" onPress={() => action.run(() => exportJSON('devorbit-plan-template.json', planFormat({ ...emptyPlan(), title: 'My learning plan', days: [{ topic: 'First topic', tasks: [{ ...blankTask(), title: 'Study the first concept' }] }] })))}>Download import template</Button>
+      <PlanSurface><PlanHeading icon="upload" title="Import a DevOrbit plan" detail="Load a .json schedule from your files" /><Button icon="folder" onPress={() => navigation.navigate('PlanImport')}>Choose JSON file</Button><Actions><Button variant="quiet" icon="download" onPress={template}>Template</Button><Button variant="quiet" onPress={() => navigation.navigate('PlanImport')}>Preview</Button></Actions></PlanSurface>
+      <Section title={`Private drafts (${state.drafts.length})`} action={<Button variant="quiet" icon="plus" onPress={() => navigation.navigate('PlanEditor')}>New draft</Button>}>{render(state.drafts, 'drafts')}</Section>
+      <Row icon="copy" title="Clone a curated track" description="Customize any official DevOrbit sprint" onPress={() => setTab('discover')} />
     </>}
     {action.error && <Notice error>{action.error}</Notice>}
-    {tab === 'community' ? <Remote result={community}>{list => render(list, tab)}</Remote> : render(tab === 'mine' ? state.enrollments : tab === 'drafts' ? state.drafts : curatedPlans, tab)}
     {tab === 'drafts' && user && <Section title="Your publications"><Remote result={publications}>{list => list.length ? list.map(plan => <Card key={plan.id}>
       <Row icon="book" title={plan.title} description={plan.visible ? 'Published' : 'Unpublished'} onPress={plan.visible ? () => navigation.navigate('PlanDetails', { publicationId: plan.id }) : undefined} />
       {plan.visible && <Confirm title="Unpublish plan" message="Already enrolled learners can keep their copy." onConfirm={async () => { await api(`/publications/${plan.id}`, { method: 'DELETE' }); publications.refresh(); }}>Unpublish</Confirm>}
@@ -228,7 +238,6 @@ export function PlanDetailsScreen({ navigation, route }) {
   const progress = entry && planProgress(entry);
   const done = task && Boolean(entry?.done[`${day}:${taskIndex}`]);
   const access = entry && planDayAccess(plan, day, schedule.currentDay);
-  const firstShown = Math.max(0, Math.min(day - 2, (plan?.days.length ?? 0) - 5));
   const nextTask = selected?.tasks.findIndex((_, index) => !entry?.done[`${day}:${index}`]);
   const recentHere = recent?.day === day && entry?.done[`${day}:${recent.index}`];
   const mark = async (index, completed) => {
@@ -253,31 +262,28 @@ export function PlanDetailsScreen({ navigation, route }) {
     else if (task.url) void action.run(() => openLink(task.url));
     else if (featureRoutes[task.page]) destination(navigation, featureRoutes[task.page]);
   };
-  return <Page navigation={navigation} title={entry ? 'Daily plan' : 'Plan preview'}
+  return <Page navigation={navigation} title={entry ? 'Plan workspace' : 'Plan preview'}
     trailing={plan && <IconButton name="dots" label="Plan options" onPress={() => setOptionsOpen(true)} />}
     dock={plan && !entry ? <Button busy={action.busy} icon="arrow" onPress={startPlan}>Start this plan</Button>
       : recentHere && nextTask >= 0 ? <Button icon="arrow" onPress={() => { action.setError(''); setTaskIndex(nextTask); }}>Next task</Button> : undefined}>
     {!plan ? publicationId ? <Remote result={publication}>{() => null}</Remote> : <Empty title="Plan unavailable" /> : <>
-      <Title label={entry ? 'My learning plan' : (plan.origin === 'community' ? 'Community plan' : plan.category)} subtitle={entry ? plan.title : plan.desc || plan.goal}>{entry ? (day === schedule.currentDay ? 'Today’s plan' : `Day ${day + 1} plan`) : plan.title}</Title>
-      <Card emphasized><Actions><Pill>{`${plan.days.length} days`}</Pill><Pill>{plan.mode === 'drip' ? 'Drip' : 'Flexible'}</Pill><Pill>{plan.level}</Pill></Actions>
-        {progress && <><Body>{progress.completed} of {progress.total} tasks complete</Body><Progress value={progress.percent} /></>}
-        {!!publication.data?.author && <><Muted>{`Shared by ${publication.data.author}`}</Muted><Body>{publication.data.reflection}</Body></>}
-      </Card>
+      <Title label={`${plan.category} · ${plan.level}`} subtitle={plan.desc || plan.goal}>{plan.title}</Title>
+      {progress && <><Muted>{`${progress.completed} of ${progress.total} tasks complete · Day ${day + 1} of ${plan.days.length} · ${progress.percent}%`}</Muted><Progress value={progress.percent} /></>}
+      {!!publication.data?.author && <PlanSurface><Muted>{`Shared by ${publication.data.author}`}</Muted><Body>{publication.data.reflection}</Body></PlanSurface>}
       {action.error && <Notice error>{action.error}</Notice>}
       {entry && <Actions><Button icon="watch" onPress={() => navigation.navigate('PlanSession', { enrollmentId: entry.id })}>Open plan session</Button><Button variant="secondary" icon="time" onPress={() => navigation.navigate('PlanAvailability')}>Time & reminders</Button></Actions>}
       {recentHere && <Card emphasized><Notice icon="done">Task completed</Notice>
         <Button variant="quiet" icon="repeat" busy={action.busy} disabled={access !== 'editable'} onPress={() => action.run(() => mark(recent.index, false))}>Undo completion</Button></Card>}
       <Select label="Jump to day" value={day} items={plan.days.map((_, i) => i)} onChange={setSelectedDay} format={i => `Day ${i + 1} · ${plan.days[i].topic}`} />
-      <Segments label="Nearby plan days" items={plan.days.slice(firstShown, firstShown + 5).map((_, index) => [firstShown + index, String(firstShown + index + 1)])} value={day} onChange={setSelectedDay} />
-      <Muted>{`${minutesFor(selected)} min planned for this day`}</Muted>
+      <Section title="Sprint schedule" action={<Muted>Tap any day</Muted>}><SprintDays {...{ plan, day, entry }} onChange={setSelectedDay} /></Section>
+      <PlanSurface highlighted><Muted>{`${day === schedule?.currentDay ? 'Today' : 'Day ' + (day + 1)}${schedule ? ' · ' + addDays(schedule.start, day) : ''}`}</Muted><Title compact subtitle={`${minutesFor(selected)} min planned · ${selected.tasks.filter((_, i) => entry?.done[`${day}:${i}`]).length}/${selected.tasks.length} done`}>{selected.topic}</Title></PlanSurface>
       {entry?.plan.mode === 'flexible' && <Button variant="secondary" icon="pen" onPress={() => navigation.navigate('PlanEditDay', { enrollmentId: entry.id, day })}>Edit this day</Button>}
       {entry?.plan.mode === 'flexible' && <Button variant="quiet" icon="plus" disabled={plan.days.length >= 90} onPress={() => navigation.navigate('PlanEditDay', { enrollmentId: entry.id, day: plan.days.length })}>Add plan day</Button>}
       {access === 'future' && <Notice icon="lock">Scheduled for {addDays(schedule.start, day)}.</Notice>}
       {access === 'past' && <Notice icon="lock">Past days in a Drip plan are read-only.</Notice>}
-      <Section title={selected.topic}>{selected.tasks.map((task, i) => {
+      <Section title="Session checklist">{selected.tasks.map((task, i) => {
         const checked = Boolean(entry?.done[`${day}:${i}`]);
-        return <Row key={i} icon={checked ? 'done' : task.kind === 'Practice' ? 'practice' : 'book'} title={task.title}
-          description={`${task.kind} · ${task.minutes} min${checked ? ' · Complete' : ''}`} onPress={() => { action.setError(''); setTaskIndex(i); }} />;
+        return <PlanSurface key={i}><View style={{ flexDirection: 'row', justifyContent: 'space-between' }}><Pill>{`${i + 1}. ${task.kind}`}</Pill><Muted>{task.minutes} min</Muted></View><PlanHeading title={task.title} icon={checked ? 'done' : task.kind === 'Practice' ? 'code' : 'book'} onPress={() => { action.setError(''); setTaskIndex(i); }} />{!!task.source && <Muted>{task.source}</Muted>}<Button variant="secondary" icon={checked ? 'done' : 'arrow'} onPress={() => { action.setError(''); setTaskIndex(i); }}>{checked ? 'Completed · View task' : 'Open task'}</Button></PlanSurface>;
       })}</Section>
       <Actions>{day > 0 && <Button variant="secondary" onPress={() => setSelectedDay(day - 1)}>Previous day</Button>}
         {day < plan.days.length - 1 && <Button variant="secondary" onPress={() => setSelectedDay(day + 1)}>Next day</Button>}</Actions>
@@ -349,21 +355,24 @@ export function PlanEditorScreen({ navigation, route }) {
   const changeDay = next => setPlan(current => ({ ...current, days: current.days.map((item, i) => i === day ? next : item) }));
   const current = plan.days[day];
   const changeTask = (index, field, value) => changeDay({ ...current, tasks: current.tasks.map((task, i) => i === index ? { ...task, [field]: value } : task) });
-  const save = () => action.run(async () => {
+  const save = (start = false) => action.run(async () => {
     const normalized = { ...plan, days: plan.days.map(day => ({ ...day, tasks: day.tasks.map(task => ({ ...task, minutes: Number(task.minutes) })) })) };
     const result = await act({ type: 'draft', id: draft?.id, version: draft?.version, plan: validate(planSchema, normalized), routine, imported: Boolean(route.params?.imported) });
-    navigation.replace('PlanDetails', { planId: result.id });
+    if (start) { const enrollment = await act({ type: 'adopt', id: result.id }); navigation.replace('PlanDetails', { enrollmentId: enrollment.id }); }
+    else navigation.replace('PlanDetails', { planId: result.id });
   });
-  return <Page navigation={navigation} title="Draft editor" dock={<Button icon="check" busy={action.busy} onPress={save}>Save draft</Button>}>
+  return <Page navigation={navigation} title="Build a learning plan" dock={<Actions><Button variant="secondary" busy={action.busy} onPress={() => save()}>Save draft</Button><Button icon="arrow" busy={action.busy} onPress={() => save(true)}>Save & start</Button></Actions>}>
     <Title compact subtitle="Set a goal, then give each day a few concrete tasks.">{route.params?.imported ? 'Review imported plan' : draft ? 'Edit your plan' : 'Build a plan'}</Title>
+    <Section title="1. Plan basics"><PlanSurface>
     <Field label="Plan title" value={plan.title} maxLength={120} onChangeText={value => change('title', value)} />
     <Field label="Description" value={plan.desc} maxLength={500} multiline onChangeText={value => change('desc', value)} />
     <Field label="Learning goal" value={plan.goal} maxLength={250} onChangeText={value => change('goal', value)} />
     <Select label="Category" value={plan.category} items={categories} onChange={value => change('category', value)} />
     <Select label="Level" value={plan.level} items={levels} onChange={value => change('level', value)} />
     <Select label="Schedule mode" value={plan.mode ?? 'flexible'} items={planModes} format={value => value === 'drip' ? 'Drip' : 'Flexible'} onChange={value => change('mode', value)} />
-    <Muted>{plan.mode === 'drip' ? 'Update today. Earlier days stay read-only.' : 'Edit today and future days. Catch up on unfinished earlier activities.'}</Muted>
-    <Section title="Schedule">
+    <Muted>{plan.mode === 'drip' ? 'Update today. Earlier days stay read-only.' : 'Edit today and future days. Catch up on unfinished earlier activities.'}</Muted></PlanSurface></Section>
+    <Section title="2. Daily schedule">
+      <SprintDays plan={plan} day={day} onChange={setDay} />
       <Select label="Edit day" value={day} items={plan.days.map((_, i) => i)} format={i => `Day ${i + 1}${plan.days[i].topic ? ` · ${plan.days[i].topic}` : ''}`} onChange={setDay} />
       <Actions><Button variant="secondary" icon="plus" disabled={plan.days.length >= 90} onPress={() => { change('days', [...plan.days, blankDay()]); setDay(plan.days.length); }}>Add day</Button>
         <Button variant="secondary" icon="copy" disabled={plan.days.length >= 90} onPress={() => { change('days', [...plan.days, structuredClone(current)]); setDay(plan.days.length); }}>Duplicate day</Button></Actions>
@@ -379,7 +388,7 @@ export function PlanEditorScreen({ navigation, route }) {
       <Button variant="secondary" icon="plus" disabled={current.tasks.length >= 12} onPress={() => changeDay({ ...current, tasks: [...current.tasks, blankTask()] })}>Add task</Button>
       {plan.days.length > 1 && <Button variant="danger" onPress={() => { change('days', plan.days.filter((_, i) => i !== day)); setDay(Math.max(0, day - 1)); }}>Remove day</Button>}
     </Section>
-    <Section title="Time & reminders"><MobileRoutineFields value={routine} onChange={setRoutine} /><Muted>Times use {state.preferences.timezone}. Saving updates your shared learning availability.</Muted></Section>
+    <Section title="3. Pace & reminders"><MobileRoutineFields value={routine} onChange={setRoutine} /><Muted>Times use {state.preferences.timezone}. Saving updates your shared learning availability.</Muted></Section>
     <Section title="Learning resources">
       {plan.sources.map((source, i) => <Card key={i}>
         <Field label="Resource name" value={source.name} onChangeText={name => change('sources', plan.sources.map((item, j) => j === i ? { ...item, name } : item))} />
@@ -388,6 +397,7 @@ export function PlanEditorScreen({ navigation, route }) {
       </Card>)}
       <Button variant="secondary" icon="plus" disabled={plan.sources.length >= 30} onPress={() => change('sources', [...plan.sources, { name: '', url: '' }])}>Add resource</Button>
     </Section>
+    <Section title="Live card preview"><PlanSurface highlighted><PlanHeading title={plan.title || 'Your learning plan'} detail={`${plan.category} · ${plan.level}`} /><Body>{plan.goal || 'Set a goal and build your daily practice.'}</Body><Muted>{`${plan.days.length} days · ${Math.round(plan.days.reduce((sum, day) => sum + day.tasks.reduce((total, task) => total + Number(task.minutes || 0), 0), 0) / plan.days.length)} min/day · ${plan.days.flatMap(day => day.tasks).length} tasks`}</Muted></PlanSurface></Section>
     {draft && <Confirm title="Delete draft" message="Delete this private draft from your workspace?" onConfirm={async () => { await act({ type: 'draft-delete', id: draft.id }); navigation.goBack(); }} />}
     {action.error && <Notice error>{action.error}</Notice>}
   </Page>;

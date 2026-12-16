@@ -2,6 +2,7 @@ import React, { createContext, useContext, useEffect, useState } from 'react';
 import { useColorScheme } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { setBackgroundColorAsync } from 'expo-system-ui';
+import { StartupSplash } from './startup';
 
 const artwork = {
   brand: ['#7152B8', '#38215D'], brandInk: '#F4DEFF', brandBorder: '#9871CB',
@@ -54,6 +55,6 @@ export function ThemeProvider({ children }) {
     await AsyncStorage.setItem(key, value);
     setPreference(value);
   };
-  if (!preference) return null;
+  if (!preference) return <StartupSplash />;
   return <ThemeContext.Provider value={{ color, mode, systemMode, preference, savePreference }}>{children}</ThemeContext.Provider>;
 }

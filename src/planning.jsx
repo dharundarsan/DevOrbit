@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Bell, CalendarDays, Check, Clock3, Coffee, Pencil, Plus, RotateCcw, Trash2, ArrowUp, ArrowDown } from 'lucide-react';
+import { Bell, CalendarDays, Check, Clock3, Coffee, Pencil, Plus, RotateCcw, Trash2, ArrowUp, ArrowDown, ChevronDown } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { kinds, planDayAccess, planSchedule, planTaskProblem } from '../shared/model.js';
 import { activeLearningWindow, buildPlanSession, durationLabel, learningReminder, planSuggestions, routineFor, sessionBlockDone, taskIdentity, windowEnd } from '../shared/planning.js';
@@ -100,14 +100,18 @@ export function PlanSession({ entry, review, clearReview }) {
   const session = state.planSessions?.find(item => item.enrollmentId === entry.id && ['active', 'paused'].includes(item.status));
   const preview = buildPlanSession(state, entry, Math.min(budget, window?.remaining ?? budget), now, review);
   const blocks = session?.blocks ?? preview.blocks;
+  const schedule = planSchedule(entry, state.preferences.timezone, now);
+  const dayIndex = Math.min(Math.max(schedule.currentDay, 0), entry.plan.days.length - 1);
+  const day = entry.plan.days[dayIndex];
   const submit = useSubmit(async () => act({ type: 'plan-session-start', id: entry.id, minutes: Math.min(budget, window?.remaining ?? budget), ...(review && { review: { type: review.type, id: review.id } }) }, { message: 'Plan session started. Progress saves to this plan.' }));
   const status = useSubmit(async next => act({ type: 'plan-session-state', id: entry.id, sessionId: session.id, status: next }, { message: next === 'ended' ? 'Session saved. Unfinished activities remain in your plan.' : 'Session ' + next + '.' }));
   return <Panel className="plan-session"><SectionTitle action={<Badge tone="violet">{entry.plan.mode === 'drip' ? 'Drip' : 'Flexible'}</Badge>}>{session ? session.status === 'paused' ? 'Your paused plan session' : 'Your plan session' : 'Today’s plan session'}</SectionTitle>
+    <div className="session-day-heading"><small className="muted">Today · Day {dayIndex + 1}</small><h3>{day.topic}</h3><p className="muted">{day.tasks.reduce((sum, task) => sum + task.minutes, 0)} min planned · {day.tasks.filter((_, task) => entry.done[`${dayIndex}:${task}`]).length} of {day.tasks.length} activities completed</p></div>
     <div className="session-window"><Clock3 size={21} /><div><strong>{window ? `${window.start}–${windowEnd(window)}` : 'Learn when you have time'}</strong><small>{window ? durationLabel(window.remaining) + ' remaining' : 'Choose a duration for this session.'} · Times in {state.preferences.timezone}</small></div><Button to="/app/plans?availability=1" kind="text">Edit availability</Button></div>
-    {!session && <><div className="row">{[30, 60, 120, 180, 300].map(minutes => <Button key={minutes} kind={budget === minutes ? 'selected' : ''} aria-pressed={budget === minutes} onClick={() => setBudget(minutes)}>{durationLabel(minutes)}</Button>)}</div><Field label="Session minutes (custom)"><input type="number" min="5" max="1440" value={budget} onChange={event => setBudget(Number(event.target.value))} /></Field></>}
+    {!session && <details className="session-duration"><summary>Session duration · {durationLabel(budget)} <ChevronDown size={14} /></summary><div className="row">{[30, 60, 120, 180, 300].map(minutes => <Button key={minutes} kind={budget === minutes ? 'selected' : ''} aria-pressed={budget === minutes} onClick={() => setBudget(minutes)}>{durationLabel(minutes)}</Button>)}</div><Field label="Session minutes (custom)"><input type="number" min="5" max="1440" value={budget} onChange={event => setBudget(Number(event.target.value))} /></Field></details>}
     {review && !session && <div className="notice"><span>Preview includes: {review.title}. Existing activities are fitted around this review.</span><Button onClick={clearReview}>Remove review</Button></div>}
     {session && <p className="muted">This session keeps the activities you selected. If you edit the plan, its current activity names and completion are used.</p>}
-    <div className="session-blocks">{blocks.map((block, blockIndex) => {
+    <div className="between checklist-heading"><h3>Session checklist</h3><small className="muted">Check off items as you finish</small></div><div className="session-blocks">{blocks.map((block, blockIndex) => {
       if (block.kind === 'break') return <div className="session-block" key={'break-' + blockIndex}><Coffee size={19} /><div><strong>Take a break</strong><small>Session only · Pause whenever you need</small></div><span>{block.minutes} min</span></div>;
       if (block.kind === 'review') return <div className="session-block" key={block.type + block.id}><RotateCcw size={19} /><div><strong>{block.title}</strong><small>Revision · {session && sessionBlockDone(state, entry, block, session) ? 'Reviewed' : 'Optional recall'}</small></div><span>{block.minutes} min</span><Button to={block.path}>Open review</Button></div>;
       const index = entry.plan.days[block.day]?.tasks.findIndex((_, task) => taskIdentity(entry, block.day, task) === block.taskId) ?? -1;
