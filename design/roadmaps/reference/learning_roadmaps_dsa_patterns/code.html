@@ -1,0 +1,385 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Learning Roadmaps: DSA Patterns — DevOrbit</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'success': '#4ADE80',
+        'on-success': '#052E16',
+        'success-container': '#14532D',
+        'on-success-container': '#BBF7D0',
+        'warning': '#FBBF24',
+        'on-warning': '#451A03',
+        'light-primary': '#6B38D4',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#8455EF',
+        'light-on-primary-container': '#FFFBFF',
+        'light-secondary': '#665396',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#C9B3FD',
+        'light-on-secondary-container': '#544183',
+        'light-tertiary': '#855000',
+        'light-on-tertiary': '#FFFFFF',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FEF7FF',
+        'light-on-background': '#1D1A23',
+        'light-surface': '#FEF7FF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F8F1FE',
+        'light-surface-container': '#F3EBF8',
+        'light-surface-container-high': '#EDE5F3',
+        'light-surface-container-highest': '#E7E0ED',
+        'light-on-surface': '#1D1A23',
+        'light-on-surface-variant': '#494454',
+        'light-outline': '#7B7486',
+        'light-outline-variant': '#CBC3D7',
+        'dark-primary': '#D0BCFF',
+        'dark-on-primary': '#3C0091',
+        'dark-primary-container': '#A078FF',
+        'dark-on-primary-container': '#14003B',
+        'dark-secondary': '#D0BCFF',
+        'dark-on-secondary': '#372464',
+        'dark-secondary-container': '#513E7F',
+        'dark-on-secondary-container': '#C3ADF7',
+        'dark-tertiary': '#FFB869',
+        'dark-on-tertiary': '#482900',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#15121B',
+        'dark-on-background': '#E7E0ED',
+        'dark-surface': '#15121B',
+        'dark-surface-container-lowest': '#0F0D15',
+        'dark-surface-container-low': '#1D1A23',
+        'dark-surface-container': '#211E27',
+        'dark-surface-container-high': '#2C2832',
+        'dark-surface-container-highest': '#37333D',
+        'dark-on-surface': '#E7E0ED',
+        'dark-on-surface-variant': '#CBC3D7',
+        'dark-outline': '#958EA0',
+        'dark-outline-variant': '#494454',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '40px',
+        'page-margin': '32px',
+      },
+      fontFamily: {
+        'display': ['"Space Grotesk"', 'sans-serif'],
+        'headline': ['"Space Grotesk"', 'sans-serif'],
+        'title': ['"Space Grotesk"', 'sans-serif'],
+        'body': ['"Geist"', 'sans-serif'],
+        'label': ['"Geist"', 'sans-serif'],
+        'mono': ['"Space Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-md': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-md-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&amp;family=Geist:wght@400;500;600&amp;family=Space+Mono:wght@400;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+    .dot-grid-stage {
+      background-image: radial-gradient(#37333D 1px, transparent 1px);
+      background-size: 20px 20px;
+    }
+  </style>
+</head>
+<body class="bg-dark-surface text-dark-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex bg-dark-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Persistent DevOrbit Sidebar -->
+    <aside class="w-60 shrink-0 min-h-[1024px] bg-dark-surface-container-lowest border-r border-dark-outline-variant flex flex-col justify-between p-gutter-md" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col gap-gutter-lg">
+        <div class="flex items-center gap-gutter-sm px-2 py-1">
+          <div class="w-8 h-8 rounded bg-dark-primary-container text-dark-on-primary-container flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">orbit</span>
+          </div>
+          <div class="flex flex-col">
+            <span class="font-title text-title-md text-dark-on-surface" data-design-text-token="title-md">DevOrbit</span>
+            <span class="font-body text-body-sm text-dark-on-surface-variant" data-design-text-token="body-sm">Developer universe</span>
+          </div>
+        </div>
+
+        <nav aria-label="Main navigation" class="flex flex-col gap-gutter-md">
+          <div class="flex flex-col gap-1">
+            <span class="px-2.5 font-label text-label-sm text-dark-on-surface-variant uppercase tracking-wider" data-design-text-token="label-sm">Workspace</span>
+            <a href="#today" class="flex items-center gap-2.5 px-2.5 py-2 rounded text-dark-on-surface-variant hover:bg-dark-surface-container hover:text-dark-on-surface transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">home</span>
+              <span class="font-body text-body-md" data-design-text-token="body-md">Today</span>
+            </a>
+            <a href="#feed" class="flex items-center gap-2.5 px-2.5 py-2 rounded text-dark-on-surface-variant hover:bg-dark-surface-container hover:text-dark-on-surface transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">newspaper</span>
+              <span class="font-body text-body-md" data-design-text-token="body-md">Tech Feed</span>
+            </a>
+            <a href="#plans" class="flex items-center gap-2.5 px-2.5 py-2 rounded text-dark-on-surface-variant hover:bg-dark-surface-container hover:text-dark-on-surface transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">event_note</span>
+              <span class="font-body text-body-md" data-design-text-token="body-md">Plans</span>
+            </a>
+            <a href="#practice" class="flex items-center gap-2.5 px-2.5 py-2 rounded text-dark-on-surface-variant hover:bg-dark-surface-container hover:text-dark-on-surface transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">code</span>
+              <span class="font-body text-body-md" data-design-text-token="body-md">Practice</span>
+            </a>
+            <a href="#roadmaps" aria-current="page" class="flex items-center gap-2.5 px-2.5 py-2 rounded bg-dark-secondary-container text-dark-on-secondary-container border border-dark-primary/30 transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true" style="font-variation-settings: &#39;FILL&#39; 1;">route</span>
+              <span class="font-label text-label-lg" data-design-text-token="label-lg">Learning Roadmaps</span>
+            </a>
+          </div>
+
+          <div class="flex flex-col gap-1">
+            <span class="px-2.5 font-label text-label-sm text-dark-on-surface-variant uppercase tracking-wider" data-design-text-token="label-sm">Personal Learning</span>
+            <a href="#vault" class="flex items-center gap-2.5 px-2.5 py-2 rounded text-dark-on-surface-variant hover:bg-dark-surface-container hover:text-dark-on-surface transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">inventory_2</span>
+              <span class="font-body text-body-md" data-design-text-token="body-md">Knowledge Vault</span>
+            </a>
+            <a href="#revision" class="flex items-center gap-2.5 px-2.5 py-2 rounded text-dark-on-surface-variant hover:bg-dark-surface-container hover:text-dark-on-surface transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">bolt</span>
+              <span class="font-body text-body-md" data-design-text-token="body-md">Smart Revision</span>
+            </a>
+            <a href="#analytics" class="flex items-center gap-2.5 px-2.5 py-2 rounded text-dark-on-surface-variant hover:bg-dark-surface-container hover:text-dark-on-surface transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">monitoring</span>
+              <span class="font-body text-body-md" data-design-text-token="body-md">Growth Analytics</span>
+            </a>
+          </div>
+
+          <div class="flex flex-col gap-1">
+            <span class="px-2.5 font-label text-label-sm text-dark-on-surface-variant uppercase tracking-wider" data-design-text-token="label-sm">Community</span>
+            <a href="#arena" class="flex items-center gap-2.5 px-2.5 py-2 rounded text-dark-on-surface-variant hover:bg-dark-surface-container hover:text-dark-on-surface transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">swords</span>
+              <span class="font-body text-body-md" data-design-text-token="body-md">Battle Arena</span>
+            </a>
+            <a href="#leaderboard" class="flex items-center gap-2.5 px-2.5 py-2 rounded text-dark-on-surface-variant hover:bg-dark-surface-container hover:text-dark-on-surface transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">trophy</span>
+              <span class="font-body text-body-md" data-design-text-token="body-md">Leaderboard</span>
+            </a>
+          </div>
+        </nav>
+      </div>
+
+      <div class="pt-4 border-t border-dark-outline-variant flex items-center gap-2.5 px-2">
+        <div class="w-8 h-8 rounded-full bg-dark-secondary-container text-dark-on-secondary-container flex items-center justify-center font-label text-label-md" data-design-text-token="label-md">DD</div>
+        <div class="flex flex-col">
+          <span class="font-label text-label-md text-dark-on-surface" data-design-text-token="label-md">Dharun darsan</span>
+          <span class="font-mono text-mono-sm text-dark-on-surface-variant" data-design-text-token="mono-sm">1-day streak</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Shell -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <header class="h-16 px-page-margin border-b border-dark-outline-variant bg-dark-surface flex items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-2 text-dark-on-surface-variant">
+          <span class="font-body text-body-md" data-design-text-token="body-md">Workspace</span>
+          <span class="material-symbols-outlined text-body-md" aria-hidden="true">chevron_right</span>
+          <span class="font-label text-label-lg text-dark-on-surface" data-design-text-token="label-lg">Learning Roadmaps</span>
+        </div>
+
+        <div class="flex items-center gap-gutter-sm">
+          <div class="relative flex items-center w-64">
+            <span class="material-symbols-outlined text-title-md text-dark-outline absolute left-3 pointer-events-none" aria-hidden="true">search</span>
+            <input type="search" placeholder="Search workspace" aria-label="Search workspace" class="w-full pl-9 pr-12 py-1.5 rounded bg-dark-surface-container-low border border-dark-outline-variant text-dark-on-surface placeholder-dark-outline font-body text-body-sm focus:outline-none focus:border-dark-primary focus-visible:ring-2 focus-visible:ring-dark-primary">
+            <span class="absolute right-2.5 px-1.5 py-0.5 rounded bg-dark-surface-container-high font-mono text-mono-sm text-dark-on-surface-variant" data-design-text-token="mono-sm">Ctrl K</span>
+          </div>
+          <button type="button" aria-label="Notifications" class="w-9 h-9 rounded bg-dark-surface-container-low border border-dark-outline-variant text-dark-on-surface-variant hover:text-dark-on-surface flex items-center justify-center">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">notifications</span>
+          </button>
+        </div>
+      </header>
+
+      <main class="flex-1 px-page-margin py-gutter-xl max-w-6xl w-full mx-auto flex flex-col gap-gutter-lg">
+        <!-- Page Header & 2-Tab Bar (NeetCode removed) -->
+        <div class="flex flex-wrap items-end justify-between gap-gutter-md">
+          <div class="flex flex-col gap-1">
+            <h1 class="font-headline text-headline-lg text-dark-on-surface" data-design-text-token="headline-lg">Learning roadmaps</h1>
+            <p class="font-body text-body-md text-dark-on-surface-variant" data-design-text-token="body-md">See how skills connect and choose what to learn next.</p>
+          </div>
+
+          <div role="tablist" aria-label="Roadmap views" class="inline-flex items-center gap-1 p-1 rounded-md bg-dark-surface-container-low border border-dark-outline-variant">
+            <button role="tab" aria-selected="true" class="px-4 py-1.5 rounded bg-dark-secondary-container text-dark-on-secondary-container font-label text-label-md" data-design-text-token="label-md">DSA patterns</button>
+            <button role="tab" aria-selected="false" class="px-4 py-1.5 rounded text-dark-on-surface-variant hover:text-dark-on-surface font-label text-label-md" data-design-text-token="label-md">Engineering paths</button>
+          </div>
+        </div>
+
+        <!-- 12-Col Layout: 8 Cols Clean Pattern Tree (NO progress bars) + 4 Cols Pattern Inspector -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-start">
+          <!-- Left 8 Cols: Clean Interactive DSA Pattern Tree -->
+          <section aria-label="DSA pattern dependency tree" class="lg:col-span-8 rounded-lg bg-dark-surface-container-lowest border border-dark-outline-variant dot-grid-stage p-5 overflow-x-auto">
+            <div class="flex items-center justify-between gap-2 pb-4">
+              <span class="font-label text-label-sm text-dark-on-surface-variant" data-design-text-token="label-sm">Click any pattern node to inspect problems &amp; prerequisites</span>
+              <div class="flex items-center gap-3">
+                <span class="inline-flex items-center gap-1.5 font-label text-label-sm text-dark-primary" data-design-text-token="label-sm">
+                  <span class="w-2 h-2 rounded-full bg-dark-primary"></span>
+                  <span>Selected path</span>
+                </span>
+                <span class="inline-flex items-center gap-1.5 font-label text-label-sm text-dark-on-surface-variant" data-design-text-token="label-sm">
+                  <span class="w-2 h-2 rounded-full bg-dark-outline"></span>
+                  <span>Unlocked</span>
+                </span>
+              </div>
+            </div>
+
+            <!-- SVG Tree Graph (Clean Nodes, Zero Progress Bars) -->
+            <div class="relative w-full min-w-[620px] h-[640px]">
+              <svg class="absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 640 640" fill="none" aria-hidden="true">
+                <!-- Level 1 -> Level 2 -->
+                <path d="M320 44 C320 74, 240 74, 240 104" stroke="#D0BCFF" stroke-width="1.5" stroke-dasharray="4 4"></path>
+                <path d="M320 44 C320 74, 410 74, 410 104" stroke="#494454" stroke-width="1.5"></path>
+                <!-- Level 2 -> Level 3 -->
+                <path d="M240 144 C240 174, 140 174, 140 204" stroke="#D0BCFF" stroke-width="1.5" stroke-dasharray="4 4"></path>
+                <path d="M240 144 C240 174, 300 174, 300 204" stroke="#494454" stroke-width="1.5"></path>
+                <path d="M240 144 C240 174, 470 174, 470 204" stroke="#D0BCFF" stroke-width="1.5" stroke-dasharray="4 4"></path>
+                <!-- Level 3 -> Level 4 (Trees) -->
+                <path d="M140 244 C140 274, 300 274, 300 304" stroke="#D0BCFF" stroke-width="1.5" stroke-dasharray="4 4"></path>
+                <path d="M470 244 C470 274, 300 274, 300 304" stroke="#D0BCFF" stroke-width="1.5" stroke-dasharray="4 4"></path>
+                <!-- Level 4 -> Level 5 -->
+                <path d="M300 344 C300 374, 170 374, 170 404" stroke="#494454" stroke-width="1.5"></path>
+                <path d="M300 344 C300 374, 290 390, 260 464" stroke="#D0BCFF" stroke-width="1.5" stroke-dasharray="4 4"></path>
+                <path d="M300 344 C300 374, 430 374, 430 404" stroke="#D0BCFF" stroke-width="1.5" stroke-dasharray="4 4"></path>
+                <!-- Level 5 -> Level 6 -->
+                <path d="M430 444 C430 464, 405 474, 405 494" stroke="#D0BCFF" stroke-width="1.5" stroke-dasharray="4 4"></path>
+                <path d="M430 444 C430 464, 545 464, 545 494" stroke="#494454" stroke-width="1.5"></path>
+                <!-- Level 6 -> Level 7 -->
+                <path d="M260 504 C260 534, 95 534, 95 564" stroke="#494454" stroke-width="1.5"></path>
+                <path d="M260 504 C260 534, 215 534, 215 564" stroke="#494454" stroke-width="1.5"></path>
+                <path d="M260 504 C260 534, 335 534, 335 564" stroke="#D0BCFF" stroke-width="1.5" stroke-dasharray="4 4"></path>
+                <path d="M405 534 C405 548, 335 548, 335 564" stroke="#D0BCFF" stroke-width="1.5" stroke-dasharray="4 4"></path>
+                <path d="M405 534 C405 548, 465 548, 465 564" stroke="#494454" stroke-width="1.5"></path>
+                <path d="M545 534 C545 548, 465 548, 465 564" stroke="#494454" stroke-width="1.5"></path>
+                <path d="M545 534 C545 548, 575 548, 575 564" stroke="#494454" stroke-width="1.5"></path>
+              </svg>
+
+              <!-- Node Buttons (Clean, No Progress Bars) -->
+              <button type="button" style="left: 245px; top: 8px; width: 150px;" class="absolute h-9 px-3 rounded bg-dark-surface-container border border-dark-outline-variant hover:border-dark-primary text-dark-on-surface font-label text-label-md flex items-center justify-center" data-design-text-token="label-md">Arrays &amp; Hashing</button>
+
+              <button type="button" style="left: 170px; top: 104px; width: 140px;" class="absolute h-9 px-3 rounded bg-dark-secondary-container border border-dark-primary text-dark-on-secondary-container font-label text-label-md flex items-center justify-center" data-design-text-token="label-md">Two Pointers</button>
+              <button type="button" style="left: 355px; top: 104px; width: 110px;" class="absolute h-9 px-3 rounded bg-dark-surface-container border border-dark-outline-variant hover:border-dark-primary text-dark-on-surface font-label text-label-md flex items-center justify-center" data-design-text-token="label-md">Stack</button>
+
+              <button type="button" style="left: 75px; top: 204px; width: 130px;" class="absolute h-9 px-3 rounded bg-dark-surface-container border border-dark-outline-variant hover:border-dark-primary text-dark-on-surface font-label text-label-md flex items-center justify-center" data-design-text-token="label-md">Binary Search</button>
+              <button type="button" style="left: 235px; top: 204px; width: 135px;" class="absolute h-9 px-3 rounded bg-dark-surface-container border border-dark-outline-variant hover:border-dark-primary text-dark-on-surface font-label text-label-md flex items-center justify-center" data-design-text-token="label-md">Sliding Window</button>
+              <button type="button" style="left: 410px; top: 204px; width: 120px;" class="absolute h-9 px-3 rounded bg-dark-surface-container border border-dark-outline-variant hover:border-dark-primary text-dark-on-surface font-label text-label-md flex items-center justify-center" data-design-text-token="label-md">Linked List</button>
+
+              <button type="button" style="left: 245px; top: 304px; width: 110px;" class="absolute h-9 px-3 rounded bg-dark-surface-container border border-dark-outline-variant hover:border-dark-primary text-dark-on-surface font-label text-label-md flex items-center justify-center" data-design-text-token="label-md">Trees</button>
+
+              <button type="button" style="left: 120px; top: 404px; width: 100px;" class="absolute h-9 px-3 rounded bg-dark-surface-container border border-dark-outline-variant hover:border-dark-primary text-dark-on-surface font-label text-label-md flex items-center justify-center" data-design-text-token="label-md">Tries</button>
+              <button type="button" style="left: 370px; top: 404px; width: 120px;" class="absolute h-9 px-3 rounded bg-dark-surface-container border border-dark-outline-variant hover:border-dark-primary text-dark-on-surface font-label text-label-md flex items-center justify-center" data-design-text-token="label-md">Backtracking</button>
+
+              <button type="button" style="left: 185px; top: 464px; width: 150px;" class="absolute h-9 px-3 rounded bg-dark-surface-container border border-dark-outline-variant hover:border-dark-primary text-dark-on-surface font-label text-label-md flex items-center justify-center" data-design-text-token="label-md">Heap / Priority Q</button>
+              <button type="button" style="left: 360px; top: 494px; width: 95px;" class="absolute h-9 px-3 rounded bg-dark-surface-container border border-dark-outline-variant hover:border-dark-primary text-dark-on-surface font-label text-label-md flex items-center justify-center" data-design-text-token="label-md">Graphs</button>
+              <button type="button" style="left: 485px; top: 494px; width: 120px;" class="absolute h-9 px-3 rounded bg-dark-surface-container border border-dark-outline-variant hover:border-dark-primary text-dark-on-surface font-label text-label-md flex items-center justify-center" data-design-text-token="label-md">1-D DP</button>
+
+              <button type="button" style="left: 45px; top: 564px; width: 100px;" class="absolute h-9 px-3 rounded bg-dark-surface-container border border-dark-outline-variant hover:border-dark-primary text-dark-on-surface font-label text-label-md flex items-center justify-center" data-design-text-token="label-md">Intervals</button>
+              <button type="button" style="left: 165px; top: 564px; width: 95px;" class="absolute h-9 px-3 rounded bg-dark-surface-container border border-dark-outline-variant hover:border-dark-primary text-dark-on-surface font-label text-label-md flex items-center justify-center" data-design-text-token="label-md">Greedy</button>
+              <button type="button" style="left: 275px; top: 564px; width: 125px;" class="absolute h-9 px-3 rounded bg-dark-surface-container border border-dark-outline-variant hover:border-dark-primary text-dark-on-surface font-label text-label-md flex items-center justify-center" data-design-text-token="label-md">Adv. Graphs</button>
+              <button type="button" style="left: 415px; top: 564px; width: 95px;" class="absolute h-9 px-3 rounded bg-dark-surface-container border border-dark-outline-variant hover:border-dark-primary text-dark-on-surface font-label text-label-md flex items-center justify-center" data-design-text-token="label-md">2-D DP</button>
+              <button type="button" style="left: 525px; top: 564px; width: 100px;" class="absolute h-9 px-3 rounded bg-dark-surface-container border border-dark-outline-variant hover:border-dark-primary text-dark-on-surface font-label text-label-md flex items-center justify-center" data-design-text-token="label-md">Bitwise</button>
+            </div>
+          </section>
+
+          <!-- Right 4 Cols: Selected Pattern Inspector -->
+          <aside aria-label="Selected pattern details" class="lg:col-span-4 flex flex-col gap-gutter-md">
+            <section class="p-5 rounded-md bg-dark-surface-container-low border border-dark-primary/40 flex flex-col gap-4">
+              <div class="flex items-center justify-between gap-2">
+                <span class="px-2.5 py-0.5 rounded bg-dark-secondary-container text-dark-on-secondary-container font-label text-label-sm" data-design-text-token="label-sm">Selected pattern</span>
+                <span class="font-mono text-mono-sm text-dark-on-surface-variant tabular-nums" data-design-text-token="mono-sm">5 core problems</span>
+              </div>
+
+              <div class="flex flex-col gap-1.5">
+                <h2 class="font-headline text-headline-md text-dark-on-surface" data-design-text-token="headline-md">Two Pointers</h2>
+                <p class="font-body text-body-sm text-dark-on-surface-variant text-pretty" data-design-text-token="body-sm">Reduce nested O(n²) array scans to O(n) by converging opposite ends or fast/slow indices.</p>
+              </div>
+
+              <div class="flex flex-col gap-2 pt-3 border-t border-dark-outline-variant">
+                <span class="font-label text-label-sm text-dark-on-surface-variant uppercase tracking-wider" data-design-text-token="label-sm">Unlocks next</span>
+                <div class="flex flex-wrap gap-1.5">
+                  <span class="px-2.5 py-1 rounded bg-dark-surface-container font-label text-label-sm text-dark-on-surface" data-design-text-token="label-sm">Binary Search</span>
+                  <span class="px-2.5 py-1 rounded bg-dark-surface-container font-label text-label-sm text-dark-on-surface" data-design-text-token="label-sm">Sliding Window</span>
+                  <span class="px-2.5 py-1 rounded bg-dark-surface-container font-label text-label-sm text-dark-on-surface" data-design-text-token="label-sm">Linked List</span>
+                </div>
+              </div>
+
+              <div class="flex flex-col gap-2 pt-3 border-t border-dark-outline-variant">
+                <span class="font-label text-label-sm text-dark-on-surface-variant uppercase tracking-wider" data-design-text-token="label-sm">Key problems</span>
+                <div class="flex flex-col gap-1.5">
+                  <div class="px-3 py-2 rounded bg-dark-surface-container flex items-center justify-between">
+                    <span class="font-body text-body-sm text-dark-on-surface" data-design-text-token="body-sm">125. Valid Palindrome</span>
+                    <span class="font-mono text-mono-sm text-success" data-design-text-token="mono-sm">Easy</span>
+                  </div>
+                  <div class="px-3 py-2 rounded bg-dark-surface-container flex items-center justify-between">
+                    <span class="font-body text-body-sm text-dark-on-surface" data-design-text-token="body-sm">15. 3Sum</span>
+                    <span class="font-mono text-mono-sm text-warning" data-design-text-token="mono-sm">Med</span>
+                  </div>
+                  <div class="px-3 py-2 rounded bg-dark-surface-container flex items-center justify-between">
+                    <span class="font-body text-body-sm text-dark-on-surface" data-design-text-token="body-sm">11. Container With Most Water</span>
+                    <span class="font-mono text-mono-sm text-warning" data-design-text-token="mono-sm">Med</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="flex flex-col gap-2 pt-2">
+                <button type="button" class="h-10 px-4 rounded bg-dark-primary text-dark-on-primary font-label text-label-lg flex items-center justify-center gap-1.5">
+                  <span class="material-symbols-outlined text-body-md" aria-hidden="true">bolt</span>
+                  <span data-design-text-token="label-lg">Practice Two Pointers</span>
+                </button>
+                <button type="button" class="h-10 px-4 rounded bg-dark-surface-container border border-dark-outline-variant hover:border-dark-primary text-dark-on-surface font-label text-label-md flex items-center justify-center gap-1.5">
+                  <span class="material-symbols-outlined text-body-md" aria-hidden="true">event_note</span>
+                  <span data-design-text-token="label-md">Add to Learning Plan</span>
+                </button>
+              </div>
+            </section>
+          </aside>
+        </div>
+      </main>
+    </div>
+  </div>
+
+
+</body></html>

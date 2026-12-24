@@ -251,6 +251,7 @@ function App() {
   const feedPage = current?.[0] === 'feed';
   const articleReaderPage = feedPage && /^\/app\/feed\/[^/]+\/?$/.test(location.pathname);
   const feedTabs = [...mobileTabs.slice(0, 3), ['vault', 'Vault', Archive], ['feed', 'Feed', Newspaper]];
+  const roadmapTabs = [...mobileTabs.slice(0, 3), ['roadmaps', 'Roadmaps', Layers3], ['feed', 'Feed', Newspaper]];
   const secondaryPage = current && !mobileTabs.some(([id]) => id === current[0]);
   const searchResults = sections.filter(([, title]) => title.toLowerCase().includes(search.trim().toLowerCase())).slice(0, 10);
   const planReminder = learningReminder(state, planningNow);
@@ -325,8 +326,8 @@ function App() {
             </Routes></Suspense>
           </main>
           <nav className="bottom-nav" aria-label="Mobile workspace">
-            {(feedPage || current?.[0] === 'reels' ? feedTabs : mobileTabs).map(([id, label, Icon]) => <NavLink key={id} to={'/app/' + id} className={({ isActive }) => cls((isActive || id === 'feed' && current?.[0] === 'reels') && 'active')}><span className="tab-icon"><Icon size={21} /></span><span>{label}</span></NavLink>)}
-            {!feedPage && current?.[0] !== 'reels' && <button type="button" className={cls(secondaryPage && 'active')} aria-haspopup="dialog" aria-controls="mobile-directory" onClick={() => { setShowAccount(false); setShowNotifications(false); mobileDirectory.current?.showModal(); }}><span className="tab-icon"><Ellipsis size={23} /></span><span>More</span></button>}
+            {(current?.[0] === 'roadmaps' ? roadmapTabs : feedPage || current?.[0] === 'reels' ? feedTabs : mobileTabs).map(([id, label, Icon]) => <NavLink key={id} to={'/app/' + id} className={({ isActive }) => cls((isActive || id === 'feed' && current?.[0] === 'reels') && 'active')}><span className="tab-icon"><Icon size={21} /></span><span>{label}</span></NavLink>)}
+            {!feedPage && !['reels','roadmaps'].includes(current?.[0]) && <button type="button" className={cls(secondaryPage && 'active')} aria-haspopup="dialog" aria-controls="mobile-directory" onClick={() => { setShowAccount(false); setShowNotifications(false); mobileDirectory.current?.showModal(); }}><span className="tab-icon"><Ellipsis size={23} /></span><span>More</span></button>}
           </nav>
           <dialog ref={mobileDirectory} id="mobile-directory" className="mobile-directory" aria-labelledby="mobile-directory-title" onClick={event => { if (event.target === event.currentTarget) mobileDirectory.current.close(); }}>
             <div className="directory-sheet">

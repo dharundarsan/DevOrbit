@@ -1,0 +1,113 @@
+import React, { useEffect, useRef, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import templates from '../shared/roadmap-templates.json';
+import metadata from '../shared/roadmap-design-meta.json';
+import { engineeringPaths, pathActivities, pathSchedule } from '../shared/engineering-paths.js';
+import { roadmap, problems } from '../shared/catalog.js';
+import { addDays, localDay, planSchedule } from '../shared/model.js';
+import { useApp } from './ui.jsx';
+import './roadmap-utilities.css';
+import './roadmap-design.css';
+
+const text=n=>typeof n==='string'?n:(n.children||[]).map(text).join('');
+const find=(n,test)=>typeof n==='object'&&(test(n)?n:n.children?.map(c=>find(c,test)).find(Boolean));
+const nodes=(n,test)=>typeof n==='string'?[]:[...(test(n)?[n]:[]),...(n.children||[]).flatMap(c=>nodes(c,test))];
+const hours=minutes=>Number((minutes/60).toFixed(1))+' '+(minutes===60?'hr':'hrs');
+const icons={backend:'dns',systems:'hub',databases:'database',ai:'psychology',frontend:'web',cloud:'cloud',fundamentals:'memory',quality:'verified_user'};
+const pathMeta=p=>metadata.find(m=>m.title===p.title)||{description:p.description,skills:p.modules.slice(0,3).map(m=>m.title)};
+const alias={'Two Pointers':'Two Pointers','Arrays & Hashing':'Arrays & Hashing','Sliding Win.':'Sliding Window','Heap / Priority Q':'Heap / Priority Queue','1-D DP':'Dynamic Programming','2-D DP':'Dynamic Programming','Bitwise':'Bit Manipulation','Adv. Graphs':'Graphs'};
+
+export default function RoadmapDesign(){
+ const {state,act,pending}=useApp();const navigate=useNavigate();
+ const [mobile,setMobile]=useState(()=>window.innerWidth<=800);
+ useEffect(()=>{const change=()=>setMobile(innerWidth<=800);window.addEventListener('resize',change);document.querySelector('.layout')?.classList.add('roadmap-design-page');return()=>{window.removeEventListener('resize',change);document.querySelector('.layout')?.classList.remove('roadmap-design-page');};},[]);
+ const [tab,setTab]=useState('DSA patterns'),[group,setGroup]=useState('All paths'),[path,setPath]=useState(null),[module,setModule]=useState(0),[pattern,setPattern]=useState('Two Pointers');
+ const [adding,setAdding]=useState(false),[target,setTarget]=useState(''),[pace,setPace]=useState(60),[selected,setSelected]=useState([]),[split,setSplit]=useState(false),[reviewed,setReviewed]=useState(false),[editing,setEditing]=useState(false),[error,setError]=useState('');
+ const dialog=useRef(null);const entry=state.enrollments.find(e=>e.id===target);
+ const openAdd=p=>{setPath(p);setTarget(state.activePlan||'');setSelected(pathActivities(p).map(({id,title,minutes})=>({id,title,minutes})));setPace(60);setSplit(false);setReviewed(false);setEditing(false);setError('');setAdding(true);};
+ useEffect(()=>{if(adding)dialog.current?.showModal();},[adding]);
+ const update=(id,values)=>{setSelected(items=>items.map(t=>t.id===id?{...t,...values}:t));setReviewed(false);};
+ let days=[],issue='';if(path&&adding)try{days=pathSchedule(path,selected,pace,split);}catch(e){issue=e.message;}
+ if(entry&&!issue&&adding){if(planSchedule(entry,state.preferences.timezone).currentDay>entry.plan.days.length)issue='This plan ended before today. Create a new personal plan.';else if(days.length+entry.plan.days.length>90)issue='The combined schedule exceeds 90 days. Reduce the syllabus or create a new plan.';else if(entry.plan.sources.some(s=>s.name==='Engineering path: '+path.id))issue='This path is already included. Edit it in Plans.';}
+ const start=entry?addDays(planSchedule(entry,state.preferences.timezone).start,entry.plan.days.length):localDay(new Date(),state.preferences.timezone);
+ const confirm=async()=>{try{const result=await act({type:'path-plan',pathId:path.id,pathVersion:path.version,target,revision:entry?.editVersion??0,pace,activities:selected,split,reviewed});navigate('/app/plans?run='+result.id);}catch(e){setError(e.message);}};
+ const ordered=[...metadata.map(m=>engineeringPaths.find(p=>p.title===m.title)),...engineeringPaths.filter(p=>!metadata.some(m=>m.title===p.title))].filter(Boolean);
+ const catalog=templates[mobile?'mobile_learning_roadmaps_engineering_paths':'learning_roadmaps_engineering_paths'];
+ const cardTemplate=find(catalog,n=>n.tag==='article');
+ const render=(node,key='root',env={})=>{
+  if(typeof node==='string'){
+   let value=node;
+   if(env.card){const p=env.card;const base=metadata[0];value=value.replace('Backend engineering',p.title).replace(base.description,pathMeta(p).description).replace('6 modules • 14 hrs',p.modules.length+' modules • '+hours(pathActivities(p).reduce((n,t)=>n+t.minutes,0)));if(value.trim()==='dns')value=icons[p.id];}
+   if(env.module!==undefined&&path){const m=path.modules[env.module];if(value.trim()==='M1')value='M'+(env.module+1);}
+   return value;
+  }
+  if(!node)return null;
+  const {tag,attrs={},children=[]}=node;const content=text(node).trim();let props={key},body;
+  for(const [name,value]of Object.entries(attrs)){
+   if(name.startsWith('on')||name==='style'||name==='checked')continue;
+   const map={class:'className',for:'htmlFor',tabindex:'tabIndex',viewbox:'viewBox','stroke-width':'strokeWidth','stroke-linecap':'strokeLinecap','stroke-dasharray':'strokeDasharray','fill-rule':'fillRule','clip-rule':'clipRule'};
+   props[map[name]||name]=value===null?true:value;
+  }
+  if(attrs.style)props.style=Object.fromEntries(attrs.style.split(';').filter(v=>v.includes(':')).map(v=>{const [k,...parts]=v.split(':');return[k.trim().replace(/-([a-z])/g,(_,c)=>c.toUpperCase()),parts.join(':').trim()];}));
+  if(tag==='main')props.className+=' rd-main';
+  if(attrs['aria-label']==='Engineering learning paths')body=ordered.filter(p=>group==='All paths'||p.group===group).map(p=>render(cardTemplate,p.id,{card:p}));
+  if(mobile&&tab==='Engineering paths'&&!path&&tag==='article'&&!env.card){if(node!==cardTemplate)return null;return <React.Fragment key={key}>{ordered.filter(p=>group==='All paths'||p.group===group).map(p=>render(cardTemplate,p.id,{card:p}))}</React.Fragment>;}
+  if(env.card){
+   if(tag==='h2')body=env.card.title;
+   if(tag==='p')body=pathMeta(env.card).description;
+   if(tag==='span'&&attrs.class?.includes('text-label-sm')&&['Intermediate','Advanced','Popular'].includes(content))body=env.card.id==='systems'?'Advanced':env.card.id==='ai'?'Popular':'Intermediate';
+   if(tag==='div'&&attrs.class?.includes('flex-wrap')&&attrs.class.includes('gap-1.5'))body=pathMeta(env.card).skills.map(skill=><span key={skill} className="px-2 py-0.5 rounded bg-dark-surface-container font-label text-label-sm text-dark-on-surface-variant">{skill}</span>);
+  }
+  if(attrs.role==='tab'){props['aria-selected']=content===tab;props.onClick=()=>{setTab(content);setPath(null);};}
+  if(tag==='button'&&['All paths (8)','All (8)','Core Systems','Product & AI','Infra & Quality','Infra'].includes(content)){const g=content.startsWith('All')?'All paths':content==='Infra'?'Infra & Quality':content;props.onClick=()=>setGroup(g);props['aria-pressed']=group===g;props.className=props.className.replace(/bg-dark-secondary-container|bg-dark-surface-container-low/g,group===g?'bg-dark-secondary-container':'bg-dark-surface-container-low');}
+  if(tag==='button'&&env.card){if(/syllabus/i.test(content))props.onClick=()=>{setPath(env.card);setModule(0);};if(/add to plan/i.test(content))props.onClick=()=>openAdd(env.card);}
+  if(tag==='button'&&!env.card&&/Add.*(plan|Plan)/.test(content))props.onClick=()=>path?openAdd(path):navigate('/app/plans');
+  if(tag==='button'&&attrs.style?.includes('left:')){const name=alias[content]||content;props.onClick=()=>setPattern(name);props['aria-pressed']=pattern===name;if(pattern===name)props.className+=' rd-node-selected';else props.className=props.className?.replace('bg-dark-secondary-container','bg-dark-surface-container');}
+  if(attrs['aria-label']==='Selected pattern details'&&pattern!=='Two Pointers'){
+   const row=roadmap.find(r=>r[0]===pattern);const related=problems.filter(p=>p.topic===pattern);
+   body=<section className="p-5 rounded-md bg-dark-surface-container-low border border-dark-outline-variant flex flex-col gap-4"><span className="text-label-sm text-dark-primary">Selected pattern · {related.length} problems</span><h2 className="font-headline text-headline-md">{pattern}</h2><p className="text-body-sm text-dark-on-surface-variant">{row?.[1]||'Explore this pattern through practice.'}</p>{related.map(p=><button key={p.id} className="p-3 rounded bg-dark-surface-container text-label-md text-left" onClick={()=>navigate('/app/coding?problem='+p.id)}>{p.title} · {p.difficulty}</button>)}<button className="h-10 rounded bg-dark-primary text-dark-on-primary" onClick={()=>navigate('/app/coding?topic='+encodeURIComponent(pattern))}>Practice {pattern}</button><button onClick={()=>navigate('/app/plans')}>Add to Learning Plan</button></section>;
+  }
+  if(tag==='button'&&/^Practice/.test(content))props.onClick=()=>navigate('/app/coding?topic='+encodeURIComponent(pattern));
+  if(mobile&&!path&&tab==='DSA patterns'){
+   if(tag==='h2'&&content==='Two Pointers')body=pattern;
+   if(tag==='p'&&content.startsWith('Converge')&&pattern!=='Two Pointers')body=roadmap.find(row=>row[0]===pattern)?.[1]||'Explore this pattern through practice.';
+  }
+  if(path&&!adding){
+   if(env.sourceModule!==undefined){
+    if(tag==='button'&&'aria-expanded'in attrs){props['aria-expanded']=module===env.sourceModule;props.onClick=()=>setModule(module===env.sourceModule?-1:env.sourceModule);}
+    if(attrs.class?.includes('module-body'))props.hidden=module!==env.sourceModule;
+   }
+   if(content==='Backend engineering'&&(tag==='h1'||tag==='span'))body=path.title;
+   if(tag==='span'&&/^6 modules/.test(content))body=path.modules.length+' modules • '+hours(pathActivities(path).reduce((n,t)=>n+t.minutes,0));
+   if(tag==='p'&&content.startsWith('Design resilient')&&path.id!=='backend')body=pathMeta(path).description;
+   if(path.id!=='backend'&&tag==='div'&&children.some(child=>typeof child==='object'&&text(child).trim()==='Core skills:'))body=<><span className="text-label-sm text-dark-on-surface-variant">Core skills:</span>{pathMeta(path).skills.map(skill=><span key={skill} className="px-2.5 py-0.5 rounded bg-dark-surface-container text-label-sm">{skill}</span>)}</>;
+   if(['Curriculum modules','Syllabus modules'].includes(attrs['aria-label'])){
+    if(path.id==='backend'&&!mobile){let index=0;body=children.map((child,i)=>render(child,key+'-source-'+i,typeof child==='object'&&child.tag==='article'?{sourceModule:index++}:env));}
+    else {
+    const articles=nodes(node,n=>n.tag==='article');
+    body=<><div className="flex justify-between items-center"><h2 className="font-headline text-headline-md">Syllabus modules</h2><span className="font-mono text-mono-sm">{path.modules.length} modules</span></div>{path.modules.map((m,i)=><article key={m.id} className="rounded-md bg-dark-surface-container-low border border-dark-outline-variant overflow-hidden"><button className="w-full p-4 flex items-center justify-between gap-3 text-left" aria-expanded={module===i} onClick={()=>setModule(module===i?-1:i)}><span className="flex items-center gap-3"><span className="w-7 h-7 rounded bg-dark-secondary-container text-dark-on-secondary-container text-mono-sm flex items-center justify-center">M{i+1}</span><span><strong className="font-title text-title-md">{m.title}</strong><span className="block text-body-sm text-dark-on-surface-variant">{pathMeta(path).skills[i%pathMeta(path).skills.length]}</span></span></span><span className="text-mono-sm font-mono text-dark-primary">{hours(m.activities.reduce((n,t)=>n+t.minutes,0))}⌄</span></button>{module===i&&<div className="px-4 pb-4 pt-2 border-t border-dark-outline-variant flex flex-col gap-2">{m.activities.map(t=><a href={t.url||undefined} key={t.id} onClick={e=>{if(!t.url){e.preventDefault();navigate('/app/vault');}}} target={t.url?'_blank':undefined} rel="noopener noreferrer" className="flex justify-between gap-3 p-2 rounded bg-dark-surface-container"><span className="text-body-sm">{t.title}</span><span className="text-mono-sm font-mono shrink-0">{t.minutes}m</span></a>)}</div>}</article>)}</>;
+    }
+   }
+  }
+  if(tag==='a'&&attrs.href?.startsWith('#')){props.href='#';props.onClick=e=>{e.preventDefault();if(/engineering/i.test(attrs.href)){setPath(null);setTab('Engineering paths');}else if(attrs.href==='#today')navigate('/app/today');else if(attrs.href==='#plans')navigate('/app/plans');else if(attrs.href==='#practice')navigate('/app/coding');else if(attrs.href==='#feed')navigate('/app/feed');};}
+  if(tag==='nav'&&mobile)return null;
+  if(tag==='input'&&attrs.type==='checkbox')props.defaultChecked='checked'in attrs;
+  if(tag==='button')props.type='button';
+  if(['input','img','br','hr','source','wbr'].includes(tag))return React.createElement(tag,props);
+  return React.createElement(tag,props,body??children.map((child,i)=>render(child,key+'-'+i,env)));
+ };
+ const template=path?templates[mobile?'mobile_engineering_path_syllabus':'engineering_path_view_syllabus']:templates[mobile?(tab==='DSA patterns'?'mobile_learning_roadmaps_dsa_patterns':'mobile_learning_roadmaps_engineering_paths'):(tab==='DSA patterns'?'learning_roadmaps_dsa_patterns':'learning_roadmaps_engineering_paths')];
+ return <div id="roadmap-design" className="bg-dark-surface text-dark-on-surface font-body antialiased">
+   {mobile&&!path&&<header className="rd-context"><span className="material-symbols-outlined" style={{background:'#a078ff',color:'#14003b',padding:8,borderRadius:8}}>orbit</span><strong className="font-headline text-headline-md">Roadmaps</strong><button style={{marginLeft:'auto',borderRadius:24}} aria-label="Search paths" onClick={()=>{setTab('Engineering paths');setGroup('All paths');}}><span className="material-symbols-outlined">search</span></button></header>}
+   {path&&<header className="rd-context"><button onClick={()=>setPath(null)}><span className="material-symbols-outlined">arrow_back</span>Engineering paths</button><span>{path.title}</span><button className="rd-primary" onClick={()=>openAdd(path)}>＋ Add to plan</button></header>}
+   {render(template)}
+   {adding&&<dialog className="rd-dialog" ref={dialog} onCancel={()=>setAdding(false)} onClick={e=>{if(e.target===e.currentTarget)setAdding(false);}}>
+    <header className="flex justify-between items-start gap-4 pb-4 border-b border-dark-outline-variant"><div className="flex gap-3 items-center"><span className="w-10 h-10 rounded bg-dark-secondary-container text-dark-on-secondary-container flex items-center justify-center material-symbols-outlined">{icons[path.id]}</span><div><h1 className="font-headline text-headline-md">Add {path.title} to plan</h1><span className="font-mono text-mono-sm text-dark-on-surface-variant">{path.modules.length} modules • {hours(pathActivities(path).reduce((n,t)=>n+t.minutes,0))} total • {path.level}</span></div></div><button aria-label="Close modal" onClick={()=>setAdding(false)}><span className="material-symbols-outlined">close</span></button></header>
+    <section><label className="block font-label text-label-md mb-2.5">1. Choose target learning plan</label><div className="grid grid-cols-1 sm:grid-cols-2 gap-3">{[...state.enrollments.map(e=>({id:e.id,title:e.plan.title,subtitle:(e.id===state.activePlan?'Active plan':'Enrolled plan')+' • '+Math.round(e.plan.days.flatMap(d=>d.tasks).reduce((n,t)=>n+t.minutes,0)/e.plan.days.length)+' mins/day'})),{id:'',title:'Create new plan',subtitle:'Dedicated track: “'+path.title+'”'}].map(e=><button key={e.id} className={'rd-target p-3.5 rounded border text-left flex flex-col gap-1 '+(target===e.id?'bg-dark-secondary-container/40 border-dark-primary':'bg-dark-surface-container border-dark-outline-variant')} onClick={()=>{setTarget(e.id);setReviewed(false);}}><span className="flex justify-between gap-2 font-label text-label-lg">{e.title}<span className="material-symbols-outlined text-body-md text-dark-primary">{target===e.id?'radio_button_checked':'radio_button_unchecked'}</span></span><span className="text-body-sm text-dark-on-surface-variant">{e.subtitle}</span></button>)}</div></section>
+    <section><div className="flex justify-between mb-2.5 gap-3"><label className="text-label-md">2. Daily study pace</label><span className="text-mono-sm font-mono text-dark-primary">{days.length} sessions • Finishes {addDays(start,Math.max(0,days.length-1))}</span></div><div className="grid grid-cols-3 gap-2.5">{[30,60,90].map(n=><button key={n} className={'py-2.5 px-3 rounded border font-label text-label-md '+(pace===n?'bg-dark-secondary-container border-dark-primary text-dark-on-secondary-container':'bg-dark-surface-container border-dark-outline-variant text-dark-on-surface-variant')} onClick={()=>{setPace(n);setReviewed(false);}}>{n===60?'1 hr / day':n===90?'1.5 hrs / day':'30 mins / day'}</button>)}</div></section>
+    <section><div className="flex justify-between mb-2.5"><span className="text-label-md">3. Modules to include</span><span className="font-mono text-mono-sm text-dark-on-surface-variant">{path.modules.filter(m=>m.activities.some(t=>selected.some(a=>a.id===t.id))).length} of {path.modules.length} selected</span></div><div className="grid grid-cols-1 sm:grid-cols-2 gap-2">{path.modules.map((m,i)=>{const checked=m.activities.every(t=>selected.some(a=>a.id===t.id));return <label key={m.id} className="flex items-center justify-between gap-2 p-2.5 rounded bg-dark-surface-container border border-dark-outline-variant cursor-pointer"><span className="flex gap-2 items-center"><input type="checkbox" checked={checked} onChange={e=>{setSelected(items=>e.target.checked?[...items.filter(t=>!m.activities.some(a=>a.id===t.id)),...m.activities.map(({id,title,minutes})=>({id,title,minutes}))]:items.filter(t=>!m.activities.some(a=>a.id===t.id)));setReviewed(false);}}/><span className="text-body-sm">M{i+1}: {m.title}</span></span><span className="font-mono text-mono-sm shrink-0">{hours(m.activities.reduce((n,t)=>n+t.minutes,0))}</span></label>;})}</div></section>
+    <div className="rd-review"><p>Only your enrolled copy changes. Existing work is preserved; added modules start {start}.</p>{issue&&<p role="alert">{issue}</p>}<label><input type="checkbox" checked={split} onChange={e=>{setSplit(e.target.checked);setReviewed(false);}}/> Split activities that exceed the daily pace</label><button onClick={()=>setEditing(!editing)}>Edit activities or exclude optional items</button>{editing&&<><button onClick={()=>{setSelected(items=>items.filter(t=>!pathActivities(path).find(a=>a.id===t.id)?.optional));setReviewed(false);}}>Exclude optional reflections</button>{pathActivities(path).map(t=>{const item=selected.find(a=>a.id===t.id);return <div className="rd-edit" key={t.id}><input type="checkbox" aria-label={'Include '+t.title} checked={!!item} onChange={e=>{setSelected(items=>e.target.checked?[...items,{id:t.id,title:t.title,minutes:t.minutes}]:items.filter(a=>a.id!==t.id));setReviewed(false);}}/>{item?<><input aria-label={'Title '+t.id} value={item.title} onChange={e=>update(t.id,{title:e.target.value})}/><input aria-label={'Minutes '+t.id} type="number" min="1" max="240" value={item.minutes} onChange={e=>update(t.id,{minutes:Number(e.target.value)})}/></>:<span>{t.title} · Excluded</span>}</div>;})}</>}<details><summary>Review scheduled days</summary>{days.map((d,i)=><p key={i}>{addDays(start,i)} · {d.tasks.map(t=>t.title+' ('+t.minutes+'m)').join(' · ')}</p>)}</details><label><input type="checkbox" checked={reviewed} onChange={e=>setReviewed(e.target.checked)}/> I reviewed the schedule and included / excluded activities.</label></div>
+    {error&&<p role="alert">{error}</p>}<footer className="flex justify-end gap-3 pt-2 border-t border-dark-outline-variant"><button className="px-4 py-2 rounded border border-dark-outline-variant bg-dark-surface-container text-label-md" onClick={()=>setAdding(false)}>Cancel</button><button disabled={pending||!!issue||!reviewed||!selected.length} className="px-5 py-2 rounded bg-dark-primary text-dark-on-primary font-label text-label-lg" onClick={confirm}>＋ Add {path.modules.filter(m=>m.activities.some(t=>selected.some(a=>a.id===t.id))).length} modules to plan</button></footer>
+   </dialog>}
+ </div>;
+}

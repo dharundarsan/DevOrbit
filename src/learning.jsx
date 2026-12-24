@@ -1,3 +1,4 @@
+import RoadmapDesign from './roadmap-design.jsx';
 import { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { ArrowRight, ArrowUpRight, Bookmark, BookOpen, ChevronDown, ChevronRight, CodeXml, Copy, ExternalLink, FileUp, GitBranch, Layers3, Link2, NotebookPen, Pin, Plus, RefreshCw, RotateCcw, Search, SlidersHorizontal, Sparkles, Star, Terminal, Trash2 } from 'lucide-react';
@@ -356,24 +357,7 @@ function NeetCodeRoadmapView({ collection, onChangeCollection }) {
   </div>;
 }
 
-export function Roadmaps() {
-  const { state } = useApp();
-  const [params, setParams] = useSearchParams();
-  const collection = neetcodeCollection(params.get('collection'));
-  const [tab, setTab] = useState('NeetCode');
-  const [selection, select] = useState(roadmap[0][0]);
-  const current = roadmap.find(item => item[0] === selection);
-  const linked = problems.filter(item => item.topic === selection);
-  return <Page eyebrow="Workspace" title="Learning roadmaps" description="See how skills connect and choose what to learn next.">
-    <Tabs items={['NeetCode', 'DSA patterns', 'Engineering paths']} value={tab} onChange={setTab} />
-    {tab === 'NeetCode' ? <NeetCodeRoadmapView key={collection.id} collection={collection} onChangeCollection={id => setParams({ collection: id })} /> : tab === 'DSA patterns' ? <div className="grid wide-left"><Panel><SectionTitle>DSA topic map</SectionTitle><div className="grid two roadmap-grid">{roadmap.map(([topic, , parent]) => {
-      const related = problems.filter(item => item.topic === topic);
-      const done = related.filter(item => trackerStatus(state, item) === 'Solved').length;
-      return <button className={cls('roadmap-node', selection === topic && 'selected')} key={topic} onClick={() => select(topic)} aria-pressed={selection === topic}><strong>{topic}</strong><small>{parent ? 'After ' + parent : 'Start here'} · {done}/{related.length} solved</small><Progress value={Math.round(done / related.length * 100)} /></button>;
-    })}</div></Panel><div className="stack"><Panel><SectionTitle>{selection}</SectionTitle><p>{current[1]}</p>{current[2] && <p className="muted">Suggested prerequisite: {current[2]}</p>}{linked.map(item => <Link key={item.id} className="list-row" to={'/app/coding?problem=' + item.id}>{item.title}<ArrowRight size={15} /></Link>)}<External url={connectors.neetcode.home}>NeetCode roadmap</External></Panel></div></div> :
-    <div className="grid three">{tracks.map(([name, detail, url]) => <Panel key={name} className="resource-card"><span className="feature-icon"><Layers3 size={21} /></span><h2>{name}</h2><p>{detail}</p><External url={url}>Open learning path</External></Panel>)}</div>}
-  </Page>;
-}
+export function Roadmaps() { return <RoadmapDesign/>; }
 
 export function Vault() {
   const { state, act, simple } = useApp();

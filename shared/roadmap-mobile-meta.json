@@ -1,0 +1,1 @@
+[{"title": "Backend engineering", "description": "REST & gRPC contracts, stateless auth, caching, and worker queues."}, {"title": "System design", "description": "Consistent hashing, event queues, and multi-region replication."}, {"title": "AI engineering", "description": "Hybrid RAG retrieval, structured tool calling, and automated evals."}]

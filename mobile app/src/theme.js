@@ -55,6 +55,7 @@ export function ThemeProvider({ children }) {
     GeistSemiBold: require('../../shared/assets/fonts/Geist-600.ttf'),
     GeistBold: require('../../shared/assets/fonts/Geist-700.ttf'),
     SpaceGrotesk: require('../../shared/assets/fonts/SpaceGrotesk-600.ttf'),
+    MaterialSymbols: require('../../shared/assets/fonts/MaterialSymbols.ttf'),
     SpaceGroteskBold: require('../../shared/assets/fonts/SpaceGrotesk-700.ttf'),
     SpaceMono: require('../../shared/assets/fonts/SpaceMono-400.ttf'),
   });

@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { engineeringPaths, pathPlanAction, pathSchedule } from './engineering-paths.js';
 import { connectors, curatedPlans, focusTasks, problems } from './catalog.js';
 import { ingestRevisionActivity, makeRevisionItem, newRevision, practiceRevisionSnapshot, revisionActions, revisionCounts, revisionInterval } from './revision.js';
 import { activeLearningWindow, buildPlanSession, learningRoutineSchema, taskIdentity } from './planning.js';
@@ -139,6 +140,7 @@ const withType = (type, fields = {}) => z.object({ type: z.literal(type), ...fie
 export const maxArticleReactions = 100;
 export const articleReactionSchema = z.object({ id: z.string().regex(/^[a-f0-9]{28}$/), value: z.enum(['saved', 'liked']), enabled: boolean });
 export const actionSchema = z.discriminatedUnion('type', [
+  withType('path-plan', pathPlanAction),
   withType('preferences', { values: prefsSchema }),
   withType('learning-routine', { values: learningRoutineSchema }),
   withType('plan-edit-day', { id, revision: z.number().int().nonnegative(), day: z.number().int().min(0).max(89),
@@ -436,6 +438,39 @@ export function applyAction(current, input, options = {}) {
 
   switch (action.type) {
     case 'preferences': state.preferences = { ...state.preferences, ...action.values }; break;
+    case 'path-plan': {
+      const path = engineeringPaths.find(item => item.id === action.pathId && item.version === action.pathVersion);
+      if (!path) throw new AppError(409, 'This syllabus changed. Reopen it before scheduling.');
+      let days;
+      try { days = pathSchedule(path, action.activities, action.pace, action.split); }
+      catch (error) { throw new AppError(400, error.message); }
+      let entry;
+      if (action.target) {
+        entry = state.enrollments.find(item => item.id === action.target) ?? missing('Enrollment');
+        if ((entry.editVersion ?? 0) !== action.revision) throw new AppError(409, 'Your plan changed. Reopen the schedule preview.');
+        if (state.planSessions?.some(session => session.enrollmentId === entry.id && ['active','paused'].includes(session.status))) throw new AppError(409, 'End your current plan session before editing its schedule.');
+        const source = 'Engineering path: ' + path.id;
+        if (entry.plan.sources.some(item => item.name === source)) throw new AppError(409, 'This path is already in your plan. Edit the existing activities in Plans.');
+        if (entry.plan.sources.length >= 30) throw new AppError(400, 'This plan already has 30 sources. Create a new plan.');
+        const current = planSchedule(entry, state.preferences.timezone, now).currentDay;
+        if (current > entry.plan.days.length) throw new AppError(409, 'This plan ended before today. Create a new plan for this path.');
+        const offset = entry.plan.days.length;
+        if (offset + days.length > 90) throw new AppError(400, 'The combined plan exceeds 90 days. Use a new plan or increase the pace.');
+        entry.plan.days.push(...days);
+        entry.plan.sources.push({name:source,url:path.url});
+        entry.plan.mode = 'flexible';
+        entry.editVersion = (entry.editVersion ?? 0) + 1;
+        delete entry.completedAt;
+      } else {
+        if (state.enrollments.length >= 30) throw new AppError(409, 'You can keep up to 30 enrollments.');
+        entry = {id:key(),plan:{id:key(),version:1,origin:'custom',title:path.title,desc:path.description,goal:'Complete the selected engineering syllabus.',category:path.category,level:path.level,mode:'flexible',icon:'',sources:[{name:'Engineering path: '+path.id,url:path.url}],days},done:{},startedAt:at,startDay:day,timezone:state.preferences.timezone};
+        state.enrollments.unshift(entry);
+      }
+      days.forEach(item => item.tasks.forEach(task => {task.id=key();}));
+      state.activePlan ??= entry.id;
+      result.id=entry.id;
+      break;
+    }
     case 'learning-routine': state.preferences.learningRoutine = action.values; break;
     case 'plan-edit-day': {
       const entry = enrollment();

@@ -1,3 +1,4 @@
+import RoadmapDesign from './RoadmapDesign';
 import React, { useMemo, useRef, useState } from 'react';
 import { Platform, Text, View } from 'react-native';
 import { useIsFocused } from '@react-navigation/native';
@@ -267,29 +268,6 @@ export function PracticeSyncScreen({ navigation }) {
   </Page>;
 }
 
-export function RoadmapsScreen({ navigation }) {
-  const { state } = useWorkspace();
-  const [mode, setMode] = useState('NeetCode');
-  const [id, setId] = useState('neetcode150');
-  const [topic, setTopic] = useState(null);
-  const action = useAction();
-  const collection = neetcodeCollection(id);
-  const topicRow = (name, description, items) => <View key={name} style={{ gap: 6 }}>
-    <Row icon="map" title={name} description={description} selected={topic === name} onPress={() => setTopic(topic === name ? null : name)} />
-    {topic === name && !!items.length && <Card>{items.map(problem => <Row key={problem.id} title={problem.title} description={problem.difficulty}
-      trailing={practiceStatus(state.practice, problem)} onPress={() => navigation.navigate('Problem', { id: problem.id, provider: mode === 'NeetCode' ? 'neetcode' : 'leetcode' })} />)}</Card>}
-  </View>;
-  return <Page navigation={navigation} title="Roadmaps"><Title subtitle="Find the next topic and the skills it builds on.">Learning Roadmaps</Title>
-    <Segments items={['NeetCode', 'DSA patterns', 'Engineering']} value={mode} onChange={value => { setMode(value); setTopic(null); }} />
-    {mode === 'NeetCode' && <>
-      <Select label="Collection" value={id} items={neetcodeCollections.map(item => item.id)} onChange={value => { setId(value); setTopic(null); }} format={value => neetcodeCollection(value).name} />
-      {collection.groups.map(group => topicRow(group.topic, `${group.problems.filter(problem => practiceStatus(state.practice, problem) === 'Solved').length}/${group.problems.length} solved${group.prerequisites.length ? ` · After ${group.prerequisites.join(', ')}` : ''}`, group.problems))}
-      <Button variant="secondary" icon="external" onPress={() => action.run(() => openLink(collection.url))}>Open on NeetCode</Button>
-    </>}
-    {mode === 'DSA patterns' && roadmap.map(([name, description, previous]) => topicRow(name, previous ? `${description} After ${previous}.` : description, problems.filter(problem => problem.topic === name)))}
-    {mode === 'Engineering' && tracks.map(([name, description, url]) => <Row key={name} icon="map" title={name} description={description} onPress={() => action.run(() => openLink(url))} />)}
-    {action.error && <Notice error>{action.error}</Notice>}
-  </Page>;
-}
+export function RoadmapsScreen({ navigation }) { return <RoadmapDesign navigation={navigation}/>; }
 
 export { NativePracticeHub as PracticeScreen } from './practice-hub';
