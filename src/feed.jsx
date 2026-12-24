@@ -1,3 +1,4 @@
+import ReadingReels from './reading-reels.jsx';
 import { Link, useLocation, useMatch } from 'react-router-dom';
 import ArticleReader from './article-reader.jsx';
 import { useEffect, useEffectEvent, useId, useLayoutEffect, useRef, useState } from 'react';
@@ -410,23 +411,7 @@ export function Feed({ reels = false }) {
     {items.length > 0 && !data.cursor && <small className="muted">You’ve reached the end of this feed.</small>}
   </div>;
   const empty = <Panel className="feed-empty"><Empty icon={Newspaper} title={personal ? 'Nothing here yet' : 'No articles found'} detail={personal ? 'Use the bookmark or read action to add an article here.' : 'Change your filters or refresh the available sources.'} /></Panel>;
-  if (reels) return <div className="reel-layout">
-    <aside className="reel-sidebar" aria-label="Reel filters">
-      <Page title={<><span className="reel-heading-icon reel-mobile-only" aria-hidden="true"><Film size={19} /></span>Tech Reels</>} action={<>
-        <Button className="reel-feed-link" to="/app/feed">Open feed <ArrowRight size={15} /></Button>
-        <Button type="button" className="reel-browse reel-mobile-only" aria-label="Browse reels" aria-haspopup="dialog" onClick={() => browseSheet.current.showModal()}>{feedModes.find(([key]) => key === mode)[1]} <ChevronDown size={16} /></Button>
-      </>}>
-        <div className="reel-list-views">{views}</div>
-        <div className="reel-desktop-tools">{filters}{status}{pages}</div>
-        <details className="reel-mobile-tools"><summary><Search size={16} /> Search and sources <ChevronDown size={16} /></summary>{filters}{status}{pages}</details>
-      </Page>
-    </aside>
-    <ReelSheet sheet={browseSheet} title="Browse reels">
-      {views}{filters}{status}{pages}<Button className="reel-sheet-feed" to="/app/feed">Open Tech Feed <ArrowRight size={15} /></Button>
-    </ReelSheet>
-    <Remote remote={remote}>{() => items.length ? <Reel article={items[index]} index={index} count={items.length}
-      previous={() => moveReel(Math.max(0, index - 1))} next={() => moveReel(Math.min(items.length - 1, index + 1))} /> : empty}</Remote>
-  </div>;
+  if (reels) return <ReadingReels items={items} remote={remote} mode={mode} setMode={value => { setMode(value); reset(); }} source={source} setSource={value => { setSource(value); reset(); }} query={query} setQuery={value => { setQuery(value); setActiveQuery(value); reset(); }} more={data?.cursor ? () => reset(data.cursor) : null}/>;
   const summary = feedSummary(state, items);
   const ordered = rankFeed(items, mode === 'for-you' ? summary.interests : [], mode === 'for-you' ? preferred : []);
   if (readerId && !reels) return <ArticleReader key={readerId} id={readerId}

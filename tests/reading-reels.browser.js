@@ -1,0 +1,36 @@
+import assert from 'node:assert/strict';
+import { chromium } from 'playwright';
+import { createServer } from 'vite';
+import express from 'express';
+import { mkdir } from 'node:fs/promises';
+const vite=await createServer({server:{port:5395,host:'127.0.0.1'}}); await vite.listen();
+const site=express();site.use(express.static('mobile app/dist'));const native=site.listen(0,'127.0.0.1');await new Promise(r=>native.once('listening',r));
+const browser=await chromium.launch();
+const stories=['ROI-Cropped AI Erasing + Alpha-Safe 4K Upscaling in One Canvas','Running an AI agent team by exception'].map((title,i)=>({id:String(i+1).repeat(28),title,source:'DEV Community',author:'Example author',topics:['ai','canvas'],url:'https://example.com/story-'+i,minutes:4,description:'Crop to the affected region to preserve typography and reduce memory use.',timestamp:'2026-12-25T00:00:00Z'}));
+await mkdir('output/reels-redesign',{recursive:true});
+try{
+ for(const isNative of [false,true]){
+  const page=await browser.newPage({viewport:{width:isNative?390:1440,height:1000}});const errors=[];page.on('pageerror',e=>errors.push(e.message));
+  await page.route('**/api/v1/articles?*',r=>r.fulfill({json:{items:stories,sources:[],cursor:null}}));
+  await page.route('**/api/v1/articles/*/preview',r=>r.fulfill({json:{html:'<p>Full-frame diffusion models can blur small product labels during denoise passes.</p><h2>How the pipeline works</h2><p>Compute the tightest region around the mask, run inference on the crop alone, and draw back onto the untouched base layer.</p><pre><code class="language-ts">const roi = expandBounds(mask.bounds, 32);\nctx.drawImage(result, roi.x, roi.y);</code></pre><p>This approach reduces memory use while preserving the rest of the image.</p>'}}));
+  if(isNative){await page.goto('http://127.0.0.1:'+native.address().port);await page.getByRole('button',{name:'Continue as guest',exact:true}).click();await page.getByText('Read the Tech Feed',{exact:true}).first().click();await page.getByRole('button',{name:'Reels',exact:true}).click();}
+  else await page.goto('http://127.0.0.1:5395/app/reels');
+  await page.getByRole('heading',{name:stories[0].title,exact:true}).waitFor();
+  await page.getByText('This approach reduces memory use while preserving the rest of the image.',{exact:true}).waitFor();
+  assert.equal(await page.evaluate(()=>document.body.scrollWidth>innerWidth),false);
+  await page.screenshot({path:'output/reels-redesign/'+(isNative?'mobile-app':'desktop')+'.png'});
+  if(!isNative){await page.getByRole('button',{name:'Increase text size'}).click();await page.getByRole('button',{name:'⛶ Focus',exact:true}).click();await page.getByRole('button',{name:'⛶ Focus',exact:true}).click();await page.getByRole('button',{name:'Save quote',exact:true}).click();}
+  await page.getByRole('button',{name:/Practice/}).first().click();
+  await page.getByLabel(isNative?'How would you apply this idea?':'How would you apply this idea in a project?').fill('Use a cropped region for inference.');
+  await page.getByLabel(isNative?'What trade-off would you test?':'What trade-off or edge case would you test?').fill('Check boundaries at the edge of the image.');
+  if(isNative) await page.getByRole('button',{name:'Save to Vault',exact:true}).click();
+  else await page.locator('dialog[open]').getByRole('button',{name:'Save to Vault',exact:true}).click();
+  await page.getByText('Practice this · 2 min',{exact:true}).waitFor({state:'hidden'});
+  await page.getByRole('button',{name:'Mark read & Next →',exact:true}).click();
+  await page.getByRole('heading',{name:stories[1].title,exact:true}).waitFor();
+  if(!isNative){await page.setViewportSize({width:390,height:884});await page.screenshot({path:'output/reels-redesign/mobile-web.png'});}
+  else{await page.getByRole('button',{name:'Reading controls',exact:true}).click();await page.getByRole('button',{name:'Large',exact:true}).click();await page.getByRole('button',{name:'Close',exact:true}).click();}
+  assert.deepEqual(errors,[]);await page.close();
+ }
+ console.log('Desktop and native Reels rendering, code blocks, text controls, queue advancement and responsive bounds passed.');
+}finally{await browser.close();await vite.close();await new Promise(r=>native.close(r));}

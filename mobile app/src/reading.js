@@ -1,3 +1,4 @@
+import ReadingReels from './ReadingReels';
 import ArticleReader from './ArticleReader';
 import FeedView from './FeedView';
 import { articleOptions, selectFeedArticles } from '../../shared/feed.js';
@@ -83,54 +84,6 @@ export function ArticleScreen(props) {
 }
 
 export function ReelsScreen({ navigation, route }) {
-  const { color } = useTheme();
-  const f = useReaderFilters(route, 'trending');
-  const { state, act } = useWorkspace();
-  const [height, setHeight] = useState(0);
-  const [position, setPosition] = useState(0);
-  const pager = useRef(null);
-  const action = useAction();
-  const current = Math.min(position, Math.max(0, f.articles.length - 1));
-  const artHeight = Math.min(140, Math.max(64, height * 0.24));
-  const next = offset => {
-    const index = Math.max(0, Math.min(current + offset, f.articles.length - 1));
-    pager.current?.scrollToOffset({ offset: index * height, animated: true });
-    setPosition(index);
-  };
-  return <Page navigation={navigation} title="Tech Reels" scroll={false}
-    trailing={<IconButton name="filter" label="Browse feed filters" onPress={() => navigation.navigate('Feed')} />}
-    dock={f.articles.length ? <Actions>
-      <Button variant="secondary" disabled={current === 0} onPress={() => next(-1)}>Previous</Button>
-      <Button disabled={current >= f.articles.length - 1 && !f.result.data?.cursor} icon="down" onPress={() => {
-        if (current < f.articles.length - 1) next(1);
-        else { f.next(); setPosition(0); pager.current?.scrollToOffset({ offset: 0, animated: false }); }
-      }}>Next story</Button>
-    </Actions> : undefined}>
-    <View style={{ flex: 1, paddingHorizontal: 17, gap: 8 }}>
-      <Remote result={f.result}>{() => !f.articles.length ? <Empty icon="watch" title="No stories in this view" description="Open the feed and adjust your filters." /> : null}</Remote>
-      {action.error && <Notice error>{action.error}</Notice>}
-      {!!f.articles.length && <View style={{ flex: 1 }} onLayout={event => setHeight(event.nativeEvent.layout.height)}>
-        {height > 0 && <FlatList ref={pager} data={f.articles} keyExtractor={item => item.id} pagingEnabled decelerationRate="fast"
-          showsVerticalScrollIndicator={false} getItemLayout={(_, index) => ({ length: height, offset: height * index, index })}
-          onMomentumScrollEnd={event => setPosition(Math.round(event.nativeEvent.contentOffset.y / height))}
-          renderItem={({ item: article, index }) => <View style={[readingStyles.reel, { height }]}>
-            <Label>{`${article.source} · ${index + 1} of ${f.articles.length}`}</Label>
-            <View style={[readingStyles.reelArt, { height: artHeight, backgroundColor: color.reel, borderColor: color.edge }]}><OrbitArt size={artHeight * 1.22} icon="feed" /></View>
-            <Title compact numberOfLines={3}>{article.title}</Title>
-            {article.description && <Muted numberOfLines={height < 465 ? 2 : 4}>{article.description}</Muted>}
-            <Progress value={(index + 1) * 100 / f.articles.length} label="Story position" />
-            <Actions><Button icon="arrow" onPress={() => navigation.navigate('Article', { article })}>Read story</Button>
-              <IconButton name="save" label={state.articles[article.id]?.saved ? 'Remove bookmark' : 'Bookmark story'} selected={Boolean(state.articles[article.id]?.saved)}
-                onPress={() => action.run(() => act({ type: 'article', id: article.id, value: 'saved', enabled: !state.articles[article.id]?.saved }, articleOptions(article)))} />
-              <IconButton name="share" label="Share story" onPress={() => action.run(() => Share.share({ title: article.title, message: `${article.title}\n${article.url}` }))} /></Actions>
-          </View>} />}
-      </View>}
-    </View>
-  </Page>;
+  const filters = useReaderFilters(route, 'trending');
+  return <ReadingReels navigation={navigation} filters={filters}/>;
 }
-
-const readingStyles = StyleSheet.create({
-  art: { height: 136, borderRadius: 20, borderWidth: 1, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
-  reel: { gap: 11, paddingHorizontal: 10, paddingTop: 11, justifyContent: 'center' },
-  reelArt: { borderRadius: 22, alignItems: 'center', justifyContent: 'center', overflow: 'hidden', borderWidth: 1 },
-});

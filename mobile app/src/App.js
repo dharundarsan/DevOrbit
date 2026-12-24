@@ -55,7 +55,7 @@ function WorkspaceBar(props) {
   const { state, navigation } = props;
   const parent = state.routes[state.index];
   if (getFocusedRouteNameFromRoute(parent) === 'Article') return null;
-  if (getFocusedRouteNameFromRoute(parent) !== 'Feed') return <BottomTabBar {...props} />;
+  if (!['Feed', 'Reels'].includes(getFocusedRouteNameFromRoute(parent))) return <BottomTabBar {...props} />;
   const links = [
     ['Today', 'home', 'Today', 'TodayHome'], ['Plans', 'plan', 'Learn', 'Plans'],
     ['Practice', 'practice', 'Practice', 'PracticeHome'], ['Vault', 'archive', parent.name, 'Vault'],
@@ -68,7 +68,7 @@ function WorkspaceBar(props) {
         const tint = selected ? '#d0bcff' : '#cbc3d7';
         return <Pressable key={label} accessibilityRole="tab" accessibilityState={{ selected }}
           style={{ flex: 1, justifyContent: 'center', alignItems: 'center', gap: 3 }}
-          onPress={() => { if (!selected) navigation.navigate(tab, { screen }); }}>
+          onPress={() => { if (!selected || getFocusedRouteNameFromRoute(parent) === 'Reels') navigation.navigate(tab, { screen }); }}>
           <Icon name={icon} size={19} tint={tint}/>
           <Text style={{ fontSize: 11, lineHeight: 14, color: tint, fontFamily: 'GeistMedium' }}>{label}</Text>
         </Pressable>;

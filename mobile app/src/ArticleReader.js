@@ -29,7 +29,7 @@ function Inline({ runs, open }) {
     <Inline runs={run.children} open={open}/></Text>);
 }
 
-function Prose({ blocks, open }) {
+export function Prose({ blocks, open, fontSize }) {
   const lead = blocks.findIndex(block => block.type === 'paragraph');
   return blocks.map((block, index) => {
     if (block.type === 'code') return <View key={index} style={styles.code}>
@@ -37,7 +37,7 @@ function Prose({ blocks, open }) {
       <ScrollView horizontal showsHorizontalScrollIndicator><Text selectable style={styles.pre}>{block.text}</Text></ScrollView>
     </View>;
     return <Text key={index} selectable accessibilityRole={block.type === 'heading' ? 'header' : undefined}
-      style={[styles.body, index === lead && styles.lead, block.type === 'heading' && styles.heading,
+      style={[styles.body, index === lead && styles.lead, fontSize && { fontSize, lineHeight: fontSize * 1.6 }, block.type === 'heading' && styles.heading,
         block.type === 'quote' && styles.quote, block.type === 'list' && styles.list]}>
       {block.type === 'list' && '• '}<Inline runs={block.runs} open={open}/>
     </Text>;

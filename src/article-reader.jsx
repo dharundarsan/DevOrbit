@@ -18,7 +18,7 @@ function Inline({ runs }) {
   });
 }
 
-function Prose({ blocks }) {
+export function Prose({ blocks }) {
   const lead = blocks.findIndex(block => block.type === 'paragraph');
   return blocks.map((block, index) => {
     if (block.type === 'code') return <figure key={index} className="ar-code">
@@ -32,7 +32,7 @@ function Prose({ blocks }) {
   });
 }
 
-function ReaderPractice({ article, sheet }) {
+export function ReaderPractice({ article, sheet }) {
   const { act, pending, notify } = useApp();
   const heading = useId();
   const [application, setApplication] = useState('');

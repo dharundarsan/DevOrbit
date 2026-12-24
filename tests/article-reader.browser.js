@@ -67,7 +67,7 @@ try {
   await page.reload();
   await reader.getByRole('heading', { name: stories[1].title }).waitFor();
   await page.evaluate(() => { document.documentElement.dataset.theme = 'light'; });
-  assert.equal(await page.locator('.sidebar .nav-label').first().evaluate(node => getComputedStyle(node).color), 'rgb(203, 195, 215)');
+  assert.equal(await page.locator('.sidebar .nav-label').first().evaluate(node => getComputedStyle(node).color), 'rgb(96, 86, 111)');
   assert.equal(await page.locator('.article-reader').evaluate(node => getComputedStyle(node).backgroundColor), 'rgb(21, 18, 27)');
   await page.evaluate(() => { document.documentElement.dataset.theme = 'dark'; });
   for (const width of [390, 320, 820]) {

@@ -5,7 +5,7 @@ import {
   Activity, Archive, Orbit, ArrowRight, Bell, BookOpen, CalendarDays, ChartNoAxesCombined, ChevronRight, CircleHelp, CodeXml, Ellipsis,
   Film, GitBranch, Hammer, House, Layers3, LogOut, Menu, Newspaper, NotebookPen, Search, Settings2, Sparkles, Swords, Trophy, UserRound, Users, X,
 } from 'lucide-react';
-import { applyAction, articleReactionSchema, countGuestProgress, guestProgressSchema, guestProgressToImport, maxArticleReactions, newWorkspace, summarize } from '../shared/model.js';
+import { applyAction, articleReactionSchema, countGuestProgress, guestProgressSchema, guestProgressToImport, maxArticleReactions, newWorkspace } from '../shared/model.js';
 import { AppContext, Brand, Button, ErrorBox, ThemeToggle, api, cls, useRemote } from './ui.jsx';
 import './style.css';
 import './mobile.css';
@@ -251,14 +251,6 @@ function App() {
   const feedPage = current?.[0] === 'feed';
   const articleReaderPage = feedPage && /^\/app\/feed\/[^/]+\/?$/.test(location.pathname);
   const feedTabs = [...mobileTabs.slice(0, 3), ['vault', 'Vault', Archive], ['feed', 'Feed', Newspaper]];
-  const feedGroups = [
-    ['Workspace', ['today', 'feed', 'plans', 'coding', 'roadmaps']],
-    ['Personal learning', ['vault', 'revision', 'analytics']],
-    ['Community', ['battles', 'leaderboard']],
-  ].map(([title, ids]) => [title, ids.map(id => {
-    const [key, name, Icon] = sections.find(([key]) => key === id);
-    return [key, id === 'revision' ? 'Smart Revision' : name, id === 'vault' ? Archive : Icon];
-  })]);
   const secondaryPage = current && !mobileTabs.some(([id]) => id === current[0]);
   const searchResults = sections.filter(([, title]) => title.toLowerCase().includes(search.trim().toLowerCase())).slice(0, 10);
   const planReminder = learningReminder(state, planningNow);
@@ -294,11 +286,10 @@ function App() {
       inApp ? <div className={cls('layout', feedPage && 'feed-page', articleReaderPage && 'article-reader-page', collapsed && 'rail-collapsed', current?.[0] === 'reels' && 'reels-page')}>
         <a href="#main-content" className="skip">Skip to content</a>
         <aside className="sidebar" aria-label="Primary navigation">
-          <Brand mark={feedPage ? <Orbit className="feed-brand-mark" aria-hidden="true" /> : undefined} tagline={feedPage ? 'Developer universe' : undefined} />
-          <nav>{(feedPage ? feedGroups : groups).map(([title, items]) => <div className="nav-group" key={title}><div className="nav-label">{title}</div>{items.map(([id, name, Icon]) =>
+          <Brand />
+          <nav>{groups.map(([title, items]) => <div className="nav-group" key={title}><div className="nav-label">{title}</div>{items.map(([id, name, Icon]) =>
             <NavLink key={id} to={'/app/' + id} title={name} className={({ isActive }) => cls('nav-item', isActive && 'active')}><Icon size={17} /><span>{name}</span></NavLink>)}</div>)}</nav>
-          {feedPage ? <Link to="/app/profile" className="sidebar-bottom"><span className="avatar">{accountName[0]}</span><span>{accountName}<small>{summarize(displayState).streak}-day streak</small></span></Link> :
-          <div className="sidebar-bottom"><span className="online-dot" /><span>{user ? 'Account workspace' : 'Guest workspace'}</span></div>}
+          <div className="sidebar-bottom"><span className="online-dot" /><span>{user ? 'Account workspace' : 'Guest workspace'}</span></div>
         </aside>
         <div className="main-area">
           <div className="topbar"><Brand compact mark={feedPage ? <Orbit className="feed-brand-mark" aria-hidden="true" /> : undefined} label={feedPage ? 'Tech Feed' : current?.[0] === 'plans' ? 'Plans' : current?.[0] === 'coding' ? 'Practice' : 'DevOrbit'} /><div className="breadcrumb">
@@ -334,8 +325,8 @@ function App() {
             </Routes></Suspense>
           </main>
           <nav className="bottom-nav" aria-label="Mobile workspace">
-            {(feedPage ? feedTabs : mobileTabs).map(([id, label, Icon]) => <NavLink key={id} to={'/app/' + id}><span className="tab-icon"><Icon size={21} /></span><span>{label}</span></NavLink>)}
-            {!feedPage && <button type="button" className={cls(secondaryPage && 'active')} aria-haspopup="dialog" aria-controls="mobile-directory" onClick={() => { setShowAccount(false); setShowNotifications(false); mobileDirectory.current?.showModal(); }}><span className="tab-icon"><Ellipsis size={23} /></span><span>More</span></button>}
+            {(feedPage || current?.[0] === 'reels' ? feedTabs : mobileTabs).map(([id, label, Icon]) => <NavLink key={id} to={'/app/' + id} className={({ isActive }) => cls((isActive || id === 'feed' && current?.[0] === 'reels') && 'active')}><span className="tab-icon"><Icon size={21} /></span><span>{label}</span></NavLink>)}
+            {!feedPage && current?.[0] !== 'reels' && <button type="button" className={cls(secondaryPage && 'active')} aria-haspopup="dialog" aria-controls="mobile-directory" onClick={() => { setShowAccount(false); setShowNotifications(false); mobileDirectory.current?.showModal(); }}><span className="tab-icon"><Ellipsis size={23} /></span><span>More</span></button>}
           </nav>
           <dialog ref={mobileDirectory} id="mobile-directory" className="mobile-directory" aria-labelledby="mobile-directory-title" onClick={event => { if (event.target === event.currentTarget) mobileDirectory.current.close(); }}>
             <div className="directory-sheet">

@@ -23,9 +23,7 @@
   font: 14px/20px Geist, sans-serif;
   padding-bottom: 36px;
 }
-.layout.feed-page {
-  --nav-width: 240px;
-  --sidebar: #0f0d15;
+.feed-page .main-area {
   --bg: #15121b;
   --panel: #1d1a23;
   --panel2: #211e27;
@@ -39,31 +37,13 @@
   background: #15121b;
   font-family: Geist, sans-serif;
 }
-.layout.feed-page.rail-collapsed { --nav-width: 71px }
-.feed-page .main-area { background: #15121b }
 .layout.feed-page .content { max-width: 1152px; width: 100%; padding: 32px }
 .feed-page .guest-banner { display: none }
-.layout.feed-page .sidebar { padding: 16px }
-.feed-page .sidebar nav { display: flex; flex-direction: column; gap: 16px; flex: 1; min-height: 0; overflow: auto; scrollbar-width: none }
-.feed-page .sidebar .brand { padding: 4px 8px; margin-bottom: 24px; gap: 8px }
-.feed-page .sidebar .brand-mark { width: 32px; height: 32px }
-.feed-page .sidebar .brand b { font: 600 16px/24px 'Space Grotesk', sans-serif; letter-spacing: 0; color: #e7e0ed }
-.feed-page .sidebar .brand small { font: 12px/16px Geist, sans-serif; margin: 0; color: #cbc3d7 }
-.feed-page .nav-group { display: flex; flex-direction: column; gap: 4px; margin: 0 }
-.feed-page .nav-label { color: #cbc3d7; font: 500 11px/14px Geist, sans-serif; letter-spacing: 1px; padding: 0 10px; margin: 0 }
-.feed-page .sidebar .nav-item { font: 400 14px/20px Geist, sans-serif; min-height: 36px; padding: 8px 10px; border: 0; color: #cbc3d7; gap: 10px }
-.feed-page .sidebar .nav-item svg { color: inherit; width: 16px }
-.feed-page .sidebar .nav-item.active { background: #513e7f; color: #c3adf7; border: 1px solid #6f6187; font-weight: 600 }
-.feed-page .sidebar-bottom { color: #e7e0ed; font: 500 12px/16px Geist, sans-serif; padding-top: 16px; gap: 10px; flex-shrink: 0 }
-.feed-page .sidebar-bottom small { display: block; font: 12px/16px 'Space Mono', monospace; color: #cbc3d7 }
-.feed-page .sidebar-bottom .avatar { background: #513e7f; color: #d0bcff; flex: none }
 .layout.feed-page .topbar { background: #15121b; height: 64px; padding-inline: 32px; border-color: #494454 }
 .feed-page .breadcrumb { color: #cbc3d7 }
 .feed-page .breadcrumb strong { color: #e7e0ed }
-.feed-page .topbar .menu-desktop,
 .feed-page .topbar .top-actions > :is(.stitch-mobile-tools, .top-theme),
 .feed-page .topbar .account-button { display: none }
-.feed-page.rail-collapsed .topbar .menu-desktop { display: inline-flex }
 .feed-page .topbar .top-actions { gap: 8px }
 .feed-page .topbar .search-button { height: 30px; min-height: 30px; width: 256px; background: #1d1a23; border-color: #494454; color: #958ea0 }
 .feed-page .topbar .icon-button.bell { border: 1px solid #494454; background: #1d1a23; color: #cbc3d7 }
