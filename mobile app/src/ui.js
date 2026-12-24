@@ -90,7 +90,7 @@ export const Actions = ({ children }) => <View style={actionsStyle}>{children}</
 
 export const DesignPage = props => <StitchTheme><Page {...props} design /></StitchTheme>;
 
-export function Page({ children, navigation, title, trailing, main = false, dock, scroll = true, refresh, refreshing = false, design = false }) {
+export function Page({ children, navigation, title, trailing, main = false, dock, scroll = true, scrollRef, refresh, refreshing = false, design = false }) {
   const { color, styles } = useUI();
   const edges = main ? ['top', 'left', 'right'] : ['top', 'bottom', 'left', 'right'];
   return <SafeAreaView style={styles.page} edges={edges}>
@@ -104,7 +104,7 @@ export function Page({ children, navigation, title, trailing, main = false, dock
       <View style={styles.headerActions}>{trailing}</View>
     </View>
     <KeyboardAvoidingView style={styles.expand} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      {scroll ? <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}
+      {scroll ? <ScrollView ref={scrollRef} keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}
         refreshControl={refresh ? <RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={color.accent} colors={[color.accent]} /> : undefined}>
         {children}
       </ScrollView> : <View style={styles.fixedContent}>{children}</View>}

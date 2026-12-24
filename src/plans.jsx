@@ -7,6 +7,8 @@ import { Badge, Button, Empty, ErrorBox, External, Field, Metric, Page, Panel, P
 import { routineFor, taskIdentity } from '../shared/planning.js';
 import { AvailabilityPanel, PlanDayEditor, PlanningOverview, PlanSession, RoutineFields, SuggestionsPanel } from './planning.jsx';
 import './plans.css';
+import { activityWeek, homeJourney } from '../shared/home.js';
+import './home.css';
 
 const PlanPage = props => <div className="plans-redesign"><Page {...props} /></div>;
 
@@ -44,64 +46,80 @@ function TaskRow({ title, label, minutes, checked, toggle, page, url, practice, 
   </div>;
 }
 
+
+
+
 export function Today() {
   const { state, user, accountName, simple, pending } = useApp();
   const now = usePlanClock();
+  const [selection, selectDay] = useState(null);
   const summary = summarize(state, now);
-  const ongoing = state.enrollments.filter(entry => !entry.completedAt);
-  const entry = ongoing.find(item => item.id === state.activePlan);
-  const otherPlans = ongoing.filter(item => item.id !== state.activePlan);
-  const schedule = entry ? planSchedule(entry, state.preferences.timezone, now) : null;
-  const dayIndex = entry ? planDayIndex(entry.plan, schedule.currentDay) : 0;
-  const day = entry?.plan.days[dayIndex];
-  const editable = entry && planDayAccess(entry.plan, dayIndex, schedule.currentDay) === 'editable';
+  const week = activityWeek(summary);
+  const { plans, entry, key, today, index, nodes, progress, tasks, next, status, editable, scheduled, custom } = homeJourney(state, selection, now);
   const checklist = state.focus[summary.day] ?? {};
-  const done = day ? day.tasks.filter((_, index) => entry.done[dayIndex + ':' + index]).length : focusTasks.filter(task => checklist[task[0]]).length;
-  const total = day ? day.tasks.length : focusTasks.length;
+  const day = entry?.plan.days[index];
+  const choose = index => selectDay({ key, index });
+  const taskPanel = useRef(null);
+  const focus = focusTasks.filter(([id]) => id !== 'review' || summary.due > 0);
+  const remaining = focus.filter(([id]) => !checklist[id]);
+  const switcher = <select className="home-picker" aria-label="Active plan" disabled={pending}
+    value={entry?.id ?? ''} onChange={event => {
+      selectDay(null);
+      simple(event.target.value ? { type: 'activate', id: event.target.value } : { type: 'pause', id: entry.id });
+    }}>
+    <option value="">Daily focus</option>
+    {plans.map(item => <option key={item.id} value={item.id}>{item.plan.title}</option>)}
+  </select>;
   return <Page eyebrow={dateHeading(summary.day)} title={user ? 'Good to see you, ' + accountName.split(' ')[0] : 'Your daily workspace'}
-    description="Make time to read, practice, and review."
-    action={<Button to="/app/settings?tab=Preferences" className="today-preferences" aria-label="Customize plan"><Settings2 size={18} /><span>Customize plan</span></Button>}>
-    <div className="stack dashboard">
-      <section className="hero">
-        <div className="hero-content"><span className="hero-label"><span />{day ? 'Pinned learning plan' : 'Learning plans'}</span>
-          <h2>{day ? entry.plan.title : <>A little better<br />every day.</>}</h2>
-          <p>{day ? 'Day ' + (dayIndex + 1) + ' of ' + entry.plan.days.length + ' · ' + day.topic : 'Build a daily routine for the skills you want to keep.'}</p>
-          <div className="row"><Button to={day ? planPath('run', entry.id) : '/app/plans?tab=Discover+plans'} kind="primary">{day ? 'Open plan' : 'Find a plan'} <ArrowRight size={16} /></Button>
-            {!day && <Button to="/app/coding" kind="hero-link">Start practice <ArrowRight size={15} /></Button>}</div>
-        </div>
-        <div className="hero-art" aria-hidden="true"><div className="orbit-one" /><div className="orbit-two" /><div className="orbit-three" /><div className="code-tile"><CodeXml size={66} strokeWidth={1.45} /></div><div className="orbit-star one">✦</div><div className="orbit-star two">✦</div><span className="orbit-dot" /></div>
-      </section>
-        <Panel className="focus-panel"><SectionTitle action={<Badge tone="violet">{done} / {total} complete</Badge>}>{day ? schedule.currentDay === dayIndex ? 'Today’s plan tasks' : 'Final plan day' : 'Today’s focus'}</SectionTitle>
-          {day && <p className="muted">{day.topic}</p>}<Progress value={Math.round(done / total * 100)} />
-          <div className="task-list">{day ? day.tasks.map((task, index) =>
-            <TaskRow key={index} {...task} label={task.kind + (task.source ? ' · ' + task.source : '')} checked={entry.done[dayIndex + ':' + index]} disabled={pending} practice={editable && planTaskProblem(task)}
-              toggle={editable ? () => simple({ type: 'plan-task', id: entry.id, day: dayIndex, task: index, taskId: taskIdentity(entry, dayIndex, index), completed: !entry.done[dayIndex + ':' + index] }) : undefined} />) :
-            focusTasks.map(([id, title, label, minutes, page]) => <TaskRow key={id} {...{ title, label, minutes, page }} checked={checklist[id]} disabled={pending} toggle={() => simple({ type: 'focus', id, completed: !checklist[id] })} />)}</div>
-        </Panel>
-        <section className="today-metrics" aria-labelledby="today-progress-title">
-          <h2 id="today-progress-title">Your progress</h2>
-          <div className="grid four">
-            <Metric title="Articles read" value={summary.articles} note="Marked as read" icon={Newspaper} />
-            <Metric title="Problems solved" value={summary.solved} note="Self-reported progress" icon={CodeXml} tone="green" />
-            <Metric title="Learning time" value={summary.minutes >= 60 ? Math.floor(summary.minutes / 60) + 'h ' + summary.minutes % 60 + 'm' : summary.minutes + 'm'} note="Logged in the last 7 days" icon={Clock3} tone="blue" />
-            <Metric title="Cards due" value={summary.due} note="Ready for review" icon={RotateCcw} tone="amber" />
-          </div>
-        </section>
-        <div className="stack today-next">
-          {otherPlans.length > 0 && <Panel><SectionTitle>{entry ? 'Other enrolled plans' : 'Your enrolled plans'}</SectionTitle>{otherPlans.map(item => {
-            const { currentDay } = planSchedule(item, state.preferences.timezone, now);
-            return <Link key={item.id} className="shortcut" to={planPath('run', item.id)}><span className="mini-icon"><CalendarDays size={16} /></span><span><strong>{item.plan.title}</strong><small>{currentDay >= item.plan.days.length ? 'Schedule ended' : 'Day ' + (planDayIndex(item.plan, currentDay) + 1) + ' of ' + item.plan.days.length}</small></span><ChevronRight size={16} /></Link>;
-          })}</Panel>}
-          <Panel className="streak-panel"><div className="row"><span className="feature-icon amber"><Flame size={22} /></span><div><strong>{summary.streak} day streak</strong><p>A completed learning activity counts toward your streak.</p></div></div></Panel>
-          <Panel><SectionTitle>Next up</SectionTitle>
-            {[[CalendarDays, 'Continue a learning plan', '/app/plans', 'Build a routine that fits'], [CodeXml, 'Practice a problem', '/app/coding', 'LeetCode and NeetCode'],
-              [RotateCcw, 'Smart Revision', summary.revisionDue ? '/app/revision?session=due' : '/app/revision', `${summary.revisionDue} due · ${summary.revisionSuggested} suggestions`],
-              [RotateCcw, 'Review flashcards', '/app/revision?view=flashcards', summary.due + ' due today']].map(([Icon, label, href, details]) =>
-              <Link className="shortcut" key={href} to={href}><span className="mini-icon"><Icon size={16} /></span><span><strong>{label}</strong><small>{details}</small></span><ChevronRight size={16} /></Link>)}
-          </Panel>
-        </div>
-      <Panel className="today-activity"><SectionTitle action={<Button to="/app/analytics" kind="text">View analytics <ArrowRight size={15} /></Button>}>Recent activity</SectionTitle>
-        {summary.activity.length ? summary.activity.slice(0, 5).map((item, index) => <div className="list-row" key={index}><div><strong>{item.title}</strong><small>{item.type}</small></div><time>{dateText(item.day)}</time></div>) : <Empty title="Your activity will appear here" detail="Complete a plan task or log a practice attempt to get started." />}
+    action={plans.length ? switcher : <Button to="/app/settings?tab=Preferences"><Settings2 size={18} /> Customize plan</Button>}>
+    <div className="home-grid">
+      <Panel className="journey">
+        <SectionTitle action={entry && <strong>{progress.completedDays} of {entry.plan.days.length} done</strong>}>
+          {entry ? custom ? 'Project milestones' : 'Your learning path' : 'Explore plans'}
+        </SectionTitle>
+        {entry ? <div className="home-map">
+          {nodes.map(({ number, topic, selected, complete, future, today }, position) =>
+            <button type="button" key={number} aria-pressed={selected} className={cls('home-node', complete && 'finished', !custom && number % 2 && 'bend')}
+              onClick={() => { choose(number); taskPanel.current.focus({ preventScroll: true }); taskPanel.current.scrollIntoView({ block: 'nearest' }); }}>
+              {position > 0 && <i className={cls('connector', nodes[position - 1].complete && 'solid')} />}
+              <span className="home-dot">{complete ? <Check /> : future ? <LockKeyhole /> : <CodeXml />}</span>
+              <span><small>Day {number + 1}{today && ' · Today'}</small>{topic}</span>
+            </button>)}
+        </div> : <>
+          <p className="muted">Choose a learning path or build a plan around your own goal.</p>
+          {curatedPlans.slice(0, 3).map(plan => <Link className="shortcut" key={plan.id} to={planPath('plan', plan.id)}>
+            <CalendarDays size={18} /><span><strong>{plan.title}</strong><small>{plan.days.length} days · {plan.level}</small></span><ChevronRight size={16} />
+          </Link>)}
+          <Button to="/app/plans?tab=Discover+plans" kind="primary">Find a plan <ArrowRight size={16} /></Button>
+        </>}
+      </Panel>
+      <Panel className="home-tasks">
+        <div className="home-line"><strong>{day ? 'Day ' + (index + 1) + ' of ' + entry.plan.days.length + (scheduled ? ' · Today' : '') : 'Today’s focus'}</strong>
+          {day ? status : remaining.reduce((sum, task) => sum + task[3], 0) + ' min left'}</div>
+        <h2 ref={taskPanel} tabIndex={-1}>{day?.topic ?? 'Daily practice'}</h2>
+        <p className="muted">{entry?.plan.title ?? 'Read, practice and review at your own pace.'}</p>
+        <div className="task-list">{day ? tasks.map((task, i) =>
+          <TaskRow key={i} {...task} checked={entry.done[index + ':' + i]} disabled={pending} practice={editable && planTaskProblem(task)}
+            toggle={editable ? () => simple({ type: 'plan-task', id: entry.id, day: index, task: i, taskId: taskIdentity(entry, index, i), completed: !entry.done[index + ':' + i] }) : undefined} />) :
+          focus.map(([id, title, label, minutes, page]) => <TaskRow key={id} {...{ title, label, minutes, page }} checked={checklist[id]} disabled={pending} toggle={() => simple({ type: 'focus', id, completed: !checklist[id] })} />)}</div>
+        {entry ? <div className="stack">
+          <Button kind="primary" to={planPath('run', entry.id, index) + (editable && scheduled ? '&view=Today' : '&view=Schedule')}>
+            {editable && scheduled && next >= 0 ? tasks[next].title : 'Open plan'} <ArrowRight size={16} /></Button>
+          {index !== today && <Button kind="text" onClick={() => selectDay(null)}>Back to today</Button>}
+        </div> : remaining.length > 0 && <Button kind="primary" to={'/app/' + remaining[0][4]}>{remaining[0][1]} <ArrowRight size={16} /></Button>}
+      </Panel>
+      <Panel><SectionTitle>Continue learning</SectionTitle>
+        {plans.filter(item => item !== entry).map(item => <Link key={item.id} className="shortcut" to={planPath('run', item.id)}>
+          <CalendarDays size={18} /><span><strong>{item.plan.title}</strong><small>{planProgress(item).completedDays} days complete</small></span><ChevronRight size={16} /></Link>)}
+        <Link className="shortcut" to="/app/coding"><CodeXml size={18} /><span><strong>Practice a problem</strong><small>{summary.solved} solved</small></span><ChevronRight size={16} /></Link>
+        <Link className="shortcut" to="/app/feed"><Newspaper size={18} /><span><strong>Tech Feed</strong><small>{summary.articles} articles read</small></span><ChevronRight size={16} /></Link>
+      </Panel>
+      <Panel><SectionTitle action={<small>{week.filter(d => d.active).length} active days</small>}>This week</SectionTitle>
+        <div className="home-week">{week.map(({ day, active, today }, i) => <div key={day} aria-current={today ? 'date' : undefined}>
+          {'Mon Tue Wed Thu Fri Sat Sun'.split(' ')[i]}<time dateTime={day} className={active ? 'logged' : ''}>{Number(day.slice(-2))}</time></div>)}</div>
+        <Link className="shortcut" to="/app/analytics"><Flame size={18} />{summary.streak} day streak · {summary.minutes} min in 7 days</Link>
+        {summary.revisionDue > 0 && <Link className="shortcut" to="/app/revision?session=due">Smart Revision · {summary.revisionDue} due <ArrowRight size={16} /></Link>}
+        {summary.due > 0 && <Link className="shortcut" to="/app/revision?view=flashcards">Review flashcards · {summary.due} due <ArrowRight size={16} /></Link>}
       </Panel>
     </div>
   </Page>;

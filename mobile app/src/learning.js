@@ -1,5 +1,7 @@
 import React, { useEffect, useState } from 'react';
-import { ScrollView, View } from 'react-native';
+import { Pressable, ScrollView, View } from 'react-native';
+import { activityWeek, homeJourney } from '../../shared/home.js';
+import { useTheme } from './theme';
 import { useIsFocused } from '@react-navigation/native';
 import { curatedPlans, focusTasks, problems, roadmap } from '../../shared/catalog.js';
 import { addDays, categories, kinds, levels, pages, planDayAccess, planModes, planProgress, planSchedule, planSchema, planTaskProblem, summarize, validate } from '../../shared/model.js';
@@ -31,51 +33,120 @@ export const HeaderTools = ({ navigation }) => <>
   <IconButton name="bell" label="Notifications" onPress={() => navigation.navigate('Notifications')} />
 </>;
 
+
+
+
+function ActivityWeek({ week }) {
+  const { color } = useTheme();
+  return <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+    {week.map(({ day, active, today }, i) => <View key={day} accessibilityLabel={day + (active ? ', active' : '')} style={{ alignItems: 'center', gap: 5 }}>
+      <Muted style={{ fontSize: 12 }}>{['Mon','Tue','Wed','Thu','Fri','Sat','Sun'][i]}</Muted>
+      <View style={{ borderRadius: 17, width: 32, height: 32, alignItems: 'center', justifyContent: 'center',
+        backgroundColor: active ? '#10755e' : color.raised, borderWidth: today ? 2 : 0, borderColor: color.accent }}>
+        <Body style={{ color: active ? 'white' : color.text }}>{Number(day.slice(-2))}</Body>
+      </View>
+    </View>)}
+  </View>;
+}
+
 export function TodayScreen({ navigation }) {
   const { state, user, transfer, act } = useWorkspace();
   const action = useAction();
-  const stats = summarize(state);
-  const entry = state.enrollments.find(item => item.id === state.activePlan);
-  const schedule = entry && planSchedule(entry, state.preferences.timezone);
-  const day = entry ? Math.max(0, Math.min(schedule.currentDay, entry.plan.days.length - 1)) : 0;
-  const progress = entry && planProgress(entry);
+  const { color } = useTheme();
+  const focused = useIsFocused();
+  const [now, setNow] = useState(() => new Date());
+  const [selection, selectDay] = useState(null);
+  useEffect(() => {
+    if (!focused) return;
+    const update = () => setNow(new Date());
+    update();
+    const timer = setInterval(update, 30000);
+    return () => clearInterval(timer);
+  }, [focused]);
+  const stats = summarize(state, now);
+  const week = activityWeek(stats);
+  const { plans, entry, key, today, index, nodes, progress, tasks, next, status, editable, scheduled, custom } = homeJourney(state, selection, now);
+  const scroll = React.useRef(null);
   const name = user?.profile?.displayName?.split(' ')[0] || user?.suggestion?.displayName?.split(' ')[0];
-  const date = new Intl.DateTimeFormat(undefined, { weekday: 'short', month: 'short', day: 'numeric', timeZone: state.preferences.timezone }).format(new Date());
-  return <Page main trailing={<HeaderTools navigation={navigation} />}>
+  const date = new Intl.DateTimeFormat(undefined, { weekday: 'short', month: 'short', day: 'numeric', timeZone: state.preferences.timezone }).format(now);
+  const openDay = task => navigation.navigate('PlanDetails', { enrollmentId: entry.id, day: index, task });
+  const focus = focusTasks.filter(([id]) => id !== 'review' || stats.due > 0);
+  return <Page main scrollRef={scroll} trailing={<HeaderTools navigation={navigation} />}>
     <MobilePlanReminder navigation={navigation} />
-    <Title label={date} subtitle={`${state.preferences.dailyMinutes} minutes available for a session.`}>{name ? `Good to see you, ${name}` : 'Your daily workspace'}</Title>
+    <Title label={date}>{name ? `Good to see you, ${name}` : 'Your daily workspace'}</Title>
     {transfer && <Row icon="copy" title="Bring your guest progress" description="Review what’s ready to copy" onPress={() => navigation.navigate('GuestTransfer')} />}
-    {entry ? <Hero title={entry.plan.title} label="Your active plan" description={`Day ${day + 1} of ${entry.plan.days.length} · ${progress.percent}% complete`}>
-      <Progress value={progress.percent} label="Plan completion" /><Button icon="arrow" onPress={() => navigation.navigate('PlanDetails', { enrollmentId: entry.id })}>Continue your plan</Button>
-    </Hero> : <Hero title="Make progress today" label="Learning plans" description="Start a structured plan and pin your next task here.">
-      <Button icon="arrow" onPress={() => navigation.navigate('Plans')}>Explore plans</Button>
-    </Hero>}
+    {plans.length > 0 && <Select label="Active plan" value={entry?.id ?? ''} items={['', ...plans.map(item => item.id)]}
+      format={id => plans.find(item => item.id === id)?.plan.title ?? 'Daily focus'}
+      onChange={id => {
+        if (id === entry?.id || (!entry && !id)) return;
+        selectDay(null);
+        action.run(() => act(id ? { type: 'activate', id } : { type: 'pause', id: entry.id }));
+      }} />}
     {action.error && <Notice error>{action.error}</Notice>}
-    {entry && <Section title={entry.plan.days[day].topic}>
-      {entry.plan.days[day].tasks.slice(0, 3).map((task, i) => {
-        const done = Boolean(entry.done[`${day}:${i}`]);
-        return <Row key={i} icon={done ? 'done' : task.kind === 'Practice' ? 'practice' : 'book'} title={task.title}
-          description={`${task.kind} · ${task.minutes} min${done ? ' · Complete' : ''}`}
-          onPress={() => navigation.navigate('PlanDetails', { enrollmentId: entry.id, day, task: i })} />;
-      })}
-    </Section>}
-    <Section title="Up next">
-      <Row icon="review" title="Smart Revision" description={`${stats.revisionDue} due · ${stats.revisionSuggested} suggestions`} onPress={() => stats.revisionDue
-        ? navigation.getParent()?.navigate('Review', { screen: 'SmartRevisionSession', initial: false }) : destination(navigation, 'ReviewHome')} />
-      <Row icon="review" title="Review flashcards" description={`${stats.due} due today`} onPress={() => destination(navigation, 'ReviewHome')} />
-      <Row icon="feed" title="Read the Tech Feed" description="Find an engineering story worth keeping" onPress={() => navigation.navigate('Feed')} />
+    {entry ? <>
+      <Card>
+        <Muted>Day {index + 1} of {entry.plan.days.length}{scheduled ? ' · Today' : ''} · {status}</Muted>
+        <Title compact>{entry.plan.days[index].topic}</Title>
+        {tasks.map((task, i) => {
+          const done = Boolean(entry.done[index + ':' + i]);
+          return <Row key={i} icon={done ? 'done' : task.kind === 'Practice' ? 'practice' : 'book'} title={task.title}
+            description={done ? 'Complete' : `${task.kind} · ${task.minutes} min`}
+            onPress={() => openDay(i)} />;
+        })}
+        <Button icon="arrow" onPress={() => openDay(editable && next >= 0 ? next : null)}>{editable && next >= 0 ? 'Continue your plan' : 'Open plan'}</Button>
+        {index !== today && <Button onPress={() => selectDay(null)}>Back to today</Button>}
+      </Card>
+      <Section title={custom ? 'Project milestones' : 'Your learning path'} action={<Pill>{progress.completedDays} of {entry.plan.days.length} done</Pill>}>
+        <Card style={{ backgroundColor: color.accentSoft, gap: 0 }}>
+          {nodes.map((node, position) => <Pressable key={node.number} accessibilityRole="button"
+            accessibilityState={{ selected: node.selected }}
+            onPress={() => {
+              selectDay({ key, index: node.number });
+              scroll.current?.scrollTo({ y: 0 });
+            }}
+            style={{ flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 74, paddingVertical: 8 }}>
+            {position > 0 && <View style={{ position: 'absolute', left: 19, bottom: '50%', height: '100%',
+              borderLeftWidth: 3, borderColor: nodes[position - 1].complete ? '#10755e' : color.faint,
+              borderStyle: nodes[position - 1].complete ? 'solid' : 'dashed' }} />}
+            <View style={{ width: 42, height: 42, borderRadius: 21, justifyContent: 'center', alignItems: 'center',
+              backgroundColor: node.selected ? '#ffc45b' : node.complete ? '#10755e' : color.panel,
+              borderWidth: 3, borderColor: color.panel }}>
+              <Icon name={node.complete ? 'done' : node.future ? 'lock' : 'practice'} size={19}
+                tint={node.selected ? '#292032' : node.complete ? 'white' : color.secondary} />
+            </View>
+            <View style={{ flex: 1, paddingLeft: !custom && node.number % 2 ? 20 : 0 }}>
+              <Muted style={{ fontSize: 12 }}>Day {node.number + 1}{node.today ? ' · Today' : ''}{node.complete ? ' · Done' : ''}</Muted>
+              <Body style={{ fontWeight: '700' }}>{node.topic}</Body>
+            </View>
+          </Pressable>)}
+        </Card>
+      </Section>
+    </> : <>
+      <Section title="Today’s focus">{focus.map(([id, title, , minutes, page]) => {
+        const done = Boolean(state.focus[stats.day]?.[id]);
+        return <Row key={id} icon={done ? 'done' : 'circle'} title={title} description={done ? 'Complete' : `${minutes} min`} selected={done}
+          trailing={<IconButton name="arrow" label={`Open ${featureNames[page]}`} onPress={event => {
+            event.stopPropagation();
+            destination(navigation, featureRoutes[page]);
+          }} />}
+          onPress={() => action.run(() => act({ type: 'focus', id, completed: !done }))} />;
+      })}</Section>
+      <Button icon="arrow" onPress={() => navigation.navigate('Plans')}>Explore plans</Button>
+    </>}
+    <Section title="Continue learning">
+      {plans.filter(item => item !== entry).map(item => <Row key={item.id} icon="plan" title={item.plan.title}
+        description={`${planProgress(item).completedDays} days complete`} onPress={() => navigation.navigate('PlanDetails', { enrollmentId: item.id })} />)}
+      <Row icon="practice" title="Practice a problem" description={`${stats.solved} solved`} onPress={() => destination(navigation, 'PracticeHome')} />
+      <Row icon="feed" title="Read the Tech Feed" description={`${stats.articles} articles read`} onPress={() => navigation.navigate('Feed')} />
     </Section>
-    {!entry && <Section title="Today’s focus">{focusTasks.slice(0, 3).map(([id, title, , minutes, page]) => {
-      const done = Boolean(state.focus[stats.day]?.[id]);
-      return <Row key={id} icon={done ? 'done' : 'circle'} title={title} description={done ? 'Complete' : `${minutes} min`} selected={done}
-        trailing={<IconButton name="arrow" label={`Open ${featureNames[page]}`} onPress={event => {
-          event.stopPropagation();
-          destination(navigation, featureRoutes[page]);
-        }} />}
-        onPress={() => action.run(() => act({ type: 'focus', id, completed: !done }))} />;
-    })}</Section>}
-    <Section title="This week"><Metrics items={[[`${stats.streak} days`, 'Streak'], [`${stats.minutes} min`, 'Logged'], [stats.solved, 'Problems solved']]} />
-      <Row icon="chart" title="Learning activity" onPress={() => navigation.navigate('Analytics')} /></Section>
+    <Section title="This week" action={<Muted>{week.filter(item => item.active).length} active days</Muted>}>
+      <Card><ActivityWeek week={week} />
+        <Row icon="chart" title="Learning activity" description={`${stats.streak} day streak · ${stats.minutes} min in 7 days`} onPress={() => navigation.navigate('Analytics')} />
+      </Card>
+      {stats.revisionDue > 0 && <Row icon="review" title="Smart Revision" description={`${stats.revisionDue} due`}
+        onPress={() => navigation.getParent()?.navigate('Review', { screen: 'SmartRevisionSession', initial: false })} />}
+      {stats.due > 0 && <Row icon="review" title="Review flashcards" description={`${stats.due} due today`} onPress={() => destination(navigation, 'ReviewHome')} />}
+    </Section>
   </Page>;
 }
 

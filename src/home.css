@@ -1,0 +1,92 @@
+.home-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  gap: 20px;
+  overflow-wrap: anywhere;
+}
+.home-grid > .panel { min-width: 0; padding: clamp(16px, 2vw, 26px); border-radius: 18px }
+.home-grid h2 { font-size: 20px }
+.home-picker { width: min(320px, 100%); min-width: 0; font-weight: 600; padding: 12px }
+.home-map {
+  margin-top: 18px;
+  background: radial-gradient(var(--border) 1px, transparent 1px) 0 0 / 16px 16px, color-mix(in srgb,var(--green) 7%,var(--panel));
+  padding: 8px 0;
+  border-radius: 14px;
+}
+.home-node {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  width: 100%;
+  text-align: left;
+  padding: 10px 12px 10px 10%;
+  min-height: 70px;
+  color: var(--text);
+  font-weight: 600;
+  background: transparent;
+  border: none;
+}
+.home-node.bend { padding-left: 23% }
+.home-node:hover { color: var(--green) }
+.home-node small { display: block; text-transform: uppercase; font-size: 11px; letter-spacing: 1px; color: var(--muted) }
+.home-dot {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: var(--panel);
+  box-shadow: 0 2px 0 var(--border);
+  color: var(--muted);
+}
+.home-dot svg { width: 19px }
+.finished .home-dot,.home-week time.logged { background: #10755e; color: white }
+.home-node[aria-pressed=true] .home-dot { background: #ffc45b; color: #292032; outline: 3px solid var(--panel); box-shadow: 0 0 0 7px #ffbd4945 }
+.home-map .connector {
+  position: absolute;
+  left: calc(10% + 19px);
+  bottom: 50%;
+  height: 100%;
+  border-left: 4px dashed var(--muted);
+  pointer-events: none;
+}
+.home-map .connector.solid { border-left-style: solid; border-color: var(--green) }
+.home-node.bend .connector, .bend + .home-node .connector {
+  width: 13%;
+  height: 50%;
+  top: -50%;
+  border-bottom: 4px solid var(--green);
+  border-bottom-left-radius: 20px;
+}
+.home-node.bend .connector::after, .bend + .home-node .connector::after {
+  content: '';
+  position: absolute;
+  left: 100%;
+  top: 100%;
+  height: 100%;
+  border-left: inherit;
+}
+.bend + .home-node .connector {
+  transform: scaleX(-1);
+  left: calc(10% + 23px);
+}
+.home-map .connector:not(.solid) { border-bottom-color: var(--muted); border-bottom-style: dashed }
+.home-dot { z-index: 1 }
+.home-tasks > h2:focus { outline: none }
+.home-picker { max-width: 100% }
+.home-tasks > h2 { font-size: 26px; margin: 14px 0 6px }
+.home-tasks .task-list { margin: 18px 0 }
+.home-tasks .button.primary { width: 100%; white-space: normal; height: auto; text-align: center; padding: 13px; background: #106f5c; color: white }
+.home-line,.home-week { display: flex; justify-content: space-between; color: var(--muted); font-size: 13px; flex-wrap: wrap }
+.home-line strong { text-transform: uppercase; color: var(--green); letter-spacing: 1px }
+.home-week { text-align: center; margin: 18px 0 }
+.home-week time { display: block; margin: 6px auto; background: var(--panel2); border-radius: 50%; width: 30px; line-height: 30px }
+.home-week [aria-current] time { outline: 2px solid var(--green) }
+.home-grid .shortcut small { display: block; color: var(--muted) }
+@media(max-width: 1050px) {
+  .home-grid { grid-template-columns: minmax(0,1fr); gap: 16px }
+  .home-tasks { grid-row: 1 }
+}
