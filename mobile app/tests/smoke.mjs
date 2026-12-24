@@ -80,6 +80,14 @@ try {
   await button('Back').click();
   await button('Continue your plan').waitFor();
   await capture('today-light');
+  await button('Daily Focus').click();
+  await visible('Today’s focus');
+  await button('Back to plan').click();
+  await button('Continue your plan').waitFor();
+  await button(/^Complete Read about Hash maps/).click();
+  await visible(/2\/4 done/);
+  await button(/^Reopen Read about Hash maps/).click();
+  await visible(/1\/4 done/);
 
   await tab('Learn').click();
   await button(/Reading shelf/).click();

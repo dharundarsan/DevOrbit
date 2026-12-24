@@ -12,7 +12,11 @@ export function activityWeek(summary) {
 
 export function homeJourney(state, selection, now = new Date()) {
   const plans = state.enrollments.filter(item => !item.completedAt && planProgress(item).nextDay >= 0);
-  const entry = plans.find(item => item.id === state.activePlan);
+  const lastActivity = item => Object.values(item.done).reduce((latest, at) => Math.max(latest, Date.parse(at)), Date.parse(item.startedAt));
+  const recent = new Map(plans.map(item => [item.id, lastActivity(item)]));
+  plans.sort((a, b) => recent.get(b.id) - recent.get(a.id));
+  const active = plans.find(item => item.id === state.activePlan) ?? plans[0];
+  const entry = selection?.focus ? undefined : active;
   if (!entry) return { plans };
   const { plan, done } = entry;
   const { currentDay, start } = planSchedule(entry, state.preferences.timezone, now);
@@ -28,9 +32,10 @@ export function homeJourney(state, selection, now = new Date()) {
   const first = Math.max(0, Math.min(index - 2, last - 4));
   const nodes = plan.days.slice(first, first + 5).map((day, offset) => {
     const number = first + offset;
+    const completed = day.tasks.filter((_, i) => done[number + ':' + i]).length;
     return {
       number, topic: day.topic, selected: number === index, today: number === currentDay,
-      complete: day.tasks.every((_, i) => done[number + ':' + i]),
+      completed, total: day.tasks.length, complete: completed === day.tasks.length,
       future: number > currentDay,
     };
   });

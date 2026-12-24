@@ -62,14 +62,19 @@ export function Today() {
   const taskPanel = useRef(null);
   const focus = focusTasks.filter(([id]) => id !== 'review' || summary.due > 0);
   const remaining = focus.filter(([id]) => !checklist[id]);
-  const switcher = <select className="home-picker" aria-label="Active plan" disabled={pending}
-    value={entry?.id ?? ''} onChange={event => {
-      selectDay(null);
-      simple(event.target.value ? { type: 'activate', id: event.target.value } : { type: 'pause', id: entry.id });
-    }}>
-    <option value="">Daily focus</option>
-    {plans.map(item => <option key={item.id} value={item.id}>{item.plan.title}</option>)}
-  </select>;
+  const switcher = <div className="home-controls">
+    <select className="home-picker" aria-label="Active plan" disabled={pending}
+      value={entry?.id ?? ''} onChange={event => {
+        selectDay(null);
+        simple({ type: 'activate', id: event.target.value });
+      }}>
+      {!entry && <option value="" disabled>Choose a plan</option>}
+      {plans.map(item => <option key={item.id} value={item.id}>{item.plan.title}</option>)}
+    </select>
+    <Button kind="text" aria-pressed={!entry} onClick={() => selectDay(entry ? { focus: true } : null)}>
+      {entry ? 'Daily Focus' : 'Back to plan'}
+    </Button>
+  </div>;
   return <Page eyebrow={dateHeading(summary.day)} title={user ? 'Good to see you, ' + accountName.split(' ')[0] : 'Your daily workspace'}
     action={plans.length ? switcher : <Button to="/app/settings?tab=Preferences"><Settings2 size={18} /> Customize plan</Button>}>
     <div className="home-grid">
@@ -78,12 +83,12 @@ export function Today() {
           {entry ? custom ? 'Project milestones' : 'Your learning path' : 'Explore plans'}
         </SectionTitle>
         {entry ? <div className="home-map">
-          {nodes.map(({ number, topic, selected, complete, future, today }, position) =>
+          {nodes.map(({ number, topic, selected, complete, completed, total, future, today }, position) =>
             <button type="button" key={number} aria-pressed={selected} className={cls('home-node', complete && 'finished', !custom && number % 2 && 'bend')}
               onClick={() => { choose(number); taskPanel.current.focus({ preventScroll: true }); taskPanel.current.scrollIntoView({ block: 'nearest' }); }}>
               {position > 0 && <i className={cls('connector', nodes[position - 1].complete && 'solid')} />}
-              <span className="home-dot">{complete ? <Check /> : future ? <LockKeyhole /> : <CodeXml />}</span>
-              <span><small>Day {number + 1}{today && ' · Today'}</small>{topic}</span>
+              <span className="home-dot" style={{ '--portion': (100 * completed / total) + '%' }}>{complete ? <Check /> : future ? <LockKeyhole /> : <CodeXml />}</span>
+              <span><small>Day {number + 1}{today && ' · Today'}{completed > 0 && (' · ' + completed + '/' + total + ' done')}</small>{topic}</span>
             </button>)}
         </div> : <>
           <p className="muted">Choose a learning path or build a plan around your own goal.</p>

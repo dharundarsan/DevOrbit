@@ -1,4 +1,5 @@
 import test from 'node:test';
+import { homeJourney } from '../shared/home.js';
 import assert from 'node:assert/strict';
 import { applyAction, newWorkspace, planProgress } from '../shared/model.js';
 import { activeLearningWindow, availablePlanTasks, buildPlanSession, defaultRoutine, learningReminder, learningRoutineSchema, planSuggestions, sessionBlockDone, taskIdentity } from '../shared/planning.js';
@@ -146,4 +147,35 @@ test('review suggestions match the plan and a selected review updates its existi
   const rated = run(session.state, { type: 'review', id: related.id, rating: 'Good', requestId: crypto.randomUUID() }).state;
   assert.equal(sessionBlockDone(rated, entry, session.state.planSessions[0].blocks[0], session.state.planSessions[0]), true);
   assert.equal(planProgress(rated.enrollments[0]).completed, 0);
+});
+
+test('Today tracks partial progress, a finished selected day and reopening a task', () => {
+  const { state, id } = start();
+  const mark = (workspace, task, completed) => run(workspace, { type: 'plan-task', id, day: 0, task, completed }).state;
+  const partial = mark(state, 0, true);
+  const first = homeJourney(partial, null, now);
+  assert.equal(first.nodes[0].completed, 1);
+  assert.equal(first.nodes[0].total, 2);
+  assert.equal(first.progress.completedDays, 0);
+  const done = mark(partial, 1, true);
+  const path = homeJourney(done, null, now);
+  assert.equal(path.nodes[0].selected, true);
+  assert.equal(path.nodes[0].complete, true);
+  assert.equal(path.progress.completedDays, 1);
+  assert.equal(path.status, 'Complete');
+  assert.equal(homeJourney(mark(done, 0, false), null, now).nodes[0].complete, false);
+});
+
+test('Today prefers the pinned plan, falls back to recent work, and keeps Daily Focus separate', () => {
+  const { state, id } = start();
+  const older = state.enrollments[0];
+  const recent = { ...older, id: 'recent', done: { '0:0': new Date(now.getTime() + 1000).toISOString() } };
+  state.enrollments.push(recent);
+  assert.equal(homeJourney(state, null, now).entry.id, id);
+  assert.equal(homeJourney(state, { focus: true }, now).entry, undefined);
+  assert.equal(state.activePlan, id);
+  state.activePlan = null;
+  assert.equal(homeJourney(state, null, now).entry.id, recent.id);
+  recent.completedAt = now.toISOString();
+  assert.equal(homeJourney(state, null, now).entry.id, id);
 });

@@ -75,13 +75,17 @@ export function TodayScreen({ navigation }) {
     <MobilePlanReminder navigation={navigation} />
     <Title label={date}>{name ? `Good to see you, ${name}` : 'Your daily workspace'}</Title>
     {transfer && <Row icon="copy" title="Bring your guest progress" description="Review what’s ready to copy" onPress={() => navigation.navigate('GuestTransfer')} />}
-    {plans.length > 0 && <Select label="Active plan" value={entry?.id ?? ''} items={['', ...plans.map(item => item.id)]}
-      format={id => plans.find(item => item.id === id)?.plan.title ?? 'Daily focus'}
-      onChange={id => {
-        if (id === entry?.id || (!entry && !id)) return;
-        selectDay(null);
-        action.run(() => act(id ? { type: 'activate', id } : { type: 'pause', id: entry.id }));
-      }} />}
+    {plans.length > 0 && <>
+      <Select label="Active plan" value={entry?.id ?? ''} items={plans.map(item => item.id)}
+        format={id => plans.find(item => item.id === id)?.plan.title ?? 'Choose a plan'}
+        onChange={id => {
+          selectDay(null);
+          if (id !== entry?.id) action.run(() => act({ type: 'activate', id }));
+        }} />
+      <Button variant="secondary" onPress={() => selectDay(entry ? { focus: true } : null)}>
+        {entry ? 'Daily Focus' : 'Back to plan'}
+      </Button>
+    </>}
     {action.error && <Notice error>{action.error}</Notice>}
     {entry ? <>
       <Card>
@@ -91,6 +95,12 @@ export function TodayScreen({ navigation }) {
           const done = Boolean(entry.done[index + ':' + i]);
           return <Row key={i} icon={done ? 'done' : task.kind === 'Practice' ? 'practice' : 'book'} title={task.title}
             description={done ? 'Complete' : `${task.kind} · ${task.minutes} min`}
+            trailing={editable ? <IconButton name={done ? 'done' : 'circle'} label={(done ? 'Reopen ' : 'Complete ') + task.title}
+              onPress={event => {
+                event.stopPropagation();
+                action.run(() => act({ type: 'plan-task', id: entry.id, day: index, task: i,
+                  taskId: taskIdentity(entry, index, i), completed: !done }));
+              }} /> : undefined}
             onPress={() => openDay(i)} />;
         })}
         <Button icon="arrow" onPress={() => openDay(editable && next >= 0 ? next : null)}>{editable && next >= 0 ? 'Continue your plan' : 'Open plan'}</Button>
@@ -109,13 +119,13 @@ export function TodayScreen({ navigation }) {
               borderLeftWidth: 3, borderColor: nodes[position - 1].complete ? '#10755e' : color.faint,
               borderStyle: nodes[position - 1].complete ? 'solid' : 'dashed' }} />}
             <View style={{ width: 42, height: 42, borderRadius: 21, justifyContent: 'center', alignItems: 'center',
-              backgroundColor: node.selected ? '#ffc45b' : node.complete ? '#10755e' : color.panel,
-              borderWidth: 3, borderColor: color.panel }}>
+              backgroundColor: node.complete ? '#10755e' : node.selected ? '#ffc45b' : color.panel,
+              borderWidth: 3, borderColor: node.selected && node.complete ? '#ffc45b' : color.panel }}>
               <Icon name={node.complete ? 'done' : node.future ? 'lock' : 'practice'} size={19}
-                tint={node.selected ? '#292032' : node.complete ? 'white' : color.secondary} />
+                tint={node.complete ? 'white' : node.selected ? '#292032' : color.secondary} />
             </View>
             <View style={{ flex: 1, paddingLeft: !custom && node.number % 2 ? 20 : 0 }}>
-              <Muted style={{ fontSize: 12 }}>Day {node.number + 1}{node.today ? ' · Today' : ''}{node.complete ? ' · Done' : ''}</Muted>
+              <Muted style={{ fontSize: 12 }}>Day {node.number + 1}{node.today ? ' · Today' : ''}{node.complete ? ' · Done' : !node.completed ? '' : ' · ' + node.completed + '/' + node.total + ' done'}</Muted>
               <Body style={{ fontWeight: '700' }}>{node.topic}</Body>
             </View>
           </Pressable>)}
