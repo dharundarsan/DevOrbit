@@ -6,7 +6,7 @@
 }
 .home-grid > .panel { min-width: 0; padding: clamp(16px, 2vw, 26px); border-radius: 18px }
 .home-grid h2 { font-size: 20px }
-.home-picker { width: min(320px, 100%); min-width: 0; font-weight: 600; padding: 12px }
+.home-picker { flex: 1; min-width: 0; font-weight: 600; padding: 12px }
 .home-map {
   margin-top: 18px;
   background: radial-gradient(var(--border) 1px, transparent 1px) 0 0 / 16px 16px, color-mix(in srgb,var(--green) 7%,var(--panel));
@@ -76,7 +76,7 @@
 .home-map .connector:not(.solid) { border-bottom-color: var(--muted); border-bottom-style: dashed }
 .home-dot { z-index: 1 }
 .home-tasks > h2:focus { outline: none }
-.home-picker { max-width: 100% }
+
 .home-tasks > h2 { font-size: 26px; margin: 14px 0 6px }
 .home-tasks .task-list { margin: 18px 0 }
 .home-tasks .button.primary { width: 100%; white-space: normal; height: auto; text-align: center; padding: 13px; background: #106f5c; color: white }
@@ -90,7 +90,13 @@
   .home-grid { grid-template-columns: minmax(0,1fr); gap: 16px }
   .home-tasks { grid-row: 1 }
 }
-.home-controls { display: flex; align-items: center; gap: 10px; max-width: 100%; flex-wrap: wrap }
+.home-controls { display: flex; align-items: center; gap: 14px; width: min(460px, 100%); min-width: 0 }
+.home-controls .button { flex: none; white-space: nowrap }
+.page-heading:has(.home-controls) { align-items: center }
+@media (max-width: 800px) {
+  .page-heading:has(.home-controls) { align-items: stretch }
+  .home-controls { width: 100%; gap: 8px }
+}
 .home-node[aria-pressed=true] .home-dot::before {
   content: '';
   position: absolute;

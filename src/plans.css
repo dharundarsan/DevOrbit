@@ -144,13 +144,10 @@
 }
 
 /* Stitch typography and component geometry shared by the supplied plan screens. */
-.layout:has(.plans-redesign) { font-family: 'Geist', sans-serif; font-size: 14px; --nav-width: 240px; }
+.layout:has(.plans-redesign) { font-family: 'Geist', sans-serif; font-size: 14px; }
 .layout:has(.plans-redesign) .content { max-width: 1152px; padding: 32px; }
 .layout:has(.plans-redesign) .guest-banner { display: none; }
-.layout:has(.plans-redesign) .sidebar { background: #0f0d15; }
 .layout:has(.plans-redesign) .topbar { background: #15121b; }
-.layout:has(.plans-redesign) .nav-item.active { background: #513e7f; border-color: #8a76ae; }
-.layout:has(.plans-redesign) .nav-item.active::before { display: none; }
 .plans-redesign { font-family: 'Geist', sans-serif; }
 .plans-redesign :is(h1,h2,h3) { font-family: 'Space Grotesk', sans-serif; font-weight: 600; }
 .plans-redesign :is(button,input,select,textarea) { font-family: 'Geist', sans-serif; }
@@ -186,7 +183,6 @@
 .recommended-tracks .plan-card .track-description { font-size: 12px; line-height: 17px; }
 .recommended-tracks .card-footer { font-family: 'Space Mono', monospace; }
 .plan-availability-details { display: none; }
-:root[data-theme='light'] .layout:has(.plans-redesign) .sidebar { background: #fff; }
 :root[data-theme='light'] .layout:has(.plans-redesign) .topbar { background: #fef7ff; }
 :root[data-theme='light'] .plans-redesign .tab.selected { background: #e8def8; color: #6b38d4; border-color: #c9b3fd; }
 @media(max-width:600px) {

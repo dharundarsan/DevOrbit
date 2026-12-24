@@ -63,6 +63,9 @@ export function Today() {
   const focus = focusTasks.filter(([id]) => id !== 'review' || summary.due > 0);
   const remaining = focus.filter(([id]) => !checklist[id]);
   const switcher = <div className="home-controls">
+    <Button kind="text" aria-pressed={!entry} onClick={() => selectDay(entry ? { focus: true } : null)}>
+      {entry ? 'Daily Focus' : 'Back to plan'}
+    </Button>
     <select className="home-picker" aria-label="Active plan" disabled={pending}
       value={entry?.id ?? ''} onChange={event => {
         selectDay(null);
@@ -71,9 +74,6 @@ export function Today() {
       {!entry && <option value="" disabled>Choose a plan</option>}
       {plans.map(item => <option key={item.id} value={item.id}>{item.plan.title}</option>)}
     </select>
-    <Button kind="text" aria-pressed={!entry} onClick={() => selectDay(entry ? { focus: true } : null)}>
-      {entry ? 'Daily Focus' : 'Back to plan'}
-    </Button>
   </div>;
   return <Page eyebrow={dateHeading(summary.day)} title={user ? 'Good to see you, ' + accountName.split(' ')[0] : 'Your daily workspace'}
     action={plans.length ? switcher : <Button to="/app/settings?tab=Preferences"><Settings2 size={18} /> Customize plan</Button>}>
