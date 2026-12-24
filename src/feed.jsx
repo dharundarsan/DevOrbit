@@ -252,7 +252,7 @@ function HeapEvents({ events }) {
 
 export function Feed({ reels = false }) {
   const { state, user, flushReelReactions, reelSavedRevision } = useApp();
-  const [mode, setMode] = useState(reels ? 'trending' : 'for-you');
+  const [mode, setMode] = useState(reels ? 'trending' : 'latest');
   const [query, setQuery] = useState('');
   const [source, setSource] = useState('');
   const [cursor, setCursor] = useState('');
@@ -262,7 +262,7 @@ export function Feed({ reels = false }) {
   const browseSheet = useRef(null);
   const personal = mode === 'saved' || mode === 'read';
   const rawMode = !user && personal ? 'latest' : mode;
-  const remote = useRemote('/articles?' + new URLSearchParams({ mode: rawMode, source, q: activeQuery, cursor }), { revision: user && mode === 'saved' ? reelSavedRevision : undefined });
+  const remote = useRemote('/articles?' + new URLSearchParams({ mode: rawMode, source, q: activeQuery, cursor }), { poll: !reels && !personal && !cursor ? 15 * 60000 : 0, revision: user && mode === 'saved' ? reelSavedRevision : undefined });
   const items = (remote.data?.items || []).filter(article => personal ? state.articles[article.id]?.[mode] : !state.articles[article.id]?.hidden);
   const index = Math.min(selected, items.length - 1);
   const reset = (page = '') => {
@@ -286,10 +286,10 @@ export function Feed({ reels = false }) {
       </select>
     </form>;
   const data = remote.data;
-  const latest = data?.sources.map(item => item.updatedAt || '').sort().at(-1);
+  const latest = data?.sources.filter(item => !source || source === item.name).map(item => item.updatedAt || '').sort().at(-1);
   const status = data && <div className="row source-row">
-    {data.sources.map(item => <Badge tone={item.status === 'live' ? 'green' : item.status === 'cached' ? 'amber' : ''} key={item.name} title={item.updatedAt}>{item.name} · {item.status}</Badge>)}
-    {latest && <small className="muted">Last refresh {new Date(latest).toLocaleString()}</small>}
+    {data.sources.map(item => <Badge tone={item.status === 'live' ? 'green' : item.status === 'cached' ? 'amber' : ''} key={item.name} title={item.updatedAt}>{item.name} · {item.status}{item.latestAt && ' · newest ' + new Date(item.latestAt).toLocaleDateString()}</Badge>)}
+    {latest && <small className="muted">Last successful sync {new Date(latest).toLocaleString()}</small>}
     <Button kind="text" onClick={() => { if (reels) flushReelReactions(); remote.refresh(); }}>Refresh</Button>
   </div>;
   const pages = data && <div className="row feed-pages">

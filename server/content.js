@@ -36,8 +36,9 @@ function normalize(item) {
 
 const hnBase = 'https://hacker-news.firebaseio.com/v0/';
 async function hackerNews() {
-  const groups = await Promise.all(['topstories', 'newstories'].map(async name => (await (await remote(hnBase + name + '.json')).json()).slice(0, 18)));
-  const stories = await Promise.allSettled([...new Set(groups.flat())].map(async id => {
+  const lists = await Promise.allSettled(['topstories', 'newstories'].map(async name => (await (await remote(hnBase + name + '.json')).json()).slice(0, 18)));
+  const groups = lists.flatMap(result => result.status === 'fulfilled' ? result.value : []);
+  const stories = await Promise.allSettled([...new Set(groups)].map(async id => {
     const story = await (await remote(hnBase + 'item/' + id + '.json')).json();
     if (!story || story.dead || story.deleted || story.type !== 'story') return null;
     return normalize({
@@ -139,12 +140,21 @@ function mergedArticles(groups) {
   return unique;
 }
 
-export async function feedSnapshot() {
-  const db = mongoConfigured() ? await database() : null;
-  const collection = db?.collection('feed_cache');
-  cache ??= await collection?.findOne({ _id: 'public-news' });
-  if (cache?.events && Date.now() - cache.checkedAt < 15 * 60000) return cache;
+function fresh(snapshot) {
+  if (!snapshot?.events) return false;
+  const healthy = snapshot.groups.every(group => group.status === 'live');
+  return Date.now() - snapshot.checkedAt < (healthy ? 15 : 3) * 60000;
+}
+
+export async function feedSnapshot({ scheduled = false } = {}) {
+  if (!scheduled && fresh(cache)) return cache;
   if (!refresh) refresh = (async () => {
+    const db = mongoConfigured() ? await database() : null;
+    const collection = db?.collection('feed_cache');
+    // Another instance may have synced since this process last served a reader.
+    const stored = await collection?.findOne({ _id: 'public-news' });
+    if (stored && (!cache || stored.checkedAt > cache.checkedAt)) cache = stored;
+    if (!scheduled && fresh(cache)) return cache;
     const previousHeap = cache?.groups?.find(group => group.key === 'heap')?.items;
     const [hn, community, heap, events] = await Promise.allSettled([hackerNews(), dev(), heapEditions(previousHeap), heapEvents()]);
     const checkedAt = Date.now();
@@ -192,7 +202,10 @@ export async function listArticles(query, savedIds = []) {
   const page = items.slice(start, start + 20);
   return {
     items: page, cursor: start + page.length < items.length ? page.at(-1).id : null,
-    sources: snapshot.groups.map(({ key, status, updatedAt }) => ({ name: providers[key], status, updatedAt })),
+    sources: snapshot.groups.map(({ key, status, updatedAt, items }) => ({
+      name: providers[key], status, updatedAt,
+      latestAt: items.reduce((latest, item) => item.timestamp > latest ? item.timestamp : latest, '') || null,
+    })),
     ...(source === providers.heap && { events: snapshot.events }),
   };
 }

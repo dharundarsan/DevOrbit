@@ -68,3 +68,48 @@ test('Heap Heap Hurray provides public editions and event previews with cache fa
   assert.deepEqual(cached.items, published);
   assert.deepEqual(cached.events.items, latest.events.items);
 });
+
+test('scheduled sync refreshes a warm cache and keeps new stories when the top list fails', async t => {
+  const { feedSnapshot } = await import('../server/content.js?daily-sync');
+  const original = process.env.MONGODB_URI;
+  delete process.env.MONGODB_URI;
+  t.after(() => { if (original !== undefined) process.env.MONGODB_URI = original; });
+  let number = 1;
+  let requests = 0;
+  t.mock.method(globalThis, 'fetch', async url => {
+    if (url.endsWith('/newstories.json')) {
+      requests++;
+      return Response.json([number]);
+    }
+    if (url.endsWith('/item/' + number + '.json')) {
+      return Response.json({ type: 'story', title: 'Story ' + number, time: 1720000000 + number, id: number });
+    }
+    return new Response(null, { status: 503 });
+  });
+  const first = await feedSnapshot();
+  assert.equal(first.groups[0].items[0].title, 'Story 1');
+  assert.equal(await feedSnapshot(), first);
+  number++;
+  const [a, b] = await Promise.all([feedSnapshot({ scheduled: true }), feedSnapshot({ scheduled: true })]);
+  assert.equal(a, b);
+  assert.equal(a.groups[0].items[0].title, 'Story 2');
+  assert.equal(requests, 2);
+});
+
+test('daily feed scheduler rejects unauthorized calls and requires a persistent cache', async t => {
+  const { default: syncFeed } = await import('../api/feed-sync.js');
+  const { CRON_SECRET, MONGODB_URI } = process.env;
+  t.after(() => {
+    for (const [key, value] of Object.entries({ CRON_SECRET, MONGODB_URI })) {
+      if (value === undefined) delete process.env[key];
+      else process.env[key] = value;
+    }
+  });
+  delete process.env.MONGODB_URI;
+  process.env.CRON_SECRET = 'test-scheduler';
+  const response = { setHeader() {}, status(code) { this.code = code; return this; }, end() {}, json() {} };
+  for (const [authorization, expected] of [['', 401], ['Bearer test-scheduler', 503]]) {
+    await syncFeed({ method: 'GET', headers: { authorization } }, response);
+    assert.equal(response.code, expected);
+  }
+});

@@ -29,7 +29,7 @@ function useReaderFilters(route, defaultMode) {
   const [search, setSearch] = useState('');
   const [submitted, setSubmitted] = useState(route.params?.q ?? '');
   const [cursors, setCursors] = useState(['']);
-  const result = useRemote(query('/articles', { mode, source: source === 'All sources' ? '' : source, q: submitted, cursor: cursors.at(-1) }), { enabled: focused });
+  const result = useRemote(query('/articles', { mode, source: source === 'All sources' ? '' : source, q: submitted, cursor: cursors.at(-1) }), { enabled: focused, interval: defaultMode === 'latest' && cursors.length === 1 ? 15 * 60000 : 0 });
   const articles = (result.data?.items ?? []).filter(article => !state.articles[article.id]?.hidden);
   return { mode, setMode: value => { setMode(value); setCursors(['']); }, source, setSource: value => { setSource(value); setCursors(['']); }, search, setSearch,
     submit: () => { setSubmitted(search.trim()); setCursors(['']); }, submitted, articles, result,
@@ -37,7 +37,7 @@ function useReaderFilters(route, defaultMode) {
 }
 
 export function FeedScreen({ navigation, route }) {
-  const f = useReaderFilters(route, 'for-you');
+  const f = useReaderFilters(route, 'latest');
   return <Page navigation={navigation} title="Tech Feed" trailing={<IconButton name="watch" label="Open Tech Reels" onPress={() => navigation.navigate('Reels', { mode: f.mode, source: f.source, q: f.submitted })} />}
     refresh={f.result.refresh} refreshing={f.result.loading}>
     <Title subtitle="Engineering stories from curated sources.">Tech Feed</Title>
@@ -49,9 +49,11 @@ export function FeedScreen({ navigation, route }) {
       <Button variant="quiet" icon="plan" onPress={() => navigation.navigate('Events')}>Community events</Button></Actions>
     <Remote result={f.result}>{data => <>
       {!!data.sources?.length && <Actions>{data.sources.map(source => <Pill key={source.name}>{`${source.name} · ${source.status}`}</Pill>)}</Actions>}
-      {f.articles.length ? f.articles.map((article, i) => i === 0 ? <Hero key={article.id} label={article.source} title={article.title} icon="feed" description={article.description?.slice(0, 136)}>
+      {data.sources?.filter(item => item.updatedAt && (f.source === 'All sources' || item.name === f.source)).map(item =>
+        <Muted key={item.name}>{item.name} · Last synced {new Date(item.updatedAt).toLocaleString()}</Muted>)}
+      {f.articles.length ? f.articles.map((article, i) => i === 0 ? <Hero key={article.id} label={[article.source, article.timestamp && new Date(article.timestamp).toLocaleDateString()].filter(Boolean).join(' · ')} title={article.title} icon="feed" description={article.description?.slice(0, 136)}>
         <Button icon="arrow" onPress={() => navigation.navigate('Article', { article })}>Read story</Button></Hero>
-        : <Row key={article.id} icon="feed" title={article.title} description={[article.source, article.minutes && `${article.minutes} min`].filter(Boolean).join(' · ')}
+        : <Row key={article.id} icon="feed" title={article.title} description={[article.source, article.timestamp && new Date(article.timestamp).toLocaleDateString(), article.minutes && `${article.minutes} min`].filter(Boolean).join(' · ')}
           onPress={() => navigation.navigate('Article', { article })} />) : <Empty icon="feed" title="Nothing to show here" description="Change the filters or save a story to revisit it." />}
       <Actions>{f.previous && <Button variant="quiet" onPress={f.back}>Previous articles</Button>}{data.cursor && <Button variant="secondary" onPress={f.next}>More articles</Button>}</Actions>
     </>}</Remote>

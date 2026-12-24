@@ -260,3 +260,9 @@ A repository license has not been selected yet. Until a license is added, do not
   Read. Learn. Practice. Build. Compete. Evolve.<br><br>
   <em>Small, consistent learning habits. Stronger engineering skills.</em>
 </div>
+
+## Daily Tech Feed sync
+
+Set production MONGODB_URI and CRON_SECRET (a long random secret) in Vercel and redeploy. The daily job calls GET /api/feed-sync at 02:00 UTC with the Vercel bearer token. In Observability → Schedules, run daily-feed-sync and check the execution history. Verify each source in /api/v1/articles?mode=latest. The job needs MongoDB so web and mobile readers can share the snapshot even after a cold start.
+
+Opening the feed also refreshes a snapshot older than 15 minutes. When a provider fails, its last successful stories stay available with a cached label. Readers can retry after three minutes. The first feed page checks automatically every 15 minutes. Other pages and Reels keep the reading position stable. Local development without MongoDB uses an in-memory cache that resets when the server restarts.

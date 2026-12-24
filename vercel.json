@@ -1,6 +1,13 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "vite",
+  "schedules": {
+    "daily-feed-sync": {
+      "schedule": "0 2 * * *",
+      "path": "/api/feed-sync",
+      "requestMethod": "GET"
+    }
+  },
   "rewrites": [
     { "source": "/api/v1/:route*", "destination": "/api/handler?__route=:route*" },
     { "source": "/app/:route*", "destination": "/index.html" },
