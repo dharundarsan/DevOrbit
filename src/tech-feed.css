@@ -1,0 +1,194 @@
+.tech-stream {
+  --base: #15121b;
+  --bg: #15121b;
+  --panel: #1d1a23;
+  --panel2: #211e27;
+  --border: #494454;
+  --text: #e7e0ed;
+  --muted: #cbc3d7;
+  --accent: #d0bcff;
+  --accent-bg: #513e7f;
+  --accent-border: #6f6187;
+  --low: #1d1a23;
+  --box: #211e27;
+  --high: #2c2832;
+  --edge: #494454;
+  --ink: #e7e0ed;
+  --secondary: #cbc3d7;
+  --lav: #d0bcff;
+  --violet: #513e7f;
+  --on-violet: #c3adf7;
+  --hint: #958ea0;
+  color: var(--ink);
+  font: 14px/20px Geist, sans-serif;
+  padding-bottom: 36px;
+}
+.layout.feed-page {
+  --nav-width: 240px;
+  --sidebar: #0f0d15;
+  --bg: #15121b;
+  --panel: #1d1a23;
+  --panel2: #211e27;
+  --border: #494454;
+  --text: #e7e0ed;
+  --muted: #cbc3d7;
+  --accent: #d0bcff;
+  --accent-bg: #513e7f;
+  --accent-border: #6f6187;
+  color: #e7e0ed;
+  background: #15121b;
+  font-family: Geist, sans-serif;
+}
+.layout.feed-page.rail-collapsed { --nav-width: 71px }
+.feed-page .main-area { background: #15121b }
+.layout.feed-page .content { max-width: 1152px; width: 100%; padding: 32px }
+.feed-page .guest-banner { display: none }
+.layout.feed-page .sidebar { padding: 16px }
+.feed-page .sidebar nav { display: flex; flex-direction: column; gap: 16px; flex: 1; min-height: 0; overflow: auto; scrollbar-width: none }
+.feed-page .sidebar .brand { padding: 4px 8px; margin-bottom: 24px; gap: 8px }
+.feed-page .sidebar .brand-mark { width: 32px; height: 32px }
+.feed-page .sidebar .brand b { font: 600 16px/24px 'Space Grotesk', sans-serif; letter-spacing: 0; color: #e7e0ed }
+.feed-page .sidebar .brand small { font: 12px/16px Geist, sans-serif; margin: 0; color: #cbc3d7 }
+.feed-page .nav-group { display: flex; flex-direction: column; gap: 4px; margin: 0 }
+.feed-page .nav-label { color: #cbc3d7; font: 500 11px/14px Geist, sans-serif; letter-spacing: 1px; padding: 0 10px; margin: 0 }
+.feed-page .sidebar .nav-item { font: 400 14px/20px Geist, sans-serif; min-height: 36px; padding: 8px 10px; border: 0; color: #cbc3d7; gap: 10px }
+.feed-page .sidebar .nav-item svg { color: inherit; width: 16px }
+.feed-page .sidebar .nav-item.active { background: #513e7f; color: #c3adf7; border: 1px solid #6f6187; font-weight: 600 }
+.feed-page .sidebar-bottom { color: #e7e0ed; font: 500 12px/16px Geist, sans-serif; padding-top: 16px; gap: 10px; flex-shrink: 0 }
+.feed-page .sidebar-bottom small { display: block; font: 12px/16px 'Space Mono', monospace; color: #cbc3d7 }
+.feed-page .sidebar-bottom .avatar { background: #513e7f; color: #d0bcff; flex: none }
+.layout.feed-page .topbar { background: #15121b; height: 64px; padding-inline: 32px; border-color: #494454 }
+.feed-page .breadcrumb { color: #cbc3d7 }
+.feed-page .breadcrumb strong { color: #e7e0ed }
+.feed-page .topbar .menu-desktop,
+.feed-page .topbar .top-actions > :is(.stitch-mobile-tools, .top-theme),
+.feed-page .topbar .account-button { display: none }
+.feed-page.rail-collapsed .topbar .menu-desktop { display: inline-flex }
+.feed-page .topbar .top-actions { gap: 8px }
+.feed-page .topbar .search-button { height: 30px; min-height: 30px; width: 256px; background: #1d1a23; border-color: #494454; color: #958ea0 }
+.feed-page .topbar .icon-button.bell { border: 1px solid #494454; background: #1d1a23; color: #cbc3d7 }
+
+.tech-stream :where(h1,h2,h3,p,form,button,input,select) { margin: 0; color: inherit; font: inherit; letter-spacing: normal }
+.tech-stream :where(button,a) { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 0; min-height: 0; width: auto; border: 0; border-radius: 8px; background: none; box-shadow: none; cursor: pointer; text-decoration: none; font: 500 12px/16px Geist, sans-serif; color: var(--lav) }
+.tech-stream :where(button,a):hover { filter: brightness(1.16) }
+.tech-stream :where(button,a,input,select):focus-visible { outline: 2px solid var(--lav); outline-offset: 2px }
+.tech-stream h1 { font: 700 28px/36px 'Space Grotesk', sans-serif; letter-spacing: -.25px }
+.tech-stream h3 { font: 600 16px/24px 'Space Grotesk', sans-serif }
+.tech-stream code { font: 12px/16px 'Space Mono', monospace; color: var(--secondary); white-space: nowrap; background: none; padding: 0 }
+.tf-heading, .tf-line, .tf-bar, .tf-footer, .tf-summary { display: flex; align-items: center; justify-content: space-between; gap: 12px }
+.tf-heading { align-items: end; margin-bottom: 16px }
+.tf-heading p { color: var(--secondary); margin-top: 4px; max-width: 65ch }
+.tf-heading a { flex: none; padding: 0 16px; height: 40px; border: 1px solid var(--edge); border-radius: 8px; background: var(--low); color: var(--ink) }
+.tf-heading a svg:first-child { color: var(--lav) }
+.tf-bar { flex-wrap: wrap; gap: 8px; margin-bottom: 24px }
+.tech-stream .tf-bar .tabs { display: flex; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; width: fit-content; max-width: 100%; margin: 0; padding: 4px; gap: 4px; border-radius: 12px; border: 1px solid var(--edge); background: var(--low) }
+.tech-stream .tf-bar .tabs .tab { flex: none; min-height: 28px; padding: 6px 14px; border-radius: 8px; font: 500 12px/16px Geist, sans-serif; color: var(--secondary); white-space: nowrap }
+.tech-stream .tf-bar .tabs .tab.selected { background: var(--violet); color: var(--on-violet) }
+.tf-bar form, .tf-bar form label, .tf-meta-left, .tf-pills { display: flex; align-items: center; gap: 8px }
+.tf-bar form label, .tf-bar form select { height: 36px; min-height: 36px; padding: 0 12px; border: 1px solid var(--edge); border-radius: 8px; background: var(--low); font-size: 12px; color: var(--ink); color-scheme: dark }
+.tf-bar form label { width: 224px; color: var(--hint) }
+.tf-bar form select { width: 133px }
+.tf-bar form label svg { flex: none }
+.tech-stream .tf-bar input[type=search] { min-height: 0; padding: 0; border: 0; background: transparent; width: 100%; min-width: 0; color: var(--ink); font-size: 12px }
+.tech-stream .tf-bar input::placeholder { color: var(--hint) }
+.tf-bar label:focus-within { outline: 1px solid var(--lav) }
+.tf-grid { display: grid; grid-template-columns: minmax(0, 2.07fr) minmax(260px, 1fr); gap: 24px; align-items: start }
+.tf-list, .tf-rail { display: flex; flex-direction: column; gap: 16px; min-width: 0 }
+.feed-page .tech-stream .article-card { display: block; padding: 20px; border: 1px solid var(--edge); border-radius: 12px; background: var(--low); color: var(--ink); box-shadow: none; position: relative }
+.tech-stream .article-card:hover { border-color: var(--hint) }
+.tech-stream .article-main { display: flex; flex-direction: column; gap: 12px; min-width: 0 }
+.tech-stream .article-main h2 { margin: 0; font: 600 22px/28px 'Space Grotesk', sans-serif; letter-spacing: -.15px; overflow-wrap: anywhere; text-wrap: balance }
+.tech-stream .article-toggle { display: block; text-align: left; width: 100%; padding: 0; color: inherit; font: inherit; letter-spacing: inherit; background: none }
+.tech-stream .article-toggle svg, .tech-stream .article-toggle::after { display: none }
+.tech-stream .article-teaser { margin: -6px 0 0; color: var(--secondary); font: 14px/20px Geist, sans-serif; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; white-space: normal; overflow-wrap: anywhere }
+.tf-meta { color: var(--secondary); font-size: 12px; line-height: 16px; align-items: start }
+.tf-meta-left { flex-wrap: wrap; min-width: 0 }
+.tf-badge, .tf-footer .badge { border: 0; background: var(--high); color: var(--lav); border-radius: 8px; padding: 2px 8px; font: 500 11px/14px Geist, sans-serif; letter-spacing: .4px }
+.tf-badge.hn { color: #fbbf24 }
+.tf-badge.done { color: #bbf7d0; background: #14532d }
+.tf-badge.matched { color: var(--on-violet); background: var(--violet) }
+.tf-badge.rank { color: var(--ink) }
+.tf-list .article-card:first-of-type .rank { background: var(--lav); color: #3c0091 }
+.tf-footer { position: relative; flex-wrap: wrap; border-top: 1px solid var(--edge); padding-top: 12px; gap: 10px }
+.tf-footer > .row { display: flex; flex-wrap: wrap; gap: 6px; max-width: 100% }
+.tf-footer .badge { color: var(--secondary); background: var(--box) }
+.tf-footer .article-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; flex-shrink: 0; margin: 0 0 0 auto }
+.tech-stream .tf-footer :is(button,a) { position: relative; height: 32px; min-height: 32px; padding: 0 12px; border-radius: 8px; font: 500 11px/14px Geist, sans-serif; background: var(--box); color: var(--lav); gap: 5px }
+.tf-footer button[aria-label] { color: var(--secondary) }
+.tech-stream .tf-footer button[aria-pressed=true] { background: var(--violet); color: var(--on-violet) }
+.tech-stream .tf-footer .tf-open { background: var(--violet); color: var(--on-violet) }
+.tech-stream.tf-saved .tf-footer .tf-open { background: var(--lav); color: #3c0091 }
+.tech-stream.tf-read .tf-footer .tf-open { background: var(--high); color: var(--ink); border: 1px solid var(--edge) }
+.tf-rail { color: var(--secondary); font-size: 12px; line-height: 16px }
+.tf-rail section { display: flex; flex-direction: column; gap: 12px; padding: 20px; border: 1px solid var(--edge); border-radius: 12px; background: var(--low) }
+.tf-rail section:first-child, .tf-summary { background: var(--box); border-color: #6f6187 }
+.tf-rail h3 { display: flex; align-items: center; gap: 8px; color: var(--ink) }
+.tf-rail b { color: var(--ink); font: 700 36px/44px 'Space Grotesk', sans-serif; margin-right: 5px }
+.tf-rail label { color: var(--lav); font-size: 11px; text-transform: uppercase; letter-spacing: 1px }
+.tf-rail progress { width: 100%; height: 6px; background: #37333d; border: 0; border-radius: 8px; overflow: hidden; appearance: none }
+.tf-rail progress::-webkit-progress-bar { background: #37333d }
+.tf-rail progress::-webkit-progress-value { background: var(--lav) }
+.tf-rail progress::-moz-progress-bar { background: var(--lav) }
+.tf-rail .tf-line code, .tf-rail .tf-line button { font-size: 11px; color: var(--lav) }
+.tf-rail .tf-source[data-status=live] code { color: #4ade80 }
+.tf-rail .tf-source[data-status=cached] code { color: #fbbf24 }
+.tf-rail small { padding-top: 10px; border-top: 1px solid var(--edge); font: 11px/16px 'Space Mono', monospace }
+.tf-rail section > button:not(.tf-line), .tf-pills button { padding: 10px 12px; border: 1px solid var(--edge); background: var(--high); color: var(--ink); align-self: start }
+.tf-rail section > button.sprint { align-self: stretch; background: var(--lav); color: #3c0091 }
+.tf-rail button.tf-line { justify-content: space-between; color: var(--ink); text-align: left }
+.tf-pills { flex-wrap: wrap }
+.tech-stream .tf-pills button { padding: 4px 10px; border: 1px solid var(--edge); border-radius: 20px; background: var(--box); color: var(--secondary); font-size: 11px }
+.tech-stream .tf-pills button[aria-pressed=true] { background: var(--violet); color: var(--on-violet) }
+.tf-summary { padding: 10px 14px; border: 1px solid #6f6187; border-radius: 12px; margin-bottom: 16px; font-size: 12px }
+.tech-stream .tf-phone { display: none }
+.feed-page .feed-brand-mark { flex: none; width: 32px; height: 32px; padding: 6px; border-radius: 8px; color: #14003b; background: #a078ff }
+.tf-rail .tf-source code { text-transform: capitalize }
+.tech-stream .reel-sheet-panel { background: var(--low); border-color: var(--edge); color: var(--ink) }
+.tf-study { display: grid; gap: 16px }
+.tf-study textarea { min-height: 140px; width: 100% }
+
+@media (min-width: 801px) and (max-width: 1150px) {
+  .tf-grid { grid-template-columns: minmax(0,1fr) }
+  .tf-rail { display: grid; grid-template-columns: repeat(auto-fit,minmax(220px,1fr)) }
+}
+
+@media (max-width: 800px) {
+  .layout.feed-page .content { padding: 16px 16px 90px }
+  .layout.feed-page .topbar { height: 65px; padding-inline: 16px; border-color: #494454 }
+  .feed-page .topbar .mobile-brand b { font: 700 22px/28px 'Space Grotesk', sans-serif; color: #e7e0ed; letter-spacing: 0 }
+  .feed-page .topbar .mobile-brand img { width: 32px; height: 32px }
+  .feed-page .topbar .top-actions > :not(.stitch-mobile-tools) { display: none }
+  .feed-page .topbar .top-actions .stitch-mobile-tools { display: flex; align-items: center; gap: 8px }
+  .feed-page .topbar .stitch-mobile-tools :is(a,button) { display: flex; align-items: center; justify-content: center; width: 40px; min-width: 40px; height: 40px; min-height: 40px; border: 1px solid #494454; border-radius: 50%; background: #1d1a23; color: #cbc3d7 }
+  .feed-page .topbar .stitch-mobile-tools a { width: 80px; background: #513e7f; border-color: transparent; color: #d0bcff; font: 500 12px/16px Geist, sans-serif }
+  .feed-page .bottom-nav { grid-template-columns: repeat(5,1fr); background: #0f0d15; border-color: #494454; min-height: 65px }
+  .feed-page .bottom-nav > a { color: #cbc3d7; font: 500 11px/14px Geist, sans-serif }
+  .feed-page .bottom-nav > a.active { color: #d0bcff }
+  .feed-page .bottom-nav > a.active .tab-icon { background: transparent }
+  .tech-stream .tf-heading, .tech-stream .tf-wide, .tech-stream .tf-rail, .tech-stream .article-teaser, .tf-footer > .row { display: none }
+  .tech-stream .tf-phone { display: inline-flex }
+  .tech-stream .tf-bar { display: block; margin-bottom: 20px }
+  .tech-stream .tf-bar .tabs { width: 100%; padding: 0; border: 0; border-radius: 0; background: none; gap: 8px }
+  .tech-stream .tf-bar .tabs .tab { flex: none; min-height: 34px; height: 34px; padding: 8px 14px; border: 1px solid var(--edge); border-radius: 30px; background: var(--low); color: var(--secondary); font-size: 12px }
+  .tech-stream .tf-bar .tabs .tab.selected { background: var(--violet); color: var(--on-violet); border-color: transparent }
+  .tf-bar form { display: none }
+  .tech-stream.finding form { display: flex; width: 100%; padding-top: 10px; flex-wrap: wrap }
+  .tf-bar form label { flex: 1; min-width: 130px; width: auto }
+  .tech-stream .tf-summary { display: flex; width: 100%; color: var(--ink); font: 12px/16px Geist, sans-serif }
+  .tf-summary button { font: 11px/16px 'Space Mono', monospace }
+  .tf-latest .tf-summary button { color: #4ade80 }
+  .tf-grid { grid-template-columns: minmax(0, 1fr) }
+  .tf-list { gap: 12px }
+  .feed-page .tech-stream .tf-list .article-card { padding: 16px }
+  .tech-stream .article-main h2 { font: 600 16px/24px 'Space Grotesk', sans-serif; letter-spacing: 0 }
+  .tech-stream .tf-byline { display: -webkit-box; margin-top: -8px; font: 12px/16px Geist, sans-serif; color: var(--secondary); -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden }
+  .tf-read .tf-byline, .tf-saved .tf-byline { -webkit-line-clamp: 1 }
+  .tf-footer { padding-top: 10px }
+  .tf-footer .article-actions { width: 100%; margin: 0; flex-wrap: nowrap; gap: 8px }
+  .tech-stream .tf-footer :is(button,a) { height: 36px; min-height: 36px; padding: 0 12px }
+  .tech-stream .tf-footer .article-actions > button[aria-label] { width: 36px; padding: 0 }
+  .tech-stream .tf-footer .article-actions > button[aria-label] span,
+  .tech-stream .tf-footer .article-actions > button .tf-wide { display: none }
+  .tf-footer .article-actions .tf-open { margin-left: auto; min-width: 72px }
+}
+

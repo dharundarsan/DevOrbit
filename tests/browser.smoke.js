@@ -32,34 +32,27 @@ async function checkFeed() {
     const cards = view.locator('.article-card');
     const first = cards.nth(0);
     const second = cards.nth(1);
-    const firstToggle = first.getByRole('button', { name: stories[0].title });
-    const secondToggle = second.getByRole('button', { name: stories[1].title });
-    await visible(firstToggle);
+    const firstTitle = first.getByRole('link', { name: stories[0].title, exact: true });
+    await visible(firstTitle);
     const initialSecondTop = (await second.boundingBox()).y;
-
-    await firstToggle.hover();
-    await visible(first.getByText(excerpt));
+    await firstTitle.hover();
+    assert.equal(await view.getByText(excerpt, { exact: true }).count(), 0);
     assert.equal((await second.boundingBox()).y, initialSecondTop);
-    await view.clock.fastForward(31000);
-    await visible(first.getByRole('button', { name: 'Mark read' }));
-    await view.keyboard.press('Escape');
-    await first.getByText(excerpt).waitFor({ state: 'hidden' });
 
-    await firstToggle.click();
-    await visible(first.getByText(excerpt));
-    assert.ok((await second.boundingBox()).y > initialSecondTop);
-    await first.getByRole('button', { name: 'Save article' }).click();
-    assert.equal(await firstToggle.getAttribute('aria-expanded'), 'true');
+    await firstTitle.click();
+    await visible(view.getByRole('article', { name: 'Article reader' }).getByText(excerpt));
+    assert.equal(await cards.count(), 0);
+    await view.getByRole('button', { name: 'Save to Vault', exact: true }).click();
+    await visible(view.getByRole('button', { name: 'Remove bookmark', pressed: true }));
     await view.clock.fastForward(15000);
-    await secondToggle.click();
-    assert.equal(await firstToggle.getAttribute('aria-expanded'), 'false');
-    assert.equal(await secondToggle.getAttribute('aria-expanded'), 'true');
-    await visible(second.getByText(excerpt));
+    await view.getByRole('button', { name: 'Back to Tech Feed', exact: true }).click();
+    await visible(cards.nth(1));
+    await cards.nth(1).getByRole('link', { name: stories[1].title, exact: true }).click();
+    await visible(view.getByRole('article', { name: 'Article reader' }).getByText(excerpt));
     await view.clock.fastForward(28500);
-    await visible(first.getByRole('button', { name: 'Mark read' }));
-    await visible(second.getByRole('button', { name: 'Mark read' }));
+    await visible(view.getByRole('button', { name: 'Mark as read', exact: true }));
     await view.clock.fastForward(1700);
-    await visible(second.getByRole('button', { name: 'Read', exact: true, pressed: true }));
+    await visible(view.getByRole('button', { name: 'Read', exact: true, pressed: true }));
 
     // A fresh story gets its own viewing time and the state survives a reload.
     await view.goto(base + '/app/reels');

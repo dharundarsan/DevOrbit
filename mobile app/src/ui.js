@@ -11,7 +11,7 @@ function useUI() {
 }
 
 const iconMap = {
-  home: Icons.House, learn: Icons.BookOpen, practice: Icons.CodeXml, review: Icons.Layers, profile: Icons.UserRound,
+  archive: Icons.Archive, home: Icons.House, learn: Icons.BookOpen, practice: Icons.CodeXml, review: Icons.Layers, profile: Icons.UserRound,
   orbit: Icons.Orbit, back: Icons.ChevronLeft, next: Icons.ChevronRight, down: Icons.ChevronDown, arrow: Icons.ArrowRight,
   search: Icons.Search, bell: Icons.Bell, plus: Icons.Plus, check: Icons.Check, circle: Icons.Circle, done: Icons.CircleCheck,
   plan: Icons.CalendarDays, book: Icons.BookOpen, tray: Icons.Inbox, watch: Icons.Play, pen: Icons.NotebookPen,

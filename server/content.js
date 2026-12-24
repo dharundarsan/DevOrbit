@@ -213,7 +213,13 @@ export async function listArticles(query, savedIds = []) {
 export async function articlePreview(id) {
   const snapshot = await feedSnapshot();
   const article = mergedArticles(snapshot.groups).get(id) ?? (mongoConfigured() ? await (await database()).collection('articles').findOne({ _id: id }) : null);
-  const empty = { html: '' };
+  const empty = { html: '', article: article ? {
+    id: article.id || id, title: article.title, url: safeURL(article.url), source: article.source,
+    sources: article.sources, author: article.author, timestamp: article.timestamp,
+    timestampKind: article.timestampKind, minutes: article.minutes, description: article.description, topics: article.topics,
+  } : null };
+  const excerpt = (html, extra = {}) => ({ ...empty, html: String(html || '').slice(0, 12000),
+    truncated: String(html || '').length > 12000, ...extra });
   if (!article || article.source === providers.heap) return empty;
   const url = new URL(article.url);
   const sourceId = article.sourceId;
@@ -223,17 +229,17 @@ export async function articlePreview(id) {
       const path = Number.isSafeInteger(sourceId) ? '/' + sourceId : url.hostname === 'dev.to' && /^\/[\w-]+\/[\w-]+\/?$/.test(url.pathname) ? url.pathname : null;
       if (!path) return empty;
       const post = await (await remote(devArticles + path, { ...options, headers: devHeaders })).json();
-      return { html: String(post.body_html || '').slice(0, 12000) };
+      return excerpt(post.body_html);
     }
     const storyId = sourceId ?? (url.hostname === 'news.ycombinator.com' ? url.searchParams.get('id') : null);
     if (!/^\d+$/.test(storyId)) return empty;
     const getItem = async id => (await remote(hnBase + 'item/' + id + '.json', options)).json();
     const story = await getItem(storyId);
-    if (story?.text) return { html: String(story.text).slice(0, 12000) };
+    if (story?.text) return excerpt(story.text);
     const commentId = story?.kids?.find(Number.isSafeInteger);
     if (!commentId) return empty;
     const comment = await getItem(commentId);
-    return comment?.text && !comment.deleted && !comment.dead ? { html: String(comment.text).slice(0, 12000), fromDiscussion: true } : empty;
+    return comment?.text && !comment.deleted && !comment.dead ? excerpt(comment.text, { fromDiscussion: true }) : empty;
   } catch {
     return empty;
   }

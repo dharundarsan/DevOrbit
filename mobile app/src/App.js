@@ -1,9 +1,9 @@
 import React, { useCallback, useEffect, useRef } from 'react';
-import { ActivityIndicator, StyleSheet, View, useWindowDimensions } from 'react-native';
-import { DarkTheme, DefaultTheme, NavigationContainer, useNavigationContainerRef } from '@react-navigation/native';
+import { ActivityIndicator, Pressable, Text, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { getFocusedRouteNameFromRoute, DarkTheme, DefaultTheme, NavigationContainer, useNavigationContainerRef } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
-import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
-import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { BottomTabBar, createBottomTabNavigator } from '@react-navigation/bottom-tabs';
+import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import { AboutScreen, AccountDataScreen, AppearanceScreen, ConnectionsScreen, EditProfileScreen, GoalScreen, GuestTransferScreen, PreferencesScreen, ProfileScreen, RecoveryScreen, RegisterScreen, ResetPasswordScreen, SettingsScreen, SignInScreen, VerifyScreen, WelcomeScreen } from './account';
 import { ArenaScreen, BattleScreen, CommunityScreen, LeaderboardScreen, NotificationsScreen, PublicProfileScreen, ReportScreen } from './community';
@@ -51,9 +51,35 @@ const tabScreens = [
   </Flow.Navigator>;
 } }));
 
+function WorkspaceBar(props) {
+  const { state, navigation } = props;
+  const parent = state.routes[state.index];
+  if (getFocusedRouteNameFromRoute(parent) === 'Article') return null;
+  if (getFocusedRouteNameFromRoute(parent) !== 'Feed') return <BottomTabBar {...props} />;
+  const links = [
+    ['Today', 'home', 'Today', 'TodayHome'], ['Plans', 'plan', 'Learn', 'Plans'],
+    ['Practice', 'practice', 'Practice', 'PracticeHome'], ['Vault', 'archive', parent.name, 'Vault'],
+    ['Feed', 'feed', parent.name, 'Feed'],
+  ];
+  return <SafeAreaView edges={['bottom']} style={{ backgroundColor: '#0f0d15' }}>
+    <View style={{ height: 65, flexDirection: 'row', borderTopWidth: 1, borderColor: '#494454' }}>
+      {links.map(([label, icon, tab, screen]) => {
+        const selected = screen === 'Feed';
+        const tint = selected ? '#d0bcff' : '#cbc3d7';
+        return <Pressable key={label} accessibilityRole="tab" accessibilityState={{ selected }}
+          style={{ flex: 1, justifyContent: 'center', alignItems: 'center', gap: 3 }}
+          onPress={() => { if (!selected) navigation.navigate(tab, { screen }); }}>
+          <Icon name={icon} size={19} tint={tint}/>
+          <Text style={{ fontSize: 11, lineHeight: 14, color: tint, fontFamily: 'GeistMedium' }}>{label}</Text>
+        </Pressable>;
+      })}
+    </View>
+  </SafeAreaView>;
+}
+
 function WorkspaceTabs() {
   const { color } = useTheme();
-  return <Tabs.Navigator initialRouteName="Today" screenOptions={{
+  return <Tabs.Navigator tabBar={WorkspaceBar} initialRouteName="Today" screenOptions={{
     headerShown: false, tabBarStyle: { backgroundColor: color.tab, borderTopColor: color.edge, minHeight: 57 },
     tabBarActiveTintColor: color.accentText, tabBarInactiveTintColor: color.faint,
     tabBarLabelStyle: { fontSize: 11, fontWeight: '700' },

@@ -2,6 +2,29 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { articlePreview, listArticles } from '../server/content.js';
 
+test('reader previews include public metadata for direct links and identify truncated bodies', async t => {
+  const previous = process.env.MONGODB_URI;
+  delete process.env.MONGODB_URI;
+  t.after(() => { if (previous !== undefined) process.env.MONGODB_URI = previous; });
+  const { articlePreview: preview, listArticles: list } = await import('../server/content.js?reader');
+  const body = '<p>Canonical resources.</p>' + 'x'.repeat(12000);
+  t.mock.method(globalThis, 'fetch', async url => {
+    if (String(url).includes('/api/articles/latest')) return Response.json([{ id: 101, title: 'Canonical resources',
+      url: 'https://dev.to/example/canonical-resources', published_at: '2026-12-25T00:00:00Z', user: { name: 'Example author' },
+      tag_list: ['webdev'], description: 'Resolve canonical links.', reading_time_minutes: 4 }]);
+    if (url === 'https://dev.to/api/articles/101') return Response.json({ body_html: body });
+    return new Response(null, { status: 503 });
+  });
+  const story = (await list({})).items[0];
+  const result = await preview(story.id);
+  assert.equal(result.article.id, story.id);
+  assert.equal(result.article.url, story.url);
+  assert.equal(result.article.author, 'Example author');
+  assert.equal(result.html.length, 12000);
+  assert.equal(result.truncated, true);
+  assert.equal('_id' in result.article, false);
+});
+
 test('Heap Heap Hurray provides public editions and event previews with cache fallback', async t => {
   const mongoURI = process.env.MONGODB_URI;
   delete process.env.MONGODB_URI;
@@ -53,7 +76,12 @@ test('Heap Heap Hurray provides public editions and event previews with cache fa
   const readingOrder = published.map(item => item.id).reverse();
   assert.deepEqual((await listArticles({ mode: 'read', order: 'activity' }, readingOrder)).items.map(item => item.id), readingOrder);
   assert.deepEqual((await listArticles({ mode: 'read' }, readingOrder)).items.map(item => item.url), [edition, earlier]);
-  assert.deepEqual(await articlePreview(latest.items[0].id), { html: '' });
+  const reader = await articlePreview(latest.items[0].id);
+  assert.equal(reader.html, '');
+  assert.equal(reader.article.title, 'Public edition');
+  assert.equal(reader.article.url, edition);
+  assert.equal(reader.article.id, latest.items[0].id);
+  assert.deepEqual(await articlePreview('f'.repeat(28)), { html: '', article: null });
   assert.equal(request.mock.calls.some(call => String(call.arguments[0]).startsWith('https://example.com/')), false);
 
   now += 16 * 60000;

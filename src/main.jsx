@@ -2,10 +2,10 @@ import { StrictMode, Suspense, lazy, useCallback, useEffect, useEffectEvent, use
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter, Link, Navigate, NavLink, Outlet, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import {
-  Activity, ArrowRight, Bell, BookOpen, CalendarDays, ChartNoAxesCombined, ChevronRight, CircleHelp, CodeXml, Ellipsis,
+  Activity, Archive, Orbit, ArrowRight, Bell, BookOpen, CalendarDays, ChartNoAxesCombined, ChevronRight, CircleHelp, CodeXml, Ellipsis,
   Film, GitBranch, Hammer, House, Layers3, LogOut, Menu, Newspaper, NotebookPen, Search, Settings2, Sparkles, Swords, Trophy, UserRound, Users, X,
 } from 'lucide-react';
-import { applyAction, articleReactionSchema, countGuestProgress, guestProgressSchema, guestProgressToImport, maxArticleReactions, newWorkspace } from '../shared/model.js';
+import { applyAction, articleReactionSchema, countGuestProgress, guestProgressSchema, guestProgressToImport, maxArticleReactions, newWorkspace, summarize } from '../shared/model.js';
 import { AppContext, Brand, Button, ErrorBox, ThemeToggle, api, cls, useRemote } from './ui.jsx';
 import './style.css';
 import './mobile.css';
@@ -177,6 +177,12 @@ function App() {
         if (user) result = await api('/workspace/actions', { method: 'POST', data: action });
         else {
           result = applyAction(stateRef.current, action, options);
+          if (action.type === 'article' && ['saved', 'read'].includes(action.value)) {
+            const article = result.state.articles[action.id];
+            if (article.saved || article.read) {
+              if (options.story) article.story = options.story;
+            } else delete article.story;
+          }
           try { localStorage.setItem(guestKey, JSON.stringify(result.state)); }
           catch { throw new Error('Guest storage is full or unavailable. Export your data or sign in.'); }
         }
@@ -242,6 +248,17 @@ function App() {
     } catch (error) { notify(error.message); }
   };
   const current = sections.find(([id]) => location.pathname.split('/')[2] === id);
+  const feedPage = current?.[0] === 'feed';
+  const articleReaderPage = feedPage && /^\/app\/feed\/[^/]+\/?$/.test(location.pathname);
+  const feedTabs = [...mobileTabs.slice(0, 3), ['vault', 'Vault', Archive], ['feed', 'Feed', Newspaper]];
+  const feedGroups = [
+    ['Workspace', ['today', 'feed', 'plans', 'coding', 'roadmaps']],
+    ['Personal learning', ['vault', 'revision', 'analytics']],
+    ['Community', ['battles', 'leaderboard']],
+  ].map(([title, ids]) => [title, ids.map(id => {
+    const [key, name, Icon] = sections.find(([key]) => key === id);
+    return [key, id === 'revision' ? 'Smart Revision' : name, id === 'vault' ? Archive : Icon];
+  })]);
   const secondaryPage = current && !mobileTabs.some(([id]) => id === current[0]);
   const searchResults = sections.filter(([, title]) => title.toLowerCase().includes(search.trim().toLowerCase())).slice(0, 10);
   const planReminder = learningReminder(state, planningNow);
@@ -274,20 +291,21 @@ function App() {
     <Suspense fallback={<div className="app-loader"><Brand /><div className="skeleton" role="status" aria-label="Loading"><i /><i /><i /></div></div>}>
     {!ready ? <div className="app-loader"><Brand /><div className="skeleton"><i /><i /><i /></div><span>Opening your workspace…</span></div> :
       problem ? <div className="app-loader"><Brand /><ErrorBox error={problem} retry={initialize} /></div> :
-      inApp ? <div className={cls('layout', collapsed && 'rail-collapsed', current?.[0] === 'reels' && 'reels-page')}>
+      inApp ? <div className={cls('layout', feedPage && 'feed-page', articleReaderPage && 'article-reader-page', collapsed && 'rail-collapsed', current?.[0] === 'reels' && 'reels-page')}>
         <a href="#main-content" className="skip">Skip to content</a>
         <aside className="sidebar" aria-label="Primary navigation">
-          <Brand />
-          <nav>{groups.map(([title, items]) => <div className="nav-group" key={title}><div className="nav-label">{title}</div>{items.map(([id, name, Icon]) =>
+          <Brand mark={feedPage ? <Orbit className="feed-brand-mark" aria-hidden="true" /> : undefined} tagline={feedPage ? 'Developer universe' : undefined} />
+          <nav>{(feedPage ? feedGroups : groups).map(([title, items]) => <div className="nav-group" key={title}><div className="nav-label">{title}</div>{items.map(([id, name, Icon]) =>
             <NavLink key={id} to={'/app/' + id} title={name} className={({ isActive }) => cls('nav-item', isActive && 'active')}><Icon size={17} /><span>{name}</span></NavLink>)}</div>)}</nav>
-          <div className="sidebar-bottom"><span className="online-dot" /><span>{user ? 'Account workspace' : 'Guest workspace'}</span></div>
+          {feedPage ? <Link to="/app/profile" className="sidebar-bottom"><span className="avatar">{accountName[0]}</span><span>{accountName}<small>{summarize(displayState).streak}-day streak</small></span></Link> :
+          <div className="sidebar-bottom"><span className="online-dot" /><span>{user ? 'Account workspace' : 'Guest workspace'}</span></div>}
         </aside>
         <div className="main-area">
-          <div className="topbar"><Brand compact label={current?.[0] === 'plans' ? 'Plans' : current?.[0] === 'coding' ? 'Practice' : 'DevOrbit'} /><div className="breadcrumb">
+          <div className="topbar"><Brand compact mark={feedPage ? <Orbit className="feed-brand-mark" aria-hidden="true" /> : undefined} label={feedPage ? 'Tech Feed' : current?.[0] === 'plans' ? 'Plans' : current?.[0] === 'coding' ? 'Practice' : 'DevOrbit'} /><div className="breadcrumb">
             <button className="icon-button menu-desktop" aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'} onClick={() => setCollapsed(value => !value)}><Menu size={18} /></button>
             <span className="breadcrumb-root">Workspace</span><ChevronRight size={14} className="breadcrumb-root" /><strong>{current?.[1] || 'Today'}</strong>
           </div><div className="top-actions">
-            <div className="stitch-mobile-tools">{current?.[0] === 'plans' ? <><Button to="/app/plans?availability=1" aria-label="Learning availability"><CalendarDays size={17} /></Button><Button kind="primary" aria-label="Create plan" to="/app/plans?new=1"><span>+</span> New</Button></> : current?.[0] === 'coding' ? <Button kind="primary" to="/app/coding#practice-quick-log">+ Quick log</Button> : null}</div>
+            <div className="stitch-mobile-tools">{feedPage ? <><button className="icon-button" aria-label="Filter feed" onClick={() => window.dispatchEvent(new Event('toggle-feed-search'))}><Search size={17}/></button><Button to="/app/reels"><Film size={16}/>Reels</Button></> : current?.[0] === 'plans' ? <><Button to="/app/plans?availability=1" aria-label="Learning availability"><CalendarDays size={17} /></Button><Button kind="primary" aria-label="Create plan" to="/app/plans?new=1"><span>+</span> New</Button></> : current?.[0] === 'coding' ? <Button kind="primary" to="/app/coding#practice-quick-log">+ Quick log</Button> : null}</div>
             <button className="search-button" onClick={() => { setSearch(''); setShowSearch(true); }} aria-label="Search workspace"><Search size={17} /><span>Search workspace</span><kbd>Ctrl K</kbd></button>
             <div className="top-theme"><ThemeToggle /></div>
             <div className="menu-anchor"><button className="icon-button bell" aria-label={'Notifications' + (unread ? ', ' + unread + ' unread' : '')} aria-expanded={showNotifications} onClick={() => { setShowNotifications(value => !value); setShowAccount(false); }}><Bell size={18} />{unread > 0 && <i />}</button>
@@ -308,7 +326,7 @@ function App() {
             {!user && <div className="guest-banner guest-mode"><CircleHelp size={15} /><span>Guest workspace <span className="guest-detail">· Progress stays in this browser.</span></span><Link to="/login">Sign in <ArrowRight size={13} /></Link></div>}
             {user && guestTransfer && current?.[0] === 'today' && <div className="guest-banner"><CircleHelp size={15} /><span>Guest progress is available in this browser.</span><Link to="/app/settings?tab=Account">Review guest progress <ArrowRight size={13} /></Link></div>}
             {user && !user.profile && current?.[0] === 'today' && <div className="guest-banner"><UserRound size={15} /><span>Set up your profile to publish plans or join the community.</span><Link to="/app/profile">Set up profile <ArrowRight size={13} /></Link></div>}
-            {!showNotifications && <PlanReminderCard />}
+            {!showNotifications && !articleReaderPage && <PlanReminderCard />}
             <Suspense fallback={<div className="skeleton" role="status" aria-label="Loading page"><i /><i /><i /></div>}><Routes>
               <Route path="/app" element={<Navigate to="/app/today" replace />} />
               {sections.map(([id, , , View]) => <Route path={'/app/' + id + '/*'} key={id} element={<View key={id} />} />)}
@@ -316,8 +334,8 @@ function App() {
             </Routes></Suspense>
           </main>
           <nav className="bottom-nav" aria-label="Mobile workspace">
-            {mobileTabs.map(([id, label, Icon]) => <NavLink key={id} to={'/app/' + id}><span className="tab-icon"><Icon size={21} /></span><span>{label}</span></NavLink>)}
-            <button type="button" className={cls(secondaryPage && 'active')} aria-haspopup="dialog" aria-controls="mobile-directory" onClick={() => { setShowAccount(false); setShowNotifications(false); mobileDirectory.current?.showModal(); }}><span className="tab-icon"><Ellipsis size={23} /></span><span>More</span></button>
+            {(feedPage ? feedTabs : mobileTabs).map(([id, label, Icon]) => <NavLink key={id} to={'/app/' + id}><span className="tab-icon"><Icon size={21} /></span><span>{label}</span></NavLink>)}
+            {!feedPage && <button type="button" className={cls(secondaryPage && 'active')} aria-haspopup="dialog" aria-controls="mobile-directory" onClick={() => { setShowAccount(false); setShowNotifications(false); mobileDirectory.current?.showModal(); }}><span className="tab-icon"><Ellipsis size={23} /></span><span>More</span></button>}
           </nav>
           <dialog ref={mobileDirectory} id="mobile-directory" className="mobile-directory" aria-labelledby="mobile-directory-title" onClick={event => { if (event.target === event.currentTarget) mobileDirectory.current.close(); }}>
             <div className="directory-sheet">
