@@ -17,7 +17,7 @@
     "test:planning:browser": "node tests/planning.browser.js",
     "test:paths:browser": "npm --prefix \"mobile app\" run build:web && node tests/path-placement.browser.js",
     "test:github:browser": "npm --prefix \"mobile app\" run build:web && node tests/github-design.browser.js",
-    "test:library:browser": "npm --prefix \"mobile app\" run build:web && node tests/library-design.browser.js",
+    "test:library:browser": "npm --prefix \"mobile app\" run build:web && node tests/library-design.browser.js && node tests/library-progress.browser.js",
     "test:article-ai:browser": "npm --prefix \"mobile app\" run build:web && node tests/contextual-ai.browser.js",
     "test:credits:browser": "node tests/credits.browser.js",
     "test:mongo": "node --env-file-if-exists=.env tests/mongo.integration.js",
