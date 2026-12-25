@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import AICredits from './ai-credits.jsx';
 import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { ArrowRight, ArrowUpRight, Braces, Cable, Eye, EyeOff, GitBranch, Globe2, LockKeyhole, LogIn, Plug, ShieldCheck, Terminal, Unplug, UserRound } from 'lucide-react';
 import { connectors } from '../shared/catalog.js';
@@ -142,6 +143,7 @@ export function Settings() {
     {tab === 'Account' && <div className="stack"><Panel><SectionTitle>Account workspace</SectionTitle><p className="muted">{user ? user.email : 'You’re in the guest workspace.'}</p><div className="row">
       {user ? <Button to="/app/profile">Edit your profile</Button> : <Button to="/login" kind="primary"><LogIn size={16} /> Sign in</Button>}
       <Button onClick={() => { downloadJSON('devorbit-workspace.json', state); notify('Workspace export downloaded.'); }}>Export learning data</Button></div></Panel>
+      <AICredits/>
       {user && guestTransfer && <GuestProgressTransfer transfer={guestTransfer} />}
       {user && <Panel><SectionTitle>Delete account</SectionTitle><p className="muted">Deletes your DevOrbit identity, learning data, publications and connected community records.</p>
         {config.accountDeletion ? <form className="form-stack" onSubmit={remove.submit}><Field label="Type DELETE to confirm"><input value={confirm} onChange={event => setConfirm(event.target.value)} /></Field><Button kind="danger" disabled={confirm !== 'DELETE' || remove.pending}>Permanently delete account</Button><ErrorBox error={remove.error} /></form> : <p className="notice">Account deletion requires the Supabase admin key to be configured.</p>}

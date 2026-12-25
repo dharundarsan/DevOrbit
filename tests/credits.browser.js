@@ -1,0 +1,50 @@
+import assert from 'node:assert/strict';
+import {createServer} from 'vite';
+import {chromium} from 'playwright';
+import {newWorkspace} from '../shared/model.js';
+const vite=await createServer({server:{port:5187,host:'127.0.0.1'}});await vite.listen();
+const browser=await chromium.launch();
+try{
+ const page=await browser.newPage({viewport:{width:1440,height:1000}});page.setDefaultTimeout(10000);
+ const base='http://127.0.0.1:'+vite.httpServer.address().port;
+ const article={id:'a'.repeat(28),title:'Credits article',url:'https://example.com/story',source:'DEV Community',sources:['DEV Community'],topics:[],minutes:2};
+ const state=newWorkspace('UTC'),user={id:'credits-user',email:'learner@example.com'};
+ let used=1,requests=0;
+ const credits=()=>({total:2,used,remaining:2-used,resetAt:'2027-01-01T00:00:00Z'});
+ const errors=[];page.on('pageerror',e=>errors.push(e.message));
+ await page.route('**/api/v1/**',route=>{
+  const path=new URL(route.request().url()).pathname,send=json=>route.fulfill({json});
+  if(/billing|checkout|trial|payment/.test(path))throw new Error('Unexpected payment request: '+path);
+  if(path.endsWith('/session'))return send({user});
+  if(path.endsWith('/workspace'))return send(state);
+  if(path.endsWith('/articles'))return send({items:[article],sources:[],cursor:null});
+  if(path.endsWith('/article-ai/access'))return send({pro:true,plan:'pro',configured:true,storageReady:true,credits:credits()});
+  if(path.endsWith('/article-ai')){requests++;used++;return send({answer:'A grounded answer.',grounding:{block:1},provider:'cloudflare'});}
+  if(path.endsWith('/preview'))return send({article,html:'<p>Queues absorb bursts of incoming work.</p>'});
+  return send({});
+ });
+ await page.goto(base+'/app/settings?tab=Account');
+ await page.getByText('1 credits remaining',{exact:true}).waitFor();
+ await page.getByText('Total: 2 · Used: 1',{exact:true}).waitFor();
+ assert.equal(await page.getByRole('button',{name:/Subscribe|Upgrade|trial|payment/i}).count(),0);
+ await page.goto(base+'/app/feed/'+article.id);
+ await page.getByRole('article',{name:'Article reader',exact:true}).getByText('Queues absorb bursts of incoming work.',{exact:true}).click();
+ await page.getByRole('button',{name:'Ask DevOrbit AI',exact:true}).click();
+ await page.getByText('1 credits remaining',{exact:true}).waitFor();
+ const input=page.getByLabel('Ask about the selected passage',{exact:true});
+ await input.fill('Explain this passage.');
+ await page.getByRole('button',{name:'Send question',exact:true}).click();
+ await page.getByText('A grounded answer.',{exact:true}).waitFor();
+ await page.getByText('0 credits remaining',{exact:true}).waitFor();
+ await page.getByText('Total: 2 · Used: 2',{exact:true}).waitFor();
+ await input.fill('Another question.');
+ assert(await page.getByRole('button',{name:'Send question',exact:true}).isDisabled());
+ assert(await page.getByRole('button',{name:'Explain simply',exact:true}).isDisabled());
+ assert.equal(requests,1);
+ await page.reload();
+ await page.getByRole('button',{name:'Ask AI',exact:true}).click();
+ await page.getByText('0 credits remaining',{exact:true}).waitFor();
+ assert.equal(await page.getByText(/₹|Subscribe|Upgrade|7-day|checkout/i).count(),0);
+ assert.deepEqual(errors,[]);
+ console.log('Credits UI: account balance, deduction, exhausted controls, reload and no gateway actions passed.');
+}finally{await browser.close();await vite.close();}

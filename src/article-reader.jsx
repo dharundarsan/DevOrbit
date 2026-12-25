@@ -1,3 +1,4 @@
+import ContextualAI from './contextual-ai.jsx';
 import { useEffect, useEffectEvent, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { ArrowLeft, Bookmark, Check, CircleCheck, ExternalLink, Lightbulb, X, Zap } from 'lucide-react';
@@ -69,6 +70,8 @@ export default function ArticleReader({ id, initialArticle, queue = [] }) {
   const record = state.articles[id] ?? {};
   const blocks = useMemo(() => articleBlocks(remote.data?.html, article?.url), [remote.data?.html, article?.url]);
   const takeaways = article ? readerTakeaways(article, blocks) : [];
+  const [aiOpen,setAiOpen]=useState(false);
+  useEffect(()=>setAiOpen(false),[id]);
   const sheet = useRef(null);
   const prose = useRef(null);
   const title = useRef(null);
@@ -109,11 +112,11 @@ export default function ArticleReader({ id, initialArticle, queue = [] }) {
   </>;
   const position = queue.findIndex(item => item.id === id);
   const next = queue.slice(position + 1).filter(item => item.id !== id && !state.articles[item.id]?.hidden).slice(0, 2);
-  return <div className="article-reader">
+  return <div className={'article-reader'+(aiOpen?' ai-panel-open':'')}>
     <header className="ar-topbar">
       <div className="ar-back-area"><button type="button" onClick={back} aria-label="Back to Tech Feed"><ArrowLeft size={16}/><span>Back to Tech Feed</span></button><span className="ar-context">Tech Feed / Article Reader</span></div>
       <code className="ar-mobile">{article && <>{!article.minutes && '~'}{readMinutes(article)} min read</>}</code>
-      <div className="ar-top-actions">{save}{source}</div>
+      <div className="ar-top-actions"><code className="ar-desktop ar-selection-hint">Highlight any text to ask AI</code>{save}{source}</div>
     </header>
     {!article ? <div className="ar-missing" role="status"><h1 ref={title} tabIndex={-1}>{remote.loading ? 'Loading article…' : 'Article unavailable'}</h1>
       <p>{remote.error || (!remote.loading && 'Return to the feed to choose another story.')}</p>{remote.error && <button onClick={remote.refresh}>Try again</button>}
@@ -127,7 +130,7 @@ export default function ArticleReader({ id, initialArticle, queue = [] }) {
             <div className="ar-tags ar-desktop">{article.topics?.map(topic => <span key={topic}>{topic}</span>)}</div>
             <p className="ar-mobile ar-author">{[article.author && 'By ' + article.author, article.topics?.join(', ')].filter(Boolean).join(' • ')}</p>
           </header>
-          {takeaways.length > 0 && <section className="ar-callout ar-mobile"><h2><Lightbulb size={14}/>Key takeaway</h2><p>{takeaways[0]}</p></section>}
+          <section className="ar-callout ar-mobile ar-selection-hint"><p>Select text or tap a paragraph to ask DevOrbit AI</p></section>
           <div className="ar-prose" ref={prose}>
             {remote.data?.fromDiscussion && <aside className="ar-preview-notice">This excerpt is from the Hacker News discussion. Open the original for the linked article.</aside>}
             {remote.loading && !blocks.length ? <p role="status">Loading article…</p> : blocks.length ? <Prose blocks={blocks}/> : <p className="ar-lead">{article.description || 'Read this story on the original publisher’s site.'}</p>}
@@ -146,6 +149,7 @@ export default function ArticleReader({ id, initialArticle, queue = [] }) {
         </aside>
       </div>
       <div className="ar-dock">{actions}</div>
+      <ContextualAI key={article.id} article={article} prose={prose} content={remote.data?.html} onPanelChange={setAiOpen} takeaways={takeaways} next={next} queue={queue}/>
       <ReaderPractice article={article} sheet={sheet}/>
     </>}
   </div>;

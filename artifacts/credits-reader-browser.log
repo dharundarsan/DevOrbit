@@ -1,0 +1,47 @@
+
+> devorbit@0.1.0 test:article-ai:browser
+> npm --prefix "mobile app" run build:web && node tests/contextual-ai.browser.js
+
+
+> devorbit-mobile@1.0.0 build:web
+> expo export --platform web
+
+Starting Metro Bundler
+
+| (node:14576) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+| (Use `node --trace-warnings ...` to show where the warning was created)
+| (node:14576) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+| (Use `node --trace-warnings ...` to show where the warning was created)
+Web Bundled 2207ms index.js (3067 modules)
+
+› Assets (20):
+..\shared\assets\fonts\Geist-400.19d889c7d3cc874914b8ae96cdd154c8.ttf (73KB)
+..\shared\assets\fonts\Geist-500.22b1e1fe5b0df7d61fd94e4c616c7927.ttf (73KB)
+..\shared\assets\fonts\Geist-600.07e116bd45adf2503f588943afcd83d9.ttf (73KB)
+..\shared\assets\fonts\Geist-700.f6466fe7a2b41bcc57bcabf57034b8cc.ttf (73KB)
+..\shared\assets\fonts\MaterialSymbols.4ddae64294e182c6133782ea3827edf8.ttf (977KB)
+..\shared\assets\fonts\SpaceGrotesk-600.e553a4de3dac1dcef752ded878378352.ttf (69KB)
+..\shared\assets\fonts\SpaceGrotesk-700.f0dcfa079b8130c1ff7a25772508dc50.ttf (69KB)
+..\shared\assets\fonts\SpaceMono-400.6bc512e8faadb84f5c06dcc2fe00b9b7.ttf (81KB)
+assets\icon.209eded7a5636c7b7d6a6015a5ab4f6e.png (12KB)
+node_modules\@react-navigation\elements\lib\module\assets\back-icon-mask.0a328cd9c1afd0afe8e3b1ec5165b1b4.png (653B)
+node_modules\@react-navigation\elements\lib\module\assets\back-icon.35ba0eaec5a4f5ed12ca16fabeae451d.png (207B)
+node_modules\@react-navigation\elements\lib\module\assets\clear-icon.c94f6478e7ae0cdd9f15de1fcb9e5e55.png (4 variations | 425B)
+node_modules\@react-navigation\elements\lib\module\assets\close-icon.808e1b1b9b53114ec2838071a7e6daa7.png (4 variations | 235B)
+node_modules\@react-navigation\elements\lib\module\assets\search-icon.286d67d3f74808a60a78d3ebf1a5fb57.png (928B)
+
+› web bundles (1):
+_expo/static/js/web/index-bc5339a04773ef57a6c62383fc4406c8.js (4.9MB)
+
+› Files (3):
+favicon.ico (15KB)
+index.html (1.2KB)
+metadata.json (49B)
+
+Exported: dist
+desktop: free AI lock and highlight saving passed.
+desktop: Pro Q&A, follow-ups, Vault, revision, context isolation and Stop passed.
+mobile-web: free AI lock and highlight saving passed.
+mobile-web: Pro Q&A, follow-ups, Vault, revision, context isolation and Stop passed.
+native: free AI lock and highlight saving passed.
+native: Pro Q&A, follow-ups, Vault, revision, context isolation and Stop passed.

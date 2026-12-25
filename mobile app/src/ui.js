@@ -90,16 +90,16 @@ export const Actions = ({ children }) => <View style={actionsStyle}>{children}</
 
 export const DesignPage = props => <StitchTheme><Page {...props} design /></StitchTheme>;
 
-export function Page({ children, navigation, title, trailing, main = false, dock, scroll = true, scrollRef, refresh, refreshing = false, design = false }) {
+export function Page({ children, navigation, title, trailing, main = false, dock, scroll = true, scrollRef, refresh, refreshing = false, design = false, surface, subtitle, titleStyle }) {
   const { color, styles } = useUI();
   const edges = main ? ['top', 'left', 'right'] : ['top', 'bottom', 'left', 'right'];
-  return <SafeAreaView style={styles.page} edges={edges}>
-    <LinearGradient pointerEvents="none" colors={[color.pageTint, color.bg, color.bg]} locations={[0, 0.42, 1]} style={StyleSheet.absoluteFill} />
-    <View style={styles.header}>
+  return <SafeAreaView style={[styles.page,surface&&{backgroundColor:surface}]} edges={edges}>
+    {!surface&&<LinearGradient pointerEvents="none" colors={[color.pageTint, color.bg, color.bg]} locations={[0, 0.42, 1]} style={StyleSheet.absoluteFill} />}
+    <View style={[styles.header,surface&&{backgroundColor:surface,borderBottomColor:'#494454'}]}>
       {main && !design ? <Brand small /> : <View style={styles.navStart}>
         {design && (!navigation || !navigation.canGoBack()) && <View style={{ width: 32, height: 32, borderRadius: 8, backgroundColor: '#A078FF', alignItems: 'center', justifyContent: 'center', marginRight: 8 }}><Icon name="orbit" size={20} tint="#14003B" /></View>}
         {navigation?.canGoBack() && <IconButton name="back" label="Back" onPress={() => navigation.goBack()} />}
-        <Text accessibilityRole={design ? 'header' : undefined} numberOfLines={1} style={styles.navTitle}>{title}</Text>
+        {subtitle?<View style={{flexShrink:1}}><Text accessibilityRole={design ? 'header' : undefined} numberOfLines={1} style={[styles.navTitle,titleStyle]}>{title}</Text><Text style={{fontFamily:'SpaceMono',fontSize:11,color:'#cbc3d7'}}>{subtitle}</Text></View>:<Text accessibilityRole={design ? 'header' : undefined} numberOfLines={1} style={[styles.navTitle,titleStyle]}>{title}</Text>}
       </View>}
       <View style={styles.headerActions}>{trailing}</View>
     </View>

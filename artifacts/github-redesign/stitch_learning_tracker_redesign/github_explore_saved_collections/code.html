@@ -1,0 +1,414 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GitHub Explore: Saved &amp; Collections — DevOrbit</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'success': '#4ADE80',
+        'on-success': '#052E16',
+        'success-container': '#14532D',
+        'on-success-container': '#BBF7D0',
+        'warning': '#FBBF24',
+        'on-warning': '#451A03',
+        'light-primary': '#6B38D4',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#8455EF',
+        'light-on-primary-container': '#FFFBFF',
+        'light-secondary': '#665396',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#C9B3FD',
+        'light-on-secondary-container': '#544183',
+        'light-tertiary': '#855000',
+        'light-on-tertiary': '#FFFFFF',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FEF7FF',
+        'light-on-background': '#1D1A23',
+        'light-surface': '#FEF7FF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F8F1FE',
+        'light-surface-container': '#F3EBF8',
+        'light-surface-container-high': '#EDE5F3',
+        'light-surface-container-highest': '#E7E0ED',
+        'light-on-surface': '#1D1A23',
+        'light-on-surface-variant': '#494454',
+        'light-outline': '#7B7486',
+        'light-outline-variant': '#CBC3D7',
+        'dark-primary': '#D0BCFF',
+        'dark-on-primary': '#3C0091',
+        'dark-primary-container': '#A078FF',
+        'dark-on-primary-container': '#14003B',
+        'dark-secondary': '#D0BCFF',
+        'dark-on-secondary': '#372464',
+        'dark-secondary-container': '#513E7F',
+        'dark-on-secondary-container': '#C3ADF7',
+        'dark-tertiary': '#FFB869',
+        'dark-on-tertiary': '#482900',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#15121B',
+        'dark-on-background': '#E7E0ED',
+        'dark-surface': '#15121B',
+        'dark-surface-container-lowest': '#0F0D15',
+        'dark-surface-container-low': '#1D1A23',
+        'dark-surface-container': '#211E27',
+        'dark-surface-container-high': '#2C2832',
+        'dark-surface-container-highest': '#37333D',
+        'dark-on-surface': '#E7E0ED',
+        'dark-on-surface-variant': '#CBC3D7',
+        'dark-outline': '#958EA0',
+        'dark-outline-variant': '#494454',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '40px',
+        'page-margin': '32px',
+      },
+      fontFamily: {
+        'display': ['"Space Grotesk"', 'sans-serif'],
+        'headline': ['"Space Grotesk"', 'sans-serif'],
+        'title': ['"Space Grotesk"', 'sans-serif'],
+        'body': ['"Geist"', 'sans-serif'],
+        'label': ['"Geist"', 'sans-serif'],
+        'mono': ['"Space Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-md': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-md-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&amp;family=Geist:wght@400;500;600&amp;family=Space+Mono:wght@400;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-dark-surface text-dark-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex bg-dark-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Persistent DevOrbit Sidebar -->
+    <aside class="w-60 shrink-0 min-h-[1024px] bg-dark-surface-container-lowest border-r border-dark-outline-variant flex flex-col justify-between p-gutter-md" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col gap-gutter-lg">
+        <div class="flex items-center gap-gutter-sm px-2 py-1">
+          <div class="w-8 h-8 rounded bg-dark-primary-container text-dark-on-primary-container flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">orbit</span>
+          </div>
+          <div class="flex flex-col">
+            <span class="font-title text-title-md text-dark-on-surface" data-design-text-token="title-md">DevOrbit</span>
+            <span class="font-body text-body-sm text-dark-on-surface-variant" data-design-text-token="body-sm">Developer universe</span>
+          </div>
+        </div>
+
+        <nav aria-label="Main navigation" class="flex flex-col gap-gutter-md">
+          <div class="flex flex-col gap-1">
+            <span class="px-2.5 font-label text-label-sm text-dark-on-surface-variant uppercase tracking-wider" data-design-text-token="label-sm">Workspace</span>
+            <a href="#today" class="flex items-center gap-2.5 px-2.5 py-2 rounded text-dark-on-surface-variant hover:bg-dark-surface-container hover:text-dark-on-surface transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">home</span>
+              <span class="font-body text-body-md" data-design-text-token="body-md">Today</span>
+            </a>
+            <a href="#feed" class="flex items-center gap-2.5 px-2.5 py-2 rounded text-dark-on-surface-variant hover:bg-dark-surface-container hover:text-dark-on-surface transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">newspaper</span>
+              <span class="font-body text-body-md" data-design-text-token="body-md">Tech Feed</span>
+            </a>
+            <a href="#plans" class="flex items-center gap-2.5 px-2.5 py-2 rounded text-dark-on-surface-variant hover:bg-dark-surface-container hover:text-dark-on-surface transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">event_note</span>
+              <span class="font-body text-body-md" data-design-text-token="body-md">Plans</span>
+            </a>
+            <a href="#practice" class="flex items-center gap-2.5 px-2.5 py-2 rounded text-dark-on-surface-variant hover:bg-dark-surface-container hover:text-dark-on-surface transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">code</span>
+              <span class="font-body text-body-md" data-design-text-token="body-md">Practice</span>
+            </a>
+            <a href="#roadmaps" class="flex items-center gap-2.5 px-2.5 py-2 rounded text-dark-on-surface-variant hover:bg-dark-surface-container hover:text-dark-on-surface transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">route</span>
+              <span class="font-body text-body-md" data-design-text-token="body-md">Learning Roadmaps</span>
+            </a>
+            <a href="#github-explore" aria-current="page" class="flex items-center gap-2.5 px-2.5 py-2 rounded bg-dark-secondary-container text-dark-on-secondary-container border border-dark-primary/30 transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true" style="font-variation-settings: &#39;FILL&#39; 1;">explore</span>
+              <span class="font-label text-label-lg" data-design-text-token="label-lg">GitHub Explore</span>
+            </a>
+          </div>
+
+          <div class="flex flex-col gap-1">
+            <span class="px-2.5 font-label text-label-sm text-dark-on-surface-variant uppercase tracking-wider" data-design-text-token="label-sm">Personal Learning</span>
+            <a href="#vault" class="flex items-center gap-2.5 px-2.5 py-2 rounded text-dark-on-surface-variant hover:bg-dark-surface-container hover:text-dark-on-surface transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">inventory_2</span>
+              <span class="font-body text-body-md" data-design-text-token="body-md">Knowledge Vault</span>
+            </a>
+            <a href="#revision" class="flex items-center gap-2.5 px-2.5 py-2 rounded text-dark-on-surface-variant hover:bg-dark-surface-container hover:text-dark-on-surface transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">bolt</span>
+              <span class="font-body text-body-md" data-design-text-token="body-md">Smart Revision</span>
+            </a>
+          </div>
+        </nav>
+      </div>
+
+      <div class="pt-4 border-t border-dark-outline-variant flex items-center gap-2.5 px-2">
+        <div class="w-8 h-8 rounded-full bg-dark-secondary-container text-dark-on-secondary-container flex items-center justify-center font-label text-label-md" data-design-text-token="label-md">DD</div>
+        <div class="flex flex-col">
+          <span class="font-label text-label-md text-dark-on-surface" data-design-text-token="label-md">Dharun darsan</span>
+          <span class="font-mono text-mono-sm text-dark-on-surface-variant" data-design-text-token="mono-sm">1-day streak</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <header class="h-16 px-page-margin border-b border-dark-outline-variant bg-dark-surface flex items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-2 text-dark-on-surface-variant">
+          <span class="font-body text-body-md" data-design-text-token="body-md">Workspace</span>
+          <span class="material-symbols-outlined text-body-md" aria-hidden="true">chevron_right</span>
+          <span class="font-label text-label-lg text-dark-on-surface" data-design-text-token="label-lg">GitHub Explore</span>
+        </div>
+
+        <div class="flex items-center gap-gutter-sm">
+          <div class="relative flex items-center w-64">
+            <span class="material-symbols-outlined text-title-md text-dark-outline absolute left-3 pointer-events-none" aria-hidden="true">search</span>
+            <input type="search" placeholder="Search workspace" aria-label="Search workspace" class="w-full pl-9 pr-12 py-1.5 rounded bg-dark-surface-container-low border border-dark-outline-variant text-dark-on-surface placeholder-dark-outline font-body text-body-sm focus:outline-none focus:border-dark-primary focus-visible:ring-2 focus-visible:ring-dark-primary">
+            <span class="absolute right-2.5 px-1.5 py-0.5 rounded bg-dark-surface-container-high font-mono text-mono-sm text-dark-on-surface-variant" data-design-text-token="mono-sm">Ctrl K</span>
+          </div>
+          <button type="button" aria-label="Notifications" class="w-9 h-9 rounded bg-dark-surface-container-low border border-dark-outline-variant text-dark-on-surface-variant hover:text-dark-on-surface flex items-center justify-center">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">notifications</span>
+          </button>
+        </div>
+      </header>
+
+      <main class="flex-1 px-page-margin py-gutter-xl max-w-6xl w-full mx-auto flex flex-col gap-gutter-lg">
+        <!-- Page Header + View Switcher (Saved & Collections Active) -->
+        <div class="flex flex-wrap items-end justify-between gap-gutter-md">
+          <div class="flex flex-col gap-1">
+            <h1 class="font-headline text-headline-lg text-dark-on-surface" data-design-text-token="headline-lg">GitHub Explore</h1>
+            <p class="font-body text-body-md text-dark-on-surface-variant" data-design-text-token="body-md">Organize saved repositories into study collections, pin priority codebases, and keep quick architecture notes.</p>
+          </div>
+
+          <div role="tablist" aria-label="Explore views" class="inline-flex items-center gap-1 p-1 rounded-md bg-dark-surface-container-low border border-dark-outline-variant">
+            <button role="tab" aria-selected="false" class="px-4 py-1.5 rounded text-dark-on-surface-variant hover:text-dark-on-surface font-label text-label-md" data-design-text-token="label-md">Discover</button>
+            <button role="tab" aria-selected="true" class="px-4 py-1.5 rounded bg-dark-secondary-container text-dark-on-secondary-container font-label text-label-md" data-design-text-token="label-md">Saved &amp; Collections (3)</button>
+          </div>
+        </div>
+
+        <!-- Collection Filter Bar + New Collection -->
+        <section aria-label="Collection filters" class="p-4 rounded-md bg-dark-surface-container-low border border-dark-outline-variant flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" class="px-3.5 py-1.5 rounded-full bg-dark-secondary-container text-dark-on-secondary-container font-label text-label-sm" data-design-text-token="label-sm">All saved (3)</button>
+            <button type="button" class="px-3.5 py-1.5 rounded-full bg-dark-surface-container border border-dark-outline-variant text-dark-on-surface-variant hover:text-dark-on-surface font-label text-label-sm" data-design-text-token="label-sm">System Design (1)</button>
+            <button type="button" class="px-3.5 py-1.5 rounded-full bg-dark-surface-container border border-dark-outline-variant text-dark-on-surface-variant hover:text-dark-on-surface font-label text-label-sm" data-design-text-token="label-sm">Frameworks (1)</button>
+            <button type="button" class="px-3.5 py-1.5 rounded-full bg-dark-surface-container border border-dark-outline-variant text-dark-on-surface-variant hover:text-dark-on-surface font-label text-label-sm" data-design-text-token="label-sm">Runtimes (1)</button>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <div class="relative flex items-center w-56">
+              <span class="material-symbols-outlined text-body-md text-dark-outline absolute left-3 pointer-events-none" aria-hidden="true">search</span>
+              <input type="search" placeholder="Filter saved repos..." aria-label="Filter saved repositories" class="w-full pl-8 pr-3 py-1.5 rounded bg-dark-surface-container border border-dark-outline-variant text-dark-on-surface placeholder-dark-outline font-body text-body-sm focus:outline-none focus:border-dark-primary focus-visible:ring-2 focus-visible:ring-dark-primary">
+            </div>
+            <button type="button" class="px-3.5 py-1.5 rounded bg-dark-primary text-dark-on-primary font-label text-label-sm inline-flex items-center gap-1.5 shrink-0">
+              <span class="material-symbols-outlined text-body-md" aria-hidden="true">create_new_folder</span>
+              <span data-design-text-token="label-sm">New collection</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- Saved Repositories Grid -->
+        <section aria-label="Saved repositories" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-gutter-md items-stretch">
+          <!-- Saved Repo 1 (Pinned) -->
+          <article class="p-5 rounded-md bg-dark-surface-container-low border border-dark-primary/40 flex flex-col justify-between gap-4 h-full">
+            <div class="flex flex-col gap-3">
+              <div class="flex items-start justify-between gap-2">
+                <div class="flex flex-col gap-0.5 min-w-0">
+                  <span class="font-mono text-mono-sm text-dark-on-surface-variant truncate" data-design-text-token="mono-sm">donnemartin / system-design-primer</span>
+                  <h2 class="font-headline text-headline-md text-dark-on-surface text-balance" data-design-text-token="headline-md">System Design Primer</h2>
+                </div>
+                <span class="px-2 py-0.5 rounded bg-dark-secondary-container text-dark-on-secondary-container font-label text-label-sm shrink-0" data-design-text-token="label-sm">Pinned</span>
+              </div>
+
+              <p class="font-body text-body-sm text-dark-on-surface-variant text-pretty" data-design-text-token="body-sm">Learn how to design large-scale systems. Prep for system design interviews with flashcards and diagrams.</p>
+
+              <div class="flex flex-wrap items-center gap-3 font-mono text-mono-sm text-dark-on-surface-variant tabular-nums">
+                <span class="inline-flex items-center gap-1 text-dark-on-surface" data-design-text-token="mono-sm">
+                  <span class="material-symbols-outlined text-body-md text-dark-primary" aria-hidden="true">star</span>
+                  298k
+                </span>
+                <span class="inline-flex items-center gap-1" data-design-text-token="mono-sm">
+                  <span class="material-symbols-outlined text-body-md" aria-hidden="true">call_split</span>
+                  49.2k
+                </span>
+                <span class="px-2 py-0.5 rounded bg-dark-surface-container text-dark-on-surface" data-design-text-token="mono-sm">Python</span>
+              </div>
+
+              <div class="p-2.5 rounded bg-dark-surface-container border border-dark-outline-variant flex items-start gap-2">
+                <span class="material-symbols-outlined text-body-md text-dark-primary shrink-0 mt-0.5" aria-hidden="true">edit_note</span>
+                <span class="font-body text-body-sm text-dark-on-surface text-pretty" data-design-text-token="body-sm">Note: Review Consistent Hashing &amp; Cache-Aside before Friday.</span>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between gap-2 pt-3 border-t border-dark-outline-variant">
+              <div class="flex items-center gap-2">
+                <button type="button" class="px-2.5 py-1.5 rounded bg-dark-secondary-container text-dark-on-secondary-container font-label text-label-sm inline-flex items-center gap-1">
+                  <span class="material-symbols-outlined text-body-md" aria-hidden="true" style="font-variation-settings: &#39;FILL&#39; 1;">push_pin</span>
+                  <span data-design-text-token="label-sm">Pinned</span>
+                </button>
+                <button type="button" class="px-2.5 py-1.5 rounded bg-dark-surface-container border border-dark-outline-variant text-dark-on-surface-variant hover:text-dark-on-surface font-label text-label-sm" data-design-text-token="label-sm">System Design</button>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <a href="#open-sdp" aria-label="Open on GitHub" class="w-8 h-8 rounded bg-dark-surface-container border border-dark-outline-variant text-dark-on-surface-variant hover:text-dark-on-surface flex items-center justify-center">
+                  <span class="material-symbols-outlined text-body-md" aria-hidden="true">open_in_new</span>
+                </a>
+                <button type="button" aria-label="Remove from saved" class="w-8 h-8 rounded bg-dark-surface-container border border-dark-outline-variant text-dark-on-surface-variant hover:text-dark-on-surface flex items-center justify-center">
+                  <span class="material-symbols-outlined text-body-md" aria-hidden="true">delete</span>
+                </button>
+              </div>
+            </div>
+          </article>
+
+          <!-- Saved Repo 2 -->
+          <article class="p-5 rounded-md bg-dark-surface-container-low border border-dark-outline-variant hover:border-dark-primary flex flex-col justify-between gap-4 h-full">
+            <div class="flex flex-col gap-3">
+              <div class="flex items-start justify-between gap-2">
+                <div class="flex flex-col gap-0.5 min-w-0">
+                  <span class="font-mono text-mono-sm text-dark-on-surface-variant truncate" data-design-text-token="mono-sm">facebook / react</span>
+                  <h2 class="font-headline text-headline-md text-dark-on-surface text-balance" data-design-text-token="headline-md">React</h2>
+                </div>
+                <span class="px-2 py-0.5 rounded bg-dark-surface-container font-label text-label-sm text-dark-on-surface-variant shrink-0" data-design-text-token="label-sm">Frameworks</span>
+              </div>
+
+              <p class="font-body text-body-sm text-dark-on-surface-variant text-pretty" data-design-text-token="body-sm">The library for web and native user interfaces. Studying Fiber reconciliation, scheduler lanes, and hooks internals.</p>
+
+              <div class="flex flex-wrap items-center gap-3 font-mono text-mono-sm text-dark-on-surface-variant tabular-nums">
+                <span class="inline-flex items-center gap-1 text-dark-on-surface" data-design-text-token="mono-sm">
+                  <span class="material-symbols-outlined text-body-md text-dark-primary" aria-hidden="true">star</span>
+                  234k
+                </span>
+                <span class="inline-flex items-center gap-1" data-design-text-token="mono-sm">
+                  <span class="material-symbols-outlined text-body-md" aria-hidden="true">call_split</span>
+                  48.1k
+                </span>
+                <span class="px-2 py-0.5 rounded bg-dark-surface-container text-dark-on-surface" data-design-text-token="mono-sm">JavaScript</span>
+              </div>
+
+              <div class="p-2.5 rounded bg-dark-surface-container border border-dark-outline-variant flex items-start gap-2">
+                <span class="material-symbols-outlined text-body-md text-dark-primary shrink-0 mt-0.5" aria-hidden="true">edit_note</span>
+                <span class="font-body text-body-sm text-dark-on-surface text-pretty" data-design-text-token="body-sm">Note: packages/react-reconciler workLoopSync &amp; lane priorities.</span>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between gap-2 pt-3 border-t border-dark-outline-variant">
+              <div class="flex items-center gap-2">
+                <button type="button" class="px-2.5 py-1.5 rounded bg-dark-surface-container border border-dark-outline-variant text-dark-on-surface font-label text-label-sm inline-flex items-center gap-1 hover:border-dark-primary">
+                  <span class="material-symbols-outlined text-body-md" aria-hidden="true">push_pin</span>
+                  <span data-design-text-token="label-sm">Pin</span>
+                </button>
+                <button type="button" class="px-2.5 py-1.5 rounded bg-dark-surface-container border border-dark-outline-variant text-dark-on-surface-variant hover:text-dark-on-surface font-label text-label-sm" data-design-text-token="label-sm">Frameworks</button>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <a href="#open-react" aria-label="Open on GitHub" class="w-8 h-8 rounded bg-dark-surface-container border border-dark-outline-variant text-dark-on-surface-variant hover:text-dark-on-surface flex items-center justify-center">
+                  <span class="material-symbols-outlined text-body-md" aria-hidden="true">open_in_new</span>
+                </a>
+                <button type="button" aria-label="Remove from saved" class="w-8 h-8 rounded bg-dark-surface-container border border-dark-outline-variant text-dark-on-surface-variant hover:text-dark-on-surface flex items-center justify-center">
+                  <span class="material-symbols-outlined text-body-md" aria-hidden="true">delete</span>
+                </button>
+              </div>
+            </div>
+          </article>
+
+          <!-- Saved Repo 3 -->
+          <article class="p-5 rounded-md bg-dark-surface-container-low border border-dark-outline-variant hover:border-dark-primary flex flex-col justify-between gap-4 h-full">
+            <div class="flex flex-col gap-3">
+              <div class="flex items-start justify-between gap-2">
+                <div class="flex flex-col gap-0.5 min-w-0">
+                  <span class="font-mono text-mono-sm text-dark-on-surface-variant truncate" data-design-text-token="mono-sm">nodejs / node</span>
+                  <h2 class="font-headline text-headline-md text-dark-on-surface text-balance" data-design-text-token="headline-md">Node.js</h2>
+                </div>
+                <span class="px-2 py-0.5 rounded bg-dark-surface-container font-label text-label-sm text-dark-on-surface-variant shrink-0" data-design-text-token="label-sm">Runtimes</span>
+              </div>
+
+              <p class="font-body text-body-sm text-dark-on-surface-variant text-pretty" data-design-text-token="body-sm">Node.js JavaScript runtime built on V8 and libuv. Studying event loop phases, streams backpressure, and worker threads.</p>
+
+              <div class="flex flex-wrap items-center gap-3 font-mono text-mono-sm text-dark-on-surface-variant tabular-nums">
+                <span class="inline-flex items-center gap-1 text-dark-on-surface" data-design-text-token="mono-sm">
+                  <span class="material-symbols-outlined text-body-md text-dark-primary" aria-hidden="true">star</span>
+                  110k
+                </span>
+                <span class="inline-flex items-center gap-1" data-design-text-token="mono-sm">
+                  <span class="material-symbols-outlined text-body-md" aria-hidden="true">call_split</span>
+                  31.4k
+                </span>
+                <span class="px-2 py-0.5 rounded bg-dark-surface-container text-dark-on-surface" data-design-text-token="mono-sm">C++ / JS</span>
+              </div>
+
+              <div class="p-2.5 rounded bg-dark-surface-container border border-dark-outline-variant flex items-start gap-2">
+                <span class="material-symbols-outlined text-body-md text-dark-primary shrink-0 mt-0.5" aria-hidden="true">edit_note</span>
+                <span class="font-body text-body-sm text-dark-on-surface text-pretty" data-design-text-token="body-sm">Note: lib/internal/streams highWaterMark &amp; drain events.</span>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between gap-2 pt-3 border-t border-dark-outline-variant">
+              <div class="flex items-center gap-2">
+                <button type="button" class="px-2.5 py-1.5 rounded bg-dark-surface-container border border-dark-outline-variant text-dark-on-surface font-label text-label-sm inline-flex items-center gap-1 hover:border-dark-primary">
+                  <span class="material-symbols-outlined text-body-md" aria-hidden="true">push_pin</span>
+                  <span data-design-text-token="label-sm">Pin</span>
+                </button>
+                <button type="button" class="px-2.5 py-1.5 rounded bg-dark-surface-container border border-dark-outline-variant text-dark-on-surface-variant hover:text-dark-on-surface font-label text-label-sm" data-design-text-token="label-sm">Runtimes</button>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <a href="#open-node" aria-label="Open on GitHub" class="w-8 h-8 rounded bg-dark-surface-container border border-dark-outline-variant text-dark-on-surface-variant hover:text-dark-on-surface flex items-center justify-center">
+                  <span class="material-symbols-outlined text-body-md" aria-hidden="true">open_in_new</span>
+                </a>
+                <button type="button" aria-label="Remove from saved" class="w-8 h-8 rounded bg-dark-surface-container border border-dark-outline-variant text-dark-on-surface-variant hover:text-dark-on-surface flex items-center justify-center">
+                  <span class="material-symbols-outlined text-body-md" aria-hidden="true">delete</span>
+                </button>
+              </div>
+            </div>
+          </article>
+        </section>
+      </main>
+    </div>
+  </div>
+
+
+</body></html>

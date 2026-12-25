@@ -1,6 +1,6 @@
 import { z } from 'zod';
-import { engineeringPaths, pathPlanAction, pathSchedule } from './engineering-paths.js';
-import { connectors, curatedPlans, focusTasks, problems } from './catalog.js';
+import { engineeringPaths, pathPlanAction, pathSchedule, combinePathSchedule } from './engineering-paths.js';
+import { connectors, curatedPlans, focusTasks, problems, library } from './catalog.js';
 import { ingestRevisionActivity, makeRevisionItem, newRevision, practiceRevisionSnapshot, revisionActions, revisionCounts, revisionInterval } from './revision.js';
 import { activeLearningWindow, buildPlanSession, learningRoutineSchema, taskIdentity } from './planning.js';
 
@@ -58,7 +58,7 @@ export const planSchema = z.object({
 const noteSchema = z.object({ title: required(120), body: required(10000), tag: optional(70), example: optional(10000), why: optional(3000), url });
 const cardSchema = z.object({ front: required(300), back: required(6000), topic: optional(80), noteId: id.optional() });
 const projectSchema = z.object({ title: required(120), goal: optional(2000), status: z.enum(['Backlog', 'In progress', 'Completed']), url, reflection: optional(3000) });
-const resourceSchema = z.object({ title: required(150), type: required(40), url: url.refine(Boolean), status: z.enum(['Not started', 'In progress', 'Completed']), notes: optional(3000) });
+const resourceSchema = z.object({ title: required(150), type: required(40), url: url.refine(Boolean), status: z.enum(['Not started', 'In progress', 'Completed']), notes: optional(3000), author:optional(150), bookmark:optional(150), chapters:z.array(required(150)).max(100).default([]), minutes:z.number().int().min(0).max(100000).default(0) });
 const repoName = required(200);
 const collectionNames = z.array(required(60)).default([]);
 export const practiceReflectionSchema = z.object({
@@ -171,7 +171,11 @@ export const actionSchema = z.discriminatedUnion('type', [
   withType('article-open', { id: z.string().regex(/^[a-z0-9_-]{1,80}$/) }),
   withType('project', { id: id.optional(), item: projectSchema }), withType('project-delete', { id }),
   withType('resource', { id: id.optional(), item: resourceSchema }), withType('resource-delete', { id }),
-  withType('repo', { name: repoName, saved: boolean, addCollections: collectionNames, removeCollections: collectionNames, pinned: boolean.optional() }),
+  withType('library-entry', { id:id.optional(), resourceId:id, kind:z.enum(['Highlight','Note']), chapter:required(150), body:required(6000), tags:z.array(required(60)).max(20), vault:boolean, revision:boolean }),
+  withType('library-sync', { resourceId:id }),
+  withType('library-entry-delete', { id }),
+  withType('repo', { name: repoName, saved: boolean, addCollections: collectionNames, removeCollections: collectionNames, pinned: boolean.optional(), note: z.string().trim().max(1000).optional() }),
+  withType('repo-collection', { name: required(60) }),
   withType('repo-pin', { name: repoName, pinned: boolean }),
 ]);
 
@@ -285,6 +289,12 @@ export function planSchedule(enrollment, workspaceTimezone, now = new Date()) {
   return { start, currentDay: (Date.parse(today) - Date.parse(start)) / 86_400_000 };
 }
 
+export function assertPathPreviewDay(previewDay, timezone, now = new Date()) {
+  if (previewDay !== localDay(now, timezone)) {
+    throw new AppError(409, 'The scheduling date changed. Review the updated schedule and confirm again.', 'path_preview_expired');
+  }
+}
+
 export function planDayAccess(plan, dayIndex, currentDay) {
   if (dayIndex > currentDay) return 'future';
   if (dayIndex < currentDay && plan.mode === 'drip') return 'past';
@@ -353,6 +363,7 @@ export function summarize(workspace, date = new Date(), range = 7) {
   };
 }
 
+const libraryResource = id => {const match=/^curated-(\d+)$/.exec(id);const item=match&&library[Number(match[1])];return item?{title:item[0],type:item[1],url:item[2]}:null;};
 const missing = label => { throw new AppError(404, `${label} not found.`); };
 function upsert(items, itemId, item, limit = 150) {
   const existing = items.find(entry => entry.id === itemId);
@@ -444,9 +455,11 @@ export function applyAction(current, input, options = {}) {
       let days;
       try { days = pathSchedule(path, action.activities, action.pace, action.split); }
       catch (error) { throw new AppError(400, error.message); }
+      days.forEach(item => item.tasks.forEach(task => {task.id=key();}));
       let entry;
       if (action.target) {
         entry = state.enrollments.find(item => item.id === action.target) ?? missing('Enrollment');
+        if (action.previewDay || action.placement === 'together') assertPathPreviewDay(action.previewDay, entry.timezone ?? state.preferences.timezone, now);
         if ((entry.editVersion ?? 0) !== action.revision) throw new AppError(409, 'Your plan changed. Reopen the schedule preview.');
         if (state.planSessions?.some(session => session.enrollmentId === entry.id && ['active','paused'].includes(session.status))) throw new AppError(409, 'End your current plan session before editing its schedule.');
         const source = 'Engineering path: ' + path.id;
@@ -455,18 +468,23 @@ export function applyAction(current, input, options = {}) {
         const current = planSchedule(entry, state.preferences.timezone, now).currentDay;
         if (current > entry.plan.days.length) throw new AppError(409, 'This plan ended before today. Create a new plan for this path.');
         const offset = entry.plan.days.length;
+        if (action.placement === 'together') {
+          try { entry.plan.days = combinePathSchedule(entry.plan.days, days, action.pace, action.split, current).days; }
+          catch (error) { throw new AppError(400, error.message); }
+        } else {
         if (offset + days.length > 90) throw new AppError(400, 'The combined plan exceeds 90 days. Use a new plan or increase the pace.');
         entry.plan.days.push(...days);
+        }
         entry.plan.sources.push({name:source,url:path.url});
         entry.plan.mode = 'flexible';
         entry.editVersion = (entry.editVersion ?? 0) + 1;
         delete entry.completedAt;
       } else {
+        if (action.previewDay || action.placement === 'together') assertPathPreviewDay(action.previewDay, state.preferences.timezone, now);
         if (state.enrollments.length >= 30) throw new AppError(409, 'You can keep up to 30 enrollments.');
         entry = {id:key(),plan:{id:key(),version:1,origin:'custom',title:path.title,desc:path.description,goal:'Complete the selected engineering syllabus.',category:path.category,level:path.level,mode:'flexible',icon:'',sources:[{name:'Engineering path: '+path.id,url:path.url}],days},done:{},startedAt:at,startDay:day,timezone:state.preferences.timezone};
         state.enrollments.unshift(entry);
       }
-      days.forEach(item => item.tasks.forEach(task => {task.id=key();}));
       state.activePlan = entry.id;
       result.id=entry.id;
       break;
@@ -733,6 +751,7 @@ export function applyAction(current, input, options = {}) {
     case 'note': result.id = action.id ?? key(); upsert(state.notes, result.id, { ...action.item, updatedAt: at }); break;
     case 'note-delete':
       state.notes = state.notes.filter(item => item.id !== action.id);
+      (state.libraryEntries??[]).forEach(entry=>{if('library-'+entry.id===action.id)entry.vault=false;});
       state.cards.forEach(card => { if (card.noteId === action.id) delete card.noteId; });
       break;
     case 'card': {
@@ -742,7 +761,10 @@ export function applyAction(current, input, options = {}) {
       upsert(state.cards, result.id, card ? action.item : { ...action.item, due: day, stage: 0, history: [] });
       break;
     }
-    case 'card-delete': state.cards = state.cards.filter(item => item.id !== action.id); break;
+    case 'card-delete':
+      state.cards = state.cards.filter(item => item.id !== action.id);
+      (state.libraryEntries??[]).forEach(entry=>{if('recall-'+entry.id===action.id)entry.revision=false;});
+      break;
     case 'review': {
       const card = state.cards.find(item => item.id === action.id) ?? missing('Flashcard');
       if (card.history.some(item => item.id === action.requestId)) break;
@@ -830,7 +852,52 @@ export function applyAction(current, input, options = {}) {
       }
       break;
     }
-    case 'resource-delete': state.resources = state.resources.filter(item => item.id !== action.id); break;
+    case 'library-entry':
+    case 'library-sync': {
+      const resource=state.resources.find(r=>r.id===action.resourceId)??libraryResource(action.resourceId);
+      if(!resource) missing('Resource');
+      const entries=state.libraryEntries??=[];
+      let rows;
+      if(action.type==='library-entry'){
+        const existing=entries.find(e=>e.id===action.id);
+        if(action.id&&!existing) missing('Library entry');
+        if(existing&&existing.resourceId!==action.resourceId) throw new AppError(409,'This note belongs to another resource.');
+        result.id=existing?.id??key();
+        upsert(entries,result.id,{resourceId:action.resourceId,kind:action.kind,chapter:action.chapter,body:action.body,tags:action.tags,vault:action.vault,revision:action.revision,updatedAt:at},300);
+        rows=[entries.find(e=>e.id===result.id)];
+      }else rows=entries.filter(e=>e.resourceId===action.resourceId);
+      for(const row of rows){
+        const noteId='library-'+row.id,cardId='recall-'+row.id;
+        if(action.type==='library-sync') row.vault=true;
+        if(row.vault)upsert(state.notes,noteId,{title:(resource.title+' · '+row.chapter).slice(0,120),body:row.body,tag:row.tags.join(', ').slice(0,70),url:resource.url,example:'',why:'',updatedAt:at});
+        else state.notes=state.notes.filter(n=>n.id!==noteId);
+        if(row.revision){
+          const old=state.cards.find(c=>c.id===cardId);
+          if(old&&!row.vault)delete old.noteId;
+          upsert(state.cards,cardId,{front:('Recall '+resource.title+' · '+row.chapter).slice(0,300),back:row.body,topic:row.chapter.slice(0,80),...(row.vault?{noteId}:{}),due:old?.due??day,stage:old?.stage??0,history:old?.history??[]});
+        }else state.cards=state.cards.filter(c=>c.id!==cardId);
+      }
+      break;
+    }
+    case 'library-entry-delete': {
+      state.libraryEntries=(state.libraryEntries??[]).filter(e=>e.id!==action.id);
+      state.notes=state.notes.filter(n=>n.id!=='library-'+action.id);
+      state.cards=state.cards.filter(c=>c.id!=='recall-'+action.id);
+      break;
+    }
+    case 'resource-delete':
+      state.resources = state.resources.filter(item => item.id !== action.id);
+      for(const entry of state.libraryEntries??[])if(entry.resourceId===action.id){state.notes=state.notes.filter(n=>n.id!=='library-'+entry.id);state.cards=state.cards.filter(c=>c.id!=='recall-'+entry.id);}
+      state.libraryEntries=(state.libraryEntries??[]).filter(e=>e.resourceId!==action.id);
+      break;
+    case 'repo-collection': {
+      const collections = state.repoCollections ??= [];
+      if (!collections.some(item => item.name.toLowerCase() === action.name.toLowerCase())) {
+        if (collections.length >= 30) throw new AppError(400, 'You can keep up to 30 collections.');
+        collections.push({name:action.name,repos:[]});
+      }
+      break;
+    }
     case 'repo':
     case 'repo-pin': {
       const repoKey = action.name.toLowerCase();
@@ -841,12 +908,17 @@ export function applyAction(current, input, options = {}) {
       const pins = state.pinnedRepos ??= [];
       if (action.type === 'repo') {
         if (!action.saved) {
+          state.repoStudyNotes = (state.repoStudyNotes ?? []).filter(item => !matches(item.name));
           state.repos = state.repos.filter(item => !matches(item));
           state.pinnedRepos = pins.filter(item => !matches(item));
           for (const collection of collections) collection.repos = collection.repos.filter(item => !matches(item));
           break;
         }
         if (!existing) state.repos.push(name);
+        if (action.note !== undefined) {
+          state.repoStudyNotes = (state.repoStudyNotes ?? []).filter(item => !matches(item.name));
+          if (action.note) state.repoStudyNotes.push({name,note:action.note});
+        }
         const added = new Map();
         for (const label of action.addCollections) {
           const collectionKey = label.toLowerCase();

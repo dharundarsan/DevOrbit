@@ -99,7 +99,8 @@ function App() {
   const [reelChanges, setReelChanges] = useState(() => new Map());
   const [reelSavedRevision, setReelSavedRevision] = useState(0);
   const config = useRemote('/config');
-  const notificationList = useRemote(user?.profile ? '/notifications' : null, { poll: 20000 });
+  // The social inbox loads on opening; study reminders use the independent planning clock.
+  const notificationList = useRemote(showNotifications && user?.profile ? '/notifications' : null, { revision: user?.id });
   const applyState = useCallback(next => { stateRef.current = next; setState(next); }, []);
   const enqueue = useCallback(run => {
     const next = queue.current.catch(() => {}).then(run);
@@ -301,13 +302,14 @@ function App() {
             <button className="search-button" onClick={() => { setSearch(''); setShowSearch(true); }} aria-label="Search workspace"><Search size={17} /><span>Search workspace</span><kbd>Ctrl K</kbd></button>
             <div className="top-theme"><ThemeToggle /></div>
             <div className="menu-anchor"><button className="icon-button bell" aria-label={'Notifications' + (unread ? ', ' + unread + ' unread' : '')} aria-expanded={showNotifications} onClick={() => { setShowNotifications(value => !value); setShowAccount(false); }}><Bell size={18} />{unread > 0 && <i />}</button>
-              {showNotifications && <div className="popover"><div className="popover-title">Notifications {unread > 0 && <Button kind="text" onClick={() => Promise.all([
+              {showNotifications && <div className="popover"><div className="popover-title">Notifications {user?.profile && <Button kind="text" disabled={notificationList.loading} onClick={notificationList.refresh}>Refresh</Button>}{unread > 0 && <Button kind="text" onClick={() => Promise.all([
                 ...(user ? [api('/notifications/read', { method: 'PUT' })] : []),
                 ...(planReminder ? [act({ type: 'plan-reminder', windowKey: planReminder.id, action: 'dismiss' })] : []),
               ]).then(notificationList.refresh).catch(error => notify(error.message))}>Mark all read</Button>}</div>
                 {planReminder && <PlanReminderCard />}
                 <ErrorBox error={notificationList.error} retry={notificationList.refresh} />
-                {notificationList.data?.length ? notificationList.data.map(item => <Link to={item.path} key={item.id} onClick={() => setShowNotifications(false)}>{item.text}{item.unread && <span className="online-dot" />}</Link>) : <p>{user ? 'You’re caught up.' : 'Sign in for friend and battle updates.'}</p>}</div>}
+                {notificationList.loading && <p role="status">Loading notifications…</p>}
+                {notificationList.data?.length ? notificationList.data.map(item => <Link to={item.path} key={item.id} onClick={() => setShowNotifications(false)}>{item.text}{item.unread && <span className="online-dot" />}</Link>) : !notificationList.loading && !notificationList.error && <p>{user ? 'You’re caught up.' : 'Sign in for friend and battle updates.'}</p>}</div>}
             </div>
             <div className="menu-anchor"><button className="account-button" aria-label="Account menu" aria-expanded={showAccount} onClick={() => { setShowAccount(value => !value); setShowNotifications(false); }}><span className="avatar">{accountName.slice(0, 1).toUpperCase()}</span><span>{accountName}</span></button>
               {showAccount && <div className="popover"><div className="popover-title">{accountName}</div>{!user && <p>Progress stays in this browser.</p>}<Link to="/app/settings" onClick={() => setShowAccount(false)}><Settings2 size={15} /> Settings</Link>

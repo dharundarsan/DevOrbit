@@ -1,0 +1,101 @@
+import React,{useEffect,useState} from 'react';
+import {useSearchParams,useNavigate} from 'react-router-dom';
+import templates from '../shared/library-templates.json';
+import {libraryResources,resourceEntries} from '../shared/learning-library.js';
+import {useApp,ErrorBox} from './ui.jsx';
+import './library-utilities.css';
+import './library-design.css';
+const text=n=>typeof n==='string'?n:(n.children??[]).map(text).join('');
+const find=(n,test)=>typeof n==='object'&&(test(n)?n:n.children?.map(c=>find(c,test)).find(Boolean));
+const nodes=(n,test)=>typeof n==='string'?[]:[...(test(n)?[n]:[]),...(n.children??[]).flatMap(c=>nodes(c,test))];
+export default function LibraryDesign(){
+ const {state,act,pending}=useApp(),navigate=useNavigate();const [params,setParams]=useSearchParams();
+ const [mobile,setMobile]=useState(innerWidth<=800),[query,setQuery]=useState(''),[status,setStatus]=useState('All'),[format,setFormat]=useState('All formats'),[sort,setSort]=useState('Recently studied'),[chapterFilter,setChapterFilter]=useState('all'),[entryKind,setEntryKind]=useState('Highlight'),[chapter,setChapter]=useState('General'),[body,setBody]=useState(''),[tags,setTags]=useState(''),[vault,setVault]=useState(true),[revision,setRevision]=useState(false),[editing,setEditing]=useState(null),[error,setError]=useState(''),[adding,setAdding]=useState(false);
+ const all=libraryResources(state),resource=all.find(r=>r.id===params.get('resource')),entries=resource?resourceEntries(state,resource.id):[],allEntries=state.libraryEntries??[];
+ const chapters=[...new Set(['General',...(resource?.chapters??[]),...entries.map(e=>e.chapter)])];
+ useEffect(()=>{const change=()=>setMobile(innerWidth<=800);window.addEventListener('resize',change);document.querySelector('.layout')?.classList.add('library-design-page');return()=>{window.removeEventListener('resize',change);document.querySelector('.layout')?.classList.remove('library-design-page');};},[]);
+ const run=async action=>{try{setError('');return await act(action);}catch(e){setError(e.message);}};
+ const clear=()=>{setBody('');setTags('');setEditing(null);setRevision(false);};
+ const save=async()=>{const result=await run({type:'library-entry',...(editing?{id:editing}:{}),resourceId:resource.id,kind:entryKind,chapter,body,tags:tags.split(',').map(t=>t.trim()).filter(Boolean),vault,revision});if(result)clear();};
+ const open=r=>{setParams({resource:r.id});setQuery('');setChapterFilter('all');clear();};
+ const filtered=all.filter(r=>(status==='All'||r.status===status)&&(format==='All formats'||r.type===format)&&[r.title,r.author,r.type,...resourceEntries(state,r.id).map(e=>e.body+' '+e.tags.join(' '))].join(' ').toLowerCase().includes(query.toLowerCase())).sort((a,b)=>sort==='Most highlights'?resourceEntries(state,b.id).length-resourceEntries(state,a.id).length:sort==='Shortest read first'?(a.minutes||Infinity)-(b.minutes||Infinity):(resourceEntries(state,b.id)[0]?.updatedAt??'').localeCompare(resourceEntries(state,a.id)[0]?.updatedAt??''));
+ const key=resource?(mobile?'mobile_learning_library_notes':'learning_library_notes_highlights'):(mobile?'mobile_learning_library_redesigned':'learning_library_redesigned'),tree=templates[key];
+ const cardTemplates=nodes(tree.main,n=>n.tag==='article'),first=cardTemplates[0];
+ const editEntry=e=>{setEditing(e.id);setEntryKind(e.kind);setChapter(e.chapter);setBody(e.body);setTags(e.tags.join(', '));setVault(e.vault);setRevision(e.revision);document.getElementById('composer')?.scrollIntoView();document.getElementById('note-body')?.focus();};
+ function render(n,k='root',env={}){
+  if(typeof n==='string')return n;
+  const {tag,attrs={},children=[]}=n;const content=text(n).trim();let p={key:k},inside;
+  for(const [name,value]of Object.entries(attrs)){if(name==='style'||name==='checked'||name.startsWith('on'))continue;p[({class:'className',for:'htmlFor',tabindex:'tabIndex',readonly:'readOnly'})[name]||name]=value===null?true:value;}
+  if(resource&&tag==='article'&&!env.e)return null;
+  if(tag==='main')p.className+=' lb-main';
+  if(resource&&['Book summary','Resource context'].includes(attrs['aria-label']))p.onDoubleClick=()=>setAdding(resource);
+  if(['Learning resources','Saved resources'].includes(attrs['aria-label']))inside=filtered.length?filtered.map(r=>render(cardTemplates[r.status==='Completed'&&!mobile?3:r.status==='Not started'&&!mobile?2:0]||first,r.id,{r})): <p>No resources match these filters.</p>;
+  if(env.r){const r=env.r,count=resourceEntries(state,r.id).length;
+    if(tag==='h2'||tag==='h3')inside=r.title;
+    if(tag==='span'&&/Designing Data-Intensive/.test(content))inside=r.title;
+    if(/^(Martin Kleppmann|PostgreSQL Docs|Bryant|react.dev)/.test(content))inside=r.author||r.type;
+    if(/^(Book|Documentation)$/.test(content))inside=r.type;
+    if(/^(Reading|Queued|Completed)( •|$)/.test(content))inside=(r.status==='In progress'?'Reading':r.status==='Completed'?'Completed':'Queued')+(r.bookmark?' · '+r.bookmark:'');
+    if(content.startsWith('Bookmark:'))inside='Bookmark: '+(r.bookmark||'Not set');
+    if(tag==='span'&&/^\d+ notes$/.test(content))inside=count+' notes';
+    if(tag==='a'){p.href=r.url;p.target='_blank';p.rel='noopener noreferrer';}
+    if(tag==='button'){p.onClick=async()=>{if(r.status==='Not started')await run({type:'resource',id:r.id,item:{...r,status:'In progress'}});open(r);};if(!children.some(c=>typeof c==='object'&&c.attrs?.class?.includes('material-symbols')))inside='Notes ('+count+')';}
+  }
+  if(attrs['aria-label']==='Daily highlight recall'){const recall=allEntries.filter(e=>e.kind==='Highlight').slice(0,mobile?1:2);inside=<><h3 className="font-title text-title-md">Daily recall</h3>{recall.length?recall.map(e=><button key={e.id} className="p-3 rounded border border-dark-outline-variant font-body text-body-sm text-left" onClick={()=>open(all.find(r=>r.id===e.resourceId))}>{e.chapter} · {e.body}</button>):<p className="font-body text-body-sm text-dark-on-surface-variant">Your captured highlights will appear here.</p>}{!mobile&&<button className="p-2 rounded bg-dark-secondary-container font-label text-label-md" onClick={()=>navigate('/app/revision')}>Review in Smart Revision</button>}</>;}
+  if(resource&&!env.e){
+   if(tag==='h1'&&content==='DDIA Notes')inside=(resource.id==='curated-0'?'DDIA':resource.title.split(' ').slice(0,2).join(' '))+' Notes';
+   if(tag==='span'&&/^7 notes/.test(content))inside=entries.length+' notes · '+entries.filter(e=>e.vault).length+' in Vault';
+   if((tag==='h1'||tag==='h2')&&content.includes('Designing Data-Intensive'))inside=resource.title;
+   if(tag==='span'&&content==='Designing Data-Intensive Applications')inside=resource.title;
+   if(content.startsWith('Martin Kleppmann'))inside=(resource.author||resource.type)+' · Bookmark: '+(resource.bookmark||'Not set');
+   if(tag==='span'&&content==='Book')inside=resource.type;
+   if(tag==='span'&&content.startsWith('Reading •'))inside=resource.status==='Completed'?'Completed':'Reading'+(resource.bookmark?' · '+resource.bookmark:'');
+   if(tag==='span'&&/^\d+ notes$/.test(content))inside=entries.length+' notes';
+   if(/^\d+ synced to Knowledge Vault$/.test(content))inside=entries.filter(e=>e.vault).length+' synced to Knowledge Vault';
+   if(/^\d+ queued in Smart Revision$/.test(content))inside=entries.filter(e=>e.revision).length+' queued in Smart Revision';
+  }
+  if(['Saved notes and highlights','Saved notes'].includes(attrs['aria-label'])){
+   const articles=entries.filter(e=>(chapterFilter==='all'||e.chapter===chapterFilter)&&[e.body,...e.tags].join(' ').toLowerCase().includes(query.toLowerCase())).map(e=>render(cardTemplates[e.kind==='Note'?1:0]||first,e.id,{e}));
+   inside=<>{!mobile&&children.filter(c=>typeof c==='object'&&c.tag!=='article').map((c,i)=>render(c,k+'-filter'+i))}{articles.length?articles:<p>No notes yet. Capture your first highlight above.</p>}</>;
+  }
+  if(env.e){const e=env.e;
+   if(tag==='blockquote')inside=e.body;
+   if(tag==='p'){if(e.kind==='Note')inside=e.body;else return null;}
+   if(tag==='span'&&(/^Ch\./.test(content)))inside=e.chapter+(mobile?' · '+e.kind:'');
+   if(tag==='span'&&['Highlight','Note'].includes(content))inside=e.kind;
+   if(tag==='span'&&(/ago|Yesterday|days ago/.test(content)))inside=new Date(e.updatedAt).toLocaleDateString();
+   if(tag==='div'&&children.some(c=>typeof c==='object'&&text(c).startsWith('#')))inside=e.tags.map(t=><span key={t} className="font-mono text-mono-sm">#{t} </span>);
+   if(tag==='button'&&/Vault|Revision/.test(content)){const isVault=/Vault/.test(content);p.onClick=()=>run({type:'library-entry',...e,...(isVault?{vault:true}:{revision:true})});inside=isVault?(e.vault?'Synced to Vault':'Sync to Vault'):(e.revision?'In Smart Revision':'Send to Smart Revision');}
+   if(attrs['aria-label']==='Edit note')p.onClick=()=>editEntry(e);
+   if(attrs['aria-label']==='Delete note')p.onClick=()=>window.confirm('Delete this note and its synced copies?')&&run({type:'library-entry-delete',id:e.id});
+  }
+  if(resource&&tag==='div'&&children.some(c=>typeof c==='object'&&c.tag==='button'&&(c.attrs?.['data-chapter-filter']||text(c).trim().startsWith('All (')))){inside=['all',...chapters].map(c=><button key={c} className="px-3 py-1 rounded-full bg-dark-surface-container border border-dark-outline-variant font-label text-label-sm" aria-pressed={chapterFilter===c} onClick={()=>setChapterFilter(c)}>{c==='all'?'All chapters':c} ({c==='all'?entries.length:entries.filter(e=>e.chapter===c).length})</button>);}
+  if(tag==='input'||tag==='textarea'){
+    if(attrs.id==='note-body'||attrs['aria-label']==='Note text'){p.value=body;p.onChange=e=>setBody(e.target.value);p.maxLength=6000;p.required=true;}
+    else if(attrs.id==='note-tags'){p.value=tags;p.onChange=e=>setTags(e.target.value);}
+    else if(attrs.type==='checkbox'){const rev=attrs.id==='smart-revision-toggle';p.checked=rev?revision:vault;p.onChange=e=>rev?setRevision(e.target.checked):setVault(e.target.checked);}
+    else {p.value=query;p.onChange=e=>setQuery(e.target.value);}
+  }
+  if(tag==='select'){
+   if(attrs.id==='note-chapter'||attrs['aria-label']==='Chapter'){p.value=chapter;p.onChange=e=>setChapter(e.target.value);inside=chapters.map(c=><option key={c}>{c}</option>);}
+   else if(attrs['aria-label']==='Filter by format'){p.value=format;p.onChange=e=>setFormat(e.target.value);inside=['All formats',...new Set(all.map(r=>r.type))].map(c=><option key={c}>{c}</option>);}
+   else {p.value=sort;p.onChange=e=>setSort(e.target.value);}
+  }
+  if(tag==='form'){p.onSubmit=e=>{e.preventDefault();save();};p.onReset=e=>{e.preventDefault();clear();};p.onKeyDown=e=>{if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();save();}};}
+  if(tag==='button'&&!env.r&&!env.e){
+   if(content==='+ Note')p.onClick=()=>document.getElementById('composer')?.scrollIntoView();
+   if(/Add resource|\+ Add/.test(content))p.onClick=()=>setAdding(true);
+   if(attrs['data-entry-type']){p.onClick=()=>setEntryKind(attrs['data-entry-type']);p['aria-pressed']=entryKind===attrs['data-entry-type'];}
+   if(/Save note/.test(content)){p.disabled=pending;if(mobile)p.onClick=save;}
+   if(content.includes('Sync all'))p.onClick=()=>run({type:'library-sync',resourceId:resource.id});
+   if(/^(All|Reading now|Reading|Queued|Completed|Done) \(\d+\)$/.test(content)&&!resource){const st=content.startsWith('All')?'All':/Reading/.test(content)?'In progress':content.startsWith('Queued')?'Not started':'Completed';inside=content.replace(/\(\d+\)/,'('+(st==='All'?all.length:all.filter(r=>r.status===st).length)+')');p.onClick=()=>setStatus(st);p['aria-pressed']=status===st;}
+   if(attrs['data-chapter-filter']||resource&&/^All \(\d+\)$|^Ch\. .* \(\d+\)$/.test(content)){if(attrs['data-chapter-filter']==='all'||content.startsWith('All')){inside='All chapters ('+entries.length+')';p.onClick=()=>setChapterFilter('all');}else return null;}
+  }
+  if(tag==='a'&&!env.r&&attrs.href?.startsWith('#')){p.href='#';p.onClick=e=>{e.preventDefault();if(/library|back/.test(attrs.href))setParams({});else document.getElementById('composer')?.scrollIntoView();};}
+  if(tag==='span'&&/^\d+ highlights synced to Vault$/.test(content))inside=allEntries.filter(e=>e.vault).length+' highlights synced to Vault';
+  if(tag==='nav')return null;
+  if(['input','br','hr','img'].includes(tag))return React.createElement(tag,p);
+  return React.createElement(tag,p,inside??children.map((c,i)=>render(c,k+'-'+i,env)));
+ }
+ return <div id="library-design" className="bg-dark-surface text-dark-on-surface font-body"><ErrorBox error={error}/>{mobile&&render(tree.header,'header')}{render(tree.main,'main')}{adding&&<dialog open className="lb-dialog"><form onSubmit={async e=>{e.preventDefault();const f=Object.fromEntries(new FormData(e.currentTarget));const result=await run({type:'resource',...(adding.id?{id:adding.id}:{}),item:{...adding,...f,chapters:f.chapters.split(',').map(c=>c.trim()).filter(Boolean)}});if(result)setAdding(false);}}><h2>{adding.id?'Reading progress':'Add resource'}</h2>{['title','author','type','url','bookmark','chapters'].map(field=><label key={field}>{field}<input name={field} required={['title','type','url'].includes(field)} defaultValue={Array.isArray(adding[field])?adding[field].join(', '):adding[field]||''}/></label>)}<label>Status<select name="status" defaultValue={adding.status||'Not started'}>{['Not started','In progress','Completed'].map(s=><option key={s}>{s}</option>)}</select></label><button type="button" onClick={()=>setAdding(false)}>Cancel</button><ErrorBox error={error}/><button disabled={pending}>Save resource</button></form></dialog>}</div>;
+}

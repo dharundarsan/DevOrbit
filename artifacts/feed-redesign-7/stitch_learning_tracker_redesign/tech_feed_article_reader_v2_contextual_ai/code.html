@@ -1,0 +1,537 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tech Feed: Article Reader (v2 — Contextual AI) — DevOrbit</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'success': '#4ADE80',
+        'on-success': '#052E16',
+        'success-container': '#14532D',
+        'on-success-container': '#BBF7D0',
+        'warning': '#FBBF24',
+        'on-warning': '#451A03',
+        'light-primary': '#6B38D4',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#8455EF',
+        'light-on-primary-container': '#FFFBFF',
+        'light-secondary': '#665396',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#C9B3FD',
+        'light-on-secondary-container': '#544183',
+        'light-tertiary': '#855000',
+        'light-on-tertiary': '#FFFFFF',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FEF7FF',
+        'light-on-background': '#1D1A23',
+        'light-surface': '#FEF7FF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F8F1FE',
+        'light-surface-container': '#F3EBF8',
+        'light-surface-container-high': '#EDE5F3',
+        'light-surface-container-highest': '#E7E0ED',
+        'light-on-surface': '#1D1A23',
+        'light-on-surface-variant': '#494454',
+        'light-outline': '#7B7486',
+        'light-outline-variant': '#CBC3D7',
+        'dark-primary': '#D0BCFF',
+        'dark-on-primary': '#3C0091',
+        'dark-primary-container': '#A078FF',
+        'dark-on-primary-container': '#14003B',
+        'dark-secondary': '#D0BCFF',
+        'dark-on-secondary': '#372464',
+        'dark-secondary-container': '#513E7F',
+        'dark-on-secondary-container': '#C3ADF7',
+        'dark-tertiary': '#FFB869',
+        'dark-on-tertiary': '#482900',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#15121B',
+        'dark-on-background': '#E7E0ED',
+        'dark-surface': '#15121B',
+        'dark-surface-container-lowest': '#0F0D15',
+        'dark-surface-container-low': '#1D1A23',
+        'dark-surface-container': '#211E27',
+        'dark-surface-container-high': '#2C2832',
+        'dark-surface-container-highest': '#37333D',
+        'dark-on-surface': '#E7E0ED',
+        'dark-on-surface-variant': '#CBC3D7',
+        'dark-outline': '#958EA0',
+        'dark-outline-variant': '#494454',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '40px',
+        'page-margin': '32px',
+      },
+      fontFamily: {
+        'display': ['"Space Grotesk"', 'sans-serif'],
+        'headline': ['"Space Grotesk"', 'sans-serif'],
+        'title': ['"Space Grotesk"', 'sans-serif'],
+        'body': ['"Geist"', 'sans-serif'],
+        'label': ['"Geist"', 'sans-serif'],
+        'mono': ['"Space Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-md': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-md-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&amp;family=Geist:wght@400;500;600&amp;family=Space+Mono:wght@400;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-dark-surface text-dark-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex bg-dark-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Persistent DevOrbit Sidebar -->
+    <aside class="w-60 shrink-0 min-h-[1024px] bg-dark-surface-container-lowest border-r border-dark-outline-variant flex flex-col justify-between p-gutter-md" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col gap-gutter-lg">
+        <!-- Brand -->
+        <div class="flex items-center gap-gutter-sm px-2 py-1">
+          <div class="w-8 h-8 rounded bg-dark-primary-container text-dark-on-primary-container flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">orbit</span>
+          </div>
+          <div class="flex flex-col">
+            <span class="font-title text-title-md text-dark-on-surface" data-design-text-token="title-md">DevOrbit</span>
+            <span class="font-body text-body-sm text-dark-on-surface-variant" data-design-text-token="body-sm">Developer universe</span>
+          </div>
+        </div>
+
+        <!-- Navigation Groups -->
+        <nav aria-label="Main navigation" class="flex flex-col gap-gutter-md">
+          <div class="flex flex-col gap-1">
+            <span class="px-2.5 font-label text-label-sm text-dark-on-surface-variant uppercase tracking-wider" data-design-text-token="label-sm">Workspace</span>
+            <a href="#today" class="flex items-center gap-2.5 px-2.5 py-2 rounded text-dark-on-surface-variant hover:bg-dark-surface-container hover:text-dark-on-surface transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">home</span>
+              <span class="font-body text-body-md" data-design-text-token="body-md">Today</span>
+            </a>
+            <a href="#feed" aria-current="page" class="flex items-center gap-2.5 px-2.5 py-2 rounded bg-dark-secondary-container text-dark-on-secondary-container border border-dark-primary/30 transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true" style="font-variation-settings: &#39;FILL&#39; 1;">newspaper</span>
+              <span class="font-label text-label-lg" data-design-text-token="label-lg">Tech Feed</span>
+            </a>
+            <a href="#plans" class="flex items-center gap-2.5 px-2.5 py-2 rounded text-dark-on-surface-variant hover:bg-dark-surface-container hover:text-dark-on-surface transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">event_note</span>
+              <span class="font-body text-body-md" data-design-text-token="body-md">Plans</span>
+            </a>
+            <a href="#practice" class="flex items-center gap-2.5 px-2.5 py-2 rounded text-dark-on-surface-variant hover:bg-dark-surface-container hover:text-dark-on-surface transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">code</span>
+              <span class="font-body text-body-md" data-design-text-token="body-md">Practice</span>
+            </a>
+            <a href="#roadmaps" class="flex items-center gap-2.5 px-2.5 py-2 rounded text-dark-on-surface-variant hover:bg-dark-surface-container hover:text-dark-on-surface transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">route</span>
+              <span class="font-body text-body-md" data-design-text-token="body-md">Learning Roadmaps</span>
+            </a>
+          </div>
+
+          <div class="flex flex-col gap-1">
+            <span class="px-2.5 font-label text-label-sm text-dark-on-surface-variant uppercase tracking-wider" data-design-text-token="label-sm">Personal Learning</span>
+            <a href="#vault" class="flex items-center gap-2.5 px-2.5 py-2 rounded text-dark-on-surface-variant hover:bg-dark-surface-container hover:text-dark-on-surface transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">inventory_2</span>
+              <span class="font-body text-body-md" data-design-text-token="body-md">Knowledge Vault</span>
+            </a>
+            <a href="#revision" class="flex items-center gap-2.5 px-2.5 py-2 rounded text-dark-on-surface-variant hover:bg-dark-surface-container hover:text-dark-on-surface transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">bolt</span>
+              <span class="font-body text-body-md" data-design-text-token="body-md">Smart Revision</span>
+            </a>
+            <a href="#analytics" class="flex items-center gap-2.5 px-2.5 py-2 rounded text-dark-on-surface-variant hover:bg-dark-surface-container hover:text-dark-on-surface transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">monitoring</span>
+              <span class="font-body text-body-md" data-design-text-token="body-md">Growth Analytics</span>
+            </a>
+          </div>
+
+          <div class="flex flex-col gap-1">
+            <span class="px-2.5 font-label text-label-sm text-dark-on-surface-variant uppercase tracking-wider" data-design-text-token="label-sm">Community</span>
+            <a href="#arena" class="flex items-center gap-2.5 px-2.5 py-2 rounded text-dark-on-surface-variant hover:bg-dark-surface-container hover:text-dark-on-surface transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">swords</span>
+              <span class="font-body text-body-md" data-design-text-token="body-md">Battle Arena</span>
+            </a>
+            <a href="#leaderboard" class="flex items-center gap-2.5 px-2.5 py-2 rounded text-dark-on-surface-variant hover:bg-dark-surface-container hover:text-dark-on-surface transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">trophy</span>
+              <span class="font-body text-body-md" data-design-text-token="body-md">Leaderboard</span>
+            </a>
+          </div>
+        </nav>
+      </div>
+
+      <div class="pt-4 border-t border-dark-outline-variant flex items-center gap-2.5 px-2">
+        <div class="w-8 h-8 rounded-full bg-dark-secondary-container text-dark-on-secondary-container flex items-center justify-center font-label text-label-md" data-design-text-token="label-md">DD</div>
+        <div class="flex flex-col">
+          <span class="font-label text-label-md text-dark-on-surface" data-design-text-token="label-md">Dharun darsan</span>
+          <span class="font-mono text-mono-sm text-dark-on-surface-variant" data-design-text-token="mono-sm">1-day streak</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content Shell -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <!-- Contextual Reader Top Bar -->
+      <header class="h-16 px-page-margin border-b border-dark-outline-variant bg-dark-surface flex items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-3 min-w-0">
+          <button type="button" class="h-9 px-3 rounded bg-dark-surface-container-low border border-dark-outline-variant text-dark-on-surface hover:border-dark-primary font-label text-label-md flex items-center gap-1.5 transition-colors duration-state-change shrink-0">
+            <span class="material-symbols-outlined text-body-md" aria-hidden="true">arrow_back</span>
+            <span data-design-text-token="label-md">Back to Tech Feed</span>
+          </button>
+          <span class="font-body text-body-sm text-dark-on-surface-variant truncate" data-design-text-token="body-sm">Tech Feed / Article Reader</span>
+        </div>
+
+        <div class="flex items-center gap-gutter-sm shrink-0">
+          <span class="hidden xl:inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-dark-surface-container-low border border-dark-outline-variant font-mono text-mono-sm text-dark-primary" data-design-text-token="mono-sm">
+            <span class="material-symbols-outlined text-body-sm" aria-hidden="true">ink_highlighter</span>
+            <span>Select any passage to ask AI</span>
+          </span>
+          <button type="button" class="h-9 px-3 rounded bg-dark-surface-container-low border border-dark-outline-variant text-dark-on-surface hover:border-dark-primary font-label text-label-md flex items-center gap-1.5 transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-body-md" aria-hidden="true">bookmark_add</span>
+            <span data-design-text-token="label-md">Save to Vault</span>
+          </button>
+          <button type="button" class="h-9 px-3 rounded bg-dark-surface-container-low border border-dark-outline-variant text-dark-on-surface-variant hover:text-dark-on-surface font-label text-label-md flex items-center gap-1.5 transition-colors duration-state-change">
+            <span data-design-text-token="label-md">Open original</span>
+            <span class="material-symbols-outlined text-body-sm" aria-hidden="true">open_in_new</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Reader Body + Contextual AI Bot Split -->
+      <main class="flex-1 px-page-margin py-gutter-xl max-w-6xl w-full mx-auto">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-start">
+          <!-- Left 7 Cols: Interactive Selectable Article Body -->
+          <article class="lg:col-span-7 p-gutter-lg rounded-md bg-dark-surface-container-low border border-dark-outline-variant flex flex-col gap-gutter-lg">
+            <!-- Article Metadata -->
+            <div class="flex flex-col gap-3 pb-gutter-md border-b border-dark-outline-variant">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                  <span class="px-2.5 py-0.5 rounded bg-dark-surface-container-high font-label text-label-sm text-dark-primary" data-design-text-token="label-sm">DEV Community</span>
+                  <span class="font-body text-body-sm text-dark-on-surface-variant tabular-nums" data-design-text-token="body-sm">Eric Gitangu • 25 Dec 2026</span>
+                </div>
+                <span class="font-mono text-mono-sm text-dark-on-surface-variant tabular-nums" data-design-text-token="mono-sm">4 min read</span>
+              </div>
+
+              <h1 class="font-headline text-headline-lg text-dark-on-surface text-balance" data-design-text-token="headline-lg">A redirect is not the resource: the links, the og:image and the 404 list that trusted an alias</h1>
+
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="px-2 py-0.5 rounded bg-dark-surface-container font-label text-label-sm text-dark-on-surface-variant" data-design-text-token="label-sm">webdev</span>
+                <span class="px-2 py-0.5 rounded bg-dark-surface-container font-label text-label-sm text-dark-on-surface-variant" data-design-text-token="label-sm">architecture</span>
+                <span class="px-2 py-0.5 rounded bg-dark-surface-container font-label text-label-sm text-dark-on-surface-variant" data-design-text-token="label-sm">frontend</span>
+                <span class="px-2 py-0.5 rounded bg-dark-surface-container font-label text-label-sm text-dark-on-surface-variant" data-design-text-token="label-sm">seo</span>
+              </div>
+            </div>
+
+            <!-- Article Prose with Selectable Passages -->
+            <div class="flex flex-col gap-gutter-md max-w-prose">
+              <p data-section-label="Intro • Para 1" class="selectable-passage font-body text-body-md text-dark-on-surface text-pretty p-2 -mx-2 rounded hover:bg-dark-surface-container/60 cursor-pointer transition-colors" data-design-text-token="body-md">
+                I&#39;m Eric Gitangu. I build and ship web apps. This is a design note about a bug that every link on a page can carry at once while every human still clicks through fine. The change behind it is built and tested on a release-candidate branch, not in production yet.
+              </p>
+
+              <p data-section-label="Redirects • Para 2" class="selectable-passage font-body text-body-md text-dark-on-surface-variant text-pretty p-2 -mx-2 rounded hover:bg-dark-surface-container/60 cursor-pointer transition-colors" data-design-text-token="body-md">
+                When a route serves a <code class="font-mono text-mono-sm px-1.5 py-0.5 rounded bg-dark-surface-container text-dark-primary">301</code> or <code class="font-mono text-mono-sm px-1.5 py-0.5 rounded bg-dark-surface-container text-dark-primary">308</code> redirect, browsers follow the hop transparently and render the final page. Crawlers, social unfurlers, and static link checkers do not share that patience.
+              </p>
+
+              <h2 class="font-headline text-headline-md text-dark-on-surface text-balance pt-2" data-design-text-token="headline-md">Why trusting an alias breaks social previews and link audits</h2>
+
+              <!-- Active Selected Passage + Inline Floating Action Bar -->
+              <div class="relative flex flex-col gap-2">
+                <!-- Inline Selection Action Popover -->
+                <div role="toolbar" aria-label="Selection actions" class="self-start inline-flex flex-wrap items-center gap-1 p-1 rounded-md bg-dark-surface-container-highest border border-dark-primary/50 shadow-lg">
+                  <button type="button" data-quick-ask="Why don&#39;t social unfurlers just follow the 301 redirect for og:image?" class="px-2.5 py-1 rounded bg-dark-primary text-dark-on-primary font-label text-label-sm inline-flex items-center gap-1" data-design-text-token="label-sm">
+                    <span class="material-symbols-outlined text-body-sm" aria-hidden="true">auto_awesome</span>
+                    <span>Ask DevOrbit AI</span>
+                  </button>
+                  <button type="button" data-quick-ask="Explain what &#39;inherited the alias host&#39; means here in simple terms." class="px-2.5 py-1 rounded text-dark-on-surface hover:bg-dark-surface-container font-label text-label-sm inline-flex items-center gap-1" data-design-text-token="label-sm">
+                    <span class="material-symbols-outlined text-body-sm" aria-hidden="true">psychology</span>
+                    <span>Explain</span>
+                  </button>
+                  <button type="button" data-quick-ask="Quiz me on this og:image and alias bug." class="px-2.5 py-1 rounded text-dark-on-surface hover:bg-dark-surface-container font-label text-label-sm inline-flex items-center gap-1" data-design-text-token="label-sm">
+                    <span class="material-symbols-outlined text-body-sm" aria-hidden="true">bolt</span>
+                    <span>Quiz me</span>
+                  </button>
+                </div>
+
+                <p data-section-label="Selected • Para 3" class="selectable-passage font-body text-body-md text-dark-on-surface text-pretty p-2.5 -mx-2.5 rounded bg-dark-primary/10 border-l-2 border-dark-primary cursor-pointer" data-design-text-token="body-md">
+                  In our audit, internal cards pointed to <code class="font-mono text-mono-sm px-1.5 py-0.5 rounded bg-dark-surface-container text-dark-on-surface">/posts/alias</code> instead of the canonical slug. <mark class="bg-dark-primary/25 text-dark-on-surface px-1 rounded-sm">Because <code class="font-mono text-mono-sm px-1 py-0.5 rounded bg-dark-surface-container text-dark-primary">og:image</code> URLs also inherited the alias host, unfurlers cached empty cards while automated link checks flagged stale 404s.</mark>
+                </p>
+              </div>
+
+              <!-- Selectable Code Block -->
+              <div data-section-label="Code • url.ts" class="selectable-passage p-4 rounded-md bg-dark-surface-container-lowest border border-dark-outline-variant hover:border-dark-primary/50 flex flex-col gap-2 cursor-pointer transition-colors">
+                <div class="flex items-center justify-between">
+                  <span class="font-label text-label-sm text-dark-on-surface-variant uppercase tracking-wider" data-design-text-token="label-sm">Canonical link helper</span>
+                  <span class="font-mono text-mono-sm text-dark-on-surface-variant" data-design-text-token="mono-sm">url.ts • Click to ask about code</span>
+                </div>
+                <pre class="font-mono text-mono-sm text-dark-on-surface overflow-x-auto leading-relaxed">export function canonicalResourceUrl(slug: string): string {
+  return `https://devorbit.app/articles/${encodeURIComponent(slug)}`;
+}</pre>
+              </div>
+
+              <p data-section-label="Rule • Para 4" class="selectable-passage font-body text-body-md text-dark-on-surface-variant text-pretty p-2 -mx-2 rounded hover:bg-dark-surface-container/60 cursor-pointer transition-colors" data-design-text-token="body-md">
+                The rule is straightforward: keep redirects for legacy inbound traffic, but emit only canonical resource URLs in your own DOM, sitemaps, and metadata tags.
+              </p>
+            </div>
+
+            <!-- Reader Completion Footer -->
+            <div class="pt-gutter-md border-t border-dark-outline-variant flex flex-wrap items-center justify-between gap-3">
+              <button type="button" class="h-10 px-4 rounded bg-dark-surface-container border border-dark-outline-variant hover:border-dark-primary text-dark-on-surface font-label text-label-md flex items-center gap-2 transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-title-md text-dark-primary" aria-hidden="true">check_circle</span>
+                <span data-design-text-token="label-md">Mark as read</span>
+              </button>
+
+              <button type="button" class="h-10 px-4 rounded bg-dark-primary-container text-dark-on-primary-container font-label text-label-md flex items-center gap-2">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">bolt</span>
+                <span data-design-text-token="label-md">Practice this (2 min)</span>
+              </button>
+            </div>
+          </article>
+
+          <!-- Right 5 Cols: Contextual Selection-to-Ask AI Bot + Companion Tabs -->
+          <aside aria-label="Contextual AI reading assistant" class="lg:col-span-5 flex flex-col gap-gutter-md">
+            <!-- Companion Mode Switcher -->
+            <div class="p-1 rounded-md bg-dark-surface-container-low border border-dark-outline-variant grid grid-cols-3 gap-1">
+              <button type="button" data-rail-tab="ai" class="rail-tab-btn py-1.5 px-2.5 rounded bg-dark-secondary-container text-dark-on-secondary-container font-label text-label-sm inline-flex items-center justify-center gap-1.5" data-design-text-token="label-sm">
+                <span class="material-symbols-outlined text-body-sm" aria-hidden="true">auto_awesome</span>
+                <span>Ask AI</span>
+              </button>
+              <button type="button" data-rail-tab="takeaways" class="rail-tab-btn py-1.5 px-2.5 rounded text-dark-on-surface-variant hover:text-dark-on-surface font-label text-label-sm inline-flex items-center justify-center gap-1.5" data-design-text-token="label-sm">
+                <span class="material-symbols-outlined text-body-sm" aria-hidden="true">lightbulb</span>
+                <span>Takeaways</span>
+              </button>
+              <button type="button" data-rail-tab="next" class="rail-tab-btn py-1.5 px-2.5 rounded text-dark-on-surface-variant hover:text-dark-on-surface font-label text-label-sm inline-flex items-center justify-center gap-1.5" data-design-text-token="label-sm">
+                <span class="material-symbols-outlined text-body-sm" aria-hidden="true">queue_music</span>
+                <span>Next (2)</span>
+              </button>
+            </div>
+
+            <!-- Panel 1: Contextual Selection-to-Ask AI Bot -->
+            <section id="rail-ai" class="p-5 rounded-md bg-dark-surface-container-low border border-dark-primary/40 flex flex-col gap-4">
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                  <span class="material-symbols-outlined text-title-md text-dark-primary" aria-hidden="true">auto_awesome</span>
+                  <h2 class="font-title text-title-md text-dark-on-surface" data-design-text-token="title-md">Ask on selection</h2>
+                </div>
+                <span class="px-2 py-0.5 rounded bg-dark-secondary-container text-dark-on-secondary-container font-mono text-mono-sm" data-design-text-token="mono-sm">Context-locked</span>
+              </div>
+
+              <!-- Pinned Selected Passage Card -->
+              <div class="p-3 rounded bg-dark-surface-container border border-dark-outline-variant flex flex-col gap-1.5">
+                <div class="flex items-center justify-between gap-2">
+                  <span id="pinned-label" class="font-mono text-mono-sm text-dark-primary" data-design-text-token="mono-sm">Selected • Para 3</span>
+                  <span class="font-body text-body-sm text-dark-on-surface-variant" data-design-text-token="body-sm">Click any paragraph to switch</span>
+                </div>
+                <blockquote id="pinned-quote" class="pl-2.5 border-l-2 border-dark-primary font-body text-body-sm text-dark-on-surface text-pretty" data-design-text-token="body-sm">
+                  &#34;Because og:image URLs also inherited the alias host, unfurlers cached empty cards while automated link checks flagged stale 404s.&#34;
+                </blockquote>
+              </div>
+
+              <!-- Conversation Thread -->
+              <div id="bot-thread" class="flex flex-col gap-3">
+                <!-- User Question -->
+                <div class="self-end max-w-[90%] p-3 rounded-md bg-dark-secondary-container text-dark-on-secondary-container">
+                  <p class="font-body text-body-sm text-pretty" data-design-text-token="body-sm">
+                    Why don&#39;t social unfurlers just follow the 301 redirect for <code class="font-mono text-mono-sm">og:image</code> like a browser does?
+                  </p>
+                </div>
+
+                <!-- Bot Response -->
+                <div class="p-3.5 rounded-md bg-dark-surface-container border border-dark-outline-variant flex flex-col gap-2.5">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="font-label text-label-sm text-dark-primary inline-flex items-center gap-1" data-design-text-token="label-sm">
+                      <span class="material-symbols-outlined text-body-sm" aria-hidden="true">smart_toy</span>
+                      <span>DevOrbit AI</span>
+                    </span>
+                    <span class="font-mono text-mono-sm text-dark-on-surface-variant" data-design-text-token="mono-sm">Grounded in Para 3</span>
+                  </div>
+
+                  <p class="font-body text-body-sm text-dark-on-surface text-pretty" data-design-text-token="body-sm">
+                    Social crawlers (Slack, Discord, X) use strict 2–3s timeouts, cap redirect hops, and block cross-host image redirects for SSRF safety. When <code class="font-mono text-mono-sm px-1 py-0.5 rounded bg-dark-surface-container-lowest text-dark-primary">og:image</code> points to an alias host, the bot often aborts and caches a blank card.
+                  </p>
+
+                  <div class="p-2.5 rounded bg-dark-surface-container-lowest border border-dark-outline-variant">
+                    <pre class="font-mono text-mono-sm text-dark-on-surface overflow-x-auto">&lt;meta property=&#34;og:image&#34; content=&#34;https://devorbit.app/og/canonical-slug.png&#34; /&gt;</pre>
+                  </div>
+
+                  <div class="flex flex-wrap items-center gap-2 pt-1">
+                    <button type="button" class="px-2.5 py-1 rounded bg-dark-surface-container-high border border-dark-outline-variant text-dark-on-surface hover:border-dark-primary font-label text-label-sm inline-flex items-center gap-1" data-design-text-token="label-sm">
+                      <span class="material-symbols-outlined text-body-sm" aria-hidden="true">inventory_2</span>
+                      <span>Save to Vault</span>
+                    </button>
+                    <button type="button" class="px-2.5 py-1 rounded bg-dark-surface-container-high border border-dark-outline-variant text-dark-on-surface hover:border-dark-primary font-label text-label-sm inline-flex items-center gap-1" data-design-text-token="label-sm">
+                      <span class="material-symbols-outlined text-body-sm" aria-hidden="true">bolt</span>
+                      <span>Turn into drill</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Quick Follow-up Chips -->
+              <div class="flex flex-wrap items-center gap-1.5">
+                <button type="button" data-quick-ask="How does 308 differ from 301 for crawler caching?" class="prompt-chip px-2.5 py-1 rounded-full bg-dark-surface-container border border-dark-outline-variant text-dark-on-surface-variant hover:text-dark-on-surface hover:border-dark-primary font-label text-label-sm" data-design-text-token="label-sm">301 vs 308 caching?</button>
+                <button type="button" data-quick-ask="How can I test canonical og:image links in CI?" class="prompt-chip px-2.5 py-1 rounded-full bg-dark-surface-container border border-dark-outline-variant text-dark-on-surface-variant hover:text-dark-on-surface hover:border-dark-primary font-label text-label-sm" data-design-text-token="label-sm">Test this in CI</button>
+              </div>
+
+              <!-- Contextual Question Input -->
+              <form id="bot-form" class="flex items-center gap-2 pt-2 border-t border-dark-outline-variant">
+                <input id="bot-input" type="text" placeholder="Ask about the selected passage..." aria-label="Ask a question about the selected passage" class="flex-1 py-2 px-3 rounded bg-dark-surface-container border border-dark-outline-variant text-dark-on-surface placeholder-dark-outline font-body text-body-sm focus:outline-none focus:border-dark-primary focus-visible:ring-2 focus-visible:ring-dark-primary">
+                <button type="submit" aria-label="Send question" class="w-9 h-9 rounded bg-dark-primary text-dark-on-primary flex items-center justify-center shrink-0 hover:opacity-90">
+                  <span class="material-symbols-outlined text-body-md" aria-hidden="true">arrow_upward</span>
+                </button>
+              </form>
+            </section>
+
+            <!-- Panel 2: Key Takeaways (Hidden by default, toggled via tab) -->
+            <section id="rail-takeaways" hidden class="p-5 rounded-md bg-dark-surface-container-low border border-dark-outline-variant flex flex-col gap-3">
+              <div class="flex items-center gap-2">
+                <span class="material-symbols-outlined text-title-md text-dark-primary" aria-hidden="true">lightbulb</span>
+                <h2 class="font-title text-title-md text-dark-on-surface" data-design-text-token="title-md">Key takeaways</h2>
+              </div>
+
+              <ul class="flex flex-col gap-2.5">
+                <li class="flex items-start gap-2">
+                  <span class="material-symbols-outlined text-body-md text-dark-primary mt-0.5 shrink-0" aria-hidden="true">check</span>
+                  <span class="font-body text-body-sm text-dark-on-surface-variant text-pretty" data-design-text-token="body-sm">Redirects mask broken internal links for humans while breaking crawlers and unfurlers.</span>
+                </li>
+                <li class="flex items-start gap-2">
+                  <span class="material-symbols-outlined text-body-md text-dark-primary mt-0.5 shrink-0" aria-hidden="true">check</span>
+                  <span class="font-body text-body-sm text-dark-on-surface-variant text-pretty" data-design-text-token="body-sm">Always resolve <code class="font-mono text-mono-sm text-dark-on-surface">og:image</code> and canonical tags to the final resource URL.</span>
+                </li>
+                <li class="flex items-start gap-2">
+                  <span class="material-symbols-outlined text-body-md text-dark-primary mt-0.5 shrink-0" aria-hidden="true">check</span>
+                  <span class="font-body text-body-sm text-dark-on-surface-variant text-pretty" data-design-text-token="body-sm">Test internal link helpers against canonical targets in CI before shipping.</span>
+                </li>
+              </ul>
+            </section>
+
+            <!-- Panel 3: Next in Tech Feed (Hidden by default, toggled via tab) -->
+            <section id="rail-next" hidden class="p-5 rounded-md bg-dark-surface-container-low border border-dark-outline-variant flex flex-col gap-3">
+              <h2 class="font-title text-title-md text-dark-on-surface" data-design-text-token="title-md">Next in Tech Feed</h2>
+
+              <a href="#article-2" class="p-3 rounded bg-dark-surface-container border border-dark-outline-variant hover:border-dark-primary flex flex-col gap-1 transition-colors duration-state-change">
+                <span class="font-mono text-mono-sm text-dark-on-surface-variant tabular-nums" data-design-text-token="mono-sm">DEV Community • 6 min</span>
+                <span class="font-label text-label-md text-dark-on-surface text-balance" data-design-text-token="label-md">A worked example: $48 refill pricing and 85% monthly renewal</span>
+              </a>
+
+              <a href="#article-3" class="p-3 rounded bg-dark-surface-container border border-dark-outline-variant hover:border-dark-primary flex flex-col gap-1 transition-colors duration-state-change">
+                <span class="font-mono text-mono-sm text-dark-primary tabular-nums" data-design-text-token="mono-sm">Hacker News • 5 min</span>
+                <span class="font-label text-label-md text-dark-on-surface text-balance" data-design-text-token="label-md">B-Tree vs. LSM-Tree Write Amplification</span>
+              </a>
+            </section>
+          </aside>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const railTabs = document.querySelectorAll('.rail-tab-btn');
+      const panels = {
+        ai: document.getElementById('rail-ai'),
+        takeaways: document.getElementById('rail-takeaways'),
+        next: document.getElementById('rail-next')
+      };
+
+      railTabs.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const target = btn.dataset.railTab;
+          railTabs.forEach((b) => {
+            const active = b === btn;
+            b.className = active
+              ? 'rail-tab-btn py-1.5 px-2.5 rounded bg-dark-secondary-container text-dark-on-secondary-container font-label text-label-sm inline-flex items-center justify-center gap-1.5'
+              : 'rail-tab-btn py-1.5 px-2.5 rounded text-dark-on-surface-variant hover:text-dark-on-surface font-label text-label-sm inline-flex items-center justify-center gap-1.5';
+          });
+          Object.entries(panels).forEach(([k, el]) => {
+            el.hidden = k !== target;
+          });
+        });
+      });
+
+      const pinnedLabel = document.getElementById('pinned-label');
+      const pinnedQuote = document.getElementById('pinned-quote');
+      document.querySelectorAll('.selectable-passage').forEach((el) => {
+        el.addEventListener('click', () => {
+          pinnedLabel.textContent = el.dataset.sectionLabel || 'Selected';
+          pinnedQuote.textContent = '"' + el.textContent.trim().slice(0, 160) + '"';
+        });
+      });
+
+      const thread = document.getElementById('bot-thread');
+      const botInput = document.getElementById('bot-input');
+      function askQuestion(q) {
+        if (!q.trim()) return;
+        const userBubble = document.createElement('div');
+        userBubble.className = 'self-end max-w-[90%] p-3 rounded-md bg-dark-secondary-container text-dark-on-secondary-container';
+        userBubble.innerHTML = `<p class="font-body text-body-sm text-pretty">${q}</p>`;
+        thread.appendChild(userBubble);
+
+        const botBubble = document.createElement('div');
+        botBubble.className = 'p-3.5 rounded-md bg-dark-surface-container border border-dark-outline-variant flex flex-col gap-2';
+        botBubble.innerHTML = `
+          <span class="font-label text-label-sm text-dark-primary inline-flex items-center gap-1">
+            <span class="material-symbols-outlined text-body-sm" aria-hidden="true">smart_toy</span>
+            <span>DevOrbit AI</span>
+          </span>
+          <p class="font-body text-body-sm text-dark-on-surface text-pretty">Based on <strong>${pinnedLabel.textContent}</strong>: always emit canonical URLs in metadata and verify them in CI with a headless unfurl check so redirects never leak into social cards.</p>
+        `;
+        thread.appendChild(botBubble);
+        botInput.value = '';
+      }
+
+      document.getElementById('bot-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        askQuestion(botInput.value);
+      });
+
+      document.querySelectorAll('[data-quick-ask]').forEach((btn) => {
+        btn.addEventListener('click', () => askQuestion(btn.dataset.quickAsk));
+      });
+    })();
+  </script>
+
+
+</body></html>

@@ -82,7 +82,7 @@ export function PublicProfileScreen({ navigation, route }) {
 export function NotificationsScreen({ navigation }) {
   const { user, api } = useWorkspace();
   const focused = useIsFocused();
-  const result = useRemote(user?.profile ? '/notifications' : null, { enabled: focused, interval: 20000 });
+  const result = useRemote(user?.profile ? '/notifications' : null, { enabled: focused });
   const action = useAction();
   return <Page navigation={navigation} title="Inbox" refresh={user?.profile ? result.refresh : undefined} refreshing={result.loading}>
     <Title>Notifications</Title>

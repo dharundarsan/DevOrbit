@@ -45,6 +45,9 @@ export function homeJourney(state, selection, now = new Date()) {
   const pathNames = new Set(plan.sources.filter(source => source.name.startsWith('Engineering path: ')).map(source => engineeringPaths.find(path => path.id === source.name.slice('Engineering path: '.length))?.title).filter(Boolean));
   const upcomingPaths = [];
   const seen = new Set();
+  plan.days.slice(0, currentDay + 1).forEach(day => day.tasks.forEach(task => {
+    if (pathNames.has(task.source)) seen.add(task.source);
+  }));
   plan.days.forEach((day, dayIndex) => {
     if (dayIndex <= currentDay) return;
     day.tasks.forEach(task => {

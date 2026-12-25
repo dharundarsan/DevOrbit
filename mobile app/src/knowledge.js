@@ -1,5 +1,7 @@
+import LibraryDesign from './LibraryDesign';
 import React, { useEffect, useRef, useState } from 'react';
-import { Text, View } from 'react-native';
+import { Text, View, Pressable, ScrollView, TextInput } from 'react-native';
+import { githubSuggestions, githubTopics, githubQueries } from '../../shared/github-explore.js';
 import { useIsFocused } from '@react-navigation/native';
 import { library } from '../../shared/catalog.js';
 import { addDays, localDay, ratings, safeURL, summarize } from '../../shared/model.js';
@@ -188,22 +190,7 @@ const projectStatus = ['Backlog', 'In progress', 'Completed'];
 const resourceStatus = ['Not started', 'In progress', 'Completed'];
 const curated = library.map(([title, type, url], i) => ({ id: `curated-${i}`, title, type, url, status: 'Not started', notes: '' }));
 
-export function LibraryScreen({ navigation }) {
-  const { state } = useWorkspace();
-  const [search, setSearch] = useState('');
-  const [scope, setScope] = useState('All');
-  const [addOpen, setAddOpen] = useState(false);
-  const base = [...curated.map(item => state.resources.find(saved => saved.id === item.id) ?? item), ...state.resources.filter(item => !item.id.startsWith('curated-'))];
-  const items = base.filter(item => (scope === 'All' || scope === item.status) && `${item.title} ${item.type}`.toLowerCase().includes(search.trim().toLowerCase()));
-  return <Page navigation={navigation} title="Learning Library" dock={<Button icon="plus" onPress={() => setAddOpen(true)}>Add a resource</Button>}>
-    <Title subtitle="Find a reference and track what you’ve read.">Learning Library</Title>
-    <SearchField placeholder="Find a resource" value={search} onChangeText={setSearch} />
-    <Segments items={['All', 'In progress', 'Completed']} value={scope} onChange={setScope} />
-    {items.length ? items.map(item => <Row key={item.id} icon="library" title={item.title} description={`${item.type} · ${item.status}`} onPress={() => navigation.navigate('Resource', { id: item.id })} />)
-      : <Empty icon="library" title="No resources found" />}
-    {addOpen && <MaterialEditorScreen route={{ name: 'Resource' }} onClose={() => setAddOpen(false)} />}
-  </Page>;
-}
+export function LibraryScreen({navigation}) { return <LibraryDesign navigation={navigation}/>; }
 
 export function ProjectsScreen({ navigation }) {
   const { state } = useWorkspace();
@@ -250,6 +237,7 @@ export function MaterialEditorScreen({ navigation, route, onClose }) {
 
 export function GitHubScreen({ navigation }) {
   const { state, act } = useWorkspace();
+  const [mode,setMode]=useState('Discover'),[topic,setTopic]=useState(0),[filters,setFilters]=useState(false),[creating,setCreating]=useState(false),[newName,setNewName]=useState(''),[note,setNote]=useState('');
   const [text, setText] = useState('');
   const [language, setLanguage] = useState('');
   const [path, setPath] = useState(null);
@@ -265,30 +253,26 @@ export function GitHubScreen({ navigation }) {
   const pins = state.pinnedRepos ?? [];
   const visible = (sets.find(item => item.name === scope)?.repos ?? state.repos).slice().sort((a, b) => Number(pins.includes(b)) - Number(pins.includes(a)));
   const memberships = name => sets.filter(item => item.repos.includes(name)).map(item => item.name);
-  const startEdit = name => { setEdit(name); setChosen(memberships(name)); setPin(pins.includes(name)); setCollection(''); action.setError(''); };
+  const startEdit = name => { setEdit(name); setNote(state.repoStudyNotes?.find(n=>n.name.toLowerCase()===name.toLowerCase())?.note||''); setChosen(memberships(name)); setPin(pins.includes(name)); setCollection(''); action.setError(''); };
   const save = () => action.run(async () => {
     const labels = [...new Set([...chosen, ...(collection.trim() ? [collection.trim()] : [])])];
-    await act({ type: 'repo', name: edit, saved: true, addCollections: labels, removeCollections: memberships(edit).filter(label => !labels.includes(label)), pinned: pin });
+    await act({ type: 'repo', name: edit, saved: true, note, addCollections: labels, removeCollections: memberships(edit).filter(label => !labels.includes(label)), pinned: pin });
     setEdit(null);
   });
-  return <Page navigation={navigation} title="GitHub Explore"><Title subtitle="Find repositories and organize the ones you want to study.">GitHub Explore</Title>
-    <SearchField placeholder="Search GitHub repositories" value={text} onChangeText={setText} onSubmitEditing={() => text.trim().length >= 2 && setPath(query('/github', { q: text.trim(), language }))} />
-    <Field label="Language (optional)" value={language} onChangeText={setLanguage} maxLength={25} />
-    <Button icon="search" disabled={text.trim().length < 2} onPress={() => { const next = query('/github', { q: text.trim(), language }); if (next === path) remote.refresh(); else setPath(next); }}>Search GitHub</Button>
-    <Section title="Saved repositories">
-      {sets.length > 0 && <Select label="Collection" value={scope} items={['All repositories', ...sets.map(item => item.name)]} onChange={setScope} />}
-      {visible.length ? visible.map(name => <Row key={name} icon={pins.includes(name) ? 'pin' : 'repo'} title={name} description={memberships(name).join(' · ')} onPress={() => startEdit(name)} />)
-        : <Muted>Repositories you save will appear here.</Muted>}
-    </Section>
-    <Remote result={remote}>{data => <Section title="Search results">{data.items.length ? data.items.map(repo => <Card key={repo.name}>
-      <Row icon="repo" title={repo.name} description={[repo.language, repo.license, `${repo.stars} stars`].filter(Boolean).join(' · ')} />
-      {repo.description && <Muted>{repo.description}</Muted>}
-      <Actions><Button variant="secondary" icon="save" onPress={() => startEdit(state.repos.find(item => item.toLowerCase() === repo.name.toLowerCase()) || repo.name)}>Save to collection</Button>
-        <Button variant="quiet" icon="external" onPress={() => action.run(() => openLink(repo.url))}>Open</Button></Actions>
-    </Card>) : <Empty icon="repo" title="No repositories found" />}</Section>}</Remote>
-    {action.error && !edit && <Notice error>{action.error}</Notice>}
+  const button=(label,press,selected=false)=> <Pressable accessibilityRole="button" accessibilityLabel={label} accessibilityState={{selected}} onPress={press} style={{paddingVertical:7,paddingHorizontal:12,borderWidth:1,borderColor:'#494454',borderRadius:8,backgroundColor:selected?'#513e7f':'#211e27',alignItems:'center'}}><Text style={{fontFamily:'Geist',fontSize:12,color:selected?'#c3adf7':'#e7e0ed'}}>{label}</Text></Pressable>;
+  const repos=mode==='Discover'?(remote.data?.items??githubSuggestions):visible.filter(n=>n.toLowerCase().includes(text.toLowerCase())).map(n=>githubSuggestions.find(r=>r.name===n)??{name:n,title:n.split('/')[1]});
+  return <Page design surface="#15121b" navigation={navigation} title="GitHub Explore" trailing={button(mode==='Discover'?'Filters':'+ Collection',()=>mode==='Discover'?setFilters(!filters):setCreating(true))}>
+    <View style={{flexDirection:'row',borderWidth:1,borderColor:'#494454',backgroundColor:'#1d1a23',borderRadius:12,padding:4,gap:4}}>{['Discover','Saved'].map(tab=><View key={tab} style={{flex:1}}>{button(tab+(tab==='Saved'?' ('+state.repos.length+')':''),()=>{setMode(tab);setText('');},mode===tab)}</View>)}</View>
+    <TextInput accessibilityLabel="Search GitHub repositories" placeholder={mode==='Saved'?'Filter saved repos…':'Search repos, topics, or architecture'} placeholderTextColor="#958ea0" value={text} onChangeText={setText} onSubmitEditing={()=>mode==='Discover'&&setPath(query('/github',{q:text.trim()||githubQueries[topic],language}))} style={{backgroundColor:'#211e27',borderWidth:1,borderColor:'#494454',borderRadius:8,padding:10,color:'#e7e0ed',fontFamily:'Geist',fontSize:12}}/>
+    {mode==='Discover'&&filters&&<><Select label="Language" value={language} items={['','Go','Rust','Python','TypeScript','JavaScript','Java']} format={n=>n||'All languages'} onChange={value=>{setLanguage(value);setPath(query('/github',{q:text.trim()||githubQueries[topic],language:value}));}}/>{button('Search GitHub',()=>setPath(query('/github',{q:text.trim()||githubQueries[topic],language})))}</>}
+    <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{gap:8}}>{mode==='Discover'?githubTopics.map((t,i)=><View key={t}>{button(i===0?'All':t,()=>{setTopic(i);setPath(query('/github',{q:githubQueries[i],language}));},topic===i)}</View>):['All repositories',...sets.map(s=>s.name)].map(t=><View key={t}>{button(t==='All repositories'?'All ('+state.repos.length+')':t,()=>setScope(t),scope===t)}</View>)}</ScrollView>
+    {remote.loading&&<Muted>Searching GitHub…</Muted>}{!!remote.error&&<Notice error>{remote.error}</Notice>}
+    {repos.map(repo=><View key={repo.name} style={{backgroundColor:'#1d1a23',borderWidth:1,borderColor:pins.includes(repo.name)?'#6f6187':'#494454',borderRadius:12,padding:16,gap:12}}><View style={{flexDirection:'row',justifyContent:'space-between',gap:8}}><Text style={{fontFamily:'SpaceMono',fontSize:11,color:'#cbc3d7',flex:1}}>{repo.name.replace('/',' / ')}</Text>{pins.includes(repo.name)&&<Text style={{color:'#c3adf7',fontSize:11}}>Pinned</Text>}</View><Text style={{fontFamily:'SpaceGrotesk',fontSize:16,color:'#e7e0ed'}}>{repo.title||repo.name.split('/')[1]}</Text>{mode==='Discover'&&repo.description&&<Text style={{fontFamily:'Geist',fontSize:12,lineHeight:17,color:'#cbc3d7'}}>{repo.description}</Text>}{mode==='Discover'&&<Text style={{color:'#cbc3d7',fontSize:11}}>{Number.isFinite(repo.stars)?'☆ '+repo.stars.toLocaleString()+'   ':''}{repo.language}</Text>}{mode==='Saved'&&!!state.repoStudyNotes?.find(n=>n.name===repo.name)?.note&&<Text style={{borderWidth:1,borderColor:'#494454',borderRadius:8,padding:12,color:'#e7e0ed',fontFamily:'Geist',fontSize:12}}>{state.repoStudyNotes.find(n=>n.name===repo.name).note}</Text>}
+      <View style={{borderTopWidth:1,borderColor:'#494454',paddingTop:12,flexDirection:'row',gap:8}}><View style={{flex:1}}>{button(mode==='Discover'?(state.repos.includes(repo.name)?'Saved':'Save'):(memberships(repo.name).join(', ')||'Collections'),()=>startEdit(repo.name))}</View>{button('Open',()=>action.run(()=>openLink('https://github.com/'+repo.name)))}{mode==='Saved'&&button('Remove',()=>action.run(()=>act({type:'repo',name:repo.name,saved:false})))}</View></View>)}
+    {!repos.length&&<Empty icon="repo" title={mode==='Saved'?'No saved repositories yet':'No repositories found'}/>}
+    {creating&&<Sheet title="New collection" onClose={()=>setCreating(false)}><Field label="Collection name" value={newName} maxLength={60} onChangeText={setNewName}/><Button busy={action.busy} onPress={()=>action.run(async()=>{await act({type:'repo-collection',name:newName});setCreating(false);setNewName('');})}>Create collection</Button>{action.error&&<Notice error>{action.error}</Notice>}</Sheet>}
     {edit && <Sheet title="Save repository" onClose={() => { if (!action.busy) setEdit(null); }} dock={<Button busy={action.busy} icon="check" onPress={save}>Save repository</Button>}>
-      <Body>{edit}</Body>
+      <Body>{edit}</Body><Field label="Study note" value={note} onChangeText={setNote} maxLength={1000} multiline/>
       {sets.map(item => <Row key={item.name} icon="folder" title={item.name} selected={chosen.includes(item.name)} trailing={chosen.includes(item.name) ? <Icon name="check" /> : undefined}
         onPress={() => setChosen(previous => previous.includes(item.name) ? previous.filter(name => name !== item.name) : [...previous, item.name])} />)}
       <Field label="New collection name" maxLength={60} value={collection} onChangeText={setCollection} />

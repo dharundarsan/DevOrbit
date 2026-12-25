@@ -30,10 +30,14 @@ export const pathActivities = path => path.modules.flatMap(module => module.acti
 export const pathPlanAction = {
   pathId:z.string(), pathVersion:z.number().int().positive(),
   target:z.string().max(100).default(''), revision:z.number().int().nonnegative().default(0),
+  placement:z.enum(['after','together']).default('after'),
+  previewDay:z.iso.date().optional(),
   pace:z.number().int().min(10).max(240),
   activities:z.array(z.object({ id:z.string(), title:z.string().trim().min(1).max(240), minutes:z.number().int().min(1).max(240) })).min(1).max(100),
   split:z.boolean(), reviewed:z.literal(true),
 };
+
+const scheduledTitle = (title, suffix = '') => title.slice(0, 240 - suffix.length) + suffix;
 
 export function pathSchedule(path, selected, pace, split) {
   if (!Number.isInteger(pace) || pace < 10 || pace > 240) throw new Error('Choose a daily pace between 10 and 240 minutes.');
@@ -53,7 +57,7 @@ export function pathSchedule(path, selected, pace, split) {
     const parts=Math.ceil(left/pace);
     while(left>0){
       const minutes=Math.min(left,pace);
-      const activity={kind:task.kind,title:(task.title+(parts>1?' · Part '+(++part)+'/'+parts:'')).slice(0,240),minutes,source:path.title,url:task.url,page:task.kind==='Review'?'vault':'roadmaps'};
+      const activity={kind:task.kind,title:scheduledTitle(task.title,parts>1?' · Part '+(++part)+'/'+parts:''),minutes,source:path.title,url:task.url,page:task.kind==='Review'?'vault':'roadmaps'};
       let day=days.at(-1);
       if(!day || day.topic!==task.module || day.tasks.length>=12 || day.tasks.reduce((n,t)=>n+t.minutes,0)+minutes>pace){day={topic:task.module,tasks:[]};days.push(day);}
       day.tasks.push(activity);left-=minutes;
@@ -61,4 +65,25 @@ export function pathSchedule(path, selected, pace, split) {
   }
   if(days.length>90) throw new Error('This schedule exceeds 90 days. Increase your pace or select fewer activities.');
   return days;
+}
+
+// Keep original task positions stable so indexed completion history remains valid.
+export function combinePathSchedule(existing, added, pace, split, currentDay = 0) {
+  const days = structuredClone(existing);
+  let index = Math.max(0, currentDay), first = -1;
+  for (const sourceDay of added) for (const sourceTask of sourceDay.tasks) {
+    let remaining = sourceTask.minutes;
+    while (remaining > 0) {
+      if (index >= 90) throw new Error('The combined schedule exceeds 90 days. Increase your pace or select fewer activities.');
+      const day = days[index] ?? (days[index] = {topic: sourceDay.topic, tasks: []});
+      const free = pace - day.tasks.reduce((sum, task) => sum + task.minutes, 0);
+      if (day.tasks.length >= 12 || free <= 0 || (!split && free < remaining)) { index++; continue; }
+      const minutes = Math.min(remaining, free);
+      day.tasks.push({...sourceTask, ...(sourceTask.id ? {id: sourceTask.id + '-' + index + '-' + day.tasks.length} : {}), minutes, title: scheduledTitle(sourceTask.title, minutes < sourceTask.minutes ? ' · Continued session' : '')});
+      if (first < 0) first = index;
+      remaining -= minutes;
+      if (remaining) index++;
+    }
+  }
+  return {days, offset: first};
 }

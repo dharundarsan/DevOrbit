@@ -1,0 +1,41 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {newWorkspace,applyAction} from '../shared/model.js';
+const entry={type:'library-entry',resourceId:'curated-0',kind:'Highlight',chapter:'Chapter 1',body:'My captured insight.',tags:['systems'],vault:true,revision:true};
+test('library notes sync idempotently to Vault and revision without resetting review history',()=>{
+ const first=applyAction(newWorkspace(),entry);
+ let state=first.state;
+ state.cards[0].stage=3;state.cards[0].history=[{at:'2026-12-20T00:00:00Z',rating:'Good'}];state.cards[0].due='2027-01-01';
+ state=applyAction(state,{...entry,id:first.id,body:'Edited insight.'}).state;
+ assert.equal(state.libraryEntries.length,1);assert.equal(state.notes.length,1);assert.equal(state.cards.length,1);
+ assert.equal(state.notes[0].body,'Edited insight.');assert.equal(state.cards[0].stage,3);assert.equal(state.cards[0].due,'2027-01-01');
+ state=applyAction(state,{...entry,id:first.id,vault:false,revision:true}).state;
+ assert.equal(state.notes.length,0);assert.equal(state.cards[0].noteId,undefined);
+ state=applyAction(state,{type:'library-sync',resourceId:entry.resourceId}).state;
+ assert.equal(state.notes.length,1);
+ state=applyAction(state,{type:'library-entry-delete',id:first.id}).state;
+ assert.deepEqual([state.libraryEntries.length,state.notes.length,state.cards.length],[0,0,0]);
+});
+test('notes belong to an existing personal or curated resource and respect sync choices',()=>{
+ const state=newWorkspace();
+ assert.throws(()=>applyAction(state,{...entry,resourceId:'someone-elses-resource'}));
+ assert.throws(()=>applyAction(state,{...entry,body:' '}));
+ const first=applyAction(state,{...entry,vault:false,revision:false});
+ assert.equal(first.state.notes.length,0);assert.equal(first.state.cards.length,0);
+ assert.throws(()=>applyAction(first.state,{...entry,id:first.id,resourceId:'curated-1'}));
+ const synced=applyAction(first.state,{type:'library-sync',resourceId:entry.resourceId}).state;
+ assert.equal(synced.notes.length,1);
+ const removed=applyAction(synced,{...entry,id:first.id,vault:false,revision:false}).state;
+ assert.equal(removed.notes.length,0);
+});
+test('personal resources retain reading metadata and deleting linked copies updates sync indicators',()=>{
+ let state=applyAction(newWorkspace(),{type:'resource',id:'my-book',item:{title:'My book',type:'Book',url:'https://example.com/book',status:'In progress',author:'Author',bookmark:'Chapter 2',chapters:['Chapter 1','Chapter 2']}}).state;
+ assert.equal(state.resources[0].bookmark,'Chapter 2');
+ const added=applyAction(state,{...entry,resourceId:'my-book'});state=added.state;
+ state=applyAction(state,{type:'note-delete',id:state.notes[0].id}).state;
+ assert.equal(state.libraryEntries[0].vault,false);
+ state=applyAction(state,{type:'card-delete',id:state.cards[0].id}).state;
+ assert.equal(state.libraryEntries[0].revision,false);
+ state=applyAction(state,{type:'resource-delete',id:'my-book'}).state;
+ assert.equal(state.libraryEntries.length,0);
+});

@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import AICredits from './AICredits';
 import { Platform, StyleSheet, View } from 'react-native';
 import { handleSchema, summarize, validate } from '../../shared/model.js';
 import { connectors } from '../../shared/catalog.js';
@@ -320,6 +321,7 @@ export function AccountDataScreen({ navigation }) {
   const [confirmation, setConfirmation] = useState('');
   const action = useAction();
   return <Page navigation={navigation} title="Account data"><Title subtitle={user?.email || 'Manage your workspace on this device.'}>Account data</Title>
+    <AICredits/>
     <Row icon="download" title="Export learning data" description="Save a JSON copy" onPress={() => action.run(() => exportJSON('devorbit-workspace.json', state))} />
     <Row icon="copy" title="Review guest progress" description="Preview eligible records stored here" onPress={() => navigation.navigate('GuestTransfer')} />
     {user && config.accountDeletion && <Row icon="trash" title="Delete account" onPress={() => { setConfirmation(''); action.setError(''); setDeleting(true); }} />}

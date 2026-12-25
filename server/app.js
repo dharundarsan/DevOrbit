@@ -1,4 +1,5 @@
 import express from 'express';
+import {articleAIAccess,answerArticleAI} from './article-ai.js';
 import { decide, intelligenceConfigured } from './intelligence.js';
 import { randomUUID, createHash } from 'node:crypto';
 import { z } from 'zod';
@@ -166,6 +167,16 @@ api.post('/mentor', async (req, res) => {
   const user = await identity(req, res);
   await limit('mentor:' + user.id, 15, 60);
   res.json(await askMentor(req.body));
+});
+api.get('/article-ai/access',async(req,res)=>res.json(await articleAIAccess(await identity(req,res,false))));
+api.post('/article-ai',async(req,res)=>{
+ const user=await identity(req,res);await limit('article-ai:'+user.id,15,60);
+ const controller=new AbortController();
+ const cancel=()=>{if(!res.writableEnded)controller.abort();};
+ res.once('close',cancel);
+ try{const result=await answerArticleAI(user,req.body,{signal:controller.signal});if(!res.destroyed)res.json(result);}
+ catch(error){if(!controller.signal.aborted)throw error;}
+ finally{res.removeListener('close',cancel);}
 });
 api.post('/intelligence/decide', async (req, res) => {
   const user = await identity(req, res);

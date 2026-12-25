@@ -1,3 +1,5 @@
+import LibraryDesign from './library-design.jsx';
+import GithubDesign from './github-design.jsx';
 import RoadmapDesign from './roadmap-design.jsx';
 import { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
@@ -447,136 +449,9 @@ export function Projects() {
   </Page>;
 }
 
-export function Library() {
-  const { state, act, simple } = useApp();
-  const [show, setShow] = useState(false);
-  const [query, setQuery] = useState('');
-  const save = useSubmit(async event => {
-    await act({ type: 'resource', item: { ...formValues(event), status: 'Not started' } }, { message: 'Resource added.' }); setShow(false);
-  });
-  const all = [...library.map(([title, type, url], index) => state.resources.find(item => item.id === 'curated-' + index) || { id: 'curated-' + index, title, type, url, status: 'Not started', notes: '' }), ...state.resources.filter(item => !item.id.startsWith('curated-'))];
-  return <Page eyebrow="Explore" title="Learning library" description="Find reference material and keep track of what you’ve started." action={<Button kind="primary" onClick={() => setShow(value => !value)}><Plus size={16} /> Add resource</Button>}>
-    <div className="stack">{show && <Panel><SectionTitle>New resource</SectionTitle><form className="form-stack" onSubmit={save.submit}>
-      <div className="form-grid"><Field label="Title"><input name="title" required maxLength={150} /></Field><Field label="Type"><input name="type" placeholder="Book, documentation, talk…" maxLength={40} required /></Field></div><Field label="URL"><input name="url" type="url" required /></Field><Field label="Notes"><textarea name="notes" maxLength={3000} /></Field><ErrorBox error={save.error} /><Button kind="primary" disabled={save.pending}>Save resource</Button>
-    </form></Panel>}
-    <label className="search-field"><Search size={16} /><input aria-label="Find a resource" placeholder="Search resources…" value={query} onChange={e => setQuery(e.target.value)} /></label>
-    <div className="grid three">{all.filter(item => [item.title, item.type].join(' ').toLowerCase().includes(query.toLowerCase())).map(item => <Panel key={item.id} className="resource-card"><div className="between"><span className="feature-icon"><BookOpen size={20} /></span><Badge>{item.type}</Badge></div><h2>{item.title}</h2><p>{item.notes}</p><Field label="Progress"><select value={item.status} onChange={event => simple({ type: 'resource', id: item.id, item: { ...item, status: event.target.value } })}>{['Not started', 'In progress', 'Completed'].map(value => <option key={value}>{value}</option>)}</select></Field><div className="row"><External url={safeURL(item.url)}>Open resource</External>{!item.id.startsWith('curated-') && <Button kind="danger" aria-label={'Remove ' + item.title} onClick={() => confirm('Remove this resource?') && simple({ type: 'resource-delete', id: item.id })}><Trash2 size={15} /></Button>}</div></Panel>)}</div></div>
-  </Page>;
-}
+export function Library() { return <LibraryDesign/>; }
 
-const suggestedRepos = [
-  ['facebook/react', 'React', 'UI library'],
-  ['donnemartin/system-design-primer', 'System Design Primer', 'Engineering reference'],
-  ['nodejs/node', 'Node.js', 'JavaScript runtime'],
-];
-const repoURL = name => safeURL('https://github.com/' + name);
-
-function SaveRepository({ name, saved, pinned, collections, memberships, onClose }) {
-  const { act } = useApp();
-  const dialog = useRef(null);
-  useEffect(() => { dialog.current.showModal(); }, []);
-  const save = useSubmit(async event => {
-    const values = new FormData(event.currentTarget);
-    const selected = values.getAll('collections');
-    const newName = values.get('newCollection').trim();
-    if (newName) selected.push(newName);
-    const chosen = new Set(selected.map(label => label.toLowerCase()));
-    const wasMember = new Set(memberships.map(label => label.toLowerCase()));
-    const nextPinned = values.has('pinned');
-    await act({
-      type: 'repo', name, saved: true,
-      addCollections: selected.filter(label => !wasMember.has(label.toLowerCase())),
-      removeCollections: memberships.filter(label => !chosen.has(label.toLowerCase())),
-      ...(nextPinned !== pinned && { pinned: nextPinned }),
-    }, { message: saved ? 'Saved repository updated.' : 'Repository saved.' });
-    dialog.current?.close();
-  });
-
-  return <dialog ref={dialog} className="panel repo-save-dialog" aria-labelledby="repo-save-title" onClose={onClose}
-    onCancel={event => { if (save.pending) event.preventDefault(); }}>
-    <h2 id="repo-save-title">{saved ? 'Edit saved repository' : 'Save repository'}</h2>
-    <p className="muted">{name}</p>
-    <form className="form-stack" onSubmit={save.submit}>
-      {collections.length > 0 && <fieldset><legend>Collections</legend>{collections.map(({ name: label }) =>
-        <label className="checkbox-field" key={label}><input type="checkbox" name="collections" value={label} defaultChecked={memberships.includes(label)} /><span>{label}</span></label>
-      )}</fieldset>}
-      <Field label="New collection name"><input name="newCollection" maxLength={60} placeholder="e.g. System design" /></Field>
-      <label className="checkbox-field"><input type="checkbox" name="pinned" defaultChecked={pinned} /> Pin repository</label>
-      <ErrorBox error={save.error} />
-      <div className="row">
-        <Button kind="primary" disabled={save.pending}>{save.pending ? 'Saving…' : 'Save repository'}</Button>
-        <Button type="button" disabled={save.pending} onClick={() => dialog.current.close()}>Cancel</Button>
-      </div>
-    </form>
-  </dialog>;
-}
-
-export function GithubExplore() {
-  const { state, simple, pending } = useApp();
-  const [request, setRequest] = useState('');
-  const [editing, setEditing] = useState(null);
-  const [filter, setFilter] = useState('');
-  const remote = useRemote(request);
-  const collections = state.repoCollections ?? [];
-  const collection = collections.find(item => item.name === filter);
-  const pins = new Set(state.pinnedRepos ?? []);
-  const savedNames = new Map(state.repos.map(name => [name.toLowerCase(), name]));
-  const visible = [...(collection?.repos ?? state.repos)].sort((a, b) => Number(pins.has(b)) - Number(pins.has(a)));
-  const memberships = name => collections.filter(item => item.repos.includes(name)).map(item => item.name);
-  const saveButton = name => {
-    const saved = savedNames.get(name.toLowerCase());
-    return <Button kind={saved ? 'selected' : undefined} aria-haspopup="dialog" disabled={pending}
-      aria-label={(saved ? 'Edit saved repository ' : 'Save ') + name} onClick={() => setEditing(saved ?? name)}>
-      <Bookmark size={15} /> {saved ? 'Saved' : 'Save'}
-    </Button>;
-  };
-
-  return <Page eyebrow="Explore" title="GitHub Explore" description="Find public repositories and save projects worth studying.">
-    <div className="stack">
-      <Panel><form className="filter-row" onSubmit={event => { event.preventDefault(); setRequest('/github?' + new URLSearchParams(formValues(event))); }}>
-        <label className="search-field"><Search size={17} /><input aria-label="Search GitHub repositories" name="q" placeholder="Repository name or technical topic…" minLength={2} maxLength={120} required /></label>
-        <input aria-label="Language" name="language" placeholder="Language (optional)" maxLength={25} />
-        <Button kind="primary">Search GitHub</Button>
-      </form></Panel>
-      <Panel>
-        <SectionTitle action={collections.length > 0 && <select aria-label="Filter saved repositories by collection" value={collection?.name ?? ''} onChange={event => setFilter(event.target.value)}>
-          <option value="">All repositories</option>
-          {collections.map(item => <option key={item.name} value={item.name}>{item.name}</option>)}
-        </select>}>Saved repositories</SectionTitle>
-        {visible.length ? visible.map(name => {
-          const pinned = pins.has(name);
-          const labels = memberships(name);
-          return <div className="list-row saved-repo" key={name}>
-            <div>
-              <External className="text" url={repoURL(name)}><strong>{name}</strong></External>
-              {labels.length > 0 && <small>{labels.join(' · ')}</small>}
-            </div>
-            <div className="row">
-              <Button kind={pinned ? 'selected' : undefined} disabled={pending} aria-label={(pinned ? 'Unpin ' : 'Pin ') + name}
-                onClick={() => simple({ type: 'repo-pin', name, pinned: !pinned })}><Pin size={15} /> {pinned ? 'Unpin' : 'Pin'}</Button>
-              <Button aria-haspopup="dialog" aria-label={'Edit collections for ' + name} disabled={pending} onClick={() => setEditing(name)}>Collections</Button>
-              <Button kind="danger" aria-label={'Remove ' + name} disabled={pending}
-                onClick={() => confirm('Remove this saved repository from all collections?') && simple({ type: 'repo', name, saved: false }, { message: 'Repository removed.' })}><Trash2 size={15} /></Button>
-            </div>
-          </div>;
-        }) : <Empty title={collection ? 'No repositories in this collection' : 'No saved repositories yet'} />}
-      </Panel>
-      {!request && <div className="grid three">{suggestedRepos.map(([name, title, description]) => <Panel key={name} className="resource-card">
-        <span className="feature-icon"><GitBranch size={21} /></span><h2>{title}</h2><p>{description}</p>
-        <div className="row"><External url={repoURL(name)}>View repository</External>{saveButton(name)}</div>
-      </Panel>)}</div>}
-      <Remote remote={remote}>{result => result.items.length ? result.items.map(repo => <Panel key={repo.name}>
-        <div className="between"><h2 className="repo-name">{repo.name}</h2><Badge><Star size={13} /> {repo.stars.toLocaleString()}</Badge></div>
-        <p className="muted">{repo.description}</p>
-        <div className="row">{repo.language && <Badge>{repo.language}</Badge>}{repo.license && <Badge>{repo.license}</Badge>}
-          <small className="muted">Updated {dateText(repo.updatedAt)}</small><External url={repo.url}>Open GitHub</External>{saveButton(repo.name)}
-        </div>
-      </Panel>) : <Panel><Empty title="No repositories found" /></Panel>}</Remote>
-    </div>
-    {editing && <SaveRepository name={editing} saved={savedNames.has(editing.toLowerCase())} pinned={pins.has(editing)}
-      collections={collections} memberships={memberships(editing)} onClose={() => setEditing(null)} />}
-  </Page>;
-}
+export function GithubExplore() { return <GithubDesign/>; }
 
 const MentorMarkdown = lazy(() => import('react-markdown'));
 const mentorMarkdownComponents = {

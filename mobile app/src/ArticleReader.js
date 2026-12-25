@@ -1,4 +1,5 @@
-import React, { useMemo, useRef, useState } from 'react';
+import ContextualAI from './ContextualAI';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useIsFocused } from '@react-navigation/native';
@@ -29,15 +30,15 @@ function Inline({ runs, open }) {
     <Inline runs={run.children} open={open}/></Text>);
 }
 
-export function Prose({ blocks, open, fontSize }) {
+export function Prose({ blocks, open, fontSize, onSelect, selection }) {
   const lead = blocks.findIndex(block => block.type === 'paragraph');
   return blocks.map((block, index) => {
-    if (block.type === 'code') return <View key={index} style={styles.code}>
+    if (block.type === 'code') return <Pressable key={index} onPress={()=>onSelect?.(block.text.slice(0,3000))} style={[styles.code,selection===block.text&&{borderColor:primary}]}>
       <Text style={styles.codeLabel}>{block.language || 'Code example'}</Text>
       <ScrollView horizontal showsHorizontalScrollIndicator><Text selectable style={styles.pre}>{block.text}</Text></ScrollView>
-    </View>;
-    return <Text key={index} selectable accessibilityRole={block.type === 'heading' ? 'header' : undefined}
-      style={[styles.body, index === lead && styles.lead, fontSize && { fontSize, lineHeight: fontSize * 1.6 }, block.type === 'heading' && styles.heading,
+    </Pressable>;
+    return <Text key={index} selectable onPress={()=>onSelect?.(block.text.slice(0,3000))} accessibilityRole={block.type === 'heading' ? 'header' : undefined}
+      style={[styles.body,selection===block.text&&{backgroundColor:'#d0bcff22',borderLeftWidth:2,borderColor:primary,paddingLeft:10}, index === lead && styles.lead, fontSize && { fontSize, lineHeight: fontSize * 1.6 }, block.type === 'heading' && styles.heading,
         block.type === 'quote' && styles.quote, block.type === 'list' && styles.list]}>
       {block.type === 'list' && '• '}<Inline runs={block.runs} open={open}/>
     </Text>;
@@ -55,6 +56,8 @@ export default function ArticleReader({ navigation, route }) {
   const record = state.articles[article.id] || {};
   const blocks = useMemo(() => articleBlocks(preview.data?.html, article.url), [preview.data?.html, article.url]);
   const takeaways = readerTakeaways(article, blocks);
+  const [selection,setSelection]=useState('');
+  useEffect(()=>setSelection(''),[article.id]);
   const [practicing, setPracticing] = useState(false);
   const [application, setApplication] = useState('');
   const [tradeoff, setTradeoff] = useState('');
@@ -80,13 +83,10 @@ export default function ArticleReader({ navigation, route }) {
         <Text accessibilityRole="header" style={styles.title} textBreakStrategy="balanced">{article.title}</Text>
         <Text style={styles.small}>{[article.author && 'By ' + article.author, article.topics?.join(', ')].filter(Boolean).join(' • ')}</Text>
       </View>
-      {takeaways.length > 0 && <View style={styles.callout}>
-        <View style={styles.calloutHead}><Lightbulb size={14} color={primary}/><Text style={styles.calloutLabel}>KEY TAKEAWAY</Text></View>
-        <Text selectable style={[styles.body, { color: ink }]}>{takeaways[0]}</Text>
-      </View>}
+      <View style={[styles.callout,{padding:10}]}><Text style={styles.small}>Tap a paragraph or code snippet to ask DevOrbit AI</Text></View>
       <View style={styles.prose}>
         {preview.data?.fromDiscussion && <Text style={styles.small}>From the Hacker News discussion. Open the original for the linked article.</Text>}
-        {preview.loading && !blocks.length ? <ActivityIndicator accessibilityLabel="Loading article" color={primary}/> : blocks.length ? <Prose blocks={blocks} open={open}/> : <Text selectable style={styles.lead}>{article.description || 'Read this story on the original publisher’s site.'}</Text>}
+        {preview.loading && !blocks.length ? <ActivityIndicator accessibilityLabel="Loading article" color={primary}/> : blocks.length ? <Prose blocks={blocks} open={open} onSelect={setSelection} selection={selection}/> : <Text selectable style={styles.lead}>{article.description || 'Read this story on the original publisher’s site.'}</Text>}
         {preview.data?.truncated && <Text style={styles.small}>You’re reading an excerpt. Continue on the original site for the full article.</Text>}
         {(preview.error || !preview.loading && !blocks.length) && <View style={styles.prose}>
           <Text style={styles.small}>The article body isn’t available here. Open the original to continue reading.</Text>
@@ -101,6 +101,7 @@ export default function ArticleReader({ navigation, route }) {
         <Action icon={Zap} primary onPress={() => setPracticing(true)}>Practice this</Action>
       </View>
     </SafeAreaView>
+    <ContextualAI key={article.id} article={article} selection={selection} onClear={()=>setSelection('')} navigation={navigation}/>
     {practicing && <Sheet title="Practice this · 2 min" onClose={() => setPracticing(false)}>
       <Body>{article.title}</Body>
       <Field label="How would you apply this idea in a project?" multiline maxLength={4500} value={application} onChangeText={setApplication}/>

@@ -27,6 +27,7 @@ try {
   await page.addInitScript(state => { if (!localStorage.getItem('planning-test')) { localStorage.setItem('devorbit-mobile.workspace.v1', JSON.stringify(state)); localStorage.setItem('devorbit-mobile.intro.v1', '1'); localStorage.setItem('planning-test', '1'); } }, adopted.state);
   await page.goto(`http://127.0.0.1:${server.address().port}`);
   await button('Continue your plan').click();
+  await page.getByRole('button', { name: 'Dismiss sheet', exact: true }).click();
   await button('Next day').click();
   await button('Edit this day').click();
   await page.getByLabel('Day topic', { exact: true }).fill('My future topic');
