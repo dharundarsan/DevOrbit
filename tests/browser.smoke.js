@@ -243,7 +243,7 @@ async function checkGuestTransfer() {
     assert.equal(copied, 1);
     assert.equal(workspace.notes[0].title, 'Guest learning note');
     await view.reload();
-    await visible(view.getByRole('heading', { name: 'Account workspace' }));
+    await visible(view.getByRole('heading', { name: 'Export learning data' }));
     assert.equal(await view.getByRole('heading', { name: 'Review guest progress' }).count(), 0);
     assert.deepEqual(await view.evaluate(() => JSON.parse(localStorage.getItem('devgrowth-guest-v1')).notes), guest.notes);
   } finally { await view.close(); }
@@ -305,17 +305,18 @@ try {
   await page.reload();
   await visible(page.getByRole('heading', { name: 'Your daily workspace' }));
   assert.equal(await root.getAttribute('data-theme'), 'light');
-  await page.getByRole('link', { name: 'Settings & Integrations' }).click();
-  await visible(page.getByRole('heading', { name: 'Practice connectors' }));
-  assert.equal(await page.getByRole('link', { name: 'Sign in to LeetCode' }).getAttribute('href'), 'https://leetcode.com/accounts/login/');
-  assert.match(await page.getByRole('link', { name: 'Sign in to NeetCode' }).getAttribute('href'), /^https:\/\/neetcode\.io\//);
-  const leetcode = page.locator('.connector-card').filter({ has: page.getByRole('heading', { name: 'LeetCode', exact: true }) });
-  await leetcode.getByLabel('Profile URL or username').fill('qa-learner');
-  await leetcode.getByRole('button', { name: 'Save profile' }).click();
-  await visible(leetcode.getByText('Profile linked'));
+  await page.getByRole('link', { name: 'Settings', exact: true }).click();
+  await page.getByRole('tab', { name: 'Connectors', exact: true }).click();
+  await visible(page.getByRole('heading', { name: 'LeetCode', exact: true }));
+  assert.equal(await page.getByRole('link', { name: 'View profile' }).getAttribute('href'), 'https://leetcode.com/');
+  assert.equal(await page.getByRole('link', { name: 'Open GitHub' }).getAttribute('href'), 'https://github.com/');
+  const leetcode = page.locator('.st-connector').filter({ has: page.getByRole('heading', { name: 'LeetCode', exact: true }) });
+  await leetcode.getByLabel('Profile URL').fill('qa-learner');
+  await leetcode.getByRole('button', { name: 'Connect profile' }).click();
+  await visible(leetcode.getByText('Connected', { exact: true }));
   await page.reload();
   await visible(leetcode.getByRole('link', { name: 'View profile' }));
-  assert.equal(await leetcode.getByLabel('Profile URL or username').inputValue(), 'https://leetcode.com/u/qa-learner/');
+  assert.equal(await leetcode.getByLabel('Profile URL').inputValue(), 'https://leetcode.com/u/qa-learner/');
   await page.getByRole('link', { name: 'Plans', exact: true }).click();
   const discover = page.getByRole('button', { name: 'Discover tracks', exact: true });
   const openPlan = title => page.locator('.plan-card').filter({ has: page.getByRole('heading', { name: title, exact: true }) }).getByRole('link', { name: 'Preview' }).click();
@@ -455,7 +456,7 @@ try {
   const more = mobile.getByRole('button', { name: 'More', exact: true });
   const directory = mobile.getByRole('dialog', { name: 'More' });
   await more.tap();
-  await visible(directory.getByRole('link', { name: 'Settings & Integrations' }));
+  await visible(directory.getByRole('link', { name: 'Settings', exact: true }));
   await mobile.keyboard.press('Escape');
   await directory.waitFor({ state: 'hidden' });
   await more.tap();

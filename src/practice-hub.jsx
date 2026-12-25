@@ -1,22 +1,26 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { ArrowRight, BookOpen, Check, CodeXml, Link2, Plus, RotateCcw, Target, Terminal } from 'lucide-react';
 import { curatedPlans } from '../shared/catalog.js';
-import { planSchedule, planProgress } from '../shared/model.js';
+import { planDayAccess, planSchedule, planTaskProblem } from '../shared/model.js';
 import { drills, drillModes, emptyReflection, practiceRows, practicePlanStats, practiceSubmissions, practiceSections, practiceTarget } from '../shared/practice-experience.js';
 import { Badge, Button, Empty, ErrorBox, External, Field, Metric, Page, Panel, Progress, SectionTitle, Tabs, useApp, useSubmit } from './ui.jsx';
 import { CodingTracker, PracticeSync } from './learning.jsx';
+import { MockInterview } from './interview-prep.jsx';
+import { planDisplayTitle, planDurationNote } from '../shared/learning-flow.js';
+import { planSessionFocus, taskIdentity } from '../shared/planning.js';
 import './plans.css';
 import './practice.css';
 
 function Reflection({ target, onClose }) {
   const { act } = useApp();
   const [value, setValue] = useState({ ...emptyReflection, ...target, ...target.reflection });
-  const [queue, setQueue] = useState(Boolean(target.revision));
+  const [queue, setQueue] = useState(Boolean(target.revision || target.queueRevision));
   const change = (key, next) => setValue(previous => ({ ...previous, [key]: next }));
   const form = useSubmit(async () => {
     await act({ type: 'practice-reflection', id: target.id, values: value });
     if (queue && !target.revision) await act({ type: 'revision-add', id: target.id, title: value.title });
+    if (target.planReview) await act(target.planReview);
     onClose();
   });
   return <Panel className="reflection-panel"><SectionTitle action={<Button type="button" onClick={onClose}>Close</Button>}>Post-solve reflection</SectionTitle><form className="form-stack" onSubmit={form.submit}><Field label="Problem title"><input required maxLength={240} value={value.title} onChange={e => change('title', e.target.value)} /></Field><External url={value.url}>Open problem</External>
@@ -32,6 +36,8 @@ function Drill({ mode, setMode }) {
   const [complexity, setComplexity] = useState(null);
   const [revealed, setRevealed] = useState(false);
   const [promote, setPromote] = useState(false);
+  const correct = selected === drill.answer && (mode !== 'Pattern ID' || complexity === 0);
+  const choose = index => { setSelected(index); setRevealed(false); };
   const submit = useSubmit(async () => {
     if (promote) {
       await act({ type: 'practice-reflection', id: 'drill-' + drill.id, solved: false, values: { ...emptyReflection, title: drill.title, pattern: mode, invariant: drill.explanation, time: drill.complexity, struggle: selected === drill.answer && (mode !== 'Pattern ID' || complexity === 0) ? 'Solved solo' : 'Needed hint' } });
@@ -39,7 +45,16 @@ function Drill({ mode, setMode }) {
     }
     setRevealed(true);
   });
-  return <><Tabs items={drillModes} value={mode} onChange={setMode} label="Drill modes" /><div className="practice-split"><Panel className="drill-question"><div className="between"><Badge tone="violet">{mode} · {drill.minutes} min</Badge><Target size={20} /></div><h2>{drill.title}</h2><p>{drill.prompt}</p><strong>Select the {mode === 'Pattern ID' ? 'core pattern' : 'best answer'}</strong><div className="drill-choices">{drill.choices.map((choice, index) => <Button key={choice} aria-pressed={selected === index} kind={selected === index ? 'selected' : ''} onClick={() => setSelected(index)}>{selected === index && <Check size={16} />}{choice}</Button>)}</div>{mode === 'Pattern ID' && <><strong>Target complexity</strong><div className="row">{['O(n) / O(n)', 'O(n log n) / O(1)', 'O(n²) / O(1)'].map((item, index) => <Button key={item} kind={complexity === index ? 'selected' : ''} onClick={() => setComplexity(index)}>{item}</Button>)}</div></>}<label className="routine-toggle">Promote tricky drills to Smart Revision<input type="checkbox" checked={promote} onChange={e => setPromote(e.target.checked)} /></label><ErrorBox error={submit.error} />{revealed ? <div className="drill-breakdown" role="status"><strong>{selected === drill.answer && (mode !== 'Pattern ID' || complexity === 0) ? 'Correct approach' : 'Review the approach'}</strong><p>{drill.explanation}</p><small>{drill.complexity}</small></div> : <Button kind="primary" disabled={selected === null || (mode === 'Pattern ID' && complexity === null) || submit.pending} onClick={submit.submit}>Reveal breakdown</Button>}</Panel><Panel><SectionTitle>Up next in drills</SectionTitle>{drills.filter(item => item.mode !== mode).map(item => <button className="practice-list-button" key={item.id} onClick={() => setMode(item.mode)}><small>{item.mode} · {item.minutes} min</small><strong>{item.title}</strong><ArrowRight size={16} /></button>)}</Panel></div></>;
+  return <><Tabs items={drillModes} value={mode} onChange={setMode} label="Drill modes" /><div className="practice-split"><Panel className="drill-question">
+    <div className="between"><Badge tone="violet">{mode} · {drill.minutes} min</Badge><Target size={20} /></div><h2>{drill.title}</h2><p>{drill.prompt}</p>
+    <strong>Select the {mode === 'Pattern ID' ? 'core pattern' : 'best answer'}</strong>
+    <div className="drill-choices">{drill.choices.map((choice, index) => <Button key={choice} aria-pressed={selected === index} className={selected === index ? index === drill.answer ? 'drill-right' : 'drill-wrong' : ''} onClick={() => choose(index)}>{selected === index && (index === drill.answer ? <Check size={16} /> : <span aria-hidden="true">×</span>)}{choice}</Button>)}</div>
+    <div aria-live="polite" aria-atomic="true">{selected !== null && <p className={'drill-verdict ' + (selected === drill.answer ? 'right' : 'wrong')}>{selected === drill.answer ? mode === 'Pattern ID' ? 'Correct pattern. Now check the complexity.' : 'Correct answer.' : 'Incorrect answer. Try another choice, or reveal the explanation.'}</p>}</div>
+    {mode === 'Pattern ID' && <><strong>Target complexity</strong><div className="row">{['O(n) / O(n)', 'O(n log n) / O(1)', 'O(n²) / O(1)'].map((item, index) => <Button key={item} aria-pressed={complexity === index} className={complexity === index ? index === 0 ? 'drill-right' : 'drill-wrong' : ''} onClick={() => { setComplexity(index); setRevealed(false); }}>{item}</Button>)}</div><div aria-live="polite" aria-atomic="true">{complexity !== null && <p className={'drill-verdict ' + (complexity === 0 ? 'right' : 'wrong')}>{complexity === 0 ? 'Correct complexity.' : 'Incorrect complexity. Count how often each index is pushed and popped.'}</p>}</div></>}
+    <label className="routine-toggle">Promote tricky drills to Smart Revision<input type="checkbox" checked={promote} onChange={e => setPromote(e.target.checked)} /></label><ErrorBox error={submit.error} />
+    {revealed ? <div className="drill-breakdown" role="status"><strong>{correct ? 'Correct approach' : 'Incorrect — review the explanation'}</strong><p>{drill.explanation}</p><small>{drill.complexity}</small></div> : <Button kind="primary" disabled={selected === null || (mode === 'Pattern ID' && complexity === null) || submit.pending} onClick={submit.submit}>Reveal breakdown</Button>}
+    {selected !== null && <Button kind="text" onClick={() => { setSelected(null); setComplexity(null); setRevealed(false); }}>Try again</Button>}
+  </Panel><Panel><SectionTitle>Up next in drills</SectionTitle>{drills.filter(item => item.mode !== mode).map(item => <button className="practice-list-button" key={item.id} onClick={() => setMode(item.mode)}><small>{item.mode} · {item.minutes} min</small><strong>{item.title}</strong><ArrowRight size={16} /></button>)}</Panel></div></>;
 }
 
 export function PracticeHub() {
@@ -55,6 +70,25 @@ export function PracticeHub() {
   const [difficulty, setDifficulty] = useState('');
   const [mode, setMode] = useState('Pattern ID');
   const [onlyUnqueued, setOnlyUnqueued] = useState(false);
+  const reflectionId = params.get('reflect');
+  const reflectionRun = params.get('run');
+  const reflectionDay = params.get('day');
+  useEffect(() => {
+    if (reflectionId) {
+      try {
+        const linked = practiceTarget('https://leetcode.com/problems/' + reflectionId + '/');
+        const entry = state.enrollments.find(item => item.id === reflectionRun);
+        const day = reflectionDay === null ? -1 : Number(reflectionDay);
+        const tasks = entry?.plan.days[day]?.tasks ?? [];
+        const task = tasks.findIndex(item => item.kind === 'Review' && item.title === 'Explain the invariant, time/space complexity, and one edge case');
+        const editable = entry && planDayAccess(entry.plan, day, planSchedule(entry, state.preferences.timezone).currentDay) === 'editable';
+        const planReview = editable && task >= 0 && tasks.some(item => planTaskProblem(item) === linked.id) && !entry.done[`${day}:${task}`]
+          ? { type: 'plan-task', id: entry.id, day, task, taskId: taskIdentity(entry, day, task), completed: true } : undefined;
+        setTarget({ ...(practiceRows(state).find(row => row.id === linked.id) ?? linked), queueRevision: true, planReview });
+      }
+      catch (failure) { setError(failure.message); }
+    }
+  }, [reflectionId, reflectionRun, reflectionDay]);
   const rows = practiceRows(state);
   const due = rows.filter(item => item.due);
   const pinned = state.enrollments.find(item => item.id === state.activePlan);
@@ -63,8 +97,15 @@ export function PracticeHub() {
   const queue = useSubmit(async row => act({ type: 'revision-add', id: row.id, title: row.title }, { message: 'Added to Smart Revision.' }));
   const quickLog = event => { event.preventDefault(); try { const next = practiceTarget(input); setTarget(rows.find(row => row.id === next.id) || next); setError(''); setSection('log'); } catch (error) { setError(error.message); } };
   const logRows = list => list.length ? list.map(row => <article key={row.id + (row.submissionId || '')} className="pattern-log-row"><div><button className="problem-title-button" onClick={() => { setSection('log'); setTarget(row); }}>{row.title}</button><div className="row"><Badge>{row.pattern}</Badge>{row.at && <small className="muted">Accepted · {new Date(row.at).toLocaleDateString()}</small>}<small className="muted">{row.difficulty} {row.reflection ? `${row.reflection.time} / ${row.reflection.space} · ${row.reflection.struggle}` : row.status}</small></div>{row.reflection?.invariant && <p>Invariant: {row.reflection.invariant}</p>}{row.reflection?.gotcha && <small className="muted">Gotcha: {row.reflection.gotcha}</small>}</div>{row.revision ? <Badge tone={row.due ? 'amber' : 'violet'}>{row.due ? 'Due · Review' : 'Queued'}</Badge> : <Button kind="text" disabled={queue.pending} onClick={() => queue.submit(row)}>+ Add to Revision</Button>}<Button kind="text" to={'/app/coding?problem=' + row.id}>Open <ArrowRight size={14} /></Button></article>) : <Empty icon={BookOpen} title="Your practice log starts here" detail="Paste a problem link above, or browse the problem tracker to log your first solve." action={<Button to="/app/coding?view=leetcode">Browse problems</Button>} />;
-  const planCard = entry => <Panel className="practice-plan-card" key={entry.id}><div className="between"><span className="practice-plan-label"><i />{entry.id === state.activePlan ? 'Active practice plan' : 'Practice plan'}</span><small>Day {Math.max(1, Math.min(planSchedule(entry, state.preferences.timezone).currentDay + 1, entry.plan.days.length))} of {entry.plan.days.length}</small></div><div className="between practice-plan-heading"><div><h2>{entry.plan.title}</h2><p>Today’s pattern focus: {entry.plan.days[Math.max(0, Math.min(planSchedule(entry, state.preferences.timezone).currentDay, entry.plan.days.length - 1))].topic}</p></div><Button to={'/app/plans?run=' + entry.id}>Open plan <ArrowRight size={16} /></Button></div><div className="practice-plan-stats"><strong>{practicePlanStats(state, entry).practiced}<small>Practiced</small></strong><strong>{practicePlanStats(state, entry).queued}<small>In revision</small></strong><strong>{practicePlanStats(state, entry).due}<small>Due today</small></strong></div>{practicePlanStats(state, entry).completed.length > 0 && <Button disabled={enrollPlan.pending} onClick={() => enrollPlan.submit(entry)}>Enroll completed in Revision</Button>}<ErrorBox error={enrollPlan.error} /></Panel>;
+  const planCard = entry => {
+    const focus = planSessionFocus(state, entry);
+    const stats = practicePlanStats(state, entry);
+    return <Panel className="practice-plan-card" key={entry.id}><div className="between"><span className="practice-plan-label"><i />{entry.id === state.activePlan ? 'Active practice plan' : 'Practice plan'}</span><small>Day {focus.day + 1} of {entry.plan.days.length}</small></div><div className="between practice-plan-heading"><div><h2>{planDisplayTitle(entry.plan)}</h2><p>{focus.catchUp ? 'Catch-up' : 'Next'} pattern focus: {entry.plan.days[focus.day].topic}</p></div><Button to={'/app/plans?run=' + entry.id}>Open plan <ArrowRight size={16} /></Button></div>
+      {planDurationNote(entry.plan) && <p className="plan-duration-note">{planDurationNote(entry.plan)}</p>}
+      <div className="practice-plan-stats"><strong>{stats.practiced}<small>Practiced</small></strong><strong>{stats.queued}<small>In revision</small></strong><strong>{stats.due}<small>Due today</small></strong></div>{stats.completed.length > 0 && <Button disabled={enrollPlan.pending} onClick={() => enrollPlan.submit(entry)}>Enroll completed in Revision</Button>}<ErrorBox error={enrollPlan.error} /></Panel>;
+  };
   if (params.has('problem') || params.has('view') || params.has('sync')) return <CodingTracker />;
+  if (section === 'mock') return <MockInterview />;
   const titles = { overview: ['Practice', 'Apply concepts, log external solves in seconds, and turn patterns into lasting recall.'], log: ['Problem & pattern log', 'Track external solves by pattern and reflection, without maintaining a spreadsheet.'], drills: ['Quick drills', 'Train pattern recognition, complexity judgment, and debugging in 3–5 minutes—no IDE required.'], plans: ['Practice plans', 'Follow pattern-first roadmaps tied to your DevOrbit plans.'], progress: ['LeetCode progress', 'Track your linked LeetCode solved counts and past submissions.'] };
   const title = titles[section] || titles.overview;
   return <div className={"plans-redesign practice-redesign practice-" + section}><Page title={title[0]} description={title[1]} action={<div className="row"><Badge>{rows.length} logged problems</Badge></div>}><Tabs items={practiceSections.map(([key, title]) => [key, key === 'log' ? <><span className="desktop-label">Problem & Pattern Log</span><span className="mobile-label">Problem Log</span></> : key === 'plans' ? <><span className="desktop-label">Practice Plans</span><span className="mobile-label">Plans</span></> : title])} value={section} onChange={setSection} label="Practice sections" /><div className="stack practice-content"><ErrorBox error={queue.error} />

@@ -1,9 +1,8 @@
 import { useState } from 'react';
-import AICredits from './ai-credits.jsx';
+import SettingsDesign from './settings-design.jsx';
 import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { ArrowRight, ArrowUpRight, Braces, Cable, Eye, EyeOff, GitBranch, Globe2, LockKeyhole, LogIn, Plug, ShieldCheck, Terminal, Unplug, UserRound } from 'lucide-react';
-import { connectors } from '../shared/catalog.js';
-import { Badge, Brand, Button, Empty, ErrorBox, External, Field, Page, Panel, Remote, SectionTitle, SignInPrompt, Tabs, ThemeToggle, api, brandTagline, dateText, downloadJSON, useApp, useRemote, useSubmit } from './ui.jsx';
+import { ArrowRight, Eye, EyeOff, GitBranch, Globe2, LockKeyhole, UserRound } from 'lucide-react';
+import { Badge, Brand, Button, Empty, ErrorBox, Field, Page, Panel, Remote, SectionTitle, SignInPrompt, ThemeToggle, api, brandTagline, useApp, useRemote, useSubmit } from './ui.jsx';
 
 const authCopy = {
   login: ['Sign in to DevOrbit', 'Pick up your learning wherever you left off.'],
@@ -54,52 +53,6 @@ export function AccountScreen({ mode }) {
   </div>;
 }
 
-function ConnectorCard({ provider }) {
-  const { state, act, user, pending, notify } = useApp();
-  const connector = connectors[provider];
-  const connection = state.connectors[provider];
-  const [value, setValue] = useState(connection?.url || connection?.handle || '');
-  const save = useSubmit(async () => {
-    await act({ type: 'connector', provider, value });
-    notify(value.trim() ? connector.name + ' profile saved.' : connector.name + ' profile removed.');
-  });
-  const disconnect = async () => {
-    try { await act({ type: 'connector', provider, value: '' }); setValue(''); notify(connector.name + ' profile removed.'); }
-    catch (error) { save.setError(error.message); }
-  };
-  const Icon = provider === 'leetcode' ? Terminal : Braces;
-  return <Panel className="connector-card">
-    <div className="connector-header"><span className={'connector-icon ' + provider}><Icon size={24} /></span><div><h2>{connector.name}</h2><p>Practice connector</p></div><Badge tone={connection ? 'green' : ''}>{connection ? 'Profile linked' : 'Not linked'}</Badge></div>
-    <p>{provider === 'leetcode' ? 'Save your LeetCode username to sync your public profile, statistics and recent submissions from Practice.' : 'Sign in on NeetCode and add a practice capture in Practice to import completed and starred problems.'}</p>
-    <div className="row"><External url={connector.signIn} kind="primary">Sign in to {connector.name}</External><External url={connection?.url || connector.home}>{connection?.url ? 'View profile' : provider === 'neetcode' ? 'Open roadmap' : 'Browse problems'}</External></div>
-    <form className="form-stack connector-form" onSubmit={save.submit}>
-      <Field label="Profile URL or username"><input value={value} onChange={event => setValue(event.target.value)} maxLength={1000} placeholder={provider === 'leetcode' ? 'https://leetcode.com/u/username/' : 'Username or neetcode.io profile URL'} /></Field>
-      <ErrorBox error={save.error} />
-      <div className="row"><Button disabled={pending || save.pending || !value.trim()}><Plug size={15} /> Save profile</Button>{connection && <Button type="button" kind="text" disabled={pending} onClick={disconnect}><Unplug size={15} /> Remove</Button>}</div>
-    </form>
-    <div className="connector-foot"><ShieldCheck size={15} /><span>{provider === 'leetcode' ? 'Public progress sync' : 'Practice capture import'}{connection ? ' · Updated ' + dateText(connection.updatedAt) : user ? ' · Saved to your account' : ' · Saved in this browser'}</span></div>
-  </Panel>;
-}
-
-function PreferencesForm() {
-  const { state, act, pending } = useApp();
-  const form = useSubmit(async event => {
-    const values = Object.fromEntries(new FormData(event.currentTarget));
-    await act({ type: 'preferences', values: { ...values, dailyMinutes: Number(values.dailyMinutes) } }, { message: 'Learning preferences saved.' });
-  });
-  const preferences = state.preferences;
-  return <Panel><SectionTitle>Learning preferences</SectionTitle><form className="form-stack" onSubmit={form.submit}>
-    <p className="muted">Manage your shared learning windows and reminders in Plans.</p><Button to="/app/plans?availability=1">Learning availability in Plans</Button>
-    <div className="form-grid"><Field label="Default session minutes"><input type="number" name="dailyMinutes" min="5" max="1440" required defaultValue={preferences.dailyMinutes} /></Field><Field label="Timezone"><input name="timezone" required defaultValue={preferences.timezone} placeholder="Asia/Kolkata" /></Field></div>
-    <Field label="Experience"><select name="experience" defaultValue={preferences.experience}><option value="">Select experience</option>{['Beginner', 'Intermediate', 'Advanced'].map(value => <option key={value}>{value}</option>)}</select></Field>
-    <Field label="Learning goals"><textarea name="goals" maxLength={250} defaultValue={preferences.goals} placeholder="System design, interviews, open source…" /></Field>
-    <Field label="Languages and tools"><input name="stack" maxLength={250} defaultValue={preferences.stack} placeholder="TypeScript, Node.js, MongoDB…" /></Field>
-    <ErrorBox error={form.error} /><Button kind="primary" disabled={pending || form.pending}>Save preferences</Button>
-  </form></Panel>;
-}
-
-const settingsTabs = ['Connectors', 'Preferences', 'Account', 'About'];
-
 const guestProgressLabels = {
   plans: ['plan run', 'plan runs'], drafts: ['plan draft', 'plan drafts'], notes: ['note', 'notes'],
   attempts: ['practice attempt', 'practice attempts'], solutions: ['solution version', 'solution versions'],
@@ -124,43 +77,7 @@ function GuestProgressTransfer({ transfer }) {
 }
 
 export function Settings() {
-  const { state, user, config, notify, guestTransfer } = useApp();
-  const navigate = useNavigate();
-  const [params, setParams] = useSearchParams();
-  const tab = params.get('tab') || 'Connectors';
-  const [confirm, setConfirm] = useState('');
-  const remove = useSubmit(async () => {
-    await api('/account', { method: 'DELETE', data: { confirmation: confirm } });
-    window.location.assign('/app/today');
-  });
-  return <Page eyebrow="Preferences" title="Settings & Integrations" description="Manage your learning preferences, connectors and account.">
-    <Tabs items={settingsTabs} value={tab} onChange={value => setParams({ tab: value })} className="settings-tabs" label="Settings sections" />
-    {tab === 'Connectors' && <div className="stack settings-stack">
-      <div className="settings-intro"><span className="feature-icon"><Cable size={22} /></span><div><h2>Practice connectors</h2><p>Link your profiles, then open Practice to sync or import progress.</p></div><Button to="/app/coding" kind="text">Practice <ArrowUpRight size={15} /></Button></div>
-      <div className="grid two"><ConnectorCard provider="leetcode" /><ConnectorCard provider="neetcode" /></div>
-    </div>}
-    {tab === 'Preferences' && <PreferencesForm />}
-    {tab === 'Account' && <div className="stack"><Panel><SectionTitle>Account workspace</SectionTitle><p className="muted">{user ? user.email : 'You’re in the guest workspace.'}</p><div className="row">
-      {user ? <Button to="/app/profile">Edit your profile</Button> : <Button to="/login" kind="primary"><LogIn size={16} /> Sign in</Button>}
-      <Button onClick={() => { downloadJSON('devorbit-workspace.json', state); notify('Workspace export downloaded.'); }}>Export learning data</Button></div></Panel>
-      <AICredits/>
-      {user && guestTransfer && <GuestProgressTransfer transfer={guestTransfer} />}
-      {user && <Panel><SectionTitle>Delete account</SectionTitle><p className="muted">Deletes your DevOrbit identity, learning data, publications and connected community records.</p>
-        {config.accountDeletion ? <form className="form-stack" onSubmit={remove.submit}><Field label="Type DELETE to confirm"><input value={confirm} onChange={event => setConfirm(event.target.value)} /></Field><Button kind="danger" disabled={confirm !== 'DELETE' || remove.pending}>Permanently delete account</Button><ErrorBox error={remove.error} /></form> : <p className="notice">Account deletion requires the Supabase admin key to be configured.</p>}
-      </Panel>}
-    </div>}
-    {tab === 'About' && <div className="stack">
-      <Panel>
-        <SectionTitle>Our mission</SectionTitle>
-        <p className="muted">Help developers build lasting skills by bringing learning plans, coding practice, revision, and community together in one workspace.</p>
-      </Panel>
-      <Panel>
-        <SectionTitle>Our vision</SectionTitle>
-        <p className="muted">Become the all-in-one ecosystem where developers can learn, build, and grow together at every stage of their careers.</p>
-      </Panel>
-    </div>}
-    {!settingsTabs.includes(tab) && <Button onClick={() => navigate('/app/settings')}>Open connectors</Button>}
-  </Page>;
+  return <SettingsDesign GuestProgressTransfer={GuestProgressTransfer} />;
 }
 
 export function MyProfile() {

@@ -3,6 +3,7 @@ import { engineeringPaths, pathPlanAction, pathSchedule, combinePathSchedule } f
 import { connectors, curatedPlans, focusTasks, problems, library } from './catalog.js';
 import { ingestRevisionActivity, makeRevisionItem, newRevision, practiceRevisionSnapshot, revisionActions, revisionCounts, revisionInterval } from './revision.js';
 import { activeLearningWindow, buildPlanSession, learningRoutineSchema, taskIdentity } from './planning.js';
+import { interviewSchema } from './interview-prep.js';
 
 export class AppError extends Error {
   constructor(status, message, code = 'request_failed') {
@@ -58,7 +59,7 @@ export const planSchema = z.object({
 const noteSchema = z.object({ title: required(120), body: required(10000), tag: optional(70), example: optional(10000), why: optional(3000), url });
 const cardSchema = z.object({ front: required(300), back: required(6000), topic: optional(80), noteId: id.optional() });
 const projectSchema = z.object({ title: required(120), goal: optional(2000), status: z.enum(['Backlog', 'In progress', 'Completed']), url, reflection: optional(3000) });
-const resourceSchema = z.object({ title: required(150), type: required(40), url: url.refine(Boolean), status: z.enum(['Not started', 'In progress', 'Completed']), notes: optional(3000), author:optional(150), bookmark:optional(150), chapters:z.array(required(150)).max(100).default([]), minutes:z.number().int().min(0).max(100000).default(0) });
+const resourceSchema = z.object({ title: required(150), type: required(40), url, status: z.enum(['Not started', 'In progress', 'Completed']), notes: optional(3000), author:optional(150), bookmark:optional(150), length:optional(100), tags:z.array(required(60)).max(20).default([]), chapters:z.array(required(150)).max(100).default([]), minutes:z.number().int().min(0).max(100000).default(0) });
 const repoName = required(200);
 const collectionNames = z.array(required(60)).default([]);
 export const practiceReflectionSchema = z.object({
@@ -103,6 +104,7 @@ export const timezoneSchema = required(80).refine(value => {
 const prefsSchema = z.object({
   timezone: timezoneSchema,
   dailyMinutes: z.number().int().min(5).max(1440),
+  interview: interviewSchema.optional(),
   learningRoutine: learningRoutineSchema.optional(),
   goals: optional(250), stack: optional(250), experience: z.enum(['', 'Beginner', 'Intermediate', 'Advanced']).default(''),
 });
@@ -149,7 +151,7 @@ export const actionSchema = z.discriminatedUnion('type', [
   withType('plan-session-state', { id, sessionId: id, status: z.enum(['paused', 'active', 'ended']) }),
   withType('plan-reminder', { windowKey: required(120), action: z.enum(['snooze', 'skip', 'dismiss']) }),
   withType('guest-import', { owner: requestId, progress: guestProgressSchema }),
-  withType('connector', { provider: z.enum(['leetcode', 'neetcode']), value: optional(1000) }),
+  withType('connector', { provider: z.enum(['leetcode', 'neetcode', 'github']), value: optional(1000) }),
   z.strictObject({ type: z.literal('leetcode-sync') }),
   withType('neetcode-sync', { capture: neetcodeProgressSchema }),
   withType('focus', { id, completed: boolean }),
@@ -191,6 +193,19 @@ export function validate(schema, value) {
 
 export function normalizeConnector(provider, value) {
   if (!value) return null;
+  if (provider === 'github') {
+    const raw = value.trim().replace(/^@/, '');
+    let handle = raw;
+    if (raw.startsWith('https://')) {
+      try {
+        const url = new URL(raw);
+        if (url.hostname !== 'github.com' || url.port || url.username || url.password || url.search || url.hash || !/^\/[^/]+\/?$/.test(url.pathname)) throw new Error();
+        handle = url.pathname.split('/')[1];
+      } catch { throw new AppError(400, 'Enter a GitHub username or a direct HTTPS profile URL.'); }
+    }
+    if (!/^[a-z0-9](?:[a-z0-9-]{0,37}[a-z0-9])?$/i.test(handle) || handle.includes('--')) throw new AppError(400, 'Enter a valid GitHub username or a direct HTTPS profile URL.');
+    return { handle, url: `https://github.com/${handle}`, mode: 'manual' };
+  }
   if (connectorHandle.test(value)) return {
     handle: value, url: provider === 'leetcode' ? `https://leetcode.com/u/${value}/` : '', mode: 'manual',
   };
@@ -848,7 +863,7 @@ export function applyAction(current, input, options = {}) {
       upsert(state.resources, action.id ?? key(), action.item);
       if (action.item.status === 'Completed') {
         const url = resourceKey(action.item.url);
-        completeLinkedTasks(task => ['Read', 'Study'].includes(task.kind) && resourceKey(task.url) === url);
+        if (url) completeLinkedTasks(task => ['Read', 'Study'].includes(task.kind) && resourceKey(task.url) === url);
       }
       break;
     }

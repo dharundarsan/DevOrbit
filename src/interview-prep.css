@@ -1,0 +1,27 @@
+.interview-setup { margin-bottom: 20px; border-color: var(--accent-border, var(--border)); }
+.interview-setup .section-title h2 { display: flex; align-items: center; gap: 9px; }
+.interview-fields { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.interview-fields > * { min-width: 0; }
+.interview-fields input, .interview-fields select { width: 100%; min-width: 0; }
+.interview-next { display: flex; align-items: center; gap: 24px; justify-content: space-between; }
+.interview-next > div { min-width: 0; }
+.interview-next > .button { flex-shrink: 0; }
+.interview-next h2 { margin: 6px 0; font-size: 21px; }
+.interview-next-label { display: block; margin-top: 18px; color: var(--green); font-size: 11px; letter-spacing: 1px; font-weight: 700; }
+.interview-tracks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 24px; }
+.interview-tracks .shortcut { min-width: 0; }
+.interview-tracks .shortcut > span { flex: 1; }
+.interview-tracks small { display: block; color: var(--muted); margin-top: 5px; line-height: 1.6; }
+.role-preparation { margin-bottom: 16px; }
+.home-tasks .learning-flow { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.learning-flow { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; padding: 16px 0; margin: 12px 0; border-block: 1px solid var(--border); list-style: none; }
+.learning-flow li { display: flex; align-items: flex-start; gap: 8px; min-width: 0; font-size: 12px; }
+.learning-flow li small { display: block; margin-top: 5px; color: var(--muted); font-size: 11px; line-height: 1.5; }
+.learning-flow a { color: var(--green); text-decoration: underline; text-underline-offset: 3px; }
+.learning-step-number { flex: none; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--panel2); border: 1px solid var(--border); font-size: 11px; }
+.learning-flow .done .learning-step-number { background: var(--green); color: white; }
+.catch-up-note { padding: 12px 14px; border-left: 3px solid var(--green); background: var(--panel2); border-radius: 6px; font-size: 13px; line-height: 1.7; }
+.plan-duration-note { margin-block: 10px; color: var(--muted); font-size: 12px; line-height: 1.7; }
+.mock-agenda { padding-left: 22px; margin: 20px 0; line-height: 1.9; }
+@media(max-width: 1000px) { .interview-next { align-items: flex-start; flex-direction: column; gap: 12px; } }
+@media(max-width: 600px) { .interview-fields, .interview-tracks { grid-template-columns: minmax(0, 1fr); } .learning-flow { grid-template-columns: repeat(2, minmax(0, 1fr)); } .interview-setup .section-title { align-items: flex-start; gap: 12px; flex-wrap: wrap; } }

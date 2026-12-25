@@ -26,18 +26,18 @@ const [Feed, Reels] = ['Feed', 'Reels'].map(name => selectPage(() => import('./f
 const [Battles, Friends, Leaderboard] = ['Battles', 'Friends', 'Leaderboard'].map(name => selectPage(community, name));
 
 export const groups = [
-  ['Workspace', [['today', 'Today', House, Today], ['plans', 'Plans', CalendarDays, Plans], ['feed', 'Tech Feed', Newspaper, Feed], ['reels', 'Tech Reels', Film, Reels], ['coding', 'Practice', CodeXml, Coding], ['roadmaps', 'Learning Roadmaps', Layers3, Roadmaps]]],
-  ['Explore', [['github', 'GitHub Explore', GitBranch, GithubExplore], ['library', 'Learning Library', BookOpen, Library], ['projects', 'Build Projects', Hammer, Projects]]],
-  ['Personal learning', [['vault', 'Knowledge Vault', NotebookPen, Vault], ['revision', 'Daily Revision', Activity, Revision], ['mentor', 'AI Mentor', Sparkles, Mentor], ['analytics', 'Growth Analytics', ChartNoAxesCombined, Analytics]]],
-  ['Community', [['friends', 'Friends & Developers', Users, Friends], ['battles', 'Battle Arena', Swords, Battles], ['leaderboard', 'Leaderboard', Trophy, Leaderboard], ['profile', 'Your Profile', UserRound, MyProfile]]],
-  ['Preferences', [['intelligence', 'Orbit Intelligence', Sparkles, Intelligence], ['settings', 'Settings & Integrations', Settings2, Settings]]],
+  ['Daily preparation', [['today', 'Today', House, Today], ['plans', 'Plans', CalendarDays, Plans], ['coding', 'Practice', CodeXml, Coding], ['revision', 'Daily Revision', Activity, Revision]]],
+  ['Learn & build', [['roadmaps', 'Learning Roadmaps', Layers3, Roadmaps], ['library', 'Learning Library', BookOpen, Library], ['projects', 'Build Projects', Hammer, Projects], ['vault', 'Knowledge Vault', NotebookPen, Vault], ['mentor', 'AI Mentor', Sparkles, Mentor]]],
+  ['Discover', [['feed', 'Tech Feed', Newspaper, Feed], ['reels', 'Tech Reels', Film, Reels], ['github', 'GitHub Explore', GitBranch, GithubExplore]]],
+  ['Community', [['friends', 'Friends & Developers', Users, Friends], ['battles', 'Battle Arena', Swords, Battles], ['leaderboard', 'Leaderboard', Trophy, Leaderboard]]],
+  ['Progress & settings', [['analytics', 'Growth Analytics', ChartNoAxesCombined, Analytics], ['profile', 'Your Profile', UserRound, MyProfile], ['intelligence', 'Orbit Intelligence', Sparkles, Intelligence], ['settings', 'Settings', Settings2, Settings]]],
 ];
 const sections = groups.flatMap(([, items]) => items);
 const mobileTabs = [['today', 'Today', House], ['plans', 'Plans', CalendarDays], ['coding', 'Practice', CodeXml], ['reels', 'Reels', Film]];
 const quickAccess = ['feed', 'revision', 'friends', 'settings'];
 const mobileGroups = [
   ['Quick access', quickAccess.map(id => sections.find(section => section[0] === id))],
-  ...groups.slice(1).map(([title, items]) => [title, (title === 'Explore' ? [...groups[0][1], ...items] : items)
+  ...groups.map(([title, items]) => [title, items
     .filter(([id]) => !quickAccess.includes(id) && !mobileTabs.some(tab => tab[0] === id))]),
 ].filter(([, items]) => items.length);
 const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';

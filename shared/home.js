@@ -1,6 +1,7 @@
 import { curatedPlans } from './catalog.js';
 import { engineeringPaths } from './engineering-paths.js';
 import { addDays, planDayAccess, planProgress, planSchedule } from './model.js';
+import { planSessionFocus } from './planning.js';
 
 export function activityWeek(summary) {
   const active = new Set(summary.activity.map(event => event.day));
@@ -11,7 +12,7 @@ export function activityWeek(summary) {
   });
 }
 
-export function homeJourney(state, selection, now = new Date()) {
+export function homeJourney(state, selection, now = new Date(), { followSession = false } = {}) {
   const plans = state.enrollments.filter(item => !item.completedAt && planProgress(item).nextDay >= 0);
   const lastActivity = item => Object.values(item.done).reduce((latest, at) => Math.max(latest, Date.parse(at)), Date.parse(item.startedAt));
   const recent = new Map(plans.map(item => [item.id, lastActivity(item)]));
@@ -25,7 +26,8 @@ export function homeJourney(state, selection, now = new Date()) {
   const progress = planProgress(entry);
   const today = Math.max(0, Math.min(currentDay, last));
   const key = JSON.stringify([entry.id, currentDay]);
-  const index = selection?.key === key && plan.days[selection.index] ? selection.index : today;
+  const sessionFocus = planSessionFocus(state, entry, now);
+  const index = selection?.key === key && plan.days[selection.index] ? selection.index : followSession ? sessionFocus.day : today;
   const access = planDayAccess(plan, index, currentDay);
   const tasks = plan.days[index].tasks;
   const next = tasks.findIndex((_, i) => !done[index + ':' + i]);
@@ -59,5 +61,5 @@ export function homeJourney(state, selection, now = new Date()) {
   });
   return { plans, entry, key, today, index, nodes, progress, tasks, next, status,
     editable: access === 'editable', custom: !curatedPlans.some(item => item.id === plan.id),
-    scheduled: index === currentDay, upcomingPaths };
+    scheduled: index === currentDay, sessionFocus, upcomingPaths };
 }

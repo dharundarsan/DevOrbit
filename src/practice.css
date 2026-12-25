@@ -29,6 +29,11 @@
 .drill-choices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .drill-choices .button { width: 100%; min-height: 60px; padding: 15px; justify-content: flex-start; text-align: left; background: var(--panel2); }
 .drill-choices .button.selected { border-color: var(--accent); background: var(--accent-bg); }
+.drill-question .button.drill-right { border-color: #188060; background: color-mix(in srgb, #188060 12%, var(--panel)); }
+.drill-question .button.drill-wrong { border-color: #d65656; background: color-mix(in srgb, #d65656 12%, var(--panel)); }
+.drill-question .drill-verdict { margin: 0; padding: 10px 12px; border-radius: 6px; font-weight: 600; }
+.drill-verdict.right { border-left: 3px solid #188060; }
+.drill-verdict.wrong { border-left: 3px solid #d65656; }
 .drill-breakdown { display: grid; gap: 10px; background: var(--accent-bg); border: 1px solid var(--accent-border); padding: 18px; border-radius: 10px; }
 .practice-list-button { display: grid; gap: 10px; width: 100%; background: transparent; text-align: left; border: 0; border-bottom: 1px solid var(--border); padding: 20px 0; }
 .practice-list-button small { color: var(--muted); }

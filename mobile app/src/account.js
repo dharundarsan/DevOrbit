@@ -1,10 +1,8 @@
 import React, { useEffect, useState } from 'react';
-import AICredits from './AICredits';
+import SettingsDesign from './SettingsDesign';
 import { Platform, StyleSheet, View } from 'react-native';
 import { handleSchema, summarize, validate } from '../../shared/model.js';
-import { connectors } from '../../shared/catalog.js';
-import { apiConfigured, auth, authBrowser, authRedirect, fromAuth, openLink } from './api';
-import { exportJSON } from './files';
+import { auth, authBrowser, authRedirect, fromAuth, openLink } from './api';
 import { HeaderTools } from './learning';
 import { useWorkspace } from './state';
 import { disableRevisionPush } from './revision-push';
@@ -227,28 +225,7 @@ export function EditProfileScreen({ navigation }) {
 }
 
 export function SettingsScreen({ navigation }) {
-  const { preference } = useTheme();
-  const { user, api, refreshAccount } = useWorkspace();
-  const action = useAction();
-  return <Page navigation={navigation} title="Settings"><Title>Settings</Title>
-    <Section title="Learning"><Row icon="settings" title="Learning preferences" description="Daily time, timezone, and goals" onPress={() => navigation.navigate('Preferences')} />
-      <Row icon="link" title="Practice connections" description="LeetCode and NeetCode" onPress={() => navigation.navigate('Connections')} /></Section>
-    <Section title="Account & privacy">
-      <Row icon="shield" title="Profile privacy" onPress={() => navigation.navigate('EditProfile')} />
-      <Row icon="folder" title="Account data" description="Guest copy, export, and account deletion" onPress={() => navigation.navigate('AccountData')} />
-      {user && <Row icon="people" title="Blocked accounts" onPress={() => navigation.navigate('Community', { view: 'Blocked' })} />}
-    </Section>
-    <Section title="DevOrbit"><Row icon="sun" title="Appearance" description={appearance.find(item => item[0] === preference)[1]} onPress={() => navigation.navigate('Appearance')} />
-      <Row icon="orbit" title="About DevOrbit" onPress={() => navigation.navigate('About')} />
-      {user ? <Button variant="secondary" icon="logOut" busy={action.busy} onPress={() => action.run(async () => {
-        await disableRevisionPush(api, user.id).catch(() => {});
-        fromAuth(await auth.signOut({ scope: 'local' })); await refreshAccount();
-        navigation.getParent('AppStack')?.reset({ routes: [{ name: 'Workspace' }] });
-      })}>Sign out</Button>
-        : <Button variant="secondary" icon="lock" onPress={() => navigation.navigate('SignIn')}>Sign in</Button>}
-    </Section>
-    {action.error && <Notice error>{action.error}</Notice>}
-  </Page>;
+  return <SettingsDesign navigation={navigation} />;
 }
 
 const appearance = [['system', 'Match system', 'phone'], ['light', 'Light', 'sun'], ['dark', 'Dark', 'moon']];
@@ -275,75 +252,20 @@ export function AppearanceScreen({ navigation }) {
 }
 
 export function PreferencesScreen({ navigation }) {
-  const { state, act } = useWorkspace();
-  const [form, setForm] = useState(state.preferences);
-  const action = useAction();
-  const update = (key, value) => setForm(previous => ({ ...previous, [key]: value }));
-  return <Page navigation={navigation} title="Preferences" dock={<Button busy={action.busy} icon="check" onPress={() => action.run(async () => {
-    await act({ type: 'preferences', values: form }); navigation.goBack();
-  })}>Save preferences</Button>}>
-    <Title compact subtitle="Set a daily budget and how tasks roll over.">Learning preferences</Title>
-    <Button variant="secondary" onPress={() => navigation.navigate('PlanAvailability')}>Learning availability in Plans</Button>
-    <Field label="Default session minutes" keyboardType="number-pad" value={String(form.dailyMinutes)} onChangeText={value => update('dailyMinutes', Number(value))} />
-    <Field label="Timezone" value={form.timezone} maxLength={80} onChangeText={value => update('timezone',value)} placeholder="Asia/Kolkata" />
-    <Select label="Experience" items={['','Beginner','Intermediate','Advanced']} value={form.experience} onChange={value => update('experience',value)} format={value => value || 'Choose experience'} />
-    <Field label="Learning goals" value={form.goals} multiline maxLength={250} onChangeText={value => update('goals',value)} />
-    <Field label="Languages and tools" value={form.stack} maxLength={250} onChangeText={value => update('stack',value)} />
-    {action.error && <Notice error>{action.error}</Notice>}
-  </Page>;
+  return <SettingsDesign navigation={navigation} initialTab="Preferences" />;
 }
 
-function Connection({ provider }) {
-  const { state, act } = useWorkspace();
-  const info = connectors[provider];
-  const current = state.connectors[provider];
-  const [value, setValue] = useState(current?.url || current?.handle || '');
-  const action = useAction();
-  return <Card emphasized><Row icon="link" title={info.name} description={current?.handle || 'Profile not linked'} />
-    <Field label={`${info.name} username or URL`} value={value} maxLength={1000} onChangeText={setValue} />
-    <Actions><Button variant="secondary" icon="check" busy={action.busy} disabled={!value.trim()} onPress={() => action.run(() => act({ type: 'connector', provider, value }))}>Save link</Button>
-      <Button variant="quiet" icon="external" onPress={() => action.run(() => openLink(current?.url || info.home))}>Open provider</Button>
-      {current && <Button variant="quiet" icon="close" onPress={() => action.run(async () => { await act({ type: 'connector', provider, value: '' }); setValue(''); })}>Remove link</Button>}</Actions>
-    {action.error && <Notice error>{action.error}</Notice>}
-  </Card>;
-}
 
 export function ConnectionsScreen({ navigation }) {
-  return <Page navigation={navigation} title="Connections"><Title compact subtitle="Link the profiles you use for coding practice.">Practice connections</Title>
-    <Connection provider="leetcode" /><Connection provider="neetcode" />
-    <Button icon="repeat" onPress={() => navigation.navigate('PracticeSync')}>Open practice sync</Button>
-  </Page>;
+  return <SettingsDesign navigation={navigation} initialTab="Connectors" />;
 }
 
 export function AccountDataScreen({ navigation }) {
-  const { user, state, config, api, refreshAccount } = useWorkspace();
-  const [deleting, setDeleting] = useState(false);
-  const [confirmation, setConfirmation] = useState('');
-  const action = useAction();
-  return <Page navigation={navigation} title="Account data"><Title subtitle={user?.email || 'Manage your workspace on this device.'}>Account data</Title>
-    <AICredits/>
-    <Row icon="download" title="Export learning data" description="Save a JSON copy" onPress={() => action.run(() => exportJSON('devorbit-workspace.json', state))} />
-    <Row icon="copy" title="Review guest progress" description="Preview eligible records stored here" onPress={() => navigation.navigate('GuestTransfer')} />
-    {user && config.accountDeletion && <Row icon="trash" title="Delete account" onPress={() => { setConfirmation(''); action.setError(''); setDeleting(true); }} />}
-    {action.error && !deleting && <Notice error>{action.error}</Notice>}
-    {deleting && <Sheet title="Delete account" onClose={() => { if (!action.busy) setDeleting(false); }} dock={<Button variant="danger" busy={action.busy} disabled={confirmation !== 'DELETE'} onPress={() => action.run(async () => {
-      await api('/account', { method: 'DELETE', data: { confirmation } });
-      fromAuth(await auth.signOut({ scope: 'local' })); await refreshAccount();
-      navigation.getParent('AppStack')?.reset({ routes: [{ name: 'Workspace' }] });
-    })}>Permanently delete account</Button>}>
-      <Notice error>This removes your DevOrbit identity, stored workspace, publications, and community records.</Notice>
-      <Button variant="secondary" icon="download" onPress={() => action.run(() => exportJSON('devorbit-workspace.json', state))}>Export first</Button>
-      <Field label="Type DELETE to confirm" value={confirmation} onChangeText={setConfirmation} maxLength={6} />
-      {action.error && <Notice error>{action.error}</Notice>}
-    </Sheet>}
-  </Page>;
+  return <SettingsDesign navigation={navigation} initialTab="Account" />;
 }
 
 export function AboutScreen({ navigation }) {
-  return <Page navigation={navigation} title="About DevOrbit"><Brand /><Title subtitle="A daily learning workspace for developers.">About DevOrbit</Title>
-    <Card><Body>Make a plan, practice, and turn what you learn into notes and flashcards. Join peers when you’re ready to learn together.</Body></Card>
-    <Muted>{apiConfigured ? 'DevOrbit API configured.' : 'Guest workspace available on this device.'}</Muted>
-  </Page>;
+  return <SettingsDesign navigation={navigation} initialTab="About" />;
 }
 
 const local = StyleSheet.create({

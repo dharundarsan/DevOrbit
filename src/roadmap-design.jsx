@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import templates from '../shared/roadmap-templates.json';
 import metadata from '../shared/roadmap-design-meta.json';
 import { engineeringPaths, pathActivities, pathSchedule, combinePathSchedule } from '../shared/engineering-paths.js';
@@ -18,10 +18,10 @@ const pathMeta=p=>metadata.find(m=>m.title===p.title)||{description:p.descriptio
 const alias={'Two Pointers':'Two Pointers','Arrays & Hashing':'Arrays & Hashing','Sliding Win.':'Sliding Window','Heap / Priority Q':'Heap / Priority Queue','1-D DP':'Dynamic Programming','2-D DP':'Dynamic Programming','Bitwise':'Bit Manipulation','Adv. Graphs':'Graphs'};
 
 export default function RoadmapDesign(){
- const {state,act,pending}=useApp();const navigate=useNavigate();
+ const {state,act,pending}=useApp();const navigate=useNavigate();const [params]=useSearchParams();
  const [mobile,setMobile]=useState(()=>window.innerWidth<=800);
  useEffect(()=>{const change=()=>setMobile(innerWidth<=800);window.addEventListener('resize',change);document.querySelector('.layout')?.classList.add('roadmap-design-page');return()=>{window.removeEventListener('resize',change);document.querySelector('.layout')?.classList.remove('roadmap-design-page');};},[]);
- const [tab,setTab]=useState('DSA patterns'),[group,setGroup]=useState('All paths'),[path,setPath]=useState(null),[module,setModule]=useState(0),[pattern,setPattern]=useState('Two Pointers');
+ const [tab,setTab]=useState(params.has('path')?'Engineering paths':'DSA patterns'),[group,setGroup]=useState('All paths'),[path,setPath]=useState(()=>engineeringPaths.find(item=>item.id===params.get('path'))??null),[module,setModule]=useState(0),[pattern,setPattern]=useState('Two Pointers');
  const [adding,setAdding]=useState(false),[target,setTarget]=useState(''),[pace,setPace]=useState(60),[selected,setSelected]=useState([]),[split,setSplit]=useState(false),[reviewed,setReviewed]=useState(false),[editing,setEditing]=useState(false),[error,setError]=useState('');
  const [placement,setPlacement]=useState('after');
  const [previewNow,setPreviewNow]=useState(()=>new Date());

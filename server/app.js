@@ -1,4 +1,6 @@
 import express from 'express';
+import {resourceMetadata} from './library-metadata.js';
+import {savedResourceImports} from '../shared/learning-library.js';
 import {articleAIAccess,answerArticleAI} from './article-ai.js';
 import { decide, intelligenceConfigured } from './intelligence.js';
 import { randomUUID, createHash } from 'node:crypto';
@@ -72,6 +74,18 @@ api.get('/session', async (req, res) => {
 api.put('/profile', async (req, res) => res.json(await saveProfile(await identity(req, res), req.body)));
 
 api.get('/workspace', async (req, res) => res.json(await readWorkspace((await identity(req, res)).id)));
+api.get('/library/imports',async(req,res)=>{
+ const user=await identity(req,res),state=await readWorkspace(user.id);
+ const ids=Object.entries(state.articles??{}).filter(([,item])=>item.saved).map(([id])=>id).slice(0,300);
+ const articles=ids.length?await(await database()).collection('articles').find({_id:{$in:ids}},{projection:{title:1,url:1,author:1,source:1}}).toArray():[];
+ res.json({items:savedResourceImports(state,articles)});
+});
+api.get('/library/metadata',async(req,res)=>{
+ const user=await identity(req,res,false);
+ if(mongoConfigured())await limit('library-metadata:'+(user?.id??req.ip),15,60);
+ const {url}=validate(z.object({url:z.string().trim().url().max(1000)}),req.query);
+ res.json(await resourceMetadata(url));
+});
 api.put('/workspace', async (req, res) => {
   const user = await identity(req, res);
   const { timezone } = validate(z.object({ timezone: timezoneSchema }), req.body);

@@ -4,7 +4,9 @@ import { ArrowDown, ArrowDownToLine, ArrowLeft, ArrowRight, ArrowUp, BookOpen, C
 import { curatedPlans, focusTasks } from '../shared/catalog.js';
 import { addDays, categories, kinds, levels, overlappingPlanTasks, planDayAccess, planModes, planProgress, planSchedule, planSchema, planTaskProblem, safeURL, summarize, validate } from '../shared/model.js';
 import { Badge, Button, Empty, ErrorBox, External, Field, Metric, Page, Panel, Progress, Remote, SectionTitle, Tabs, api, cls, dateText, downloadJSON, readJSON, useApp, useRemote, useSubmit } from './ui.jsx';
-import { routineFor, taskIdentity } from '../shared/planning.js';
+import { planSessionFocus, routineFor, taskIdentity } from '../shared/planning.js';
+import { learningTask, planDisplayTitle, planDurationNote } from '../shared/learning-flow.js';
+import { InterviewSetup, LearningFlow, RolePreparation } from './interview-prep.jsx';
 import { AvailabilityPanel, PlanDayEditor, PlanningOverview, PlanSession, RoutineFields, SuggestionsPanel } from './planning.jsx';
 import './plans.css';
 import { activityWeek, homeJourney } from '../shared/home.js';
@@ -36,13 +38,13 @@ function PlanTags({ plan }) {
   return <div className="row plan-tags"><Badge>{plan.category}</Badge><Badge>{plan.level}</Badge><Badge tone="violet">{modeLabel[plan.mode ?? 'flexible']}</Badge><Badge>{meanMinutes(plan)} min/day</Badge></div>;
 }
 
-function TaskRow({ title, label, minutes, checked, toggle, page, url, practice, Icon = BookOpen, disabled }) {
+function TaskRow({ title, label, minutes, checked, toggle, page, path, url, practice, Icon = BookOpen, disabled }) {
   return <div className="task-row">
     {toggle ? <button type="button" disabled={disabled} className={cls('check-button', checked && 'checked')} aria-label={(checked ? 'Reopen ' : 'Complete ') + title} aria-pressed={Boolean(checked)} onClick={toggle}>{checked && <Check size={14} />}</button> : <span className={cls('mini-icon', checked && 'task-done')}>{checked ? <Check size={16} /> : <Icon size={16} />}</span>}
     <div className="task-label"><strong>{title}</strong>{label && <small>{label}{checked && !toggle ? ' · Completed' : ''}</small>}</div>
     <span className="task-time">{minutes} min</span>
     <div className="row task-links">{practice && <Button kind="text" to={'/app/coding?problem=' + practice}>Log practice<span className="sr-only"> for {title}</span></Button>}
-      {safeURL(url) ? <External url={safeURL(url)} kind="icon-link">Open<span className="sr-only"> {title}</span></External> : page && !practice ? <Link title={'Open ' + title} aria-label={'Open ' + title} className="icon-button" to={'/app/' + page}><ChevronRight size={17} /></Link> : null}</div>
+      {safeURL(url) ? <External url={safeURL(url)} kind="icon-link">Open<span className="sr-only"> {title}</span></External> : (path || page) && !practice ? <Link title={'Open ' + title} aria-label={'Open ' + title} className="icon-button" to={path || '/app/' + page}><ChevronRight size={17} /></Link> : null}</div>
   </div>;
 }
 
@@ -55,9 +57,10 @@ export function Today() {
   const [selection, selectDay] = useState(null);
   const summary = summarize(state, now);
   const week = activityWeek(summary);
-  const { plans, entry, key, today, index, nodes, progress, tasks, next, status, editable, scheduled, custom, upcomingPaths = [] } = homeJourney(state, selection, now);
+  const { plans, entry, key, today, index, nodes, progress, tasks, next, status, editable, scheduled, custom, sessionFocus, upcomingPaths = [] } = homeJourney(state, selection, now, { followSession: true });
   const checklist = state.focus[summary.day] ?? {};
   const day = entry?.plan.days[index];
+  const sessionDay = entry && sessionFocus.day === index;
   const choose = index => selectDay({ key, index });
   const taskPanel = useRef(null);
   const focus = focusTasks.filter(([id]) => id !== 'review' || summary.due > 0);
@@ -72,11 +75,12 @@ export function Today() {
         simple({ type: 'activate', id: event.target.value });
       }}>
       {!entry && <option value="" disabled>Choose a plan</option>}
-      {plans.map(item => <option key={item.id} value={item.id}>{item.plan.title}</option>)}
+      {plans.map(item => <option key={item.id} value={item.id}>{planDisplayTitle(item.plan)}</option>)}
     </select>
   </div>;
   return <Page eyebrow={dateHeading(summary.day)} title={user ? 'Good to see you, ' + accountName.split(' ')[0] : 'Your daily workspace'}
     action={plans.length ? switcher : <Button to="/app/settings?tab=Preferences"><Settings2 size={18} /> Customize plan</Button>}>
+    <InterviewSetup today={summary.day} entry={entry} sessionFocus={sessionFocus} />
     <div className="home-grid">
       <Panel className="journey">
         <SectionTitle action={entry && <strong>{progress.completedDays} of {entry.plan.days.length} done</strong>}>
@@ -102,22 +106,24 @@ export function Today() {
         <div className="home-line"><strong>{day ? 'Day ' + (index + 1) + ' of ' + entry.plan.days.length + (scheduled ? ' · Today' : '') : 'Today’s focus'}</strong>
           {day ? status : remaining.reduce((sum, task) => sum + task[3], 0) + ' min left'}</div>
         <h2 ref={taskPanel} tabIndex={-1}>{day?.topic ?? 'Daily practice'}</h2>
-        <p className="muted">{entry?.plan.title ?? 'Read, practice and review at your own pace.'}</p>
+        <p className="muted">{entry ? planDisplayTitle(entry.plan) : 'Read, practice and review at your own pace.'}</p>
+        {entry && sessionFocus.catchUp && <p className="catch-up-note"><strong>Catch-up first: Day {sessionFocus.day + 1} · {entry.plan.days[sessionFocus.day].topic}.</strong> Your calendar is on Day {today + 1}. Sessions continue unfinished activities in order so you keep their prerequisites.</p>}
+        {entry && <LearningFlow entry={entry} dayIndex={index} />}
         <div className="task-list">{day ? tasks.map((task, i) =>
-          <TaskRow key={i} {...task} checked={entry.done[index + ':' + i]} disabled={pending} practice={editable && planTaskProblem(task)}
+          <TaskRow key={i} {...learningTask(entry.plan, index, task, entry.id)} label={task.kind === 'Study' ? 'Concept' : task.kind === 'Practice' ? 'Problem' : task.kind === 'Review' ? 'Explanation & recall' : task.kind} checked={entry.done[index + ':' + i]} disabled={pending} practice={editable && planTaskProblem(task)}
             toggle={editable ? () => simple({ type: 'plan-task', id: entry.id, day: index, task: i, taskId: taskIdentity(entry, index, i), completed: !entry.done[index + ':' + i] }) : undefined} />) :
           focus.map(([id, title, label, minutes, page]) => <TaskRow key={id} {...{ title, label, minutes, page }} checked={checklist[id]} disabled={pending} toggle={() => simple({ type: 'focus', id, completed: !checklist[id] })} />)}</div>
         {entry ? <div className="stack">
-          <Button kind="primary" to={planPath('run', entry.id, index) + (editable && scheduled ? '&view=Today' : '&view=Schedule')}>
-            {editable && scheduled && next >= 0 ? tasks[next].title : 'Open plan'} <ArrowRight size={16} /></Button>
-          {index !== today && <Button kind="text" onClick={() => selectDay(null)}>Back to today</Button>}
+          <Button kind="primary" to={planPath('run', entry.id, index) + (editable && sessionDay ? '&view=Today' : '&view=Schedule')}>
+            {editable && sessionDay && next >= 0 ? `Continue Day ${index + 1} session` : `View Day ${index + 1} schedule`} <ArrowRight size={16} /></Button>
+          {index !== sessionFocus.day ? <Button kind="text" onClick={() => selectDay(null)}>Back to next session</Button> : index !== today && <Button kind="text" onClick={() => choose(today)}>View calendar Day {today + 1}</Button>}
         </div> : remaining.length > 0 && <Button kind="primary" to={'/app/' + remaining[0][4]}>{remaining[0][1]} <ArrowRight size={16} /></Button>}
       </Panel>
-      <Panel><SectionTitle>Continue learning</SectionTitle>
+      <Panel><RolePreparation />
         {upcomingPaths.map(path => <Link key={path.name} className="shortcut" to={planPath('run', entry.id, path.day) + '&view=Schedule'}>
           <Layers3 size={18} /><span><strong>{path.name}</strong><small>Starts {dateText(path.date)} · {path.topic}</small></span><ChevronRight size={16} /></Link>)}
         {plans.filter(item => item !== entry).map(item => <Link key={item.id} className="shortcut" to={planPath('run', item.id)}>
-          <CalendarDays size={18} /><span><strong>{item.plan.title}</strong><small>{planProgress(item).completedDays} days complete</small></span><ChevronRight size={16} /></Link>)}
+          <CalendarDays size={18} /><span><strong>{planDisplayTitle(item.plan)}</strong><small>{planProgress(item).completedDays} days complete</small></span><ChevronRight size={16} /></Link>)}
         <Link className="shortcut" to="/app/coding"><CodeXml size={18} /><span><strong>Practice a problem</strong><small>{summary.solved} solved</small></span><ChevronRight size={16} /></Link>
         <Link className="shortcut" to="/app/feed"><Newspaper size={18} /><span><strong>Tech Feed</strong><small>{summary.articles} articles read</small></span><ChevronRight size={16} /></Link>
       </Panel>
@@ -138,9 +144,10 @@ function PlanCard({ plan, entry, action }) {
   const progress = entry && planProgress(entry);
   const next = entry && plan.days.flatMap((day, d) => day.tasks.map((task, t) => ({ ...task, done: entry.done[d + ':' + t] }))).find(task => !task.done);
   return <Panel className={cls('plan-card', entry && 'enrolled-card', entry?.id === state.activePlan && 'pinned-card')}>
-    <div className="track-card-heading"><span className="feature-icon"><Icon size={22} /></span><div><h2>{plan.title}</h2><div className="track-subtitle">{plan.category} · {plan.level}{entry && <span className="desktop-label"> · {meanMinutes(plan)} min/day</span>}</div></div>{entry && <Badge tone="violet">{entry.id === state.activePlan ? 'Pinned' : entry.completedAt ? 'Completed' : 'Enrolled'}</Badge>}{!entry && <small className="track-category">{plan.category} · {plan.days.length} days</small>}</div>
+    <div className="track-card-heading"><span className="feature-icon"><Icon size={22} /></span><div><h2>{planDisplayTitle(plan)}</h2><div className="track-subtitle">{plan.category} · {plan.level}{entry && <span className="desktop-label"> · {meanMinutes(plan)} min/day</span>}</div></div>{entry && <Badge tone="violet">{entry.id === state.activePlan ? 'Pinned' : entry.completedAt ? 'Completed' : 'Enrolled'}</Badge>}{!entry && <small className="track-category">{plan.category} · {plan.days.length} days</small>}</div>
+    {planDurationNote(plan) && <p className="plan-duration-note">{planDurationNote(plan)}</p>}
     <p className="track-description">{plan.desc || plan.goal}</p>
-    {entry && <div className="track-progress"><div className="between"><small>Day {Math.max(1, Math.min(planSchedule(entry, state.preferences.timezone).currentDay + 1, plan.days.length))} of {plan.days.length} · {progress.completed} of {progress.total} tasks</small><strong>{progress.percent}%</strong></div><Progress value={progress.percent} /></div>}
+    {entry && <div className="track-progress"><div className="between"><small>Calendar day {Math.max(1, Math.min(planSchedule(entry, state.preferences.timezone).currentDay + 1, plan.days.length))} of {plan.days.length} · {progress.completed} of {progress.total} tasks</small><strong>{progress.percent}%</strong></div><Progress value={progress.percent} /></div>}
     <div className="card-footer"><small>{entry && next ? 'Next: ' + next.title : !entry ? meanMinutes(plan) + ' min/day' : plan.origin === 'community' ? plan.author : ''}</small>{action}</div>
   </Panel>;
 }
@@ -150,10 +157,11 @@ function UpNext({ entry }) {
   const now = usePlanClock();
   if (!entry || entry.completedAt) return null;
   const schedule = planSchedule(entry, state.preferences.timezone, now);
-  const index = planDayIndex(entry.plan, schedule.currentDay);
+  const focus = planSessionFocus(state, entry, now);
+  const index = focus.day;
   const day = entry.plan.days[index];
   const remaining = day.tasks.filter((_, task) => !entry.done[index + ':' + task]);
-  return <section className="plan-up-next"><div><span className="up-next-label"><span /> Up next in your pinned plan · {dateText(addDays(schedule.start, index))}</span><h2>Day {index + 1}: {day.topic} <span>— {entry.plan.title}</span></h2><p>{remaining.length ? remaining.length + ' activities queued: ' + remaining.map(task => `${task.title} (${task.minutes} min)`).join(', ') : 'All activities for this day are complete.'}</p></div><div className="row"><Button kind="text" to={planPath('run', entry.id, index) + '&view=Schedule'}>View schedule</Button><Button kind="primary" to={planPath('run', entry.id) + '&view=Today'}><ArrowRight size={16} /> Start Day {index + 1} session</Button></div></section>;
+  return <section className="plan-up-next"><div><span className="up-next-label"><span /> {focus.catchUp ? 'Catch-up in your pinned plan' : 'Up next in your pinned plan'} · {dateText(addDays(schedule.start, index))}</span><h2>Day {index + 1}: {day.topic} <span>— {planDisplayTitle(entry.plan)}</span></h2><p>{remaining.length ? remaining.length + ' activities queued: ' + remaining.map(task => `${learningTask(entry.plan, index, task).title} (${task.minutes} min)`).join(', ') : 'All activities for this day are complete.'}</p></div><div className="row"><Button kind="text" to={planPath('run', entry.id, index) + '&view=Schedule'}>View schedule</Button><Button kind="primary" to={planPath('run', entry.id) + '&view=Today'}><ArrowRight size={16} /> {focus.session ? 'Resume' : 'Start'} Day {index + 1} session</Button></div></section>;
 }
 
 const blankTask = () => ({ kind: 'Study', title: '', minutes: 15, url: '', source: '', page: '' });
@@ -276,7 +284,8 @@ function PlanSchedule({ plan, entry, progress, initialDay, navigateDay, compact 
       <div className="task-list">{day.tasks.map((task, index) => {
         const checked = entry?.done[dayIndex + ':' + index];
         const editable = selectedStats.access === 'editable';
-        return <TaskRow key={index} {...task} Icon={taskIcon[task.kind]} label={task.kind + (task.source ? ' · ' + task.source : '')} disabled={pending} checked={checked}
+        const resource = learningTask(plan, dayIndex, task, entry?.id);
+        return <TaskRow key={index} {...resource} Icon={taskIcon[task.kind]} label={task.kind + (resource.source ? ' · ' + resource.source : '')} disabled={pending} checked={checked}
           practice={editable && planTaskProblem(task)} toggle={editable ? () => simple({ type: 'plan-task', id: entry.id, day: dayIndex, task: index, taskId: taskIdentity(entry, dayIndex, index), completed: !checked }) : undefined} />;
       })}</div>
       {editing && <PlanDayEditor key={dayIndex} entry={entry} day={dayIndex} onClose={() => setEditing(false)} />}
@@ -311,7 +320,7 @@ function PlanDetail({ plan, entry, initialDay, navigateDay, initialView, navigat
     await api('/publications/' + published, { method: 'DELETE' });
     notify('Plan unpublished.'); setPublished('');
   });
-  return <PlanPage eyebrow={isPublic ? 'Community plan' : entry ? 'Plans / My plans' : 'Plans / Preview'} title={plan.title} meta={<PlanTags plan={plan} />} description={plan.desc || plan.goal}
+  return <PlanPage eyebrow={isPublic ? 'Community plan' : entry ? 'Plans / My plans' : 'Plans / Preview'} title={planDisplayTitle(plan)} meta={<PlanTags plan={plan} />} description={plan.desc || plan.goal}
     action={<div className="row plan-actions"><Button to="/app/plans"><ArrowLeft size={15} /> All plans</Button>
       {!entry && <Button kind="primary" disabled={adopt.pending} onClick={adopt.submit}>Start this plan <ArrowRight size={15} /></Button>}
       <details className="menu-anchor plan-options" onKeyDown={event => {
@@ -337,12 +346,13 @@ function PlanDetail({ plan, entry, initialDay, navigateDay, initialView, navigat
     </div>}>
     <div className="stack">
       <ErrorBox error={adopt.error} /><ErrorBox error={manage.error} />
+      {planDurationNote(plan) && <p className="catch-up-note">{planDurationNote(plan)}</p>}
       {overlaps.length > 0 && <div className="notice plan-overlap"><strong>Shared tasks in your plans</strong><p>You can still start this plan. Use these overlaps to plan your time.</p>
         <ul>{overlaps.map(item => <li key={item.id}><Link className="inline-link" to={planPath('run', item.id)}>{item.title}</Link> · {item.matches.length} shared {item.matches.length === 1 ? 'task' : 'tasks'}, including {item.matches.slice(0, 2).join(' and ')}</li>)}</ul>
       </div>}
       {showPublish && <Panel><form className="form-stack" onSubmit={share.submit}><Field label="Public reflection"><textarea autoFocus name="reflection" minLength={20} maxLength={1200} required placeholder="What worked, what you learned, and any prerequisites…" /></Field><p className="muted">Your schedule and reflection will be public. Your private learning records stay in your workspace.</p><ErrorBox error={share.error} /><div className="row"><Button kind="primary" disabled={share.pending}>Confirm publication</Button><Button type="button" onClick={() => setShowPublish(false)}>Cancel</Button></div></form></Panel>}
       {entry ? <><div className="workspace-progress"><div className="between"><span>{progress.completedDays} of {plan.days.length} days · {progress.completed}/{progress.total} tasks</span><strong>{progress.percent}% complete</strong></div><Progress value={progress.percent} /></div><Tabs items={['Today', 'Schedule', 'Suggestions', 'Settings']} value={view} onChange={setView} label="Plan workspace views" />
-        {view === 'Today' && <div className="plan-workspace-layout"><div className="stack"><PlanSession {...{ entry, review }} clearReview={() => setReview(null)} /><Button onClick={() => setView('Schedule')}>Browse schedule & edit activities</Button></div><aside className="stack workspace-sidebar"><PlanSchedule {...{ plan, entry, progress, initialDay, navigateDay }} compact /><Panel><div className="row"><Sparkles size={20} /><h3>Spaced-repetition reviews</h3></div><p className="muted">Keep what you learn. Find optional recall activities based on your completed work.</p><Button kind="text" onClick={() => setView('Suggestions')}>View review suggestions <ArrowRight size={15} /></Button></Panel></aside></div>}
+        {view === 'Today' && <div className="plan-workspace-layout"><div className="stack"><PlanSession {...{ entry, review }} clearReview={() => setReview(null)} /><Button onClick={() => setView('Schedule')}>Browse schedule & edit activities</Button></div><aside className="stack workspace-sidebar"><PlanSchedule {...{ plan, entry, progress, navigateDay }} initialDay={initialDay ?? planSessionFocus(state, entry).day} compact /><Panel><div className="row"><Sparkles size={20} /><h3>Spaced-repetition reviews</h3></div><p className="muted">Keep what you learn. Find optional recall activities based on your completed work.</p><Button kind="text" onClick={() => setView('Suggestions')}>View review suggestions <ArrowRight size={15} /></Button></Panel></aside></div>}
         {view === 'Schedule' && <PlanSchedule {...{ plan, entry, progress, initialDay, navigateDay }} />}
         {view === 'Suggestions' && <SuggestionsPanel entry={entry} onChoose={suggestion => { setReview(suggestion); setView('Today'); }} />}
         {view === 'Settings' && <><Panel><SectionTitle>Plan details</SectionTitle><p>{plan.goal || plan.desc}</p><p className="muted">{modeDescription[plan.mode]}</p><Button to={planPath('clone', plan.id)}>Clone as draft</Button></Panel><AvailabilityPanel /></>}

@@ -198,6 +198,7 @@ try {
   await button(/Retry notebook/).waitFor();
   await button('Back').click();
   await button(/^Settings/).click();
+  await tab('Account').click();
   await button(/Appearance/).click();
   await button(/Match system/).click();
   await page.emulateMedia({ colorScheme: 'dark' });

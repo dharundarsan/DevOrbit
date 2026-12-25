@@ -85,6 +85,14 @@ export function availablePlanTasks(state, entry, now = new Date()) {
   return entry.plan.days.flatMap((day, dayIndex) => dayIndex > today || (entry.plan.mode === 'drip' && dayIndex !== today) ? [] : day.tasks.flatMap((task, taskIndex) =>
     entry.done[`${dayIndex}:${taskIndex}`] ? [] : [{ day: dayIndex, task: taskIndex, taskId: taskIdentity(entry, dayIndex, taskIndex), title: task.title, minutes: task.minutes, kind: task.kind, page: task.page, url: task.url }]));
 }
+export function planSessionFocus(state, entry, now = new Date()) {
+  const calendarDay = currentPlanDay(state, entry, now);
+  const session = state.planSessions?.find(item => item.enrollmentId === entry.id && ['active', 'paused'].includes(item.status));
+  const first = session ? session.blocks.find(block => block.kind === 'task' && entry.plan.days[block.day])
+    : availablePlanTasks(state, entry, now)[0];
+  const day = first?.day ?? Math.max(0, Math.min(calendarDay, entry.plan.days.length - 1));
+  return { day, calendarDay, catchUp: day < calendarDay, session };
+}
 export function planSuggestions(state, entry, now = new Date()) {
   if (!routineFor(state).review) return [];
   const day = localClock(state, now).day;

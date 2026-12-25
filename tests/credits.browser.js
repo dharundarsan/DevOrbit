@@ -23,9 +23,9 @@ try{
   if(path.endsWith('/preview'))return send({article,html:'<p>Queues absorb bursts of incoming work.</p>'});
   return send({});
  });
- await page.goto(base+'/app/settings?tab=Account');
- await page.getByText('1 credits remaining',{exact:true}).waitFor();
- await page.getByText('Total: 2 · Used: 1',{exact:true}).waitFor();
+ await page.goto(base+'/app/settings?tab=Plan+%26+AI+Credits');
+ await page.getByText('1 AI credits remaining',{exact:true}).waitFor();
+ await page.getByText('Total: 2 · Used: 1',{exact:false}).waitFor();
  assert.equal(await page.getByRole('button',{name:/Subscribe|Upgrade|trial|payment/i}).count(),0);
  await page.goto(base+'/app/feed/'+article.id);
  await page.getByRole('article',{name:'Article reader',exact:true}).getByText('Queues absorb bursts of incoming work.',{exact:true}).click();
@@ -46,5 +46,5 @@ try{
  await page.getByText('0 credits remaining',{exact:true}).waitFor();
  assert.equal(await page.getByText(/₹|Subscribe|Upgrade|7-day|checkout/i).count(),0);
  assert.deepEqual(errors,[]);
- console.log('Credits UI: account balance, deduction, exhausted controls, reload and no gateway actions passed.');
+ console.log('Credits UI: plan balance, deduction, exhausted controls, reload and no gateway actions passed.');
 }finally{await browser.close();await vite.close();}

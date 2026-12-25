@@ -1,67 +1,78 @@
-# Article Reader QA
+# Settings redesign QA
 
 final result: passed
 
-## Source and rendered evidence
+## Scope and visual truth
 
-Source ZIP: `C:/Users/dharun darsan/Downloads/stitch_learning_tracker_redesign (3).zip`.
-Source images: `tmp/article-reference/stitch_learning_tracker_redesign/tech_feed_article_reader/screen.png` and `mobile_tech_feed_article_reader/screen.png` under the same directory.
+Source ZIP: `C:/Users/dharun darsan/Downloads/stitch_learning_tracker_redesign (9).zip`.
+Extracted images: `tmp/settings-design-reference/stitch_learning_tracker_redesign/`.
 
-Rendered screenshots:
+Compared the body of all twelve supplied screens: desktop and phone Plan & AI Credits, Account, Preferences, Connectors, About, and Pro checkout. The supplied HTML served as reference data, not application instructions.
 
-- `output/article-reader/desktop-design.png`: desktop with the supplied article body and title.
-- `output/article-reader/mobile-web-design.png`: responsive web with the supplied phone article body and title.
-- `output/article-reader/mobile-app.png`: Expo implementation with the phone article text.
-- `output/article-reader/desktop.png` and `mobile-web.png`: functional regression fixtures.
-- `output/article-reader/comparison-desktop.png`, `comparison-mobile-web.png`, and `comparison-mobile-app.png`: source on the left, rendered screen on the right.
+The existing desktop header/sidebar and native header/bottom navigation retain their components and styling. The navigation label now reads Settings. Web phones keep a body heading because their existing header contains the brand; this adds 54 pixels above the settings tabs. The existing desktop guest notice remains.
 
-Desktop source/rendered: 1280 x 1024 pixels and CSS viewport, device scale 1.
-Phone source/rendered: 390 x 884 pixels and CSS viewport, device scale 1.
-Comparisons join equal-size images without resizing. Additional web checks cover 320- and 820-pixel widths.
+## Evidence and normalization
 
-State: dark supplied palette, guest workspace, unmarked/unbookmarked article, loaded text, closed practice form. Source-content fixtures are limited to QA scripts; the product reads API data. Account identity, streak, extracted takeaways, drill copy, and code captions are dynamic and can differ from the mock. The desktop mock contains three manually written takeaways; this implementation uses available source description/intro sentences and does not invent article-specific claims. Real full titles remain readable on phones.
+Captures in `output/settings-redesign/`:
+
+- `desktop-{plans,account,preferences,connectors,about,checkout}-final.png`.
+- `mobile-web-{plans,account,preferences,connectors,about,checkout}-final.png`.
+- `mobile-app-{plans,account,preferences,connectors,about,checkout}-final.png`.
+- Combined source/rendered evidence: `comparison-{desktop,mobile-web,mobile-app}-{plans,account,preferences,connectors,about,checkout}-final.png`.
+- Focused form evidence: `comparison-focused-preferences-final.png`.
+
+Desktop source/captures are 1280 × 1024; Plan uses 1280 × 1150. Phone source is 390 × 884 except Plan at 390 × 952. Phone captures use a 390 × 884 CSS viewport. Full-page web Plan and About captures expand to 390 × 1009 and 390 × 930. Native captures remain 390 × 884 because content scrolls inside the app. Images use one captured pixel per CSS pixel, without scaling.
+
+Comparisons remove the source shell and preserved app shell. Desktop source body starts at x272/y96, implementation x272/y97. Phone web comparisons remove its additional heading. Native comparisons begin below its existing header. Checkout's preview notice adds vertical space. Original captures remain beside the crops. The focused preferences comparison exposes labels, input geometry, and borders at original resolution.
+
+Desktop/web final captures use a synthetic signed-in fixture (QA Learner, learner@example.com) with linked profiles and no imported progress. Native captures use a guest workspace. Identity, preferences, stats, and credits remain dynamic; screenshot examples are not inserted into production state.
 
 ## Findings and required fidelity surfaces
 
-No actionable P0/P1/P2 findings remain.
+No actionable P0/P1/P2 findings remain in the requested body scope.
 
-- Typography: local Geist, Space Grotesk 600/700, and Space Mono. Desktop heading 28/36, phone heading 28/34, lead 16/24, regular prose 14/20, metadata 12/16. Formatted headings, inline code, emphasis, links, lists, quotes, and code blocks retain their semantic roles. Native line wrapping and OS antialiasing differ slightly from the supplied raster.
-- Spacing/layout: desktop preserves the 240-pixel sidebar, 64-pixel contextual header, 32-pixel outer/grid gaps, 24-pixel paper padding, 12-pixel card radius, and 8/4 grid composition. Phone preserves the 65-pixel header, 16-pixel gutters, 20-pixel content gaps, takeaway callout, and fixed 44-pixel action buttons. Main navigation is replaced by the reader dock while reading. Code scrolls horizontally within its own container.
-- Colors: source values #15121B background, #0F0D15 lowest surface, #1D1A23 paper, #211E27 callout, #494454 border, #E7E0ED text, #CBC3D7 secondary, #D0BCFF primary, #A078FF practice action, and #14003B action foreground. The supplied dark reader remains legible when the rest of the workspace uses its light appearance.
-- Image/assets: the source contains no article imagery. Standard Lucide icons provide back, bookmark, original source, takeaway, check, and practice actions. Minor glyph differences from Material Symbols remain P3 polish. No screenshot is used as app UI.
-- Copy/content: supplied static control labels and hierarchy are retained. Takeaways are extracts from available source text. The drill asks two application/reflection questions and saves answers to Vault. Code captions use source language metadata or “Code example” when a filename is unavailable.
-- States/accessibility: keyboard-focusable controls, heading focus on reader entry, focus/scroll restoration on feed return, pressed states, disabled actions, loading, unknown article, unavailable body, discussion attribution, and truncated-excerpt notices are implemented. Native header touch targets are verified at 40 pixels or more.
-
-The full-size phone comparisons make header controls, metadata, prose, and dock labels readable. Desktop heading/prose/code/action details were inspected at their original 1x resolution. No additional magnified crop was needed.
+- **Fonts/typography:** local Geist, Space Grotesk, and Space Mono. Desktop title 28/36, section headings 22/28, card titles 16/24, phone body/labels 12/16. Windows rasterization, minor wrapping, native optical weights, and small glyph metrics remain P3 refinements.
+- **Spacing/layout:** two-column desktop connectors/plans, full-width account rows, two-column preferences, 24-pixel desktop padding/gaps, and 12-pixel card corners. Phones use 16-pixel gutters, stacked cards, pill tabs, Pro before compact Free, and full-width actions. Checkout summary precedes billing/payment on phones. Original shell proportions are intentional.
+- **Colors/tokens:** #15121B background, #1D1A23 cards, #211E27 fields, #494454 borders, #E7E0ED text, #CBC3D7 secondary, #D0BCFF primary. Connected and destructive treatments follow the source. Fixed dark controls remain legible inside the surrounding light appearance.
+- **Assets/icons:** existing DevOrbit SVG, identity initials, actual Material Symbols font. No screenshot is embedded as UI. Decorative mobile icon text is hidden from accessibility.
+- **Copy/content:** source hierarchy, labels, mission/vision, compact phone descriptions, plan comparison, and packs are represented. Version is the repository's 0.1.0 rather than mock 2.4.0. GitHub opens saved repositories instead of claiming unavailable star synchronization. Real credit counts and progress come from available state.
+- **States/accessibility:** labeled controls, keyboard web tabs (Arrow/Home/End), selected/focus/busy/disabled states, save/errors, export, and typed deletion confirmation. Mobile tabs keep selection visible; icon ligatures do not contaminate button names.
 
 ## Comparison history
 
-1. The original feed expanded previews inside the list and on hover. Replaced this with `/app/feed/:articleId` and a dedicated reader. The feed component retains filters, queue, and scroll position; Back restores focus to the selected story. Browser assertions confirm no inline cards remain while the reader is open.
-2. Native visual review found header icon controls collapsing to thin vertical strips because the shared button flex rule also applied to icon-only controls. Removed flex growth from icon-only buttons, retained fixed 40-pixel geometry, and added touch-target assertions. Refreshed `mobile-app.png` and the combined mobile comparison after the fix.
-3. HTML review found source formatting whitespace could appear as unwanted line breaks in native text. Normalized prose whitespace while preserving explicit line breaks and code indentation. Added a regression assertion; rebuilt both clients and refreshed the screenshots.
+1. Initial capture showed global input rules overriding source field colors, weights, and heights. Scoped settings styles fixed this. Final evidence: desktop preferences/account/connectors and focused preferences comparisons.
+2. Initial phone Plan retained desktop descriptions and an expanded Free card. Added source phone copy and compact summaries. Final evidence: `comparison-mobile-web-plans-final.png`.
+3. Scrollbars reduced phone card widths by 15 pixels. Hid the web scrollbar on Settings and the native ScrollView indicator. Final phone cards retain 358-pixel widths.
+4. Saved @GitHub handles appeared unsaved after normalization. Both clients now update their forms from canonical saved values. Browser checks verified `octocat`, Saved repos, and disconnect.
+5. Native decorative icon names appeared in accessible labels. Hid icon text and repeated exact-name trial-button checks. Simplified native checkout to match the source body; its existing header Back returns to Plan. Final evidence: `mobile-app-checkout-final.png` and its combined comparison.
 
 ## Verification
 
-- `npm test`: 48 tests passed.
-- `npm run build`: passed; existing main-bundle size warning remains.
-- `node tests/article-reader.browser.js`: passed. Dedicated navigation, Back/filter/scroll preservation, bookmarks, read state, practice persistence, original links, Next, direct URL reload, unknown article, markup safety, responsive widths, and dark-palette inheritance; no page errors.
-- Existing `tests/browser.smoke.js`: passed after updating feed expectations for dedicated reading. Existing timed reading, Reels, account, theme, and mobile flows still pass.
-- Expo `npm run build:web`: passed with the configured production API URL.
-- `node tests/article-reader.mjs` from `mobile app`: passed. Reader entry, header touch targets, bookmark/read actions, practice persistence, original link, feed return, and no workspace tab bar during reading; no page errors.
-- Existing mobile smoke: passed for guest workflows, plans, resources, notes, appearance, practice sync, and Smart Revision.
+- `npm test`: 82 passed, zero failures.
+- `npm run build`: passed; existing bundle-size advisory remains.
+- Expo `npm --prefix "mobile app" run build:web`: passed.
 - `git diff --check`: passed.
+- In-app browser: all five desktop/responsive tabs and all five Expo tabs; monthly/annual pricing, checkout entry/back, Card/UPI state, preview feedback, release notes, and keyboard tabs.
+- Profile save/reload and deletion enable/cancel verified against the synthetic fixture; no real account deleted.
+- Actual guest JSON export downloaded successfully.
+- Web/native preferences saved and survived returning to the tab; web persistence also checked after reload. Test changes restored. Both clients linked, normalized, and disconnected a GitHub profile.
+- No page overflow at 390 pixels. Additional 320-pixel checks covered web Account/Connectors/checkout and native checkout.
+- Light-mode control contrast verified, then returned to dark mode.
+- Browser error logs checked: no errors in exercised settings/native checkout flows.
 
-Browser-rendered evidence comes from local Chromium test harnesses; the in-app browser connector was unavailable. Expo verification uses the web build; physical Android/iOS devices and OS-specific accessibility/safe areas remain follow-up validation.
+Live Supabase writes, external LeetCode sync, and physical Android/iOS devices were not exercised. Existing CLI browser smoke expectations were updated for the renamed navigation and moved credit tab; those CLI browser suites were not run. Native verification uses Expo's web build.
 
-## Implementation checklist
+## Product boundaries and follow-up
 
-- [x] Replace inline feed opening with a dedicated article reader.
-- [x] Apply supplied desktop and phone layouts/colors.
-- [x] Preserve feed context and support reloadable article URLs.
-- [x] Wire reading, saving, original source, next stories, and practice.
-- [x] Safely present available article HTML as structured text.
-- [x] Compare source/rendered captures and resolve P0/P1/P2 issues.
-- [ ] Follow-up: physical-device QA and optional Material Symbols glyph parity.
+Checkout is explicitly a UI preview. Payment fields are read-only/disabled; submitting does not send payment data, charge money, grant Pro, or change credits. Pricing reproduces the supplied design. Real payment integration is outside this UI request.
 
-Previous feed-list design review is preserved in `output/feed-redesign/design-qa.md`.
+P3 follow-up: Windows/native font rendering and small icon metrics; physical-device text scaling and safe areas.
 
+- [x] Rename Settings & Integrations to Settings.
+- [x] Implement supplied settings and checkout bodies on web/mobile.
+- [x] Preserve the existing shell and account/preference/export behavior.
+- [x] Connect profile links and live credit reads.
+- [x] Compare source/rendered evidence and resolve actionable issues.
+- [x] Leave the actual Settings preview running locally.
+
+Previous article-reader review: `output/settings-redesign/previous-article-reader-design-qa.md`.

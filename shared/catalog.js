@@ -1,11 +1,15 @@
 import seed from './plans.json' with { type: 'json' };
+import { learningTask } from './learning-flow.js';
 
 export const connectors = {
+  github: { name: 'GitHub', signIn: 'https://github.com/login', home: 'https://github.com/' },
   leetcode: { name: 'LeetCode', signIn: 'https://leetcode.com/accounts/login/', home: 'https://leetcode.com/problemset/' },
   neetcode: { name: 'NeetCode', signIn: 'https://neetcode.io/', home: 'https://neetcode.io/roadmap' },
 };
 
-export const curatedPlans = seed.plans.map(plan => ({ ...plan, version: 1 }));
+export const curatedPlans = seed.plans.map(plan => ({ ...plan, version: 1,
+  days: plan.days.map((day, index) => ({ ...day, tasks: day.tasks.map(task => learningTask(plan, index, task)) })),
+}));
 export const focusTasks = [
   ['digest', 'Read the daily tech digest', 'Tech Feed', 10, 'feed'],
   ['deep-dive', 'Read an engineering deep dive', 'Engineering blogs', 15, 'reels'],
