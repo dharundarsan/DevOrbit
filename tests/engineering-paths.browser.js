@@ -35,6 +35,7 @@ try{
   const data=await page.evaluate(mobile=>JSON.parse(localStorage.getItem(mobile?'devorbit-mobile.workspace.v1':'devgrowth-guest-v1')),mobile);
   assert.equal(data.enrollments.length,1);assert.equal(data.enrollments[0].plan.title,'Backend engineering');
   assert(data.enrollments[0].plan.days.every(d=>d.tasks.reduce((n,t)=>n+t.minutes,0)<=30));
+  assert.equal(data.activePlan,data.enrollments[0].id);
   if(!mobile){
     const before=structuredClone(data.enrollments[0]);
     await page.goto('http://127.0.0.1:'+vite.httpServer.address().port+'/app/roadmaps');
@@ -50,6 +51,10 @@ try{
     assert.equal(saved.enrollments.length,1);
     assert(saved.enrollments[0].plan.days.length>before.plan.days.length);
     assert.deepEqual(saved.enrollments[0].plan.days.slice(0,before.plan.days.length),before.plan.days);
+    await page.goto('http://127.0.0.1:'+vite.httpServer.address().port+'/app/today');
+    await page.getByRole('link',{name:/System design Starts/}).waitFor();
+    await page.getByRole('link',{name:/System design Starts/}).click();
+    await page.waitForURL(/view=Schedule/);
   }
   assert.deepEqual(errors,[]);await page.close();
  }

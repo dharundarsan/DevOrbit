@@ -65,7 +65,7 @@ export function TodayScreen({ navigation }) {
   }, [focused]);
   const stats = summarize(state, now);
   const week = activityWeek(stats);
-  const { plans, entry, key, today, index, nodes, progress, tasks, next, status, editable, scheduled, custom } = homeJourney(state, selection, now);
+  const { plans, entry, key, today, index, nodes, progress, tasks, next, status, editable, scheduled, custom, upcomingPaths = [] } = homeJourney(state, selection, now);
   const scroll = React.useRef(null);
   const name = user?.profile?.displayName?.split(' ')[0] || user?.suggestion?.displayName?.split(' ')[0];
   const date = new Intl.DateTimeFormat(undefined, { weekday: 'short', month: 'short', day: 'numeric', timeZone: state.preferences.timezone }).format(now);
@@ -144,6 +144,7 @@ export function TodayScreen({ navigation }) {
       <Button icon="arrow" onPress={() => navigation.navigate('Plans')}>Explore plans</Button>
     </>}
     <Section title="Continue learning">
+      {upcomingPaths.map(path => <Row key={path.name} icon="map" title={path.name} description={`Starts ${path.date} · ${path.topic}`} onPress={() => navigation.navigate('PlanDetails', { enrollmentId: entry.id, day: path.day })} />)}
       {plans.filter(item => item !== entry).map(item => <Row key={item.id} icon="plan" title={item.plan.title}
         description={`${planProgress(item).completedDays} days complete`} onPress={() => navigation.navigate('PlanDetails', { enrollmentId: item.id })} />)}
       <Row icon="practice" title="Practice a problem" description={`${stats.solved} solved`} onPress={() => destination(navigation, 'PracticeHome')} />

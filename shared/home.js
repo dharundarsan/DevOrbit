@@ -1,4 +1,5 @@
 import { curatedPlans } from './catalog.js';
+import { engineeringPaths } from './engineering-paths.js';
 import { addDays, planDayAccess, planProgress, planSchedule } from './model.js';
 
 export function activityWeek(summary) {
@@ -41,7 +42,19 @@ export function homeJourney(state, selection, now = new Date()) {
   });
   const status = access === 'future' ? 'Starts ' + addDays(start, index)
     : access === 'past' ? 'Read only' : next < 0 ? 'Complete' : minutes + ' min left';
+  const pathNames = new Set(plan.sources.filter(source => source.name.startsWith('Engineering path: ')).map(source => engineeringPaths.find(path => path.id === source.name.slice('Engineering path: '.length))?.title).filter(Boolean));
+  const upcomingPaths = [];
+  const seen = new Set();
+  plan.days.forEach((day, dayIndex) => {
+    if (dayIndex <= currentDay) return;
+    day.tasks.forEach(task => {
+      if (!task.source || seen.has(task.source)) return;
+      if (!pathNames.has(task.source)) return;
+      seen.add(task.source);
+      upcomingPaths.push({ name: task.source, day: dayIndex, date: addDays(start, dayIndex), topic: day.topic });
+    });
+  });
   return { plans, entry, key, today, index, nodes, progress, tasks, next, status,
     editable: access === 'editable', custom: !curatedPlans.some(item => item.id === plan.id),
-    scheduled: index === currentDay };
+    scheduled: index === currentDay, upcomingPaths };
 }

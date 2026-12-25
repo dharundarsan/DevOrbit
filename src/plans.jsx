@@ -55,7 +55,7 @@ export function Today() {
   const [selection, selectDay] = useState(null);
   const summary = summarize(state, now);
   const week = activityWeek(summary);
-  const { plans, entry, key, today, index, nodes, progress, tasks, next, status, editable, scheduled, custom } = homeJourney(state, selection, now);
+  const { plans, entry, key, today, index, nodes, progress, tasks, next, status, editable, scheduled, custom, upcomingPaths = [] } = homeJourney(state, selection, now);
   const checklist = state.focus[summary.day] ?? {};
   const day = entry?.plan.days[index];
   const choose = index => selectDay({ key, index });
@@ -114,6 +114,8 @@ export function Today() {
         </div> : remaining.length > 0 && <Button kind="primary" to={'/app/' + remaining[0][4]}>{remaining[0][1]} <ArrowRight size={16} /></Button>}
       </Panel>
       <Panel><SectionTitle>Continue learning</SectionTitle>
+        {upcomingPaths.map(path => <Link key={path.name} className="shortcut" to={planPath('run', entry.id, path.day) + '&view=Schedule'}>
+          <Layers3 size={18} /><span><strong>{path.name}</strong><small>Starts {dateText(path.date)} · {path.topic}</small></span><ChevronRight size={16} /></Link>)}
         {plans.filter(item => item !== entry).map(item => <Link key={item.id} className="shortcut" to={planPath('run', item.id)}>
           <CalendarDays size={18} /><span><strong>{item.plan.title}</strong><small>{planProgress(item).completedDays} days complete</small></span><ChevronRight size={16} /></Link>)}
         <Link className="shortcut" to="/app/coding"><CodeXml size={18} /><span><strong>Practice a problem</strong><small>{summary.solved} solved</small></span><ChevronRight size={16} /></Link>

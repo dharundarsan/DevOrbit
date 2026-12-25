@@ -467,7 +467,7 @@ export function applyAction(current, input, options = {}) {
         state.enrollments.unshift(entry);
       }
       days.forEach(item => item.tasks.forEach(task => {task.id=key();}));
-      state.activePlan ??= entry.id;
+      state.activePlan = entry.id;
       result.id=entry.id;
       break;
     }
