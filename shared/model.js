@@ -6,6 +6,7 @@ import { activeLearningWindow, buildPlanSession, learningRoutineSchema, taskIden
 import { interviewSchema } from './interview-prep.js';
 import { projectFields } from './projects.js';
 import { mentorActions, mentorLimits } from './mentor.js';
+import { distinctFlashcards, linkedCardKey } from './flashcard-identity.js';
 
 export class AppError extends Error {
   constructor(status, message, code = 'request_failed') {
@@ -791,6 +792,10 @@ export function applyAction(current, input, options = {}) {
       break;
     case 'card': {
       if (action.item.noteId && !state.notes.some(item => item.id === action.item.noteId)) missing('Note');
+      if (!action.id && action.item.noteId) {
+        const existing = distinctFlashcards(state.cards).find(card => linkedCardKey(card) === linkedCardKey(action.item));
+        if (existing) { result.id = existing.id; break; }
+      }
       const card = state.cards.find(item => item.id === action.id);
       result.id = card?.id ?? key();
       upsert(state.cards, result.id, card ? action.item : { ...action.item, due: day, stage: 0, history: [] });
