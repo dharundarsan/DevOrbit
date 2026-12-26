@@ -12,6 +12,7 @@ import { LearnScreen, PlanDetailsScreen, PlanEditorScreen, PlanImportScreen, Pla
 import { AttemptHistoryScreen, PracticeTrackerScreen, PracticeScreen, PracticeSyncScreen, ProblemScreen, RoadmapsScreen, SolutionEditScreen, SolutionsScreen } from './practice';
 import { ArticleScreen, EventsScreen, FeedScreen, ReadingShelfScreen, ReelsScreen } from './reading';
 import { SmartRevisionSessionScreen } from './revision';
+import { ProjectScreen, ProjectEditor } from './ProjectsDesign';
 import { listenForRevisionPush, refreshRevisionPush } from './revision-push';
 import { auth } from './api';
 import { useWorkspace, WorkspaceProvider } from './state';
@@ -34,7 +35,7 @@ const work = {
   Feed: FeedScreen, Reels: ReelsScreen, Article: ArticleScreen, ReadingShelf: ReadingShelfScreen, Events: EventsScreen, Roadmaps: RoadmapsScreen, Library: LibraryScreen, Resource: MaterialEditorScreen, GitHub: GitHubScreen,
   PracticeTracker: PracticeTrackerScreen, Problem: ProblemScreen, AttemptHistory: AttemptHistoryScreen, Solutions: SolutionsScreen, SolutionEdit: SolutionEditScreen, PracticeSync: PracticeSyncScreen,
   SmartRevisionSession: SmartRevisionSessionScreen, ReviewSession: ReviewSessionScreen, ReviewHistory: ReviewHistoryScreen, Flashcards: FlashcardLibraryScreen, Vault: VaultScreen, Note: NoteScreen, NoteDetails: NoteDetailsScreen, Flashcard: FlashcardScreen, Mentor: MentorScreen, MentorAnswer: MentorAnswerScreen,
-  Projects: ProjectsScreen, Project: MaterialEditorScreen, Analytics: AnalyticsScreen, Search: SearchScreen, Notifications: NotificationsScreen,
+  Projects: ProjectsScreen, Project: ProjectScreen, ProjectEdit: ProjectEditor, Analytics: AnalyticsScreen, Search: SearchScreen, Notifications: NotificationsScreen,
   Community: CommunityScreen, PublicProfile: PublicProfileScreen, Arena: ArenaScreen, Battle: BattleScreen, Leaderboard: LeaderboardScreen, Report: ReportScreen,
   Settings: SettingsScreen, Appearance: AppearanceScreen, Preferences: PreferencesScreen, EditProfile: EditProfileScreen, Connections: ConnectionsScreen, AccountData: AccountDataScreen, About: AboutScreen,
   ...access,

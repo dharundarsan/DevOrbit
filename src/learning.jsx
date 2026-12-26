@@ -1,6 +1,7 @@
 import LibraryDesign from './library-design.jsx';
 import GithubDesign from './github-design.jsx';
 import RoadmapDesign from './roadmap-design.jsx';
+import ProjectsDesign from './projects-design.jsx';
 import { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { ArrowRight, ArrowUpRight, Bookmark, BookOpen, ChevronDown, ChevronRight, CodeXml, Copy, ExternalLink, FileUp, GitBranch, Layers3, Link2, NotebookPen, Pin, Plus, RefreshCw, RotateCcw, Search, SlidersHorizontal, Sparkles, Star, Terminal, Trash2 } from 'lucide-react';
@@ -432,21 +433,7 @@ function FlashcardRevision({ editing, setEditing }) {
 }
 
 export function Projects() {
-  const { state, act, simple } = useApp();
-  const [editing, setEditing] = useState(null);
-  const project = state.projects.find(item => item.id === editing);
-  const columns = ['Backlog', 'In progress', 'Completed'];
-  const save = useSubmit(async event => {
-    await act({ type: 'project', id: project?.id, item: formValues(event) }, { message: 'Project saved.' }); setEditing(null);
-  });
-  return <Page eyebrow="Explore" title="Build projects" description="Apply what you learn and keep a record of what you built." action={<Button kind="primary" onClick={() => setEditing('new')}><Plus size={16} /> New project</Button>}>
-    <div className="stack">{editing && <Panel><SectionTitle>{project ? 'Edit project' : 'New project'}</SectionTitle><form className="form-stack" onSubmit={save.submit} key={editing}>
-      <div className="form-grid"><Field label="Title"><input name="title" required maxLength={120} defaultValue={project?.title} /></Field><Field label="Status"><select name="status" defaultValue={project?.status || 'Backlog'}>{columns.map(option => <option key={option}>{option}</option>)}</select></Field></div>
-      <Field label="Goal"><textarea name="goal" maxLength={2000} defaultValue={project?.goal} /></Field><Field label="Repository or evidence URL"><input name="url" type="url" maxLength={1000} defaultValue={project?.url} /></Field><Field label="Learning reflection"><textarea name="reflection" maxLength={3000} defaultValue={project?.reflection} /></Field>
-      <ErrorBox error={save.error} /><div className="row"><Button kind="primary" disabled={save.pending}>Save project</Button><Button type="button" onClick={() => setEditing(null)}>Cancel</Button></div>
-    </form></Panel>}
-    <div className="grid three">{columns.map(column => <Panel key={column}><SectionTitle>{column}</SectionTitle><div className="stack">{state.projects.filter(item => item.status === column).map(item => <div className="board-card" key={item.id}><h3>{item.title}</h3><p>{item.goal}</p><div className="row"><Button onClick={() => setEditing(item.id)}>Edit</Button><External url={safeURL(item.url)}>Evidence</External><Button kind="danger" aria-label={'Delete ' + item.title} onClick={() => confirm('Delete this project?') && simple({ type: 'project-delete', id: item.id }, { message: 'Project deleted.' })}><Trash2 size={15} /></Button></div></div>)}{!state.projects.some(item => item.status === column) && <Empty title="No projects here" />}</div></Panel>)}</div></div>
-  </Page>;
+  return <ProjectsDesign />;
 }
 
 export function Library() { return <LibraryDesign/>; }

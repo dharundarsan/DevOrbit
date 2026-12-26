@@ -1,0 +1,19 @@
+
+  VITE v8.4.0  ready in 253 ms
+
+  ➜  Local:   http://127.0.0.1:5174/
+  ➜  press h + enter to show help
+11:14:05 am [vite] (client) hmr update /src/projects-design.jsx
+11:14:05 am [vite] (client) hmr update /src/projects-design.css
+11:14:09 am [vite] (client) page reload mobile app/dist/index.html
+11:14:14 am [vite] (client) page reload mobile app/dist/index.html
+11:15:28 am [vite] (client) hmr update /src/projects-design.jsx
+11:15:28 am [vite] (client) hmr update /src/projects-design.css
+11:15:48 am [vite] (client) hmr update /src/projects-design.jsx
+11:15:50 am [vite] (client) page reload mobile app/dist/index.html
+11:15:53 am [vite] (client) page reload mobile app/dist/index.html
+11:18:19 am [vite] (client) page reload mobile app/dist/index.html
+11:18:23 am [vite] (client) page reload mobile app/dist/index.html
+11:20:07 am [vite] (client) hmr update /src/projects-design.css
+11:20:08 am [vite] (client) page reload mobile app/dist/index.html
+11:20:11 am [vite] (client) page reload mobile app/dist/index.html

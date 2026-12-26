@@ -4,6 +4,7 @@ import { connectors, curatedPlans, focusTasks, problems, library } from './catal
 import { ingestRevisionActivity, makeRevisionItem, newRevision, practiceRevisionSnapshot, revisionActions, revisionCounts, revisionInterval } from './revision.js';
 import { activeLearningWindow, buildPlanSession, learningRoutineSchema, taskIdentity } from './planning.js';
 import { interviewSchema } from './interview-prep.js';
+import { projectFields } from './projects.js';
 
 export class AppError extends Error {
   constructor(status, message, code = 'request_failed') {
@@ -58,7 +59,7 @@ export const planSchema = z.object({
 });
 const noteSchema = z.object({ title: required(120), body: required(10000), tag: optional(70), example: optional(10000), why: optional(3000), url });
 const cardSchema = z.object({ front: required(300), back: required(6000), topic: optional(80), noteId: id.optional() });
-const projectSchema = z.object({ title: required(120), goal: optional(2000), status: z.enum(['Backlog', 'In progress', 'Completed']), url, reflection: optional(3000) });
+const projectSchema = z.object({ title: required(120), goal: optional(2000), status: z.enum(['Backlog', 'In progress', 'Completed']), url, reflection: optional(3000), ...projectFields });
 const resourceSchema = z.object({ title: required(150), type: required(40), url, status: z.enum(['Not started', 'In progress', 'Completed']), notes: optional(3000), author:optional(150), bookmark:optional(150), length:optional(100), tags:z.array(required(60)).max(20).default([]), chapters:z.array(required(150)).max(100).default([]), minutes:z.number().int().min(0).max(100000).default(0) });
 const repoName = required(200);
 const collectionNames = z.array(required(60)).default([]);
@@ -849,7 +850,11 @@ export function applyAction(current, input, options = {}) {
     }
     case 'project': {
       const projectId = action.id ?? key();
-      upsert(state.projects, projectId, { ...action.item, updatedAt: at });
+      const previous = state.projects.find(item => item.id === projectId);
+      if (action.id && !previous) missing('Project');
+      if (action.item.planId && !state.enrollments.some(item => item.id === action.item.planId)) throw new AppError(404, 'Linked plan not found.');
+      result.id = projectId;
+      upsert(state.projects, projectId, { ...previous, ...action.item, createdAt: previous?.createdAt ?? at, updatedAt: at });
       if (action.item.status === 'Completed') {
         event(`project:${projectId}`, 'Project', action.item.title);
         const url = resourceKey(action.item.url);

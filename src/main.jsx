@@ -250,6 +250,11 @@ function App() {
   };
   const current = sections.find(([id]) => location.pathname.split('/')[2] === id);
   const feedPage = current?.[0] === 'feed';
+  const projectsPage = current?.[0] === 'projects';
+  const projectParams = new URLSearchParams(location.search);
+  const projectEditor = projectParams.has('new') || projectParams.has('edit');
+  const headerProject = state.projects.find(item => item.id === projectParams.get('project'));
+  const projectHeading = projectEditor ? projectParams.has('edit') ? 'Edit project' : 'New project' : projectParams.has('project') ? 'Project detail' : 'Build projects';
   const articleReaderPage = feedPage && /^\/app\/feed\/[^/]+\/?$/.test(location.pathname);
   const feedTabs = [...mobileTabs.slice(0, 3), ['vault', 'Vault', Archive], ['feed', 'Feed', Newspaper]];
   const roadmapTabs = [...mobileTabs.slice(0, 3), ['roadmaps', 'Roadmaps', Layers3], ['feed', 'Feed', Newspaper]];
@@ -294,11 +299,11 @@ function App() {
           <div className="sidebar-bottom"><span className="online-dot" /><span>{user ? 'Account workspace' : 'Guest workspace'}</span></div>
         </aside>
         <div className="main-area">
-          <div className="topbar"><Brand compact mark={feedPage ? <Orbit className="feed-brand-mark" aria-hidden="true" /> : undefined} label={feedPage ? 'Tech Feed' : current?.[0] === 'plans' ? 'Plans' : current?.[0] === 'coding' ? 'Practice' : 'DevOrbit'} /><div className="breadcrumb">
+          <div className="topbar">{projectsPage && (projectEditor || projectParams.has('project')) ? <div className="brand mobile-brand pj-mobile-heading"><Link to="/app/projects" className="icon-button" aria-label="Back to projects">{projectEditor ? <X size={20}/> : <ChevronRight size={20} style={{transform:'rotate(180deg)'}}/>}</Link><b>{projectHeading}</b></div> : <Brand compact mark={feedPage ? <Orbit className="feed-brand-mark" aria-hidden="true" /> : undefined} label={projectsPage ? projectHeading : feedPage ? 'Tech Feed' : current?.[0] === 'plans' ? 'Plans' : current?.[0] === 'coding' ? 'Practice' : 'DevOrbit'} />}<div className="breadcrumb">
             <button className="icon-button menu-desktop" aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'} onClick={() => setCollapsed(value => !value)}><Menu size={18} /></button>
             <span className="breadcrumb-root">Workspace</span><ChevronRight size={14} className="breadcrumb-root" /><strong>{current?.[1] || 'Today'}</strong>
           </div><div className="top-actions">
-            <div className="stitch-mobile-tools">{feedPage ? <><button className="icon-button" aria-label="Filter feed" onClick={() => window.dispatchEvent(new Event('toggle-feed-search'))}><Search size={17}/></button><Button to="/app/reels"><Film size={16}/>Reels</Button></> : current?.[0] === 'plans' ? <><Button to="/app/plans?availability=1" aria-label="Learning availability"><CalendarDays size={17} /></Button><Button kind="primary" aria-label="Create plan" to="/app/plans?new=1"><span>+</span> New</Button></> : current?.[0] === 'coding' ? <Button kind="primary" to="/app/coding#practice-quick-log">+ Quick log</Button> : null}</div>
+            <div className="stitch-mobile-tools">{projectsPage ? projectEditor ? <Button kind="primary" disabled={pending} onClick={() => window.dispatchEvent(new Event('projects-submit'))}>{projectParams.has('edit') ? 'Save' : 'Create'}</Button> : headerProject ? headerProject.status !== 'Completed' && <Button kind="primary" disabled={pending} onClick={() => simple({type:'project',id:headerProject.id,item:{...headerProject,status:headerProject.status === 'Backlog' ? 'In progress' : 'Completed'}})}>{headerProject.status === 'Backlog' ? 'Start building' : 'Complete'}</Button> : <Button kind="primary" to="/app/projects?new=1">+ New</Button> : feedPage ? <><button className="icon-button" aria-label="Filter feed" onClick={() => window.dispatchEvent(new Event('toggle-feed-search'))}><Search size={17}/></button><Button to="/app/reels"><Film size={16}/>Reels</Button></> : current?.[0] === 'plans' ? <><Button to="/app/plans?availability=1" aria-label="Learning availability"><CalendarDays size={17} /></Button><Button kind="primary" aria-label="Create plan" to="/app/plans?new=1"><span>+</span> New</Button></> : current?.[0] === 'coding' ? <Button kind="primary" to="/app/coding#practice-quick-log">+ Quick log</Button> : null}</div>
             <button className="search-button" onClick={() => { setSearch(''); setShowSearch(true); }} aria-label="Search workspace"><Search size={17} /><span>Search workspace</span><kbd>Ctrl K</kbd></button>
             <div className="top-theme"><ThemeToggle /></div>
             <div className="menu-anchor"><button className="icon-button bell" aria-label={'Notifications' + (unread ? ', ' + unread + ' unread' : '')} aria-expanded={showNotifications} onClick={() => { setShowNotifications(value => !value); setShowAccount(false); }}><Bell size={18} />{unread > 0 && <i />}</button>

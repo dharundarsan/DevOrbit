@@ -1,4 +1,5 @@
 import LibraryDesign from './LibraryDesign';
+import { ProjectsHome } from './ProjectsDesign';
 import React, { useEffect, useRef, useState } from 'react';
 import { Text, View, Pressable, ScrollView, TextInput } from 'react-native';
 import { githubSuggestions, githubTopics, githubQueries } from '../../shared/github-explore.js';
@@ -193,15 +194,7 @@ const curated = library.map(([title, type, url], i) => ({ id: `curated-${i}`, ti
 export function LibraryScreen({navigation}) { return <LibraryDesign navigation={navigation}/>; }
 
 export function ProjectsScreen({ navigation }) {
-  const { state } = useWorkspace();
-  const [scope, setScope] = useState('All');
-  const items = state.projects.filter(item => scope === 'All' || scope === item.status);
-  return <Page navigation={navigation} title="Projects" dock={<Button icon="plus" onPress={() => navigation.navigate('Project')}>New project</Button>}>
-    <Title subtitle="Turn a learning goal into something you can show.">Build Projects</Title>
-    <Segments items={['All', ...projectStatus]} value={scope} onChange={setScope} />
-    {items.length ? items.map(item => <Row key={item.id} icon="work" title={item.title} description={[item.status, item.goal].filter(Boolean).join(' · ')} onPress={() => navigation.navigate('Project', { id: item.id })} />)
-      : <Empty icon="work" title="No projects in this view" description="Add a project and track it from idea to completion." />}
-  </Page>;
+  return <ProjectsHome navigation={navigation} />;
 }
 
 export function MaterialEditorScreen({ navigation, route, onClose }) {
