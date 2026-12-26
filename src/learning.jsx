@@ -1,3 +1,5 @@
+import VaultDesign from './vault-design.jsx';
+import MentorDesign from './mentor-design.jsx';
 import LibraryDesign from './library-design.jsx';
 import GithubDesign from './github-design.jsx';
 import RoadmapDesign from './roadmap-design.jsx';
@@ -362,30 +364,7 @@ function NeetCodeRoadmapView({ collection, onChangeCollection }) {
 
 export function Roadmaps() { return <RoadmapDesign/>; }
 
-export function Vault() {
-  const { state, act, simple } = useApp();
-  const [query, setQuery] = useState('');
-  const [editing, setEditing] = useState(null);
-  const note = state.notes.find(item => item.id === editing);
-  const save = useSubmit(async event => {
-    await act({ type: 'note', id: note?.id, item: formValues(event) }, { message: 'Note saved.' }); setEditing(null);
-  });
-  const items = state.notes.filter(item => [item.title, item.tag, item.body].join(' ').toLowerCase().includes(query.toLowerCase())).slice().reverse();
-  return <Page eyebrow="Personal learning" title="Knowledge vault" description="Keep your explanations, examples and trade-offs together."
-    action={<Button kind="primary" onClick={() => setEditing('new')}><Plus size={16} /> New note</Button>}>
-    <div className="stack">{editing && <Panel><SectionTitle>{note ? 'Edit note' : 'New note'}</SectionTitle><form className="form-stack" key={editing} onSubmit={save.submit}>
-      <div className="form-grid"><Field label="Title"><input name="title" defaultValue={note?.title} maxLength={120} required /></Field><Field label="Topic"><input name="tag" defaultValue={note?.tag} maxLength={70} /></Field></div>
-      <Field label="Explanation"><textarea name="body" defaultValue={note?.body} required maxLength={10000} /></Field><Field label="Code example"><textarea name="example" className="code-input" defaultValue={note?.example} maxLength={10000} /></Field>
-      <Field label="Use cases and trade-offs"><textarea name="why" defaultValue={note?.why} maxLength={3000} /></Field><Field label="Source URL"><input name="url" type="url" defaultValue={note?.url} maxLength={1000} /></Field>
-      <ErrorBox error={save.error} /><div className="row"><Button kind="primary" disabled={save.pending}>Save note</Button><Button type="button" onClick={() => setEditing(null)}>Cancel</Button></div>
-    </form></Panel>}
-    <div className="filter-row"><label className="search-field"><Search size={16} /><input aria-label="Search notes" placeholder="Search private notes…" value={query} onChange={e => setQuery(e.target.value)} /></label><Button onClick={() => downloadJSON('devorbit-notes.json', state.notes)}>Export notes</Button></div>
-    {items.length ? items.map(item => <Panel key={item.id} className="note-card"><div className="between"><h2>{item.title}</h2>{item.tag && <Badge>{item.tag}</Badge>}</div>
-      <p className="prewrap">{item.body}</p>{item.example && <pre className="code-block">{item.example}</pre>}{item.why && <p className="prewrap muted">{item.why}</p>}
-      <div className="row"><Button onClick={() => setEditing(item.id)}>Edit note</Button><Button onClick={() => simple({ type: 'card', item: { front: item.title, back: item.body.slice(0, 6000), topic: item.tag, noteId: item.id } }, { message: 'Flashcard added to Daily Revision.' })}><Plus size={15} /> Make flashcard</Button><External url={safeURL(item.url)}>Source</External><Button kind="danger" onClick={() => confirm('Delete this private note?') && simple({ type: 'note-delete', id: item.id }, { message: 'Note deleted.' })}>Delete</Button></div></Panel>) :
-    <Panel><Empty icon={NotebookPen} title={query ? 'No notes match' : 'Your vault is empty'} detail="Write down an explanation in your own words." /></Panel>}</div>
-  </Page>;
-}
+export function Vault() { return <VaultDesign/>; }
 
 export function Revision() {
   const [params, setParams] = useSearchParams();
@@ -440,32 +419,6 @@ export function Library() { return <LibraryDesign/>; }
 
 export function GithubExplore() { return <GithubDesign/>; }
 
-const MentorMarkdown = lazy(() => import('react-markdown'));
-const mentorMarkdownComponents = {
-  h1: 'h3',
-  h2: 'h3',
-  pre: ({ children }) => <pre className="code-block" tabIndex={0}>{children}</pre>,
-};
-
-export function Mentor() {
-  const { user, config } = useApp();
-  const [answer, setAnswer] = useState('');
-  const submit = useSubmit(async event => {
-    const data = formValues(event);
-    const result = await api('/mentor', { method: 'POST', data: { ...data, consent: data.consent === 'on' } });
-    setAnswer(result.answer);
-  });
-  return <Page eyebrow="Personal learning" title="AI mentor" description="Ask for an explanation, a progressive hint, or feedback on a solution.">
-    {!config.mentor ? <Panel><Empty icon={Sparkles} title="AI mentor is unavailable" detail="Cloudflare Workers AI needs to be configured on the server." /></Panel> : !user ? <SignInPrompt detail="The AI mentor is available to verified accounts." /> :
-      <div className="stack"><Panel><form className="form-stack" onSubmit={submit.submit}><Field label="Teaching mode"><select name="mode">{['Technical tutor', 'Article explanation', 'DSA hints', 'Code reviewer', 'Revision assistant'].map(mode => <option key={mode}>{mode}</option>)}</select></Field>
-        <Field label="Question or selected context"><textarea name="prompt" required maxLength={6000} placeholder="What would you like to understand?" /></Field><label className="checkbox-field"><input type="checkbox" name="consent" required defaultChecked /> Send the text in this form to Cloudflare Workers AI.</label>
-        <ErrorBox error={submit.error} /><Button kind="primary" disabled={submit.pending}><Sparkles size={15} /> {submit.pending ? 'Waiting for mentor…' : 'Ask mentor'}</Button></form></Panel>
-      {answer && <Panel><SectionTitle>Mentor response</SectionTitle><div className="mentor-answer">
-        <Suspense fallback={<p className="muted" role="status">Formatting reply…</p>}>
-          <MentorMarkdown skipHtml disallowedElements={['img']} components={mentorMarkdownComponents}>{answer}</MentorMarkdown>
-        </Suspense>
-      </div></Panel>}</div>}
-  </Page>;
-}
+export function Mentor() { return <MentorDesign />; }
 
 export { PracticeHub as Coding } from './practice-hub.jsx';

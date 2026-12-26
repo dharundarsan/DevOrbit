@@ -157,7 +157,9 @@ async function checkMentor() {
   try {
     await view.route('**/api/v1/config', route => route.fulfill({ json: { mentor: true } }));
     await view.route('**/api/v1/session', route => route.fulfill({ json: { user: { id: 'mentor-learner' } } }));
-    await view.route('**/api/v1/workspace', route => route.fulfill({ json: newWorkspace() }));
+    let mentorWorkspace = newWorkspace();
+    await view.route('**/api/v1/workspace', route => route.fulfill({ json: mentorWorkspace }));
+    await view.route('**/api/v1/workspace/actions', route => { const result = applyAction(mentorWorkspace, route.request().postDataJSON()); mentorWorkspace = result.state; return route.fulfill({ json: result }); });
     const submitted = [];
     await view.route('**/api/v1/mentor', route => {
       submitted.push(route.request().postDataJSON());
@@ -169,19 +171,17 @@ async function checkMentor() {
       ].join('\n') } });
     });
     await view.goto(base + '/app/mentor');
-    const consent = view.getByRole('checkbox', { name: 'Send the text in this form to Cloudflare Workers AI.' });
+    const consent = view.getByRole('checkbox', { name: 'Allow sending this question to Cloudflare Workers AI' });
     await visible(consent);
-    assert.equal(await consent.isChecked(), true);
+    assert.equal(await consent.isChecked(), false);
     await view.getByLabel('Question or selected context').fill('Give me a hint for Two Sum.');
     const ask = view.getByRole('button', { name: 'Ask mentor' });
-    await consent.uncheck();
-    await ask.click();
-    assert.equal(await consent.evaluate(input => input.validity.valueMissing), true);
+    assert.equal(await ask.isDisabled(), true);
     assert.equal(submitted.length, 0);
     await consent.check();
     await ask.click();
 
-    const answer = view.locator('.mentor-answer');
+    const answer = view.locator('.am-markdown');
     await visible(answer.getByRole('heading', { name: 'Assumptions', level: 3 }));
     await visible(answer.getByRole('heading', { name: 'Hint 1', level: 3 }));
     assert.equal(await answer.locator('li strong').textContent(), 'Target:');

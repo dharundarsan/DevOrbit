@@ -27,3 +27,21 @@ test('the mentor uses Gemma on Cloudflare and stops at the free daily limit', as
   await assert.rejects(askMentor(question), { status: 429, code: 'mentor_daily_limit' });
   assert.equal(request.mock.callCount(), 2);
 });
+
+test('system-design mode uses the existing provider and propagates cancellation', async t => {
+  process.env.CLOUDFLARE_ACCOUNT_ID = 'test-account';
+  process.env.CLOUDFLARE_AI_TOKEN = 'test-token';
+  const controller = new AbortController();
+  const request = t.mock.method(globalThis, 'fetch', async (_url, options) => {
+    const body = JSON.parse(options.body);
+    assert.match(body.messages[0].content, /Selected teaching mode: System design/);
+    assert.match(body.messages[0].content, /clarify requirements, scale and failure cases/);
+    assert.equal(body.store, false);
+    assert.equal(body.max_completion_tokens, 800);
+    controller.abort();
+    assert.equal(options.signal.aborted, true);
+    throw new Error('Request cancelled: provider details must not escape.');
+  });
+  await assert.rejects(askMentor({ mode: 'System design', prompt: 'Help me design a rate limiter.', consent: true }, { signal: controller.signal }), { status: 503, message: 'The mentor could not answer. Try again shortly.' });
+  assert.equal(request.mock.callCount(), 1);
+});

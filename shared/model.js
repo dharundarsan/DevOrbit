@@ -5,6 +5,7 @@ import { ingestRevisionActivity, makeRevisionItem, newRevision, practiceRevision
 import { activeLearningWindow, buildPlanSession, learningRoutineSchema, taskIdentity } from './planning.js';
 import { interviewSchema } from './interview-prep.js';
 import { projectFields } from './projects.js';
+import { mentorActions, mentorLimits } from './mentor.js';
 
 export class AppError extends Error {
   constructor(status, message, code = 'request_failed') {
@@ -57,7 +58,7 @@ export const planSchema = z.object({
   icon: optional(30), sources: list(z.object({ name: required(120), url: url.refine(Boolean) }), 30),
   days: z.array(z.object({ topic: required(120), tasks: z.array(taskSchema).min(1).max(12) })).min(1).max(90),
 });
-const noteSchema = z.object({ title: required(120), body: required(10000), tag: optional(70), example: optional(10000), why: optional(3000), url });
+const noteSchema = z.object({ category: z.string().trim().max(70).optional(), title: required(120), body: required(10000), tag: optional(70), example: optional(10000), why: optional(3000), url });
 const cardSchema = z.object({ front: required(300), back: required(6000), topic: optional(80), noteId: id.optional() });
 const projectSchema = z.object({ title: required(120), goal: optional(2000), status: z.enum(['Backlog', 'In progress', 'Completed']), url, reflection: optional(3000), ...projectFields });
 const resourceSchema = z.object({ title: required(150), type: required(40), url, status: z.enum(['Not started', 'In progress', 'Completed']), notes: optional(3000), author:optional(150), bookmark:optional(150), length:optional(100), tags:z.array(required(60)).max(20).default([]), chapters:z.array(required(150)).max(100).default([]), minutes:z.number().int().min(0).max(100000).default(0) });
@@ -143,6 +144,7 @@ const withType = (type, fields = {}) => z.object({ type: z.literal(type), ...fie
 export const maxArticleReactions = 100;
 export const articleReactionSchema = z.object({ id: z.string().regex(/^[a-f0-9]{28}$/), value: z.enum(['saved', 'liked']), enabled: boolean });
 export const actionSchema = z.discriminatedUnion('type', [
+  ...mentorActions,
   withType('path-plan', pathPlanAction),
   withType('preferences', { values: prefsSchema }),
   withType('learning-routine', { values: learningRoutineSchema }),
@@ -243,7 +245,7 @@ export function newWorkspace(timezone = 'UTC') {
   return {
     version: 0, preferences: { timezone, dailyMinutes: 60, goals: '', stack: '', experience: '' },
     connectors: {}, focus: {}, enrollments: [], activePlan: null, drafts: [], practice: {}, notes: [], cards: [], projects: [],
-    resources: [], repos: [], repoCollections: [], pinnedRepos: [], articles: {}, events: {}, xp: {}, imports: [], revision: newRevision(),
+    resources: [], repos: [], repoCollections: [], pinnedRepos: [], articles: {}, events: {}, xp: {}, imports: [], revision: newRevision(), mentorSessions: [],
   };
 }
 
@@ -464,6 +466,23 @@ export function applyAction(current, input, options = {}) {
   };
 
   switch (action.type) {
+    case 'mentor-turn': {
+      const sessions = state.mentorSessions ??= [];
+      let session = sessions.find(item => item.id === action.sessionId);
+      if (session?.turns.some(turn => turn.id === action.turnId)) { result.id = session.id; break; }
+      if (!session && sessions.length >= mentorLimits.sessions) throw new AppError(409, 'Recent-session history is full. Remove an older session before starting another.');
+      if (session && session.turns.length >= mentorLimits.turns) throw new AppError(409, 'This session is full. Start a new session to continue.');
+      if (!session) {
+        session = { id: action.sessionId, title: action.question.replace(/\s+/g, ' ').slice(0, 80), createdAt: at, turns: [] };
+        sessions.push(session);
+      }
+      session.turns.push({ id: action.turnId, mode: action.mode, question: action.question, answer: action.answer, context: action.context, at });
+      session.updatedAt = at;
+      sessions.sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+      result.id = session.id;
+      break;
+    }
+    case 'mentor-session-delete': state.mentorSessions = (state.mentorSessions ?? []).filter(item => item.id !== action.id); break;
     case 'preferences': state.preferences = { ...state.preferences, ...action.values }; break;
     case 'path-plan': {
       const path = engineeringPaths.find(item => item.id === action.pathId && item.version === action.pathVersion);

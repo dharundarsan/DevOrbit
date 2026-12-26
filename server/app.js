@@ -180,7 +180,13 @@ api.get('/github', async (req, res) => res.json(await searchGitHub(req.query)));
 api.post('/mentor', async (req, res) => {
   const user = await identity(req, res);
   await limit('mentor:' + user.id, 15, 60);
-  res.json(await askMentor(req.body));
+  const controller = new AbortController();
+  const cancel = () => { if (!res.writableEnded) controller.abort(); };
+  res.once('close', cancel);
+  try {
+    const result = await askMentor(req.body, { signal: controller.signal });
+    if (!controller.signal.aborted) res.json(result);
+  } finally { res.off('close', cancel); }
 });
 api.get('/article-ai/access',async(req,res)=>res.json(await articleAIAccess(await identity(req,res,false))));
 api.post('/article-ai',async(req,res)=>{

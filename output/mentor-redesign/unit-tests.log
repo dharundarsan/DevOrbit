@@ -1,0 +1,605 @@
+TAP version 13
+# Subtest: credit balances initialize once and only server-owned Pro metadata grants access
+ok 1 - credit balances initialize once and only server-owned Pro metadata grants access
+  ---
+  duration_ms: 7.3382
+  type: 'test'
+  ...
+# Subtest: concurrent requests cannot exceed credits; refunds are safe to repeat
+ok 2 - concurrent requests cannot exceed credits; refunds are safe to repeat
+  ---
+  duration_ms: 3.1658
+  type: 'test'
+  ...
+# Subtest: credits reset by UTC calendar month and are isolated by account
+ok 3 - credits reset by UTC calendar month and are isolated by account
+  ---
+  duration_ms: 1.759
+  type: 'test'
+  ...
+# Subtest: successful replies consume one credit; errors, empty replies and cancellation refund it
+ok 4 - successful replies consume one credit; errors, empty replies and cancellation refund it
+  ---
+  duration_ms: 19.469
+  type: 'test'
+  ...
+# Subtest: Pro access trusts verified app metadata only and checks expiration
+ok 5 - Pro access trusts verified app metadata only and checks expiration
+  ---
+  duration_ms: 3.3247
+  type: 'test'
+  ...
+# Subtest: free requests fail before fetching the article or invoking AI
+ok 6 - free requests fail before fetching the article or invoking AI
+  ---
+  duration_ms: 1.8548
+  type: 'test'
+  ...
+# Subtest: selection must come from the server article, including code and decoded entities
+ok 7 - selection must come from the server article, including code and decoded entities
+  ---
+  duration_ms: 4.1709
+  type: 'test'
+  ...
+# Subtest: Pro questions use Cloudflare mentor with grounded selection and mode, not client entitlement flags
+ok 8 - Pro questions use Cloudflare mentor with grounded selection and mode, not client entitlement flags
+  ---
+  duration_ms: 8.8576
+  type: 'test'
+  ...
+# Subtest: answer and highlight saves create valid Vault notes and revision cards
+ok 9 - answer and highlight saves create valid Vault notes and revision cards
+  ---
+  duration_ms: 49.5972
+  type: 'test'
+  ...
+# Subtest: article explanations call the configured Cloudflare model with a server-only bearer token
+ok 10 - article explanations call the configured Cloudflare model with a server-only bearer token
+  ---
+  duration_ms: 79.7679
+  type: 'test'
+  ...
+# Subtest: the reader preserves prose, headings, code, lists and safe inline links as text data
+ok 11 - the reader preserves prose, headings, code, lists and safe inline links as text data
+  ---
+  duration_ms: 11.0576
+  type: 'test'
+  ...
+# Subtest: active upstream markup and unsafe links cannot become reader elements or executable URLs
+ok 12 - active upstream markup and unsafe links cannot become reader elements or executable URLs
+  ---
+  duration_ms: 0.9683
+  type: 'test'
+  ...
+# Subtest: takeaways use supplied text and the two-question drill creates a valid Vault note
+ok 13 - takeaways use supplied text and the two-question drill creates a valid Vault note
+  ---
+  duration_ms: 79.3815
+  type: 'test'
+  ...
+# Subtest: path pace requires explicit splitting or removal; split sessions respect budget and preserve effort
+ok 14 - path pace requires explicit splitting or removal; split sessions respect budget and preserve effort
+  ---
+  duration_ms: 5.4298
+  type: 'test'
+  ...
+# Subtest: new path plans are private valid enrolled copies, including guest transfer
+ok 15 - new path plans are private valid enrolled copies, including guest transfer
+  ---
+  duration_ms: 95.7875
+  type: 'test'
+  ...
+# Subtest: adding to curated or custom enrollment preserves prior tasks, completions and draft; rejects stale edits and duplicates
+ok 16 - adding to curated or custom enrollment preserves prior tasks, completions and draft; rejects stale edits and duplicates
+  ---
+  duration_ms: 65.9817
+  type: 'test'
+  ...
+# Subtest: backend rejects missing review, foreign targets, outdated syllabus, and unapproved over-pace activities
+ok 17 - backend rejects missing review, foreign targets, outdated syllabus, and unapproved over-pace activities
+  ---
+  duration_ms: 5.0688
+  type: 'test'
+  ...
+# Subtest: existing plan edits reject active sessions, expired schedules, and schedules exceeding 90 days
+ok 18 - existing plan edits reject active sessions, expired schedules, and schedules exceeding 90 days
+  ---
+  duration_ms: 29.0468
+  type: 'test'
+  ...
+# Subtest: adding a new path pins it on Today even with another active plan
+ok 19 - adding a new path pins it on Today even with another active plan
+  ---
+  duration_ms: 32.097
+  type: 'test'
+  ...
+# Subtest: an appended path remains scheduled later and appears on Today with its actual start date
+ok 20 - an appended path remains scheduled later and appears on Today with its actual start date
+  ---
+  duration_ms: 8.5459
+  type: 'test'
+  ...
+# Subtest: together mode preserves history and past days while filling the combined daily budget
+ok 21 - together mode preserves history and past days while filling the combined daily budget
+  ---
+  duration_ms: 21.6584
+  type: 'test'
+  ...
+# Subtest: confirmation across midnight rejects the stale preview without changing progress; a fresh review succeeds
+ok 22 - confirmation across midnight rejects the stale preview without changing progress; a fresh review succeeds
+  ---
+  duration_ms: 9.9227
+  type: 'test'
+  ...
+# Subtest: preview date validation follows the enrollment timezone, including local midnight before UTC midnight
+ok 23 - preview date validation follows the enrollment timezone, including local midnight before UTC midnight
+  ---
+  duration_ms: 8.7582
+  type: 'test'
+  ...
+# Subtest: together mode requires a preview date; older append clients remain compatible
+ok 24 - together mode requires a preview date; older append clients remain compatible
+  ---
+  duration_ms: 7.035
+  type: 'test'
+  ...
+# Subtest: both placements preserve valid activity titles up to 240 characters when no split is needed
+ok 25 - both placements preserve valid activity titles up to 240 characters when no split is needed
+  ---
+  duration_ms: 89.121
+  type: 'test'
+  ...
+# Subtest: long split titles reserve space for part and continuation labels within the schema limit
+ok 26 - long split titles reserve space for part and continuation labels within the schema limit
+  ---
+  duration_ms: 1.164
+  type: 'test'
+  ...
+# Subtest: guest Saved and Read retain stories outside the live feed and respect filters
+ok 27 - guest Saved and Read retain stories outside the live feed and respect filters
+  ---
+  duration_ms: 26.3098
+  type: 'test'
+  ...
+# Subtest: For you boosts selected interests without changing source records or Latest order
+ok 28 - For you boosts selected interests without changing source records or Latest order
+  ---
+  duration_ms: 3.09
+  type: 'test'
+  ...
+# Subtest: feed totals use workspace dates, practice saves a note, and revision saves a valid card
+ok 29 - feed totals use workspace dates, practice saves a note, and revision saves a valid card
+  ---
+  duration_ms: 46.4591
+  type: 'test'
+  ...
+# Subtest: reader previews include public metadata for direct links and identify truncated bodies
+ok 30 - reader previews include public metadata for direct links and identify truncated bodies
+  ---
+  duration_ms: 96.0816
+  type: 'test'
+  ...
+# Subtest: Heap Heap Hurray provides public editions and event previews with cache fallback
+ok 31 - Heap Heap Hurray provides public editions and event previews with cache fallback
+  ---
+  duration_ms: 49.4417
+  type: 'test'
+  ...
+# Subtest: scheduled sync refreshes a warm cache and keeps new stories when the top list fails
+ok 32 - scheduled sync refreshes a warm cache and keeps new stories when the top list fails
+  ---
+  duration_ms: 19.6926
+  type: 'test'
+  ...
+# Subtest: daily feed scheduler rejects unauthorized calls and requires a persistent cache
+ok 33 - daily feed scheduler rejects unauthorized calls and requires a persistent cache
+  ---
+  duration_ms: 8.9477
+  type: 'test'
+  ...
+# Subtest: empty collections deduplicate by case and enforce limits
+ok 34 - empty collections deduplicate by case and enforce limits
+  ---
+  duration_ms: 56.1004
+  type: 'test'
+  ...
+# Subtest: repository study notes persist through pin and collection edits and are removed with the repository
+ok 35 - repository study notes persist through pin and collection edits and are removed with the repository
+  ---
+  duration_ms: 5.9376
+  type: 'test'
+  ...
+# Subtest: local routing is explicit about ambiguity and never invents model probabilities
+ok 36 - local routing is explicit about ambiguity and never invents model probabilities
+  ---
+  duration_ms: 4.1584
+  type: 'test'
+  ...
+# Subtest: provider output must match the full bounded probability distribution
+ok 37 - provider output must match the full bounded probability distribution
+  ---
+  duration_ms: 1.836
+  type: 'test'
+  ...
+# Subtest: Clef adapter sends only supplied text and handles invalid or unavailable provider
+ok 38 - Clef adapter sends only supplied text and handles invalid or unavailable provider
+  ---
+  duration_ms: 13.6093
+  type: 'test'
+  ...
+# Subtest: Today and session focus agree on catch-up Day 2 while keeping calendar Day 11 explicit
+ok 39 - Today and session focus agree on catch-up Day 2 while keeping calendar Day 11 explicit
+  ---
+  duration_ms: 78.6316
+  type: 'test'
+  ...
+# Subtest: paused sessions keep their day across midnight and Drip never catches up read-only work
+ok 40 - paused sessions keep their day across midnight and Drip never catches up read-only work
+  ---
+  duration_ms: 15.9537
+  type: 'test'
+  ...
+# Subtest: legacy roadmap tasks resolve to a direct lesson without changing task identity or progress
+ok 41 - legacy roadmap tasks resolve to a direct lesson without changing task identity or progress
+  ---
+  duration_ms: 7.379
+  type: 'test'
+  ...
+# Subtest: the starter sprint has 21 days and extended copies report every scheduled day
+ok 42 - the starter sprint has 21 days and extended copies report every scheduled day
+  ---
+  duration_ms: 1.0038
+  type: 'test'
+  ...
+# Subtest: interview preferences persist alongside existing settings and reject invalid roles and dates
+ok 43 - interview preferences persist alongside existing settings and reject invalid roles and dates
+  ---
+  duration_ms: 12.898
+  type: 'test'
+  ...
+# Subtest: library notes sync idempotently to Vault and revision without resetting review history
+ok 44 - library notes sync idempotently to Vault and revision without resetting review history
+  ---
+  duration_ms: 65.3415
+  type: 'test'
+  ...
+# Subtest: notes belong to an existing personal or curated resource and respect sync choices
+ok 45 - notes belong to an existing personal or curated resource and respect sync choices
+  ---
+  duration_ms: 7.2359
+  type: 'test'
+  ...
+# Subtest: personal resources retain reading metadata and deleting linked copies updates sync indicators
+ok 46 - personal resources retain reading metadata and deleting linked copies updates sync indicators
+  ---
+  duration_ms: 9.7664
+  type: 'test'
+  ...
+# Subtest: manual library resources accept no URL and retain the new form metadata
+ok 47 - manual library resources accept no URL and retain the new form metadata
+  ---
+  duration_ms: 78.9508
+  type: 'test'
+  ...
+# Subtest: quick imports contain only the current workspace saved stories and repositories
+ok 48 - quick imports contain only the current workspace saved stories and repositories
+  ---
+  duration_ms: 11.3329
+  type: 'test'
+  ...
+# Subtest: metadata prefers citation data and decodes text without returning executable HTML
+ok 49 - metadata prefers citation data and decodes text without returning executable HTML
+  ---
+  duration_ms: 5.7702
+  type: 'test'
+  ...
+# Subtest: metadata requests reject private addresses, mapped private IPv6, credentials and unsafe protocols
+ok 50 - metadata requests reject private addresses, mapped private IPv6, credentials and unsafe protocols
+  ---
+  duration_ms: 9.8919
+  type: 'test'
+  ...
+# Subtest: mentor sessions persist exchanges in order without awarding learning credit; retry is idempotent
+ok 51 - mentor sessions persist exchanges in order without awarding learning credit; retry is idempotent
+  ---
+  duration_ms: 57.9611
+  type: 'test'
+  ...
+# Subtest: history limits reject excess work without silently deleting an older reply
+ok 52 - history limits reject excess work without silently deleting an older reply
+  ---
+  duration_ms: 31.3787
+  type: 'test'
+  ...
+# Subtest: a saved mentor note is stable, bounded and survives conversation deletion
+ok 53 - a saved mentor note is stable, bounded and survives conversation deletion
+  ---
+  duration_ms: 6.4448
+  type: 'test'
+  ...
+# Subtest: context uses the actual pinned plan focus and displayed goal, excluding private workspace data
+ok 54 - context uses the actual pinned plan focus and displayed goal, excluding private workspace data
+  ---
+  duration_ms: 9.933
+  type: 'test'
+  ...
+# Subtest: follow-ups carry bounded conversation context and preserve the whole latest question
+ok 55 - follow-ups carry bounded conversation context and preserve the whole latest question
+  ---
+  duration_ms: 0.7163
+  type: 'test'
+  ...
+# Subtest: code fences retain their language and code for the native reply view
+ok 56 - code fences retain their language and code for the native reply view
+  ---
+  duration_ms: 0.4586
+  type: 'test'
+  ...
+# Subtest: the mentor uses Gemma on Cloudflare and stops at the free daily limit
+ok 57 - the mentor uses Gemma on Cloudflare and stops at the free daily limit
+  ---
+  duration_ms: 64.7021
+  type: 'test'
+  ...
+# Subtest: system-design mode uses the existing provider and propagates cancellation
+ok 58 - system-design mode uses the existing provider and propagates cancellation
+  ---
+  duration_ms: 7.2611
+  type: 'test'
+  ...
+# Subtest: Flexible permits editing today and future activities; future completion and Drip edits stay guarded
+ok 59 - Flexible permits editing today and future activities; future completion and Drip edits stay guarded
+  ---
+  duration_ms: 78.0026
+  type: 'test'
+  ...
+# Subtest: reordering preserves completion and history, rejects stale task positions, and protects completed work
+ok 60 - reordering preserves completion and history, rejects stale task positions, and protects completed work
+  ---
+  duration_ms: 11.0041
+  type: 'test'
+  ...
+# Subtest: legacy indexed completion migrates to identities without rewriting the original draft
+ok 61 - legacy indexed completion migrates to identities without rewriting the original draft
+  ---
+  duration_ms: 13.2392
+  type: 'test'
+  ...
+# Subtest: custom long windows, overnight boundaries, week wrap and overlap validation
+ok 62 - custom long windows, overnight boundaries, week wrap and overlap validation
+  ---
+  duration_ms: 9.0065
+  type: 'test'
+  ...
+# Subtest: sessions preserve eligible plan order, use one shared progress record and resume after reload
+ok 63 - sessions preserve eligible plan order, use one shared progress record and resume after reload
+  ---
+  duration_ms: 9.0071
+  type: 'test'
+  ...
+# Subtest: session budgets include breaks and do not skip a large prerequisite to fill spare time
+ok 64 - session budgets include breaks and do not skip a large prerequisite to fill spare time
+  ---
+  duration_ms: 2.5569
+  type: 'test'
+  ...
+# Subtest: reminders use one selected plan, respect quiet hours, snooze, skip and started sessions
+ok 65 - reminders use one selected plan, respect quiet hours, snooze, skip and started sessions
+  ---
+  duration_ms: 16.0908
+  type: 'test'
+  ...
+# Subtest: plan reminders take over the standalone revision digest only when opted in
+ok 66 - plan reminders take over the standalone revision digest only when opted in
+  ---
+  duration_ms: 6.7113
+  type: 'test'
+  ...
+# Subtest: Flexible plans can append future days without changing their original template or completed work
+ok 67 - Flexible plans can append future days without changing their original template or completed work
+  ---
+  duration_ms: 5.7122
+  type: 'test'
+  ...
+# Subtest: review suggestions match the plan and a selected review updates its existing review record
+ok 68 - review suggestions match the plan and a selected review updates its existing review record
+  ---
+  duration_ms: 11.9344
+  type: 'test'
+  ...
+# Subtest: Today tracks partial progress, a finished selected day and reopening a task
+ok 69 - Today tracks partial progress, a finished selected day and reopening a task
+  ---
+  duration_ms: 8.822
+  type: 'test'
+  ...
+# Subtest: Today prefers the pinned plan, falls back to recent work, and keeps Daily Focus separate
+ok 70 - Today prefers the pinned plan, falls back to recent work, and keeps Daily Focus separate
+  ---
+  duration_ms: 5.3474
+  type: 'test'
+  ...
+# Subtest: quick logging deduplicates problem links, removes tracking parameters and rejects unsafe URLs
+ok 71 - quick logging deduplicates problem links, removes tracking parameters and rejects unsafe URLs
+  ---
+  duration_ms: 37.8393
+  type: 'test'
+  ...
+# Subtest: reflections persist, update one problem, supply revision answers and survive guest transfer
+ok 72 - reflections persist, update one problem, supply revision answers and survive guest transfer
+  ---
+  duration_ms: 66.6753
+  type: 'test'
+  ...
+# Subtest: weekly capacity and next study window use the selected timezone and weekday
+ok 73 - weekly capacity and next study window use the selected timezone and weekday
+  ---
+  duration_ms: 3.3438
+  type: 'test'
+  ...
+# Subtest: saved repositories retain legacy entries, support named collections, and clear pins when removed
+ok 74 - saved repositories retain legacy entries, support named collections, and clear pins when removed
+  ---
+  duration_ms: 30.7706
+  type: 'test'
+  ...
+# Subtest: NeetCode capture reads the latest practice snapshots and merges shared problem slugs
+ok 75 - NeetCode capture reads the latest practice snapshots and merges shared problem slugs
+  ---
+  duration_ms: 5.6306
+  type: 'test'
+  ...
+# Subtest: NeetCode roadmap reflects LeetCode solves and shares canonical IDs with NeetCode imports
+ok 76 - NeetCode roadmap reflects LeetCode solves and shares canonical IDs with NeetCode imports
+  ---
+  duration_ms: 4.5586
+  type: 'test'
+  ...
+# Subtest: public LeetCode refresh keeps existing solves and saved code after a failed attempt
+ok 77 - public LeetCode refresh keeps existing solves and saved code after a failed attempt
+  ---
+  duration_ms: 2.396
+  type: 'test'
+  ...
+# Subtest: the curriculum seed contains exactly 8 templates, 163 days and 519 valid tasks
+ok 78 - the curriculum seed contains exactly 8 templates, 163 days and 519 valid tasks
+  ---
+  duration_ms: 19.0116
+  type: 'test'
+  ...
+# Subtest: adoption is idempotent, snapshots are immutable, and progress waits for the next local day
+ok 79 - adoption is idempotent, snapshots are immutable, and progress waits for the next local day
+  ---
+  duration_ms: 8.2136
+  type: 'test'
+  ...
+# Subtest: Flexible and Drip plans enroll together, report overlap, and sync solved work only on editable dates
+ok 80 - Flexible and Drip plans enroll together, report overlap, and sync solved work only on editable dates
+  ---
+  duration_ms: 7.7596
+  type: 'test'
+  ...
+# Subtest: linked reading, study, and project completions update the plan checklist
+ok 81 - linked reading, study, and project completions update the plan checklist
+  ---
+  duration_ms: 11.0739
+  type: 'test'
+  ...
+# Subtest: connector links are manual, host-validated, and separated across accounts
+ok 82 - connector links are manual, host-validated, and separated across accounts
+  ---
+  duration_ms: 1.8317
+  type: 'test'
+  ...
+# Subtest: cross-provider attempts share a problem and preserve their provenance
+ok 83 - cross-provider attempts share a problem and preserve their provenance
+  ---
+  duration_ms: 4.6794
+  type: 'test'
+  ...
+# Subtest: local midnight and review scheduling remain deterministic
+ok 84 - local midnight and review scheduling remain deterministic
+  ---
+  duration_ms: 4.1062
+  type: 'test'
+  ...
+# Subtest: guest import copies plan, note and practice history without overwriting account data
+ok 85 - guest import copies plan, note and practice history without overwriting account data
+  ---
+  duration_ms: 30.6734
+  type: 'test'
+  ...
+# Subtest: a Reel reaction batch applies absolute Like and Save values without changing reading activity
+ok 86 - a Reel reaction batch applies absolute Like and Save values without changing reading activity
+  ---
+  duration_ms: 3.5071
+  type: 'test'
+  ...
+# Subtest: qualified reading XP is idempotent and capped per UTC date
+ok 87 - qualified reading XP is idempotent and capped per UTC date
+  ---
+  duration_ms: 6.2459
+  type: 'test'
+  ...
+# {"traceId":"cdc25ed7-b1e9-4df0-9f2c-d938268a6271","status":503,"error":"Error"}
+# Subtest: Vercel handler routes the API and rejects cross-origin mutations
+ok 88 - Vercel handler routes the API and rejects cross-origin mutations
+  ---
+  duration_ms: 81.6101
+  type: 'test'
+  ...
+# Subtest: creating and editing a project preserves stable milestones and returns the detail identifier
+ok 89 - creating and editing a project preserves stable milestones and returns the detail identifier
+  ---
+  duration_ms: 80.9409
+  type: 'test'
+  ...
+# Subtest: legacy projects render with defaults and older client updates retain new project details
+ok 90 - legacy projects render with defaults and older client updates retain new project details
+  ---
+  duration_ms: 9.165
+  type: 'test'
+  ...
+# Subtest: project validation rejects unsafe links, duplicate milestones, invalid hours and foreign plans
+ok 91 - project validation rejects unsafe links, duplicate milestones, invalid hours and foreign plans
+  ---
+  duration_ms: 6.5726
+  type: 'test'
+  ...
+# Subtest: board filters and metrics reflect saved status, checked steps, unique repositories and logged time
+ok 92 - board filters and metrics reflect saved status, checked steps, unique repositories and logged time
+  ---
+  duration_ms: 2.1774
+  type: 'test'
+  ...
+# Subtest: completing projects keeps the existing plan completion and idempotent XP behavior
+ok 93 - completing projects keeps the existing plan completion and idempotent XP behavior
+  ---
+  duration_ms: 21.1091
+  type: 'test'
+  ...
+# Subtest: an activity import groups submissions, ranks unsolved work first and preserves an existing schedule
+ok 94 - an activity import groups submissions, ranks unsolved work first and preserves an existing schedule
+  ---
+  duration_ms: 55.3865
+  type: 'test'
+  ...
+# Subtest: public sync and user activity imports deduplicate overlapping LeetCode rows and flag a disjoint full snapshot
+ok 95 - public sync and user activity imports deduplicate overlapping LeetCode rows and flag a disjoint full snapshot
+  ---
+  duration_ms: 15.8538
+  type: 'test'
+  ...
+# Subtest: manual problems accept regular LeetCode links and personal flashcards stay attached to the queue item
+ok 96 - manual problems accept regular LeetCode links and personal flashcards stay attached to the queue item
+  ---
+  duration_ms: 4.9245
+  type: 'test'
+  ...
+# Subtest: the digest uses workspace local time and combines problem and flashcard work
+ok 97 - the digest uses workspace local time and combines problem and flashcard work
+  ---
+  duration_ms: 9.9598
+  type: 'test'
+  ...
+# Subtest: GitHub profiles normalize handles and direct profile URLs
+ok 98 - GitHub profiles normalize handles and direct profile URLs
+  ---
+  duration_ms: 4.0836
+  type: 'test'
+  ...
+# Subtest: GitHub profile links persist through shared workspace actions and disconnect cleanly
+ok 99 - GitHub profile links persist through shared workspace actions and disconnect cleanly
+  ---
+  duration_ms: 54.8775
+  type: 'test'
+  ...
+1..99
+# tests 99
+# suites 0
+# pass 99
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2448.3524

@@ -1,4 +1,5 @@
 import LibraryDesign from './LibraryDesign';
+import MentorDesign from './MentorDesign';
 import { ProjectsHome } from './ProjectsDesign';
 import React, { useEffect, useRef, useState } from 'react';
 import { Text, View, Pressable, ScrollView, TextInput } from 'react-native';
@@ -277,33 +278,7 @@ export function GitHubScreen({ navigation }) {
   </Page>;
 }
 
-const mentorModes = ['Technical tutor', 'Article explanation', 'DSA hints', 'Code reviewer', 'Revision assistant'];
-export function MentorScreen({ navigation, route }) {
-  const { user, api } = useWorkspace();
-  const topic = route.params?.topic;
-  const [mode, setMode] = useState(topic ? 'DSA hints' : mentorModes[0]);
-  const [prompt, setPrompt] = useState(topic ? `Give me a hint for ${topic}.` : '');
-  const [consent, setConsent] = useState(false);
-  const action = useAction();
-  useEffect(() => {
-    if (!route.params?.followUp) return;
-    setPrompt(route.params.followUp);
-    setConsent(false);
-    navigation.setParams({ followUp: null });
-  }, [navigation, route.params?.followUp]);
-  return <Page navigation={navigation} title="AI Mentor"><Title subtitle="Ask a question or request one focused hint.">AI Mentor</Title>
-    {!user ? <Empty icon="lock" title="Sign in to open the mentor"><Button onPress={() => navigation.navigate('SignIn')}>Sign in</Button></Empty> : <>
-      <Select label="Teaching mode" value={mode} items={mentorModes} onChange={setMode} />
-      <Field label="Your question" value={prompt} onChangeText={setPrompt} multiline maxLength={6000} />
-      <Row title="Send this text to Cloudflare Workers AI" trailing={<ThemeSwitch accessibilityLabel="Allow sending this question to the AI provider" value={consent} onValueChange={setConsent} />} />
-      <Button icon="mentor" disabled={!consent || !prompt.trim()} busy={action.busy} onPress={() => action.run(async () => {
-        const { answer } = await api('/mentor', { method: 'POST', data: { prompt, mode, consent } });
-        navigation.navigate('MentorAnswer', { answer, prompt, mode });
-      })}>Ask mentor</Button>
-    </>}
-    {action.error && <Notice error>{action.error}</Notice>}
-  </Page>;
-}
+export function MentorScreen(props) { return <MentorDesign {...props} />; }
 
 export function MentorAnswerScreen({ navigation, route }) {
   const { color } = useTheme();

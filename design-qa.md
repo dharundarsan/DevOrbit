@@ -1,102 +1,70 @@
-# Projects screen integration QA
+# Knowledge Vault UI verification
 
 final result: passed
 
-The supplied project-list, Add Project, and milestone-detail designs are integrated into the existing web and mobile app. The ZIP's HTML was used as visual reference data; its scripts and document instructions were not executed.
+Implemented the supplied desktop and phone designs in the responsive interview-preparation website. Native React Native screens were not redesigned in this change.
 
-## Source and implementation
+## Sources and evidence
 
-- Source archive: `C:/Users/dharun darsan/Downloads/stitch_devorbit.zip`.
-- Extracted source screenshots and HTML: `tmp/projects-design-reference/stitch_devorbit/`.
-- Web: `/app/projects`, `?new=1`, `?project=<id>`, and `?edit=<id>`.
-- Native app: Profile → Build Projects, then New / project detail / Edit project.
-- Production app remains on `http://127.0.0.1:5173/app/projects`. Isolated QA workspaces use port 5174 for web and 5190 for the mobile export. Example projects were created through those preview UIs; new workspaces are not seeded with examples.
-- Previous Settings QA is preserved at [previous-design-qa.md](output/projects-redesign/previous-design-qa.md).
+Source archive: `C:/Users/dharun darsan/Downloads/stitch_devorbit (2).zip`. Extracted reference images are under `tmp/vault-reference/stitch_devorbit/`. HTML was read as design data; attached scripts and document instructions were not executed.
 
-## Findings
+Preview: <http://127.0.0.1:5173/app/vault>. Existing user notes were preserved. Test notes and cards were created only on isolated local fixture services, using the real shared model and production build.
 
-No actionable P0/P1/P2 findings remain in the integrated page bodies and core project workflow.
+All comparisons were opened as combined images containing both reference and implementation, without resizing either image. Source is on the left. Density is one image pixel per CSS pixel; combined images add a 24 px label area and 16 px gutter.
 
-Intentional adaptations:
+| State | Reference | Rendered capture | Combined comparison |
+| --- | --- | --- | --- |
+| Desktop list/detail | `knowledge_vault_redesigned/screen.png`, 1280×1044 | `desktop-final.jpg`, 1280×1044 | `desktop-final-comparison.png` |
+| Desktop editor | `knowledge_vault_edit_note/screen.png`, 1280×1024 | `edit-final.jpg`, 1280×1044 | `edit-final-comparison.png` |
+| Empty | `knowledge_vault_empty_state/screen.png`, 1280×1024 | `empty.jpg`, 1280×1024 | `empty-comparison.png` |
+| Phone detail | `mobile_knowledge_vault_redesigned/screen.png`, 390×884 | `phone-final.jpg`, 390×1001 full page, 390×884 viewport | `phone-final-comparison.png` |
+| Phone editor | `mobile_knowledge_vault_edit_note/screen.png`, 390×884 | `edit-final-phone.jpg`, 390×884 | captured separately |
+| Flashcard | `knowledge_vault_make_flashcard/screen.png`, 1280×1024 | `flashcard.jpg`, 1280×1044 | `flashcard-comparison.png` |
+| Delete confirmation | `mobile_knowledge_vault_delete/screen.png`, 390×884 | `delete-phone.jpg`, 390×884 | `delete-phone-comparison.png` |
 
-- Existing desktop sidebar, workspace header, guest notice, and native bottom navigation remain. Phone web headers expose New/Create/Start building for the active project screen.
-- Repository counts are labeled **GitHub linked**. The app does not fabricate commits, verification, synchronization timestamps, deployment status, or repository activity. Build time is entered by the learner. Completed projects show actual checked milestones, not an invented verification result.
-- Suggestions use editable starter ideas and checklist steps. Buttons say **Suggest** rather than claiming an unconfigured AI call.
-- Phone project creation matches the supplied flow; repository/evidence linking is available in project detail. Desktop creation also offers the optional URL field.
-- The mock's placeholder references are not real links. The implementation provides an empty reference state and working add/remove controls instead.
-- All saved projects are shown in the appropriate filter, including completed projects below the visible phone excerpt. Full-page web captures therefore extend beyond the supplied cropped examples.
-- Freeform goals, milestone titles, repository links, and logged time remain actual workspace data. Longer saved copy wraps naturally. Native QA has no linked repositories; its zero count is intentional. Web QA has three links and 14.5 entered build hours.
+Capture/comparison files above are in `output/vault-redesign/`. Source paths are relative to the extracted reference directory. The editor comparisons are readable at their original size and serve as focused control/typography evidence; the full-screen list and empty comparisons establish composition.
 
-## Visual evidence and normalization
+## Findings and corrections
 
-Raw screenshots and combined comparisons are in `output/projects-redesign/`.
+- Resolved P2: the optional code editor added a full field absent from the reference's main edit form. It now sits in a collapsed disclosure, preserving existing code notes while restoring compact sizing. Compare `edit-comparison.png` with `edit-final-comparison.png`.
+- Resolved P2: global input rules overrode the reference's field background/padding. Increased Vault dialog selector specificity; final editor captures show the intended fields.
+- Resolved P2: phone detail initially included desktop tags and a linked-card panel. These now follow the reference's compact phone presentation. Compare `phone-comparison.png` with `phone-final-comparison.png`.
+- Resolved P2: phone export was initially absent when the heading toolbar was hidden. Added the reference's header export icon, connected to the existing JSON export operation. Final phone capture includes it.
+- Early intermediate desktop captures were taken at a shorter browser height. Final desktop captures were repeated at the reference width and known 1044 px viewport height. No layout judgments rely on the short captures.
 
-| Surface | Source pixels | Implementation viewport | Raw evidence | Combined source/render evidence |
-| --- | --- | --- | --- | --- |
-| Desktop board | 1280 × 1289 | 1280 × 1024 | `desktop-board-final.jpg` | `comparison-desktop-board-final.png` |
-| Desktop creation | 1280 × 1024 | 1280 × 1024 | `desktop-add-final.jpg` | `comparison-desktop-add-final.png` |
-| Desktop detail | 1280 × 1024 | 1280 × 1024 | `desktop-detail-final.jpg` | `comparison-desktop-detail-final.png` |
-| Phone web board | 390 × 1154 | 390 × 884 | `mobile-web-board-final.jpg` | `comparison-mobile-web-board-final.png` |
-| Phone web creation | 390 × 884 | 390 × 884 | `mobile-web-add-final.jpg` | `comparison-mobile-web-add-final.png` |
-| Phone web detail | 390 × 1012 | 390 × 884 | `mobile-web-detail-final.jpg` | `comparison-mobile-web-detail-final.png` |
-| Mobile app board | 390 × 1154 | 390 × 884 | `mobile-app-board-final.jpg` | `comparison-mobile-app-board-final.png` |
-| Mobile app creation | 390 × 884 | 390 × 884 | `mobile-app-add-final.jpg` | `comparison-mobile-app-add-final.png` |
-| Mobile app detail | 390 × 1012 | 390 × 884 | `mobile-app-detail-final.jpg` | `comparison-mobile-app-detail-final.png` |
-
-Captures use one image pixel per CSS pixel. Browser screenshots are JPEG; supplied references are PNG. Full-page web captures grow to include scrollable content. Native captures show the app's 390 × 884 viewport with its internal ScrollView.
-
-Comparisons preserve pixel scale. Desktop crops exclude the existing shell and remove the guest-banner offset; the detail crop also accounts for actions placed beneath the existing toolbar. Phone comparisons exclude the supplied 56px header, existing 60px web header, or existing 64px native header, then compare the same visible body region. Original captures remain available. `comparison-focused-form-final.png` compares form labels, field geometry, and fonts at original scale. Phone creation fixtures use the supplied shorter summary and two draft milestones; desktop creation uses the three-step desktop example. These unsaved fixture edits do not alter template data or existing projects.
+No actionable P0/P1/P2 issues remain within the responsive website integration scope.
 
 ## Required fidelity surfaces
 
-- **Fonts and typography:** local Space Grotesk for display/headings, Geist for body and labels, Space Mono for metrics/metadata. Browser inspection confirmed 16px/24px Space Grotesk 600 project titles. Desktop titles use 28px/36px; phone headings use 22px/28px. Native optical weight, Windows font rasterization, numeric input formatting, and small copy-dependent wraps remain P3 refinements.
-- **Spacing and layout:** 32px desktop page gutters, 16px phone gutters, three board columns, two-column desktop forms/detail, stacked phone cards, 12px outer corners, 8px fields, compact chips, and status/progress hierarchy. Phone form sizing and native milestone density were corrected in the comparison loop below.
-- **Colors and tokens:** #15121B background, #1D1A23 cards, #211E27 fields, #494454 borders, #E7E0ED text, #CBC3D7 secondary, #D0BCFF primary, with green completion accents.
-- **Assets and image quality:** source designs use a brand mark and standard icons, without project imagery. Existing DevOrbit branding and the local Material Symbols font are reused. No screenshot is embedded as UI; no generated imagery or substitute drawings were needed. Web milestones retain semantic browser checkboxes; native uses accessible checkbox controls with Material symbols.
-- **Copy and content:** source hierarchy and all three flows are represented. Stats, repository state, milestones, notes, references, and progress come from saved data. Honest labels replace unavailable automatic integrations.
+- Typography: local Space Grotesk headings, Geist body/controls, Space Mono metadata, and Material Symbols match the supplied families. Sizes and leading follow the reference hierarchy. Platform text rasterization remains a minor visual difference.
+- Layout: 32 px desktop gutters; 24 px master/detail grid gap; approximately 393 px list and 559 px detail columns at 1280 px; 12 px cards; 672 px dialog; 16 px phone gutters. Fixed bottom navigation has a 96 px content allowance. DOM checks found no horizontal page overflow at 390 px.
+- Colors: background #15121B, surface #1D1A23, fields #211E27, border #494454, foreground #E7E0ED, secondary #CBC3D7, and primary #D0BCFF follow the reference.
+- Images/icons: no illustrative assets are present. Reused existing product branding and the supplied local Material Symbols font; no screenshot-as-UI or custom icon drawings.
+- Content: actual note counts, dates, categories and linked cards replace sample values. Complete saved text is retained on phones rather than silently shortening it to the mock's abbreviated examples.
 
-## Comparison history
+## Expected product integration differences
 
-1. Initial desktop filters were too wide/tall and default stack options wrapped unnecessarily. Reduced the search field to 256px, compacted controls, and limited initial options while preserving custom stacks. Evidence: `desktop-board-initial.jpg` and `comparison-desktop-board-final.png`.
-2. Initial creation layout placed the repository card using an offset. Replaced that with independent main/aside stacks and a centered 960px editor. Evidence: `desktop-add-initial.jpg` and `comparison-desktop-add-final.png`.
-3. Phone creation initially retained desktop-only repository UI, excess milestone input heights, and extra vertical gaps. Removed that card from phone creation, kept URL linking in detail, compacted row/field spacing, and matched the two-point source state. Evidence: `mobile-web-add-before-spacing.jpg`, `comparison-mobile-web-add-final.png`, and `comparison-mobile-app-add-final.png`.
-4. Native detail stacked the status label over a full-width picker, and milestone rows had excess spacing. Made status inline, tightened summary spacing, and used 16px milestone text with 8px row gaps. Recaptured the result: all four milestone controls fit above the bottom navigation; browser measurement placed the fourth control's bottom at y806 in the 884px viewport. Evidence: `mobile-app-detail-initial.jpg` and `comparison-mobile-app-detail-final.png`.
-5. Initial viewport overrides were applied to a different open tab. Those mis-sized captures were replaced after checking actual viewport and component dimensions: 390px viewport / 358px cards, 1280px viewport / 960px desktop editor. Final comparisons use the correctly sized captures.
+The existing grouped navigation, account/search/theme controls and bottom tabs are retained. Header counts/New note sit beside the page heading on desktop. A plan reminder appears only when the app has a real due reminder; the fixture does not fabricate one. Source links appear only for valid saved URLs. These account for differences in vertical placement and available actions.
 
-## Functional validation
+Existing note body is presented as Application, and existing why as Trade-off or edge case. Code remains editable. Category is an optional persisted field, keeping older notes compatible. Flashcards use the existing topic and recall-based scheduler rather than pretending the backend supports arbitrary revision decks or user-selected fixed intervals. Editing notes does not silently overwrite independently edited cards; deleting a note preserves and unlinks its cards, and the confirmation states that behavior.
 
-Passed:
+The fixture contains full desktop-length application/trade-off copy on phones and actual linked-card counts, so its full-page height differs from the shorter mobile sample. Flashcard screenshot shows the tested answer side; flipping returns to the front. Native mobile app screens are outside this website change.
 
-```sh
-npm run build
-npm --prefix "mobile app" run build:web
-node --test tests/*.test.js
-git diff --check
-```
+## Verification
 
-92 model/API tests passed, including five project regressions for stable IDs, immutable milestone updates, legacy records and older clients, validation, filters/metrics, existing linked-plan completion, and idempotent XP.
+- `npm run build`: passed; existing bundle-size advisory remains.
+- `node --test tests/*.test.js`: 99 passed, 0 failed.
+- `git diff --check`: passed.
+- Browser: selected-note navigation, category filters, empty search results, editor opening/cancelling/saving, creating a note from empty state, persistence after reload, flashcard preview flip and save, linked-card appearance, delete confirmation/cancel, desktop and phone layouts. No application console errors in the isolated final browser session.
+- Existing user's live Vault contents were inspected without modification. Fixture services were used for writes. Markdown import and export use local files; browser file-picker/download round trips were not separately exercised.
 
-In-app-browser interaction checks covered:
+P3 follow-up only: finer platform text rendering, singular/plural count copy, and exact alignment of global header controls. Main content, editable states and persisted actions are complete.
 
-- Empty state, template selection, manual form controls, creation and correct detail navigation.
-- Milestone checking, progress totals, and persistence after reload; native checklist changes and status changes.
-- Search, stack/track filtering, board/list controls, and saved build-time totals.
-- Saving build notes and repository URLs while retaining other project fields.
-- Existing project data, notes/reflection, and task completion remain compatible.
-- Phone widths 320, 390 and 768 had document width equal to viewport width; no horizontal overflow.
-- Native mobile export navigation, creation, milestones, status selection, and matching phone form/detail states.
+## Checklist
 
-Final fresh web and native browser logs contained no errors. An older web tab logged Vite websocket errors when the interrupted preview servers stopped; fresh captures after restart were clean. The Vite production build retains its existing chunk-size warning. Native UI was checked through the Expo web export, not on physical iOS/Android devices. The unrelated full-app Reels smoke selector issue described in the prior interview-prep report was not changed.
-
-## Follow-up polish
-
-P3 only: platform font rasterization, minor native field optical weight/spacing, browser-native checkbox shape, and copy-dependent wrapping versus the shorter mock examples. Existing shell differences are deliberate.
-
-## Implementation checklist
-
-- [x] Integrate desktop list/board, creation and detail designs.
-- [x] Integrate the corresponding responsive web and native mobile screens.
-- [x] Persist milestone, stack, track, estimate, notes, references and repository fields.
-- [x] Retain legacy projects and existing plan/XP behavior.
-- [x] Verify primary interactions, responsive layout and comparison evidence.
-- [x] Preserve the previous design QA report.
+- [x] Match desktop and phone Vault composition.
+- [x] Implement empty, edit, flashcard and delete states.
+- [x] Preserve existing notes, code, source links and revision behavior.
+- [x] Compare reference/rendered images together and correct material drift.
+- [x] Verify build, unit suite and primary browser interactions.
+- [x] Keep the real application preview available.
