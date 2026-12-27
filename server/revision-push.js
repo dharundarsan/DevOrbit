@@ -2,6 +2,7 @@ import { timingSafeEqual } from 'node:crypto';
 import { z } from 'zod';
 import { AppError, localDay, validate } from '../shared/model.js';
 import { defaultRevisionDigest, revisionCounts } from '../shared/revision.js';
+import { distinctFlashcards } from '../shared/flashcard-identity.js';
 import { database, mongoConfigured } from './store.js';
 import { learningReminder, routineFor } from '../shared/planning.js';
 
@@ -34,7 +35,7 @@ export function revisionDigest(state, now) {
   if (localTime < preferences.time) return null;
   const day = localDay(now, state.preferences.timezone);
   const { revisionDue, revisionSuggested } = revisionCounts(state, day);
-  const due = state.cards.filter(card => card.due <= day).length;
+  const due = distinctFlashcards(state.cards).filter(card => card.due <= day).length;
   const details = [revisionDue && `${revisionDue} problem ${revisionDue === 1 ? 'review' : 'reviews'} due`, due && `${due} ${due === 1 ? 'flashcard' : 'flashcards'} due`,
     revisionSuggested && `${revisionSuggested} practice ${revisionSuggested === 1 ? 'suggestion' : 'suggestions'}`].filter(Boolean);
   if (!details.length) return null;

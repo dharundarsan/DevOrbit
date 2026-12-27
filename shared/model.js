@@ -7,6 +7,7 @@ import { interviewSchema } from './interview-prep.js';
 import { projectFields } from './projects.js';
 import { mentorActions, mentorLimits } from './mentor.js';
 import { distinctFlashcards, linkedCardKey } from './flashcard-identity.js';
+import { dailyReading, readingCardId, readingKey } from './daily-reading.js';
 
 export class AppError extends Error {
   constructor(status, message, code = 'request_failed') {
@@ -171,6 +172,8 @@ export const actionSchema = z.discriminatedUnion('type', [
   withType('note', { id: id.optional(), item: noteSchema }), withType('note-delete', { id }),
   withType('card', { id: id.optional(), item: cardSchema }), withType('card-delete', { id }),
   withType('review', { id, rating: z.enum(ratings), requestId }),
+  withType('revision-read', { day: z.iso.date(), lessonId: id, choice: z.number().int().min(0).max(2) }),
+  withType('revision-bookmark', { day: z.iso.date(), lessonId: id }),
   ...revisionActions,
   withType('article', { id: z.string().regex(/^[a-z0-9_-]{1,80}$/), value: z.enum(['saved', 'liked', 'read', 'hidden']), enabled: boolean }),
   withType('article-reactions', { owner: z.uuid(), changes: z.array(articleReactionSchema).min(1).max(maxArticleReactions) }),
@@ -358,9 +361,9 @@ function resourceKey(value) {
 }
 
 export function reviewSchedule(stage, rating, today) {
-  const intervals = [1, 3, 7, 14, 30];
+  const intervals = [2, 3, 7, 14, 30];
   if (rating === 'Again') return { stage: 0, due: addDays(today, 1) };
-  if (rating === 'Hard') return { stage, due: addDays(today, 3) };
+  if (rating === 'Hard') return { stage, due: addDays(today, Math.min(stage + 1, 3)) };
   const index = Math.min(stage + (rating === 'Easy' ? 1 : 0), intervals.length - 1);
   return { stage: Math.min(index + 1, intervals.length - 1), due: addDays(today, intervals[index]) };
 }
@@ -376,7 +379,7 @@ export function summarize(workspace, date = new Date(), range = 7) {
     day, streak, activity: activity.sort((a, b) => b.at.localeCompare(a.at)),
     articles: Object.values(workspace.articles).filter(item => item.read).length,
     solved: Object.keys(workspace.practice).filter(id => practiceStatus(workspace.practice, { id }) === 'Solved').length,
-    due: workspace.cards.filter(card => card.due <= day).length,
+    due: distinctFlashcards(workspace.cards).filter(card => card.due <= day).length,
     ...revisionCounts(workspace, day),
     minutes: activity.reduce((sum, item) => sum + (item.minutes || 0), 0),
   };
@@ -816,6 +819,31 @@ export function applyAction(current, input, options = {}) {
       if (card.history.length > 200) card.history.pop();
       event(`review:${card.id}:${day}`, 'Review', card.front);
       award(`review:${card.id}:${previousDue}`, 'Review', 10, 50);
+      break;
+    }
+    case 'revision-read':
+    case 'revision-bookmark': {
+      const lesson = dailyReading(state, day);
+      if (action.day !== day || action.lessonId !== lesson.id) {
+        throw new AppError(409, 'Your daily reading changed. Refresh to see today’s question.');
+      }
+      const readKey = readingKey(day);
+      if (action.type === 'revision-read') {
+        if (!state.events[readKey]) {
+          event(readKey, 'Daily reading', lesson.title);
+          Object.assign(state.events[readKey], { lessonId: lesson.id, choice: action.choice });
+        }
+        break;
+      }
+      if (!state.events[readKey]) throw new AppError(409, 'Answer today’s question before saving it.');
+      result.id = readingCardId(lesson);
+      // A repeat visit must preserve edits, review dates and history.
+      if (!state.cards.some(card => card.id === result.id)) {
+        upsert(state.cards, result.id, {
+          front: lesson.question, back: lesson.choices[lesson.answer] + '\n\n' + lesson.why,
+          topic: lesson.topic, due: addDays(day, 1), stage: 0, history: [],
+        });
+      }
       break;
     }
     case 'revision-import': {

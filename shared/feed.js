@@ -1,4 +1,5 @@
 import { localDay, safeURL } from './model.js';
+import { distinctFlashcards } from './flashcard-identity.js';
 
 export const feedModes = [
   ['for-you', 'For you'], ['latest', 'Latest'], ['trending', 'Trending'], ['saved', 'Saved'], ['read', 'Read'],
@@ -64,7 +65,7 @@ export function feedSummary(state, articles, now = new Date()) {
     saved: Object.values(state.articles).filter(item => item.saved).length,
     read: Object.values(state.articles).filter(item => item.read).length,
     minutes: articles.reduce((sum, article) => sum + readMinutes(article), 0),
-    revisions: state.cards.filter(card => card.topic === 'Tech Feed').length,
+    revisions: distinctFlashcards(state.cards).filter(card => card.topic === 'Tech Feed').length,
   };
 }
 

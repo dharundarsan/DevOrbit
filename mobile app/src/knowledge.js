@@ -7,30 +7,30 @@ import { githubSuggestions, githubTopics, githubQueries } from '../../shared/git
 import { useIsFocused } from '@react-navigation/native';
 import { library } from '../../shared/catalog.js';
 import { addDays, localDay, ratings, safeURL, summarize } from '../../shared/model.js';
+import { distinctFlashcards } from '../../shared/flashcard-identity.js';
+import { flashcardOverview } from '../../shared/revision.js';
 import { openLink, query } from './api';
 import { exportJSON } from './files';
 import { HeaderTools } from './learning';
-import { SmartRevision } from './revision';
+import { DailyRead, SmartRevision } from './revision';
 import { useRemote, useWorkspace } from './state';
 import { useTheme } from './theme';
 import { Actions, Body, Button, Card, Confirm, Empty, Field, Hero, Icon, IconButton, Label, Metrics, Muted, Notice, Page, Pill, Progress, Remote, Row, SearchField, Section, Segments, Select, Sheet, ThemeSwitch, Title, useAction } from './ui';
 
 const todayFor = state => localDay(new Date(), state.preferences.timezone);
-const scheduled = state => state.cards.filter(card => card.due <= todayFor(state)).sort((a, b) => a.due.localeCompare(b.due));
+const scheduled = state => flashcardOverview(state.cards, todayFor(state)).due;
 
 export function ReviewScreen({ navigation }) {
   const { state, user, refreshAccount } = useWorkspace();
   const refresh = useAction();
-  const due = scheduled(state);
+  const [view, setView] = useState('Today');
   return <Page main trailing={<HeaderTools navigation={navigation} />} refresh={user ? () => refresh.run(refreshAccount) : undefined} refreshing={refresh.busy}>
-    <Title subtitle="Recall an idea, rate it, and let DevOrbit schedule it again.">Daily Revision</Title>
+    <Title>Daily Revision</Title>
     {refresh.error && <Notice error>{refresh.error}</Notice>}
-    <SmartRevision navigation={navigation} />
-    {due.length > 0 && <Hero label="Due today" title={`${due.length} ${due.length === 1 ? 'flashcard' : 'flashcards'}`} description="A short review session" icon="review">
-      <Button icon="arrow" onPress={() => navigation.navigate('ReviewSession')}>Start review</Button>
-    </Hero>}
+    <Segments label="Revision materials" items={['Today', 'Problems']} value={view} onChange={setView} />
+    {view === 'Today' ? <DailyRead navigation={navigation} /> : <SmartRevision navigation={navigation} />}
     <Section title="Your materials">
-      <Row icon="review" title="Flashcards" description={`${state.cards.length} in your library`} onPress={() => navigation.navigate('Flashcards')} />
+      <Row icon="review" title="Flashcards" description={`${distinctFlashcards(state.cards).length} in your library`} onPress={() => navigation.navigate('Flashcards')} />
       <Row icon="history" title="Review history" description="Past ratings and next due dates" onPress={() => navigation.navigate('ReviewHistory')} />
       <Row icon="pen" title="Knowledge Vault" description="Private notes and examples" onPress={() => navigation.navigate('Vault')} />
       <Button variant="secondary" icon="plus" onPress={() => navigation.navigate('Flashcard')}>New flashcard</Button></Section>
@@ -41,7 +41,7 @@ export function FlashcardLibraryScreen({ navigation }) {
   const { state } = useWorkspace();
   const [search, setSearch] = useState('');
   const term = search.trim().toLowerCase();
-  const cards = state.cards.filter(card => `${card.front} ${card.back} ${card.topic}`.toLowerCase().includes(term)).sort((a, b) => a.due.localeCompare(b.due));
+  const cards = distinctFlashcards(state.cards).filter(card => `${card.front} ${card.back} ${card.topic}`.toLowerCase().includes(term)).sort((a, b) => a.due.localeCompare(b.due));
   return <Page navigation={navigation} title="Review" dock={<Button icon="plus" onPress={() => navigation.navigate('Flashcard')}>New flashcard</Button>}>
     <Title subtitle="Manage your questions, answers, and topics.">Flashcards</Title>
     <SearchField placeholder="Find a flashcard" value={search} onChangeText={setSearch} />
@@ -74,7 +74,10 @@ export function ReviewHistoryScreen({ navigation }) {
 
 export function ReviewSessionScreen({ navigation, route }) {
   const { state, act } = useWorkspace();
-  const [ids] = useState(() => scheduled(state).filter(card => !route?.params?.ids || route.params.ids.includes(card.id)).map(card => card.id));
+  const [ids] = useState(() => {
+    const due = scheduled(state).map(card => card.id);
+    return route?.params?.ids?.filter(id => due.includes(id)) ?? due;
+  });
   const [index, setIndex] = useState(0);
   const [revealed, setRevealed] = useState(false);
   const [summary, setSummary] = useState(null);

@@ -1,13 +1,65 @@
-import React, { useRef, useState } from 'react';
-import { localDay } from '../../shared/model.js';
+import React, { useEffect, useRef, useState } from 'react';
+import { addDays, localDay } from '../../shared/model.js';
+import { dailyReading, readingCardId, readingKey } from '../../shared/daily-reading.js';
+import { dailyRevision } from '../../shared/daily-revision.js';
 import { defaultRevisionDigest, revisionImportSummary, revisionModes, revisionOverview, revisionProblem, revisionProblemId, revisionPrompt, revisionRatings, revisionRetention, revisionSessionSize, revisionViews } from '../../shared/revision.js';
 import { openLink } from './api';
 import { exportJSON, pickJSON } from './files';
 import { disableRevisionPush, enableRevisionPush, useRevisionPushStatus } from './revision-push';
 import { useWorkspace } from './state';
-import { Actions, Body, Button, Card, Empty, Field, Hero, Metrics, Muted, Notice, Page, Pill, Row, Section, Segments, Sheet, Title, useAction } from './ui';
+import { Actions, Body, Button, Card, Empty, Field, Hero, Label, Metrics, Muted, Notice, Page, Pill, Row, Section, Segments, Sheet, Title, useAction } from './ui';
 
 const localToday = state => localDay(new Date(), state.preferences.timezone);
+
+export function DailyRead({ navigation }) {
+  const { state, act } = useWorkspace();
+  const action = useAction();
+  const [now, setNow] = useState(() => new Date());
+  useEffect(() => {
+    const timer = setInterval(() => setNow(new Date()), 60000);
+    const unsubscribe = navigation.addListener('focus', () => setNow(new Date()));
+    return () => { clearInterval(timer); unsubscribe(); };
+  }, [navigation]);
+  const day = localDay(now, state.preferences.timezone);
+  const { problems, round, total, active, week, suggested, note, upcoming, reviewed } = dailyRevision(state, day);
+  const lesson = dailyReading(state, day);
+  const saved = state.events[readingKey(day)];
+  const card = state.cards.find(item => item.id === readingCardId(lesson));
+  const save = values => action.run(() => act({ ...values, day, lessonId: lesson.id }));
+  const start = () => {
+    const ids = round.entries.filter(item => item.type === 'problem').map(item => item.id);
+    const cardIds = round.entries.filter(item => item.type === 'card').map(item => item.id);
+    if (ids.length) navigation.navigate('SmartRevisionSession', { ids, cardIds });
+    else navigation.navigate('ReviewSession', { ids: cardIds });
+  };
+  return <>
+    {total > 0 && <Card>
+      <Body>{total} due · {round.entries.length} in this round · About {round.minutes} min</Body>
+      <Button icon="arrow" onPress={start}>{problems.length ? 'Start revision' : 'Start review'}</Button>
+    </Card>}
+    <Card emphasized>
+      <Title compact label={'Daily read · ' + lesson.topic + ' · 2 min'}>{lesson.title}</Title>
+      <Body>{lesson.concept}</Body>
+      <Label>In practice</Label><Body>{lesson.example}</Body>
+      <Label>Quick check</Label>
+      <Body accessibilityRole="header" style={{ fontSize: 17, lineHeight: 24, fontWeight: '600' }}>{lesson.question}</Body>
+      {saved ? <>
+        <Notice icon={saved.choice === lesson.answer ? 'done' : 'alert'}>{saved.choice === lesson.answer ? 'Correct' : 'Not quite. You picked ' + lesson.choices[saved.choice] + '.'}</Notice>
+        <Body>{lesson.choices[lesson.answer]}</Body><Body>{lesson.why}</Body>
+        {card ? <Muted>Saved to flashcards · Due {card.due}</Muted>
+          : <Button variant="secondary" disabled={action.busy} onPress={() => save({ type: 'revision-bookmark' })}>Add to tomorrow’s review</Button>}
+        <Muted>Tomorrow’s read · {dailyReading(state, addDays(day, 1)).title}</Muted>
+      </> : lesson.choices.map((choice, index) => <Button key={choice} variant="secondary" disabled={action.busy}
+        onPress={() => save({ type: 'revision-read', choice: index })}>{choice}</Button>)}
+      {action.error && <Notice error>{action.error}</Notice>}
+    </Card>
+    <Muted>{week.filter(date => active.has(date)).length} of 7 days active · {reviewed} reviewed today{!total && upcoming ? ' · Next review ' + upcoming : ''}</Muted>
+    {note && <Row title={note.title} icon="pen" description="From your Knowledge Vault" onPress={() => navigation.navigate('Note', { id: note.id })} />}
+    {suggested.length > 0 && <Card><Muted>From your practice</Muted><Body>{suggested[0].title}</Body>
+      <Button variant="secondary" disabled={action.busy} onPress={() => action.run(() => act({ type: 'revision-add', id: suggested[0].id }))}>Add to queue</Button>
+    </Card>}
+  </>;
+}
 
 export function SmartRevision({ navigation }) {
   const { state, act, user } = useWorkspace();
@@ -33,7 +85,7 @@ export function SmartRevision({ navigation }) {
   });
 
   return <>
-    <Hero title="Today’s smart revision" description={daily.length ? `${daily.length} ${daily.length === 1 ? 'problem' : 'problems'} · About ${daily.length * 3} min` : 'Add a problem to start your next review.'} icon="review">
+    <Hero title="Problem reviews" description={daily.length ? `${daily.length} ${daily.length === 1 ? 'problem' : 'problems'} · About ${daily.length * 3} min` : 'No problems are due right now.'} icon="review">
       <Metrics items={[[due.length, 'Due today'], [history.filter(row => localDay(new Date(row.at), state.preferences.timezone) === today).length, 'Reviewed today'], [suggested.length, 'Suggestions']]} />
       {daily.length > 0 && <Button icon="arrow" onPress={() => start(daily.map(item => item.id))}>Start revision</Button>}
     </Hero>
@@ -132,6 +184,7 @@ function DigestSheet({ onClose }) {
 
 export function SmartRevisionSessionScreen({ navigation, route }) {
   const { state, act } = useWorkspace();
+  const cardIds = route.params?.cardIds ?? [];
   const today = localToday(state);
   const [ids] = useState(() => route.params?.ids ?? revisionOverview(state, today).due.slice(0, revisionSessionSize).map(item => item.id));
   const [index, setIndex] = useState(0);
@@ -158,7 +211,8 @@ export function SmartRevisionSessionScreen({ navigation, route }) {
   return <Page navigation={navigation} title="Smart Revision">
     {index >= ids.length ? <><Hero title={ids.length ? `${reviewed} ${reviewed === 1 ? 'problem' : 'problems'} reviewed` : 'You’re caught up'} icon="done" /><Button onPress={close}>Back to revision</Button></>
       : savedDue ? <><Hero title="Review saved" description={`Next due ${savedDue}`} icon="done" />
-        <Button icon="arrow" onPress={next}>{index + 1 === ids.length ? 'Finish revision' : 'Next problem'}</Button></>
+        {index + 1 === ids.length && cardIds.length ? <Button icon="arrow" onPress={() => navigation.replace('ReviewSession', { ids: cardIds })}>Next flashcard</Button>
+          : <Button icon="arrow" onPress={next}>{index + 1 === ids.length ? 'Finish revision' : 'Next problem'}</Button>}</>
       : ready ? <>
         <Title label={`Problem ${index + 1} of ${ids.length}`}>{item.title}</Title>
         {item.topic && <Actions><Pill>{item.topic}</Pill></Actions>}

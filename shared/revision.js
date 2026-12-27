@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { problems } from './catalog.js';
 import { neetcodeProblemById } from './neetcode.js';
+import { distinctFlashcards } from './flashcard-identity.js';
 
 const shortText = (max, min = 0) => z.string().trim().min(min).max(max);
 const slug = z.string().regex(/^[a-z0-9][a-z0-9-]{0,79}$/).refine(value => !Object.hasOwn(Object.prototype, value));
@@ -39,6 +40,8 @@ export function newRevision() {
 const catalog = new Map(problems.map(problem => [problem.id, problem]));
 const recall = {
   'two-sum': ['Hashing', 'What should your hash map contain when you visit a number?', 'Store earlier values and their indices. Look up target minus the current value before inserting it, so you never reuse the same index.'],
+  'valid-anagram': ['Hashing', 'How can you compare the letters in two strings without sorting?', 'Reject unequal lengths. Count the letters in the first string, then subtract each letter in the second. A missing letter or a negative count rules out an anagram. Equal lengths and no deficits imply every count ends at zero.'],
+  'longest-substring-without-repeating-characters': ['Sliding Window', 'How do you restore a window with no repeated characters?', 'Track the most recent position of each character. On a repeat, move the left boundary to the larger of its current position and one past the previous occurrence. This keeps the left edge from moving backwards on inputs like “abba”.'],
   'group-anagrams': ['Hashing', 'How can different permutations of the same letters share a key?', 'Sort the characters or use a fixed-length vector of character counts. Each equivalent key identifies one anagram group.'],
   'majority-element-ii': ['Boyer–Moore voting', 'Why can at most two distinct values appear more than n/3 times?', 'Three such values would require more than n slots. Voting narrows the set to two candidates, then a second pass verifies their frequencies.'],
   'trapping-rain-water': ['Two pointers', 'When can the lower side determine the water above its current position?', 'If its running maximum is no greater than the opposite running maximum, the lower side already determines the limiting height. Subtract the current height and advance that side.'],
@@ -148,6 +151,24 @@ export function revisionCounts(state, today) {
   return { revisionDue, revisionSuggested };
 }
 
+export function flashcardOverview(cards, today) {
+  const unique = distinctFlashcards(cards);
+  const due = unique.filter(card => card.due <= today).sort((a, b) => a.due.localeCompare(b.due));
+  return { cards: unique, due };
+}
+
+// Keep the first round short. Reserve space for both kinds of recall when possible.
+export function dailyRound(problems, cards) {
+  const difficult = item => ['Again', 'Hard'].includes(item.history[0]?.rating);
+  const prioritized = items => [...items].sort((a, b) =>
+    a.due.localeCompare(b.due) || Number(difficult(b)) - Number(difficult(a)));
+  const problem = prioritized(problems)[0];
+  const entries = problem ? [{ type: 'problem', id: problem.id }] : [];
+  const selected = prioritized(cards).slice(0, problem ? 2 : 5);
+  entries.push(...selected.map(card => ({ type: 'card', id: card.id })));
+  return { entries, minutes: (problem ? 3 : 0) + selected.length };
+}
+
 export function revisionRetention(history) {
   const topics = new Map();
   for (const review of history) {
@@ -175,7 +196,10 @@ export function revisionPrompt(item, mode) {
     case 'Deep Revision': return { question: 'Dry-run an example. What invariant, time and space complexity, and edge cases matter?', answer: [concept?.[2], note].filter(Boolean).join('\n\n') };
     case 'Flashcards': return { question: item.question || concept?.[1] || 'What insight makes the approach work?', answer: item.answer || concept?.[2] || note };
     case 'Re-solve': return { question: 'Solve the problem from scratch, then come back to rate your recall.' };
-    default: return { question: concept?.[1] || 'Recall the algorithm and why it works before looking at your notes.', answer: [concept?.[2], item.notes].filter(Boolean).join('\n\n') || note };
+    default: return {
+      question: item.question || concept?.[1] || 'Recall the algorithm and why it works before looking at your notes.',
+      answer: [item.answer || concept?.[2], item.notes].filter(Boolean).join('\n\n') || note,
+    };
   }
 }
 

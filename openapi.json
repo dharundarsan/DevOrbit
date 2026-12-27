@@ -1553,6 +1553,8 @@
               "card",
               "card-delete",
               "review",
+              "revision-read",
+              "revision-bookmark",
               "revision-import",
               "revision-add",
               "revision-dismiss",
@@ -1613,6 +1615,12 @@
             "type": "boolean"
           },
           "taskId": { "type": "string", "description": "Stable task ID used with plan-task to reject stale task positions." },
+          "day": {
+            "oneOf": [{ "type": "integer", "minimum": 0 }, { "type": "string", "format": "date" }],
+            "description": "Zero-based day for a plan or local workspace date for revision-read and revision-bookmark."
+          },
+          "lessonId": { "type": "string", "description": "Reading identifier for revision-read and revision-bookmark." },
+          "choice": { "type": "integer", "minimum": 0, "maximum": 2, "description": "Selected answer index for revision-read." },
           "revision": { "type": "integer", "minimum": 0, "description": "Expected enrollment editVersion for plan-edit-day." },
           "sessionId": { "type": "string", "description": "Plan session ID for plan-session-state." },
           "minutes": { "type": "integer", "minimum": 5, "maximum": 1440, "description": "Custom plan session budget, including breaks." },

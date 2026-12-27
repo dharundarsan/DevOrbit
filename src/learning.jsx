@@ -6,15 +6,13 @@ import RoadmapDesign from './roadmap-design.jsx';
 import ProjectsDesign from './projects-design.jsx';
 import { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { ArrowRight, ArrowUpRight, Bookmark, BookOpen, ChevronDown, ChevronRight, CodeXml, Copy, ExternalLink, FileUp, GitBranch, Layers3, Link2, NotebookPen, Pin, Plus, RefreshCw, RotateCcw, Search, SlidersHorizontal, Sparkles, Star, Terminal, Trash2 } from 'lucide-react';
+import { ArrowUpRight, Bookmark, BookOpen, ChevronDown, ChevronRight, CodeXml, Copy, ExternalLink, FileUp, GitBranch, Layers3, Link2, NotebookPen, Pin, RefreshCw, Search, SlidersHorizontal, Sparkles, Star, Terminal } from 'lucide-react';
 import { connectors, library, problems, roadmap, tracks } from '../shared/catalog.js';
 import { neetcodeCollection, neetcodeCollections, neetcodeProblemById } from '../shared/neetcode.js';
 import { neetcodeCapture } from '../shared/practice.js';
-import { localDay, practiceStatus, problemSlug, ratings, safeURL, solutionCodeLimit, statuses } from '../shared/model.js';
+import { practiceStatus, problemSlug, safeURL, solutionCodeLimit, statuses } from '../shared/model.js';
 import { Badge, Button, Empty, ErrorBox, External, Field, Metric, Page, Panel, Progress, Remote, SectionTitle, SignInPrompt, Tabs, api, cls, dateText, downloadJSON, readJSON, useApp, useRemote, useSubmit } from './ui.jsx';
-import { SmartRevision } from './revision.jsx';
 
-const confirm = message => window.confirm(message);
 const id = () => globalThis.crypto.randomUUID();
 const formValues = event => Object.fromEntries(new FormData(event.currentTarget));
 const practiceProblem = id => ({ id, title: id.split('-').filter(Boolean).map(part => part[0].toUpperCase() + part.slice(1)).join(' '), topic: 'Personal practice', difficulty: '' });
@@ -366,50 +364,7 @@ export function Roadmaps() { return <RoadmapDesign/>; }
 
 export function Vault() { return <VaultDesign/>; }
 
-export function Revision() {
-  const [params, setParams] = useSearchParams();
-  const [editing, setEditing] = useState(null);
-  const view = params.get('view') === 'flashcards' && !params.has('session') ? 'Flashcards' : 'Problems';
-  return <Page eyebrow="Personal learning" title="Daily revision" description="Recall what you learned and review it when it’s due." action={
-    <Button onClick={() => { setParams({ view: 'flashcards' }); setEditing('new'); }}><Plus size={17} /> New flashcard</Button>
-  }>
-    <div className="stack">
-      <Tabs label="Revision materials" items={['Problems', 'Flashcards']} value={view} onChange={value => setParams(value === 'Flashcards' ? { view: 'flashcards' } : {})} />
-      {view === 'Problems' ? <SmartRevision /> : <FlashcardRevision editing={editing} setEditing={setEditing} />}
-    </div>
-  </Page>;
-}
-
-function FlashcardRevision({ editing, setEditing }) {
-  const { state, act, simple } = useApp();
-  const [params] = useSearchParams();
-  const [revealed, reveal] = useState('');
-  const [tab, setTab] = useState('Due for review');
-  const today = localDay(new Date(), state.preferences.timezone);
-  const due = state.cards.filter(item => item.due <= today).sort((a, b) => a.due.localeCompare(b.due));
-  const card = params.has('card') ? due.find(item => item.id === params.get('card')) : due[0];
-  const edit = state.cards.find(item => item.id === editing);
-  const save = useSubmit(async event => {
-    await act({ type: 'card', id: edit?.id, item: formValues(event) }, { message: 'Flashcard saved.' }); setEditing(null);
-  });
-  const rate = rating => simple({ type: 'review', id: card.id, rating, requestId: id() }, { message: 'Review recorded.' });
-  return <div className="stack">
-    <Tabs items={['Due for review', 'All flashcards', 'Review history']} value={tab} onChange={setTab} />
-    <div className="stack">
-      {editing && <Panel><SectionTitle>{edit ? 'Edit flashcard' : 'New flashcard'}</SectionTitle><form key={editing} className="form-stack" onSubmit={save.submit}>
-        <Field label="Question"><input name="front" required maxLength={300} defaultValue={edit?.front} /></Field><Field label="Answer"><textarea name="back" required maxLength={6000} defaultValue={edit?.back} /></Field><Field label="Topic"><input name="topic" maxLength={80} defaultValue={edit?.topic} /></Field>
-        <ErrorBox error={save.error} /><div className="row"><Button kind="primary" disabled={save.pending}>Save card</Button><Button type="button" onClick={() => setEditing(null)}>Cancel</Button></div>
-      </form></Panel>}
-      {tab === 'Due for review' && <Panel className="flashcard">
-        {card ? <><div className="between"><Badge tone="violet">{due.length} due</Badge>{card.topic && <Badge>{card.topic}</Badge>}</div><h2>{card.front}</h2>{revealed === card.id ?
-          <><p className="prewrap answer">{card.back}</p><div className="row">{ratings.map(rating => <Button key={rating} onClick={() => rate(rating)}>{rating}</Button>)}</div></> :
-          <Button kind="primary" onClick={() => reveal(card.id)}>Reveal answer <ArrowRight size={15} /></Button>}</> : <Empty icon={RotateCcw} title="You’re caught up" detail="Create a flashcard or return when your next review is due." />}
-      </Panel>}
-      {tab === 'All flashcards' && <Panel>{state.cards.length ? state.cards.map(item => <div className="list-row" key={item.id}><div><strong>{item.front}</strong><small>Due {dateText(item.due)} · {item.history.length} reviews</small></div><div className="row"><Button onClick={() => setEditing(item.id)}>Edit</Button><Button kind="danger" aria-label={'Delete ' + item.front} onClick={() => confirm('Delete this flashcard?') && simple({ type: 'card-delete', id: item.id }, { message: 'Flashcard deleted.' })}><Trash2 size={15} /></Button></div></div>) : <Empty title="No flashcards yet" />}</Panel>}
-      {tab === 'Review history' && <Panel>{state.cards.some(item => item.history.length) ? state.cards.flatMap(item => item.history.map(row => ({ ...row, title: item.front }))).sort((a, b) => b.at.localeCompare(a.at)).slice(0, 40).map(item => <div className="list-row" key={item.id}><div><strong>{item.title}</strong><small>Rated {item.rating} · Next due {dateText(item.due)}</small></div><time>{dateText(item.at)}</time></div>) : <Empty title="No reviews recorded" />}</Panel>}
-    </div>
-  </div>;
-}
+export { Revision } from './daily-revision.jsx';
 
 export function Projects() {
   return <ProjectsDesign />;

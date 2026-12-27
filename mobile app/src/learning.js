@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
 import { activityWeek, homeJourney } from '../../shared/home.js';
+import { dailyReading, readingKey } from '../../shared/daily-reading.js';
 import { useTheme } from './theme';
 import { useIsFocused } from '@react-navigation/native';
 import { curatedPlans, focusTasks, problems, roadmap } from '../../shared/catalog.js';
@@ -154,9 +155,9 @@ export function TodayScreen({ navigation }) {
       <Card><ActivityWeek week={week} />
         <Row icon="chart" title="Learning activity" description={`${stats.streak} day streak · ${stats.minutes} min in 7 days`} onPress={() => navigation.navigate('Analytics')} />
       </Card>
-      {stats.revisionDue > 0 && <Row icon="review" title="Smart Revision" description={`${stats.revisionDue} due`}
-        onPress={() => navigation.getParent()?.navigate('Review', { screen: 'SmartRevisionSession', initial: false })} />}
-      {stats.due > 0 && <Row icon="review" title="Review flashcards" description={`${stats.due} due today`} onPress={() => destination(navigation, 'ReviewHome')} />}
+      <Row icon="review" title={`Daily revision · ${stats.revisionDue + stats.due} due`}
+        description={state.events[readingKey(stats.day)] ? 'Daily read complete' : '2 min read · ' + dailyReading(state, stats.day).title}
+        onPress={() => destination(navigation, 'ReviewHome')} />
     </Section>
   </Page>;
 }

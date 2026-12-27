@@ -412,6 +412,14 @@ try {
   await visible(page.getByRole('heading', { name: 'JavaScript practice' }));
   await visible(page.getByText('Drip', { exact: true }));
   await page.getByRole('link', { name: 'Daily Revision' }).click();
+  await visible(page.getByRole('heading', { name: 'Review queue' }));
+  const question = page.getByRole('region', { name: /.+/ }).filter({ hasText: 'Quick check' });
+  await question.getByRole('button').first().click();
+  await visible(question.getByText(/^(Correct|Not quite)/));
+  await question.getByRole('button', { name: 'Add to tomorrow’s review' }).click();
+  await visible(question.getByRole('link', { name: /Saved to flashcards/ }));
+  await page.reload();
+  await visible(question.getByRole('link', { name: /Saved to flashcards/ }));
   await page.getByRole('button', { name: 'Add to queue', exact: true }).click();
   await page.getByRole('button', { name: 'Start revision', exact: true }).click();
   await visible(page.getByRole('heading', { name: 'Two Sum', exact: true }));
@@ -420,6 +428,7 @@ try {
   await page.getByRole('button', { name: 'Good', exact: true }).click();
   await visible(page.getByRole('heading', { name: 'Review saved' }));
   await page.getByRole('button', { name: 'Back to revision' }).click();
+  await page.getByRole('button', { name: 'Problems', exact: true }).click();
   await page.getByRole('button', { name: 'Reviewed', exact: true }).click();
   await visible(page.getByRole('heading', { name: 'Recall by topic' }));
   await page.getByRole('button', { name: 'New flashcard' }).click();

@@ -1,6 +1,6 @@
 import { distinctFlashcards } from '../shared/flashcard-identity.js';
 import { useEffect, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { useApp, downloadJSON, ErrorBox } from './ui.jsx';
 import { safeURL } from '../shared/model.js';
 import './vault-design.css';
@@ -12,7 +12,8 @@ const category=n=>categories.includes(n.category)?n.category:categories.includes
 const age=n=>{const d=Math.floor((Date.now()-Date.parse(n.updatedAt))/86400000);return d<1?'Today':d===1?'Yesterday':`${d} days ago`;};
 function Dialog({title,close,children}){const ref=useRef();useEffect(()=>{ref.current.showModal();},[]);return <dialog ref={ref} className="kv-dialog" onCancel={close} onClick={e=>{if(e.target===e.currentTarget)close();}}><header><span className="kv-dialog-symbol"><Icon>{title==='Make flashcard'?'style':title==='Delete note?'?'delete':'edit_note'}</Icon></span><div><h2>{title}</h2><small>Knowledge Vault · Private workspace</small></div><Button aria-label="Close dialog" onClick={close}><Icon>close</Icon></Button></header>{children}</dialog>;}
 export default function VaultDesign(){
- const {state,act}=useApp();const [query,Q]=useState(''),[filter,F]=useState('All'),[selected,S]=useState(null),[modal,M]=useState(null),[error,E]=useState(''),[busy,B]=useState(false),[flipped,Flip]=useState(false);const file=useRef();
+ const [params]=useSearchParams();
+ const {state,act}=useApp();const [query,Q]=useState(''),[filter,F]=useState('All'),[selected,S]=useState(params.get('note')),[modal,M]=useState(null),[error,E]=useState(''),[busy,B]=useState(false),[flipped,Flip]=useState(false);const file=useRef();
  const uniqueCards=distinctFlashcards(state.cards);
  const items=state.notes.filter(n=>(filter==='All'||category(n)===filter)&&[n.title,n.tag,n.body,n.why,n.example].join(' ').toLowerCase().includes(query.toLowerCase())).slice().sort((a,b)=>b.updatedAt.localeCompare(a.updatedAt));const note=items.find(n=>n.id===selected)||items[0];const cards=uniqueCards.filter(c=>c.noteId===note?.id); const [draft,D]=useState({});
  useEffect(()=>{const add=()=>edit(),exp=()=>downloadJSON('devorbit-notes.json',state.notes);window.addEventListener('vault-new',add);window.addEventListener('vault-export',exp);return()=>{window.removeEventListener('vault-new',add);window.removeEventListener('vault-export',exp);};});

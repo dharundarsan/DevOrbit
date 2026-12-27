@@ -10,6 +10,7 @@ import { InterviewSetup, LearningFlow, RolePreparation } from './interview-prep.
 import { AvailabilityPanel, PlanDayEditor, PlanningOverview, PlanSession, RoutineFields, SuggestionsPanel } from './planning.jsx';
 import './plans.css';
 import { activityWeek, homeJourney } from '../shared/home.js';
+import { dailyReading, readingKey } from '../shared/daily-reading.js';
 import './home.css';
 
 const PlanPage = props => <div className="plans-redesign"><Page {...props} /></div>;
@@ -131,8 +132,10 @@ export function Today() {
         <div className="home-week">{week.map(({ day, active, today }, i) => <div key={day} aria-current={today ? 'date' : undefined}>
           {'Mon Tue Wed Thu Fri Sat Sun'.split(' ')[i]}<time dateTime={day} className={active ? 'logged' : ''}>{Number(day.slice(-2))}</time></div>)}</div>
         <Link className="shortcut" to="/app/analytics"><Flame size={18} />{summary.streak} day streak · {summary.minutes} min in 7 days</Link>
-        {summary.revisionDue > 0 && <Link className="shortcut" to="/app/revision?session=due">Smart Revision · {summary.revisionDue} due <ArrowRight size={16} /></Link>}
-        {summary.due > 0 && <Link className="shortcut" to="/app/revision?view=flashcards">Review flashcards · {summary.due} due <ArrowRight size={16} /></Link>}
+        <Link className="shortcut" to="/app/revision"><BookOpen size={18} /><span>
+          <strong>Daily revision · {summary.revisionDue + summary.due} due</strong>
+          <small>{state.events[readingKey(summary.day)] ? 'Daily read complete' : '2 min read · ' + dailyReading(state, summary.day).title}</small>
+        </span><ChevronRight size={16} /></Link>
       </Panel>
     </div>
   </Page>;

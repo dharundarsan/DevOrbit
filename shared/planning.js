@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { distinctFlashcards } from './flashcard-identity.js';
 
 const time = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, 'Use a time in HH:MM format.');
 const identity = z.string().regex(/^[a-zA-Z0-9_-]{1,80}$/);
@@ -100,7 +101,7 @@ export function planSuggestions(state, entry, now = new Date()) {
   const words = text => (text.toLowerCase().match(/[a-z0-9]+/g) ?? []).filter(word => word.length > 2 && !['the', 'and', 'with', 'for', 'your', 'learn', 'learning', 'study', 'review', 'build', 'read', 'day', 'plan', 'practice', 'practise', 'introduction', 'basics'].includes(word));
   const terms = new Set(words([entry.plan.title, entry.plan.goal, ...entry.plan.days.flatMap(day => [day.topic, ...day.tasks.map(task => task.title)])].join(' ')));
   const relevant = text => words(text).some(word => terms.has(word));
-  for (const card of state.cards ?? []) {
+  for (const card of distinctFlashcards(state.cards ?? [])) {
     if (card.due <= day && relevant(`${card.topic} ${card.front}`)) suggestions.push({ type: 'flashcard', id: card.id, title: card.front, minutes: 5, reason: 'This flashcard matches your plan and is due for recall.', path: '/app/revision?view=flashcards&card=' + encodeURIComponent(card.id) });
   }
   for (const item of state.revision?.items ?? []) {
