@@ -1,10 +1,11 @@
+import { Accordion, AccordionSummary, AccordionDetails, Alert, Box, FormControl, InputBase, Button as MuiButton, Chip as MuiChip, Icon as MuiIcon, Link as MuiLink, NativeSelect, Paper, Typography } from '@mui/material';
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
-import { ArrowRight, Check, Target } from 'lucide-react';
+import { Link as RouterLink } from 'react-router-dom';
+
 import { interviewCountdown, interviewRoles, mockScenario, rolePreparation } from '../shared/interview-prep.js';
 import { learningTask } from '../shared/learning-flow.js';
 import { planTaskProblem } from '../shared/model.js';
-import { Badge, Button, ErrorBox, Field, Page, Panel, SectionTitle, dateText, useApp, useSubmit } from './ui.jsx';
+import { dateText, useApp, useSubmit } from './ui.jsx';
 import './interview-prep.css';
 
 export function InterviewSetup({ today, entry, sessionFocus }) {
@@ -22,28 +23,28 @@ export function InterviewSetup({ today, entry, sessionFocus }) {
   const day = entry && sessionFocus?.day;
   const first = day != null && entry.plan.days[day];
   const nextPath = entry ? `/app/plans?run=${entry.id}&view=Today` : `/app/plans?plan=${profile?.role === 'Backend engineer' ? 'backend28' : 'dsa21'}`;
-  return <Panel className="interview-setup">
-    <SectionTitle action={profile && <Button kind="text" onClick={() => setEditing(value => !value)}>{editing ? 'Cancel' : 'Edit interview goal'}</Button>}><Target size={19} /> Your interview goal</SectionTitle>
-    {!profile || editing ? <form className="form-stack" onSubmit={save.submit}>
-      <p className="muted">Make your next session fit the role, your timeline and the time you have.</p>
-      <div className="interview-fields"><Field label="Target role"><select aria-label="Target role" value={role} onChange={event => setRole(event.target.value)}>{interviewRoles.map(item => <option key={item}>{item}</option>)}</select></Field>
-        <Field label="Interview date"><input type="date" required value={date} min={today} onChange={event => setDate(event.target.value)} /></Field>
-        <Field label="Available minutes per day"><input type="number" min="5" max="1440" required value={minutes} onChange={event => setMinutes(event.target.value)} /></Field></div>
-      <ErrorBox error={save.error} /><div><Button kind="primary" disabled={save.pending}>Save interview goal <ArrowRight size={15} /></Button></div>
-    </form> : <div className="interview-next"><div><div className="row"><Badge tone="violet">{profile.role}</Badge><small>{dateText(profile.date)} · {days < 0 ? 'Update your interview date' : days === 0 ? 'Interview today' : `${days} days to prepare`} · {state.preferences.dailyMinutes} min/day</small></div>
-      <small className="interview-next-label">YOUR NEXT STEP</small><h2>{first ? `${sessionFocus.catchUp ? 'Catch up on' : 'Continue'} Day ${day + 1}: ${first.topic}` : 'Start a focused learning plan'}</h2>
-      <p className="muted">{first ? 'Continue your pinned plan. Learn the concept, attempt the problem, explain it, then revisit it from memory.' : 'Preview a plan, then adopt it to bring its daily activities to Today.'}{days >= 0 && days <= 7 ? ' With the interview close, leave time for a mock and due revision.' : ''}</p></div>
-      <Button kind="primary" to={nextPath}>{sessionFocus?.session ? 'Resume session' : entry ? 'Continue plan session' : 'Preview your plan'} <ArrowRight size={16} /></Button></div>}
-  </Panel>;
+  return <Paper component="section" elevation={0} className="panel interview-setup">
+    <Box className="section-title"><Typography component="h2" variant="inherit"><MuiIcon aria-hidden="true" sx={{ fontSize: 19 }}>{'target'}</MuiIcon> Your interview goal</Typography>{profile && <MuiButton variant="text" className="button text" type="submit" onClick={() => setEditing(value => !value)}>{editing ? 'Cancel' : 'Edit interview goal'}</MuiButton>}</Box>
+    {!profile || editing ? <Box component="form" className="form-stack" onSubmit={save.submit}>
+      <Typography component="p" variant="inherit" className="muted">Make your next session fit the role, your timeline and the time you have.</Typography>
+      <Box className="interview-fields"><FormControl component="label" className="field"><Typography component="span" variant="inherit">{"Target role"}</Typography><NativeSelect disableUnderline value={role} onChange={event => setRole(event.target.value)} inputProps={{ "aria-label": "Target role" }}>{interviewRoles.map(item => <option key={item}>{item}</option>)}</NativeSelect></FormControl>
+        <FormControl component="label" className="field"><Typography component="span" variant="inherit">{"Interview date"}</Typography><InputBase type="date" required value={date} onChange={event => setDate(event.target.value)} slotProps={{ input: { "min": today } }} /></FormControl>
+        <FormControl component="label" className="field"><Typography component="span" variant="inherit">{"Available minutes per day"}</Typography><InputBase type="number" required value={minutes} onChange={event => setMinutes(event.target.value)} slotProps={{ input: { "min": "5", "max": "1440" } }} /></FormControl></Box>
+      {save.error ? <Alert severity="error" className="error">{save.error}</Alert> : null}<Box><MuiButton variant="contained" className="button primary" type="submit" disabled={save.pending}>Save interview goal <MuiIcon aria-hidden="true" sx={{ fontSize: 15 }}>{'arrow_forward'}</MuiIcon></MuiButton></Box>
+    </Box> : <Box className="interview-next"><Box><Box className="row"><MuiChip size="small" className="badge violet" label={<> {profile.role}</>} /><Typography component="small" variant="inherit">{dateText(profile.date)} · {days < 0 ? 'Update your interview date' : days === 0 ? 'Interview today' : `${days} days to prepare`} · {state.preferences.dailyMinutes} min/day</Typography></Box>
+      <Typography component="small" variant="inherit" className="interview-next-label">YOUR NEXT STEP</Typography><Typography component="h2" variant="inherit">{first ? `${sessionFocus.catchUp ? 'Catch up on' : 'Continue'} Day ${day + 1}: ${first.topic}` : 'Start a focused learning plan'}</Typography>
+      <Typography component="p" variant="inherit" className="muted">{first ? 'Continue your pinned plan. Learn the concept, attempt the problem, explain it, then revisit it from memory.' : 'Preview a plan, then adopt it to bring its daily activities to Today.'}{days >= 0 && days <= 7 ? ' With the interview close, leave time for a mock and due revision.' : ''}</Typography></Box>
+      <MuiButton variant="contained" className="button primary" component={RouterLink} to={nextPath}>{sessionFocus?.session ? 'Resume session' : entry ? 'Continue plan session' : 'Preview your plan'} <MuiIcon aria-hidden="true" sx={{ fontSize: 16 }}>{'arrow_forward'}</MuiIcon></MuiButton></Box>}
+  </Paper>;
 }
 
 export function RolePreparation() {
   const { state } = useApp();
   const role = state.preferences.interview?.role;
-  return <div className="role-preparation"><SectionTitle>{role ? `Prepare for ${role.toLowerCase()} interviews` : 'Build your interview range'}</SectionTitle>
-    <p className="muted">Turn your project experience into clear explanations of decisions, failures and trade-offs.</p>
-    <div className="interview-tracks">{rolePreparation(role).map(track => <Link key={track.title} className="shortcut" to={track.path}><span><strong>{track.title}</strong><small>{track.detail}</small></span><ArrowRight size={16} /></Link>)}</div>
-  </div>;
+  return <Box className="role-preparation"><Box className="section-title"><Typography component="h2" variant="inherit">{role ? `Prepare for ${role.toLowerCase()} interviews` : 'Build your interview range'}</Typography></Box>
+    <Typography component="p" variant="inherit" className="muted">Turn your project experience into clear explanations of decisions, failures and trade-offs.</Typography>
+    <Box className="interview-tracks">{rolePreparation(role).map(track => <MuiLink component={RouterLink} underline="none" key={track.title} className="shortcut" to={track.path}><Box component="span"><Typography component="strong" variant="inherit">{track.title}</Typography><Typography component="small" variant="inherit">{track.detail}</Typography></Box><MuiIcon aria-hidden="true" sx={{ fontSize: 16 }}>{'arrow_forward'}</MuiIcon></MuiLink>)}</Box>
+  </Box>;
 }
 
 export function LearningFlow({ entry, dayIndex }) {
@@ -62,9 +63,9 @@ export function LearningFlow({ entry, dayIndex }) {
     { title: 'Explanation', detail: 'Explain the invariant, complexity and one edge case.', path: `/app/coding?section=log&reflect=${problem}&run=${entry.id}&day=${dayIndex}`, done: Boolean(record?.reflection) },
     { title: 'Revision', detail: revision ? 'Recall it from memory in Smart Revision.' : 'Save your explanation to queue a review.', path: revision ? `/app/revision?problem=${problem}&session=due` : undefined, done: Boolean(revision?.history?.length) },
   ];
-  return <ol className="learning-flow" aria-label="Learning sequence">{steps.map((step, index) => <li key={step.title} className={step.done ? 'done' : ''}>
-    <span className="learning-step-number">{step.done ? <Check size={14} /> : index + 1}</span><div><strong>{step.path ? <Link to={step.path}>{step.title}</Link> : step.url ? <a href={step.url} target="_blank" rel="noopener noreferrer">{step.title}</a> : step.title}</strong><small>{step.detail}</small></div>
-  </li>)}</ol>;
+  return <Box component="ol" className="learning-flow" aria-label="Learning sequence">{steps.map((step, index) => <Box component="li" key={step.title} className={step.done ? 'done' : ''}>
+    <Box component="span" className="learning-step-number">{step.done ? <MuiIcon aria-hidden="true" sx={{ fontSize: 14 }}>{'check'}</MuiIcon> : index + 1}</Box><Box><Typography component="strong" variant="inherit">{step.path ? <MuiLink component={RouterLink} underline="none" to={step.path}>{step.title}</MuiLink> : step.url ? <MuiLink underline="none" href={step.url} target="_blank" rel="noopener noreferrer">{step.title}</MuiLink> : step.title}</Typography><Typography component="small" variant="inherit">{step.detail}</Typography></Box>
+  </Box>)}</Box>;
 }
 
 export function MockInterview() {
@@ -78,10 +79,10 @@ export function MockInterview() {
     await act({ type: 'note', item: { title: 'Mock interview: ' + scenario.title, tag: 'Mock interview', body: reflection, why: scenario.prompt } });
     setSaved(true);
   });
-  return <Page eyebrow={role} title="Mock interview" description="A self-guided rehearsal. Speak your reasoning aloud and use a timer. Your reflection is self-assessed." action={<Button to="/app/today">Back to Today</Button>}>
-    <div className="stack"><Panel><SectionTitle action={<Badge>{minutes} min</Badge>}>{scenario.title}</SectionTitle><p>{scenario.prompt}</p>
-      <ol className="mock-agenda"><li>Clarify requirements and outline the approach · {Math.max(1, Math.round(minutes * .2))} min</li><li>Sketch the solution and walk through a failure case · {Math.max(1, Math.round(minutes * .5))} min</li><li>Explain trade-offs and reflect · {minutes - Math.max(1, Math.round(minutes * .2)) - Math.max(1, Math.round(minutes * .5))} min</li></ol>
-      <details><summary>Interviewer follow-up</summary><p>{scenario.followup}</p></details></Panel>
-      <Panel>{saved ? <div role="status"><h2>Reflection saved to Knowledge Vault</h2><p>Turn the weakest part of your answer into a recall card for your next revision.</p><div className="row"><Button to="/app/vault">Open reflection</Button><Button to="/app/revision?view=flashcards">Create a revision card</Button></div></div> : <form className="form-stack" onSubmit={save.submit}><Field label="Your mock reflection"><textarea required maxLength={10000} rows={6} placeholder="What did you explain well? Which assumption, edge case or trade-off needs work?" value={reflection} onChange={event => setReflection(event.target.value)} /></Field><ErrorBox error={save.error} /><div><Button kind="primary" disabled={save.pending}>Save mock reflection</Button></div></form>}</Panel></div>
-  </Page>;
+  return <> <Box component="header" className="page-heading"><Box>{(role) && <Typography component="div" variant="inherit" className="eyebrow">{role}</Typography>}<Typography component="h1" variant="inherit">{"Mock interview"}</Typography><Typography component="p" variant="inherit">{"A self-guided rehearsal. Speak your reasoning aloud and use a timer. Your reflection is self-assessed."}</Typography></Box>{<MuiButton variant="outlined" className="button" component={RouterLink} to="/app/today">Back to Today</MuiButton>}</Box>
+    <Box className="stack"><Paper component="section" elevation={0} className="panel"><Box className="section-title"><Typography component="h2" variant="inherit">{scenario.title}</Typography>{<MuiChip size="small" className="badge" label={<> {minutes} min</>} />}</Box><Typography component="p" variant="inherit">{scenario.prompt}</Typography>
+      <Box component="ol" className="mock-agenda"><Box component="li">Clarify requirements and outline the approach · {Math.max(1, Math.round(minutes * .2))} min</Box><Box component="li">Sketch the solution and walk through a failure case · {Math.max(1, Math.round(minutes * .5))} min</Box><Box component="li">Explain trade-offs and reflect · {minutes - Math.max(1, Math.round(minutes * .2)) - Math.max(1, Math.round(minutes * .5))} min</Box></Box>
+      <Accordion><AccordionSummary expandIcon={<MuiIcon aria-hidden="true">{'expand_more'}</MuiIcon>}>Interviewer follow-up</AccordionSummary><AccordionDetails sx={{ p: 0 }}><Typography component="p" variant="inherit">{scenario.followup}</Typography></AccordionDetails></Accordion></Paper>
+      <Paper component="section" elevation={0} className="panel">{saved ? <Box role="status"><Typography component="h2" variant="inherit">Reflection saved to Knowledge Vault</Typography><Typography component="p" variant="inherit">Turn the weakest part of your answer into a recall card for your next revision.</Typography><Box className="row"><MuiButton variant="outlined" className="button" component={RouterLink} to="/app/vault">Open reflection</MuiButton><MuiButton variant="outlined" className="button" component={RouterLink} to="/app/revision?view=flashcards">Create a revision card</MuiButton></Box></Box> : <Box component="form" className="form-stack" onSubmit={save.submit}><FormControl component="label" className="field"><Typography component="span" variant="inherit">{"Your mock reflection"}</Typography><InputBase multiline required rows={6} placeholder="What did you explain well? Which assumption, edge case or trade-off needs work?" value={reflection} onChange={event => setReflection(event.target.value)} slotProps={{ input: { "maxLength": 10000 } }} /></FormControl>{save.error ? <Alert severity="error" className="error">{save.error}</Alert> : null}<Box><MuiButton variant="contained" className="button primary" type="submit" disabled={save.pending}>Save mock reflection</MuiButton></Box></Box>}</Paper></Box>
+  </>;
 }

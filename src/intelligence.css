@@ -11,7 +11,7 @@
 .oi-orbit > i:nth-child(2) { width: 300px; height: 225px; border-style: dashed; opacity: .65; }
 .oi-orbit > i:nth-child(3) { width: 175px; height: 135px; transform: rotate(35deg); }
 .oi-core { display: grid; place-items: center; width: 90px; height: 90px; border: 1px solid var(--accent); border-radius: 25px; color: var(--accent); background: var(--accent-bg); box-shadow: 0 0 65px #9b77ff22; transform: rotate(-8deg); }
-.oi-core svg { transform: rotate(8deg); }
+.oi-core :is(svg, .MuiIcon-root) { transform: rotate(8deg); }
 .oi-satellite { position: absolute; background: var(--panel2); border: 1px solid var(--accent-border); color: var(--accent); padding: 12px; border-radius: 14px; }
 .oi-satellite.one { top: 8%; left: 25%; }.oi-satellite.two { right: 6%; top: 44%; }.oi-satellite.three { bottom: 7%; left: 16%; }
 .oi-orbit > small { position: absolute; bottom: -15px; font-size: 8px; letter-spacing: 1.5px; color: var(--muted); }
@@ -35,7 +35,7 @@
 .oi-result-empty > div:last-child { border-top: 1px solid var(--border); padding-top: 19px; margin-top: 25px; display: grid; gap: 12px; color: var(--muted); font-size: 11px; }
 .oi-result-meta { display: flex; justify-content: space-between; font-size: 10px; color: var(--muted); border-top: 1px solid var(--border); margin: 20px 0 15px; padding-top: 13px; }
 .oi-notice { background: var(--accent-bg); padding: 10px; border-radius: 7px; margin-top: 12px; }
-.oi-probabilities { display: grid; gap: 9px; margin-bottom: 18px; }.oi-probabilities span { display: flex; justify-content: space-between; font-size: 10px; }.oi-probabilities meter { width: 100%; height: 8px; accent-color: var(--accent-solid); }
+.oi-probabilities { display: grid; gap: 9px; margin-bottom: 18px; }.oi-probabilities span { display: flex; justify-content: space-between; font-size: 10px; }.oi-probabilities .MuiLinearProgress-root { height: 8px; border-radius: 4px; }
 .oi-handoff { display: block; color: var(--muted); margin-top: 9px; font-size: 10px; }
 .oi-lab { margin-bottom: 23px; }.oi-lab-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 35px; }.oi-lab-grid label { font-size: 12px; }.oi-lab-grid input[type=range] { width: 100%; accent-color: var(--accent-solid); display: block; margin: 15px 0; }.oi-lab-grid small { display: block; color: var(--muted); font-size: 11px; }.oi-lab-grid label > strong { float: right; color: var(--accent); }.oi-outage { display: flex; gap: 10px; align-items: flex-start; padding-top: 5px; }.oi-outage small { margin-top: 7px; }
 .oi-history { margin-top: 20px; }.oi-history > p { font-size: 11px; }.oi-history-row { display: flex; align-items: center; gap: 16px; border-top: 1px solid var(--border); padding: 15px 0; }.oi-history-row > span:first-child { flex: 1; min-width: 0; }.oi-history-row strong { font-size: 12px; overflow-wrap: anywhere; }.oi-history-row small { display: block; color: var(--muted); font-size: 10px; }.oi-history-empty { padding: 30px 0; color: var(--muted); font-size: 12px; }

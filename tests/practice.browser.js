@@ -12,7 +12,7 @@ await mkdir('tmp/practice-review', { recursive: true });
 try {
   await page.route('**/api/v1/session', route => route.fulfill({ json: { user: null } }));
   await page.addInitScript(state => { if (!localStorage.getItem('practice-fixture')) { localStorage.setItem('devgrowth-guest-v1', JSON.stringify(state)); localStorage.setItem('practice-fixture', '1'); } }, fixture);
-  await page.goto('http://127.0.0.1:5173/app/coding');
+  await page.goto((process.env.DEVGROWTH_TEST_ORIGIN || 'http://127.0.0.1:5173') + '/app/coding');
   await page.getByLabel('Problem URL or title').fill('https://leetcode.com/problems/daily-temperatures/');
   await page.getByRole('button', { name: 'Log & reflect', exact: true }).click();
   await page.getByLabel('Pattern / invariant', { exact: true }).fill('Monotonic decreasing stack of unresolved indices');
@@ -36,7 +36,7 @@ try {
   await page.getByRole('button', { name: 'Reveal breakdown' }).click();
   await page.getByText('Correct approach', { exact: true }).waitFor();
   for (const section of ['overview', 'log', 'drills', 'plans', 'progress']) {
-    await page.goto('http://127.0.0.1:5173/app/coding?section=' + section);
+    await page.goto((process.env.DEVGROWTH_TEST_ORIGIN || 'http://127.0.0.1:5173') + '/app/coding?section=' + section);
     await page.locator('.practice-redesign').waitFor();
     await page.screenshot({ path: `tmp/practice-review/desktop-${section}.png`, fullPage: true });
     for (const width of [320, 390, 768]) {
@@ -47,7 +47,7 @@ try {
     await page.screenshot({ path: `tmp/practice-review/mobile-${section}.png`, fullPage: true });
     await page.setViewportSize({ width: 1440, height: 1000 });
   }
-  await page.goto('http://127.0.0.1:5173/app/plans?availability=1');
+  await page.goto((process.env.DEVGROWTH_TEST_ORIGIN || 'http://127.0.0.1:5173') + '/app/plans?availability=1');
   await page.getByRole('button', { name: 'Evening 60m', exact: false }).click();
   await page.getByText('5 hrs', { exact: true }).waitFor();
   await page.screenshot({ path: 'tmp/practice-review/availability.png', fullPage: true });

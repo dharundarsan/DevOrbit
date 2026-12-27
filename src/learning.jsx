@@ -1,17 +1,12 @@
-import VaultDesign from './vault-design.jsx';
-import MentorDesign from './mentor-design.jsx';
-import LibraryDesign from './library-design.jsx';
-import GithubDesign from './github-design.jsx';
-import RoadmapDesign from './roadmap-design.jsx';
-import ProjectsDesign from './projects-design.jsx';
-import { Suspense, lazy, useEffect, useRef, useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
-import { ArrowUpRight, Bookmark, BookOpen, ChevronDown, ChevronRight, CodeXml, Copy, ExternalLink, FileUp, GitBranch, Layers3, Link2, NotebookPen, Pin, RefreshCw, Search, SlidersHorizontal, Sparkles, Star, Terminal } from 'lucide-react';
-import { connectors, library, problems, roadmap, tracks } from '../shared/catalog.js';
+import { Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Accordion, AccordionSummary, AccordionDetails, Alert, Box, FormControl, FormLabel, InputBase, Button as MuiButton, Chip as MuiChip, Icon as MuiIcon, Link as MuiLink, NativeSelect, Paper, Skeleton, ToggleButton, ToggleButtonGroup, Typography } from '@mui/material';
+import { Suspense, lazy, useRef, useState } from 'react';
+import { Link as RouterLink, useSearchParams } from 'react-router-dom';
+
+import { connectors, problems } from '../shared/catalog.js';
 import { neetcodeCollection, neetcodeCollections, neetcodeProblemById } from '../shared/neetcode.js';
 import { neetcodeCapture } from '../shared/practice.js';
-import { practiceStatus, problemSlug, safeURL, solutionCodeLimit, statuses } from '../shared/model.js';
-import { Badge, Button, Empty, ErrorBox, External, Field, Metric, Page, Panel, Progress, Remote, SectionTitle, SignInPrompt, Tabs, api, cls, dateText, downloadJSON, readJSON, useApp, useRemote, useSubmit } from './ui.jsx';
+import { practiceStatus, problemSlug, solutionCodeLimit, statuses } from '../shared/model.js';
+import { dateText, downloadJSON, readJSON, useApp, useRemote, useSubmit } from './ui.jsx';
 
 const id = () => globalThis.crypto.randomUUID();
 const formValues = event => Object.fromEntries(new FormData(event.currentTarget));
@@ -32,9 +27,9 @@ function trackerStatus(state, item) {
 }
 
 function NeetCodeCollectionPicker({ value, onChange }) {
-  return <Field label="NeetCode collection"><select value={value} onChange={event => onChange(event.target.value)}>
+  return <FormControl component="label" className="field"><Typography component="span" variant="inherit">{"NeetCode collection"}</Typography><NativeSelect disableUnderline value={value} onChange={event => onChange(event.target.value)}>
     {neetcodeCollections.map(collection => <option key={collection.id} value={collection.id}>{collection.name}</option>)}
-  </select></Field>;
+  </NativeSelect></FormControl>;
 }
 
 async function readPracticeHar(file) {
@@ -73,30 +68,29 @@ export function PracticeSync() {
     if (messages.length) notify(messages.join(' '));
   });
   const busy = pending || sync.pending;
-  return <form className="provider-strip stack" onSubmit={sync.submit}>
-    <div className="row">
-      {!user ? <Button kind="primary" to="/login">Sign in to DevOrbit to sync</Button> : <>
-        <Button kind="primary" disabled={busy}><RefreshCw size={15} /> {sync.pending ? 'Syncing practice…' : 'Sync practice'}</Button>
-        {!profile?.handle && <Button to="/app/settings">Link LeetCode profile</Button>}
+  return <Box component="form" className="provider-strip stack" onSubmit={sync.submit}>
+    <Box className="row">
+      {!user ? <MuiButton variant="contained" className="button primary" component={RouterLink} to="/login">Sign in to DevOrbit to sync</MuiButton> : <>
+        <MuiButton variant="contained" className="button primary" type="submit" disabled={busy}><MuiIcon aria-hidden="true" sx={{ fontSize: 15 }}>{'refresh'}</MuiIcon> {sync.pending ? 'Syncing practice…' : 'Sync practice'}</MuiButton>
+        {!profile?.handle && <MuiButton variant="outlined" className="button" component={RouterLink} to="/app/settings">Link LeetCode profile</MuiButton>}
       </>}
-    </div>
-    {user && <small className="muted">Sync saves your public LeetCode profile and recent submissions using your linked username.</small>}
-    <ErrorBox error={sync.error} />
-    {failures.map(failure => <ErrorBox key={failure} error={failure} />)}
-    {last && <p role="status" className="muted">LeetCode public sync · {dateText(last.at)} · {last.problems} problem records received.
+    </Box>
+    {user && <Typography component="small" variant="inherit" className="muted">Sync saves your public LeetCode profile and recent submissions using your linked username.</Typography>}
+    {sync.error ? <Alert severity="error" className="error">{sync.error}</Alert> : null}
+    {failures.map(failure => ((failure) ? <Alert severity="error" className="error">{failure}</Alert> : null))}
+    {last && <Typography component="p" variant="inherit" role="status" className="muted">LeetCode public sync · {dateText(last.at)} · {last.problems} problem records received.
       {last.historyVisible === false && ' Public submission history is private.'}
-      {last.revisionSuggestions > 0 && <> <Link to="/app/revision">{last.revisionSuggestions} new revision suggestions</Link>.</>}
+      {last.revisionSuggestions > 0 && <> <MuiLink component={RouterLink} underline="none" to="/app/revision">{last.revisionSuggestions} new revision suggestions</MuiLink>.</>}
       {last.possibleRevisionGap && ' The latest submission window may have gaps. Import older activity from Revision.'}
-      {totals && ` ${totals.attempted} attempted on LeetCode.`}</p>}
-    {neetcode && <p role="status" className="muted">NeetCode capture · {dateText(neetcode.at)} · {neetcode.solved} completed and {neetcode.saved} starred.</p>}
-    {user && <details>
-      <summary>Add a NeetCode capture</summary>
-      <div className="form-stack import-box">
-        <p className="muted">Sign in on NeetCode and record the Practice page. Choose a sanitized HAR with response content, then select Sync practice.</p>
-        <Field label="NeetCode HAR file"><input name="neetcodeHar" type="file" accept=".har,application/json" disabled={busy} /></Field>
-      </div>
-    </details>}
-  </form>;
+      {totals && ` ${totals.attempted} attempted on LeetCode.`}</Typography>}
+    {neetcode && <Typography component="p" variant="inherit" role="status" className="muted">NeetCode capture · {dateText(neetcode.at)} · {neetcode.solved} completed and {neetcode.saved} starred.</Typography>}
+    {user && <Accordion><AccordionSummary expandIcon={<MuiIcon aria-hidden="true">{'expand_more'}</MuiIcon>}>Add a NeetCode capture</AccordionSummary><AccordionDetails sx={{ p: 0 }}>
+      <Box className="form-stack import-box">
+        <Typography component="p" variant="inherit" className="muted">Sign in on NeetCode and record the Practice page. Choose a sanitized HAR with response content, then select Sync practice.</Typography>
+        <FormControl component="label" className="field"><Typography component="span" variant="inherit">{"NeetCode HAR file"}</Typography><InputBase name="neetcodeHar" type="file" disabled={busy} slotProps={{ input: { "accept": ".har,application/json" } }} /></FormControl>
+      </Box>
+    </AccordionDetails></Accordion>}
+  </Box>;
 }
 
 const blankSolution = { language: 'C#', code: '', complexity: '', explanation: '', mistakes: '' };
@@ -131,34 +125,34 @@ function SolutionPanel({ problem, record, nativeProblem }) {
     language: view.language, code: view.code, complexity: view.complexity ?? '', explanation: view.explanation ?? '', mistakes: view.mistakes ?? '',
   });
 
-  return <Panel className="solution-panel">
-    <SectionTitle action={view && !editing && <Button onClick={beginEdit} disabled={pending}>Edit</Button>}>Solution editor</SectionTitle>
-    <form className="form-stack" onSubmit={save.submit}>
-      {view && <Field label="View version"><select value={view.id} disabled={editing} onChange={event => setActive(event.target.value)}>
+  return <Paper component="section" elevation={0} className="panel solution-panel">
+    <Box className="section-title"><Typography component="h2" variant="inherit">Solution editor</Typography>{view && !editing && <MuiButton variant="outlined" className="button" type="submit" onClick={beginEdit} disabled={pending}>Edit</MuiButton>}</Box>
+    <Box component="form" className="form-stack" onSubmit={save.submit}>
+      {view && <FormControl component="label" className="field"><Typography component="span" variant="inherit">{"View version"}</Typography><NativeSelect disableUnderline value={view.id} disabled={editing} onChange={event => setActive(event.target.value)}>
         {versions.map(item => <option key={item.id} value={item.id}>{item.label} · {item.language} · {dateText(item.at)}</option>)}
-      </select></Field>}
-      {editing && <div className="form-grid">
-        <Field label="Language"><input name="language" value={fields.language} onChange={event => change('language', event.target.value)} maxLength={40} required /></Field>
-        <Field label="Time and space complexity"><input name="complexity" value={fields.complexity} onChange={event => change('complexity', event.target.value)} placeholder="O(n) time, O(n) space" maxLength={250} /></Field>
-      </div>}
-      <div className="field"><span>Your code</span><Suspense fallback={<div className="skeleton" role="status" aria-label="Loading code editor"><i /><i /><i /></div>}>
+      </NativeSelect></FormControl>}
+      {editing && <Box className="form-grid">
+        <FormControl component="label" className="field"><Typography component="span" variant="inherit">{"Language"}</Typography><InputBase name="language" value={fields.language} onChange={event => change('language', event.target.value)} required slotProps={{ input: { "maxLength": 40 } }} /></FormControl>
+        <FormControl component="label" className="field"><Typography component="span" variant="inherit">{"Time and space complexity"}</Typography><InputBase name="complexity" value={fields.complexity} onChange={event => change('complexity', event.target.value)} placeholder="O(n) time, O(n) space" slotProps={{ input: { "maxLength": 250 } }} /></FormControl>
+      </Box>}
+      <Box className="field"><Box component="span">Your code</Box><Suspense fallback={<Skeleton variant="rounded" animation="wave" height={70} role="status" aria-label="Loading" />}>
         <CodeEditor key={editing ? 'edit' : view?.id || 'loading'} code={fields.code} language={fields.language} readOnly={!editing}
           autofocus={editing && Boolean(view)} onChange={code => change('code', code)} />
-      </Suspense></div>
+      </Suspense></Box>
       {editing ? <>
-        <Field label="Explanation"><textarea name="explanation" value={fields.explanation} onChange={event => change('explanation', event.target.value)} maxLength={4000} /></Field>
-        <Field label="Mistakes and edge cases"><input name="mistakes" value={fields.mistakes} onChange={event => change('mistakes', event.target.value)} maxLength={3000} /></Field>
-        <ErrorBox error={save.error} />
-        <div className="row"><Button kind="primary" disabled={save.pending || pending}>Save solution version</Button>
-          {view && <Button type="button" disabled={save.pending} onClick={() => { setDraft(null); save.setError(''); }}>Cancel</Button>}</div>
+        <FormControl component="label" className="field"><Typography component="span" variant="inherit">{"Explanation"}</Typography><InputBase multiline name="explanation" value={fields.explanation} onChange={event => change('explanation', event.target.value)} slotProps={{ input: { "maxLength": 4000 } }} /></FormControl>
+        <FormControl component="label" className="field"><Typography component="span" variant="inherit">{"Mistakes and edge cases"}</Typography><InputBase name="mistakes" value={fields.mistakes} onChange={event => change('mistakes', event.target.value)} slotProps={{ input: { "maxLength": 3000 } }} /></FormControl>
+        {save.error ? <Alert severity="error" className="error">{save.error}</Alert> : null}
+        <Box className="row"><MuiButton variant="contained" className="button primary" type="submit" disabled={save.pending || pending}>Save solution version</MuiButton>
+          {view && <MuiButton variant="outlined" className="button" type="button" disabled={save.pending} onClick={() => { setDraft(null); save.setError(''); }}>Cancel</MuiButton>}</Box>
       </> : view && <>
-        {view.complexity && <p className="muted">{view.complexity}</p>}{view.explanation && <p className="prewrap">{view.explanation}</p>}{view.mistakes && <p>{view.mistakes}</p>}
-        {view.submissionId && <div className="row"><External url={`https://leetcode.com/submissions/detail/${view.submissionId}/`}>View accepted submission</External></div>}
+        {view.complexity && <Typography component="p" variant="inherit" className="muted">{view.complexity}</Typography>}{view.explanation && <Typography component="p" variant="inherit" className="prewrap">{view.explanation}</Typography>}{view.mistakes && <Typography component="p" variant="inherit">{view.mistakes}</Typography>}
+        {view.submissionId && <Box className="row">{<MuiButton variant="outlined" href={`https://leetcode.com/submissions/detail/${view.submissionId}/`} className="button" target="_blank" rel="noopener noreferrer">View accepted submission<MuiIcon aria-hidden="true" sx={{ fontSize: 13 }}>{'open_in_new'}</MuiIcon></MuiButton>}</Box>}
       </>}
-    </form>
-    <ErrorBox error={remote.error} retry={remote.refresh} />
-    {!nativeProblem && <External url={`https://leetcode.com/problems/${problem.id}/submissions/`}>View LeetCode submissions</External>}
-  </Panel>;
+    </Box>
+    {remote.error ? <Alert severity="error" className="error" action={remote.refresh ? <MuiButton color="inherit" onClick={remote.refresh}>Retry</MuiButton> : null}>{remote.error}</Alert> : null}
+    {!nativeProblem && (<MuiButton variant="outlined" href={`https://leetcode.com/problems/${problem.id}/submissions/`} className="button" target="_blank" rel="noopener noreferrer">View LeetCode submissions<MuiIcon aria-hidden="true" sx={{ fontSize: 13 }}>{'open_in_new'}</MuiIcon></MuiButton>)}
+  </Paper>;
 }
 
 function ProblemDetail({ problem, tab, onClose }) {
@@ -182,35 +176,35 @@ function ProblemDetail({ problem, tab, onClose }) {
     attemptKey.current = id();
   });
   const submissions = Object.entries(record.leetcode?.submissions ?? {}).sort(([, a], [, b]) => b.localeCompare(a));
-  return <Page eyebrow="Practice" title={problem.title} description={problem.topic || 'Personal practice'} action={<Button onClick={onClose}>Back to tracker</Button>}>
-    <div className="stack"><Panel><div className="between"><div className="row">{problem.difficulty && <Badge>{problem.difficulty}</Badge>}<Badge tone={statusTone(status)}>{trackerStatus(state, problem)}</Badge></div>
-      <Button onClick={() => simple({ type: 'problem-save', id: problem.id, saved: !record.saved })} aria-pressed={Boolean(record.saved)}><Bookmark size={15} /> {record.saved ? 'Saved' : 'Save problem'}</Button></div>
-      <div className="row problem-links"><External url={problem.url || 'https://leetcode.com/problems/' + problem.id + '/'} kind="primary">Open on {nativeProblem ? 'NeetCode' : 'LeetCode'}</External><External url={neetcodeProblem?.neetcodeURL || connectors.neetcode.home}>{neetcodeProblem?.neetcodeURL ? 'Open on NeetCode' : 'NeetCode roadmap'}</External>
-        {state.revision?.items.some(item => item.id === problem.id && item.status === 'queued') ? <Button to="/app/revision">Open revision</Button>
-          : <Button disabled={pending} onClick={() => simple({ type: 'revision-add', id: problem.id, title: problem.title }, { message: 'Added to your revision queue.' })}>Add to revision</Button>}
-        {status !== 'Solved' && <Button onClick={attempt.submit} disabled={attempt.pending || pending}>Mark solved</Button>}</div></Panel>
-      <div className="grid two">
-        <Panel><SectionTitle>Log an attempt</SectionTitle><form className="form-stack" onSubmit={attempt.submit}>
-          <div className="form-grid"><Field label="Platform"><select name="provider" defaultValue={provider}>{!nativeProblem && <option value="leetcode">LeetCode</option>}<option value="neetcode">NeetCode</option></select></Field><Field label="Status"><select name="status" value={attemptStatus || status} onChange={event => setAttemptStatus(event.target.value)}>{statuses.map(status => <option key={status}>{status}</option>)}</select></Field></div>
-          <div className="form-grid"><Field label="Minutes spent"><input type="number" name="minutes" min={0} max={240} defaultValue="0" required /></Field><Field label="Confidence"><select name="confidence">{['Independent', 'With hints', 'Reviewed solution'].map(item => <option key={item}>{item}</option>)}</select></Field></div>
-          <Field label="What did you learn?"><textarea name="notes" maxLength={4000} /></Field>
-          <ErrorBox error={attempt.error} /><Button kind="primary" disabled={attempt.pending || pending}>Log attempt</Button>
-        </form></Panel>
+  return <> <Box component="header" className="page-heading"><Box><Typography component="div" variant="inherit" className="eyebrow">{"Practice"}</Typography><Typography component="h1" variant="inherit">{problem.title}</Typography><Typography component="p" variant="inherit">{problem.topic || 'Personal practice'}</Typography></Box>{<MuiButton variant="outlined" className="button" type="submit" onClick={onClose}>Back to tracker</MuiButton>}</Box>
+    <Box className="stack"><Paper component="section" elevation={0} className="panel"><Box className="between"><Box className="row">{problem.difficulty && <MuiChip size="small" className="badge" label={<> {problem.difficulty}</>} />}<MuiChip size="small" className={"badge " + (statusTone(status))} label={<> {trackerStatus(state, problem)}</>} /></Box>
+      <ToggleButton value="toggle" className="button" type="submit" onClick={() => simple({ type: 'problem-save', id: problem.id, saved: !record.saved })} selected={Boolean(record.saved)}><MuiIcon aria-hidden="true" sx={{ fontSize: 15 }}>{'bookmark_border'}</MuiIcon> {record.saved ? 'Saved' : 'Save problem'}</ToggleButton></Box>
+      <Box className="row problem-links">{(problem.url || 'https://leetcode.com/problems/' + problem.id + '/') && <MuiButton variant="outlined" href={problem.url || 'https://leetcode.com/problems/' + problem.id + '/'} className="button primary" target="_blank" rel="noopener noreferrer">Open on {nativeProblem ? 'NeetCode' : 'LeetCode'}<MuiIcon aria-hidden="true" sx={{ fontSize: 13 }}>{'open_in_new'}</MuiIcon></MuiButton>}{(neetcodeProblem?.neetcodeURL || connectors.neetcode.home) && <MuiButton variant="outlined" href={neetcodeProblem?.neetcodeURL || connectors.neetcode.home} className="button" target="_blank" rel="noopener noreferrer">{neetcodeProblem?.neetcodeURL ? 'Open on NeetCode' : 'NeetCode roadmap'}<MuiIcon aria-hidden="true" sx={{ fontSize: 13 }}>{'open_in_new'}</MuiIcon></MuiButton>}
+        {state.revision?.items.some(item => item.id === problem.id && item.status === 'queued') ? <MuiButton variant="outlined" className="button" component={RouterLink} to="/app/revision">Open revision</MuiButton>
+          : <MuiButton variant="outlined" className="button" type="submit" disabled={pending} onClick={() => simple({ type: 'revision-add', id: problem.id, title: problem.title }, { message: 'Added to your revision queue.' })}>Add to revision</MuiButton>}
+        {status !== 'Solved' && <MuiButton variant="outlined" className="button" type="submit" onClick={attempt.submit} disabled={attempt.pending || pending}>Mark solved</MuiButton>}</Box></Paper>
+      <Box className="grid two">
+        <Paper component="section" elevation={0} className="panel"><Box className="section-title"><Typography component="h2" variant="inherit">Log an attempt</Typography></Box><Box component="form" className="form-stack" onSubmit={attempt.submit}>
+          <Box className="form-grid"><FormControl component="label" className="field"><Typography component="span" variant="inherit">{"Platform"}</Typography><NativeSelect disableUnderline name="provider" defaultValue={provider}>{!nativeProblem && <option value="leetcode">LeetCode</option>}<option value="neetcode">NeetCode</option></NativeSelect></FormControl><FormControl component="label" className="field"><Typography component="span" variant="inherit">{"Status"}</Typography><NativeSelect disableUnderline name="status" value={attemptStatus || status} onChange={event => setAttemptStatus(event.target.value)}>{statuses.map(status => <option key={status}>{status}</option>)}</NativeSelect></FormControl></Box>
+          <Box className="form-grid"><FormControl component="label" className="field"><Typography component="span" variant="inherit">{"Minutes spent"}</Typography><InputBase type="number" name="minutes" defaultValue="0" required slotProps={{ input: { "min": 0, "max": 240 } }} /></FormControl><FormControl component="label" className="field"><Typography component="span" variant="inherit">{"Confidence"}</Typography><NativeSelect disableUnderline name="confidence">{['Independent', 'With hints', 'Reviewed solution'].map(item => <option key={item}>{item}</option>)}</NativeSelect></FormControl></Box>
+          <FormControl component="label" className="field"><Typography component="span" variant="inherit">{"What did you learn?"}</Typography><InputBase multiline name="notes" slotProps={{ input: { "maxLength": 4000 } }} /></FormControl>
+          {attempt.error ? <Alert severity="error" className="error">{attempt.error}</Alert> : null}<MuiButton variant="contained" className="button primary" type="submit" disabled={attempt.pending || pending}>Log attempt</MuiButton>
+        </Box></Paper>
         <SolutionPanel problem={problem} record={record} nativeProblem={nativeProblem} />
-      </div>
-      <Panel><SectionTitle>Attempt history</SectionTitle>{record.attempts.map(item => <div className="list-row" key={item.id}><div><strong>{item.status} · {connectors[item.provider].name}</strong><small>{item.source === 'imported' ? 'Imported' : 'Self-reported'} · {item.confidence} · {item.minutes} min</small>{item.notes && <p>{item.notes}</p>}</div><time>{dateText(item.date || item.updatedAt)}</time></div>)}
-      {history.data?.items?.length ? history.data.items.map(item => <div className="list-row" key={item.id}>
-        <div><strong>{item.status} · LeetCode</strong><small>{[item.language, item.runtime, item.memory].filter(Boolean).join(' · ')}</small></div><time dateTime={item.at}>{dateText(item.at)}</time>
-      </div>) : submissions.map(([id, at]) => <div className="list-row" key={id}><div><strong>Solved · LeetCode</strong><small>Accepted submission</small></div><time dateTime={at}>{dateText(at)}</time></div>)}
-      {(historyPage > 0 || history.data?.hasMore) && <div className="row">
-        <Button disabled={historyPage === 0 || history.loading} onClick={() => setHistoryPage(page => page - 1)}>Newer submissions</Button>
-        <Button disabled={!history.data?.hasMore || history.loading} onClick={() => setHistoryPage(page => page + 1)}>Older submissions</Button>
-      </div>}
-      <ErrorBox error={history.error} retry={history.refresh} />
-      {record.neetcode?.solved && <div className="list-row"><div><strong>Solved · NeetCode</strong><small>Imported completion</small></div></div>}
-      {!history.loading && !history.data?.items?.length && !record.attempts.length && !submissions.length && !record.neetcode?.solved && <Empty title="No attempts logged" detail={record.leetcode?.status && `LeetCode reports this problem as ${record.leetcode.status.toLowerCase()}.`} />}</Panel>
-    </div>
-  </Page>;
+      </Box>
+      <Paper component="section" elevation={0} className="panel"><Box className="section-title"><Typography component="h2" variant="inherit">Attempt history</Typography></Box>{record.attempts.map(item => <Box className="list-row" key={item.id}><Box><Typography component="strong" variant="inherit">{item.status} · {connectors[item.provider].name}</Typography><Typography component="small" variant="inherit">{item.source === 'imported' ? 'Imported' : 'Self-reported'} · {item.confidence} · {item.minutes} min</Typography>{item.notes && <Typography component="p" variant="inherit">{item.notes}</Typography>}</Box><Box component="time">{dateText(item.date || item.updatedAt)}</Box></Box>)}
+      {history.data?.items?.length ? history.data.items.map(item => <Box className="list-row" key={item.id}>
+        <Box><Typography component="strong" variant="inherit">{item.status} · LeetCode</Typography><Typography component="small" variant="inherit">{[item.language, item.runtime, item.memory].filter(Boolean).join(' · ')}</Typography></Box><Box component="time" dateTime={item.at}>{dateText(item.at)}</Box>
+      </Box>) : submissions.map(([id, at]) => <Box className="list-row" key={id}><Box><Typography component="strong" variant="inherit">Solved · LeetCode</Typography><Typography component="small" variant="inherit">Accepted submission</Typography></Box><Box component="time" dateTime={at}>{dateText(at)}</Box></Box>)}
+      {(historyPage > 0 || history.data?.hasMore) && <Box className="row">
+        <MuiButton variant="outlined" className="button" type="submit" disabled={historyPage === 0 || history.loading} onClick={() => setHistoryPage(page => page - 1)}>Newer submissions</MuiButton>
+        <MuiButton variant="outlined" className="button" type="submit" disabled={!history.data?.hasMore || history.loading} onClick={() => setHistoryPage(page => page + 1)}>Older submissions</MuiButton>
+      </Box>}
+      {history.error ? <Alert severity="error" className="error" action={history.refresh ? <MuiButton color="inherit" onClick={history.refresh}>Retry</MuiButton> : null}>{history.error}</Alert> : null}
+      {record.neetcode?.solved && <Box className="list-row"><Box><Typography component="strong" variant="inherit">Solved · NeetCode</Typography><Typography component="small" variant="inherit">Imported completion</Typography></Box></Box>}
+      {!history.loading && !history.data?.items?.length && !record.attempts.length && !submissions.length && !record.neetcode?.solved && <Box className="empty"><Typography component="strong" variant="inherit">{"No attempts logged"}</Typography>{(record.leetcode?.status && `LeetCode reports this problem as ${record.leetcode.status.toLowerCase()}.`) && <Typography component="p" variant="inherit">{record.leetcode?.status && `LeetCode reports this problem as ${record.leetcode.status.toLowerCase()}.`}</Typography>}</Box>}</Paper>
+    </Box>
+  </>;
 }
 
 export function CodingTracker() {
@@ -273,107 +267,58 @@ export function CodingTracker() {
     (!query || item.title.toLowerCase().includes(query.toLowerCase())) && (!status || problemStatus(item) === status))
     .sort((a, b) => (sort === 'title' ? a.title.localeCompare(b.title) : a.topic.localeCompare(b.topic)));
   const visible = list.slice(0, displayLimit);
-  return <Page eyebrow="Workspace" title="Practice" description="Track LeetCode and NeetCode progress in one practice journal."
-    action={<Button to="/app/settings" className="practice-connectors"><Link2 size={15} /> Practice connectors</Button>}>
-    <div className="stack"><div className="grid four practice-metrics">
-      <Metric title={profileTotals ? 'LeetCode solved' : 'Tracked solved'} value={profileTotals?.solved ?? solved.length}
-        note={profileTotals ? 'Linked LeetCode profile' : 'Unique problems across both platforms'} icon={CodeXml} />
-      {practiceDifficulties.map((value, index) => <Metric key={value} title={value}
-        value={profileTotals ? profileTotals.solvedByDifficulty?.[value] ?? '—' : solved.filter(item => item.difficulty === value).length}
-        note={profileTotals ? 'Solved on LeetCode' : 'Solved in the tracker'}
-        icon={Terminal} tone={['green', 'amber', 'blue'][index]} />)}
-    </div>
-    {profileTotals && <small className="muted">{solved.length} solved in the tracker across both platforms.
-      {!profileTotals.solvedByDifficulty && ' Select Sync practice to load the LeetCode difficulty breakdown.'}</small>}
-    <Panel className="practice-tracker"><SectionTitle>Problem tracker</SectionTitle>
-      <details className="practice-tools" open={showDesktopTools || params.get('sync') === '1'}>
-      <summary><Link2 size={16} /> Platform links and sync <ChevronDown size={16} /></summary>
+  return <> <Box component="header" className="page-heading"><Box><Typography component="div" variant="inherit" className="eyebrow">{"Workspace"}</Typography><Typography component="h1" variant="inherit">{"Practice"}</Typography><Typography component="p" variant="inherit">{"Track LeetCode and NeetCode progress in one practice journal."}</Typography></Box>{<MuiButton variant="outlined" className="button practice-connectors" component={RouterLink} to="/app/settings"><MuiIcon aria-hidden="true" sx={{ fontSize: 15 }}>{'link'}</MuiIcon> Practice connectors</MuiButton>}</Box>
+    <Box className="stack"><Box className="grid four practice-metrics">
+      <Paper component="section" elevation={0} className="panel metric"><Box className="metric-top"><Typography component="span" variant="inherit">{profileTotals ? 'LeetCode solved' : 'Tracked solved'}</Typography><Box component="span" className="metric-icon violet"><MuiIcon aria-hidden="true" sx={{ fontSize: 16 }}>{"code"}</MuiIcon></Box></Box><Typography component="strong" variant="inherit">{profileTotals?.solved ?? solved.length}</Typography><Typography component="small" variant="inherit">{profileTotals ? 'Linked LeetCode profile' : 'Unique problems across both platforms'}</Typography></Paper>
+      {practiceDifficulties.map((value, index) => <Paper component="section" elevation={0} className="panel metric" key={value}><Box className="metric-top"><Typography component="span" variant="inherit">{value}</Typography><Box component="span" className={"metric-icon " + (['green', 'amber', 'blue'][index])}><MuiIcon aria-hidden="true" sx={{ fontSize: 16 }}>{"terminal"}</MuiIcon></Box></Box><Typography component="strong" variant="inherit">{profileTotals ? profileTotals.solvedByDifficulty?.[value] ?? '—' : solved.filter(item => item.difficulty === value).length}</Typography><Typography component="small" variant="inherit">{profileTotals ? 'Solved on LeetCode' : 'Solved in the tracker'}</Typography></Paper>)}
+    </Box>
+    {profileTotals && <Typography component="small" variant="inherit" className="muted">{solved.length} solved in the tracker across both platforms.
+      {!profileTotals.solvedByDifficulty && ' Select Sync practice to load the LeetCode difficulty breakdown.'}</Typography>}
+    <Paper component="section" elevation={0} className="panel practice-tracker"><Box className="section-title"><Typography component="h2" variant="inherit">Problem tracker</Typography></Box>
+      <Accordion className="practice-tools" defaultExpanded={showDesktopTools || params.get('sync') === '1'}><AccordionSummary><MuiIcon aria-hidden="true" sx={{ fontSize: 16 }}>{'link'}</MuiIcon> Platform links and sync <MuiIcon aria-hidden="true" sx={{ fontSize: 16 }}>{'expand_more'}</MuiIcon></AccordionSummary><AccordionDetails sx={{ p: 0 }}>
       <PracticeSync />
-      {tab === 'leetcode' && <div className="row provider-strip"><External url={connectors.leetcode.signIn}>Sign in to LeetCode</External><External url={state.connectors.leetcode?.url || connectors.leetcode.home}>{state.connectors.leetcode?.url ? 'View LeetCode profile' : 'Browse LeetCode problems'}</External></div>}
-      {tab === 'neetcode' && <div className="row provider-strip"><External url={connectors.neetcode.signIn}>Sign in to NeetCode</External><External url={collection.url}>Open on NeetCode</External></div>}
-      <Button className="practice-import" aria-expanded={showImport} onClick={() => setShowImport(value => !value)}><FileUp size={15} /> Import progress</Button>
-      {showImport && <form className="form-stack import-box" onSubmit={importForm.submit}><p className="muted">Import structured records you’re allowed to export. Imported progress is marked as imported.</p><div className="form-grid"><Field label="JSON records"><input type="file" name="records" accept=".json,application/json" required /></Field><Field label="Default platform"><select name="provider" defaultValue={tab === 'neetcode' ? 'neetcode' : 'leetcode'}><option value="leetcode">LeetCode</option><option value="neetcode">NeetCode</option></select></Field></div>
-        <ErrorBox error={importForm.error} /><div className="row"><Button kind="primary" disabled={importForm.pending}>Import records</Button><Button type="button" onClick={() => downloadJSON('devorbit-progress-example.json', { records: [{ slug: 'two-sum', status: 'Solved', provider: 'leetcode', minutes: 25, confidence: 'Independent' }] })}>Download format example</Button></div></form>}
-      </details>
-      <Tabs items={[[ 'leetcode', 'LeetCode' ], [ 'neetcode', 'NeetCode' ], [ 'saved', 'Saved' ]]} value={tab} onChange={setTab} label="Practice views" />
-      {tab === 'neetcode' && <div className="row provider-strip"><NeetCodeCollectionPicker value={collection.id} onChange={setCollection} />
-        <span className="muted">{trackerProblems.filter(item => problemStatus(item) === 'Solved').length}/{trackerProblems.length} solved</span>
-        <Button to={'/app/roadmaps?collection=' + collection.id}>View roadmap</Button></div>}
-      <div className="practice-search"><label className="search-field"><Search size={17} /><input type="search" aria-label="Find a problem" placeholder="Find a problem…" value={query} onChange={e => setQuery(e.target.value)} /></label>
-      <details className="practice-filter-options" open={showDesktopTools}>
-        <summary><SlidersHorizontal size={16} /> Filters <ChevronDown size={15} /></summary>
-        <div className="filter-row">
-        <select aria-label="Pattern" value={topic} onChange={e => setTopic(e.target.value)}><option value="">All patterns</option>{[...new Set(trackerProblems.map(item => item.topic))].map(item => <option key={item}>{item}</option>)}</select>
-        <select aria-label="Difficulty" value={difficulty} onChange={e => setDifficulty(e.target.value)}><option value="">Any difficulty</option>{['Easy', 'Medium', 'Hard'].map(item => <option key={item}>{item}</option>)}</select>
-        <select aria-label="Status" value={status} onChange={e => setStatus(e.target.value)}><option value="">Any status</option>{statusFilters.map(item => <option key={item}>{item}</option>)}</select>
-        <select aria-label="Sort" value={sort} onChange={e => setSort(e.target.value)}><option value="topic">Sort by pattern</option><option value="title">Sort by name</option></select></div>
-      </details></div>
-      {list.length ? <><div className="table-scroller practice-table"><table><thead><tr><th>Problem</th><th>Pattern</th><th>Difficulty</th><th>Status</th><th>Practice</th></tr></thead><tbody>{visible.map(item => {
+      {tab === 'leetcode' && <Box className="row provider-strip">{(connectors.leetcode.signIn) && <MuiButton variant="outlined" href={connectors.leetcode.signIn} className="button" target="_blank" rel="noopener noreferrer">Sign in to LeetCode<MuiIcon aria-hidden="true" sx={{ fontSize: 13 }}>{'open_in_new'}</MuiIcon></MuiButton>}{(state.connectors.leetcode?.url || connectors.leetcode.home) && <MuiButton variant="outlined" href={state.connectors.leetcode?.url || connectors.leetcode.home} className="button" target="_blank" rel="noopener noreferrer">{state.connectors.leetcode?.url ? 'View LeetCode profile' : 'Browse LeetCode problems'}<MuiIcon aria-hidden="true" sx={{ fontSize: 13 }}>{'open_in_new'}</MuiIcon></MuiButton>}</Box>}
+      {tab === 'neetcode' && <Box className="row provider-strip">{(connectors.neetcode.signIn) && <MuiButton variant="outlined" href={connectors.neetcode.signIn} className="button" target="_blank" rel="noopener noreferrer">Sign in to NeetCode<MuiIcon aria-hidden="true" sx={{ fontSize: 13 }}>{'open_in_new'}</MuiIcon></MuiButton>}{(collection.url) && <MuiButton variant="outlined" href={collection.url} className="button" target="_blank" rel="noopener noreferrer">Open on NeetCode<MuiIcon aria-hidden="true" sx={{ fontSize: 13 }}>{'open_in_new'}</MuiIcon></MuiButton>}</Box>}
+      <MuiButton variant="outlined" className="button practice-import" type="submit" aria-expanded={showImport} onClick={() => setShowImport(value => !value)}><MuiIcon aria-hidden="true" sx={{ fontSize: 15 }}>{'upload_file'}</MuiIcon> Import progress</MuiButton>
+      {showImport && <Box component="form" className="form-stack import-box" onSubmit={importForm.submit}><Typography component="p" variant="inherit" className="muted">Import structured records you’re allowed to export. Imported progress is marked as imported.</Typography><Box className="form-grid"><FormControl component="label" className="field"><Typography component="span" variant="inherit">{"JSON records"}</Typography><InputBase type="file" name="records" required slotProps={{ input: { "accept": ".json,application/json" } }} /></FormControl><FormControl component="label" className="field"><Typography component="span" variant="inherit">{"Default platform"}</Typography><NativeSelect disableUnderline name="provider" defaultValue={tab === 'neetcode' ? 'neetcode' : 'leetcode'}><option value="leetcode">LeetCode</option><option value="neetcode">NeetCode</option></NativeSelect></FormControl></Box>
+        {importForm.error ? <Alert severity="error" className="error">{importForm.error}</Alert> : null}<Box className="row"><MuiButton variant="contained" className="button primary" type="submit" disabled={importForm.pending}>Import records</MuiButton><MuiButton variant="outlined" className="button" type="button" onClick={() => downloadJSON('devorbit-progress-example.json', { records: [{ slug: 'two-sum', status: 'Solved', provider: 'leetcode', minutes: 25, confidence: 'Independent' }] })}>Download format example</MuiButton></Box></Box>}
+      </AccordionDetails></Accordion>
+      <ToggleButtonGroup exclusive aria-label="Practice views" className="tabs" value={tab} onChange={(_, next) => { if (next !== null) (setTab)(next); }}>{([[ 'leetcode', 'LeetCode' ], [ 'neetcode', 'NeetCode' ], [ 'saved', 'Saved' ]]).map(item => { const [key, label] = Array.isArray(item) ? item : [item, item]; return <ToggleButton key={key} value={key} className={key === tab ? "tab selected" : "tab"}>{label}</ToggleButton>; })}</ToggleButtonGroup>
+      {tab === 'neetcode' && <Box className="row provider-strip"><NeetCodeCollectionPicker value={collection.id} onChange={setCollection} />
+        <Box component="span" className="muted">{trackerProblems.filter(item => problemStatus(item) === 'Solved').length}/{trackerProblems.length} solved</Box>
+        <MuiButton variant="outlined" className="button" component={RouterLink} to={'/app/roadmaps?collection=' + collection.id}>View roadmap</MuiButton></Box>}
+      <Box className="practice-search"><FormLabel component="label" className="search-field"><MuiIcon aria-hidden="true" sx={{ fontSize: 17 }}>{'search'}</MuiIcon><InputBase type="search" placeholder="Find a problem…" value={query} onChange={e => setQuery(e.target.value)} slotProps={{ input: { "aria-label": "Find a problem" } }} /></FormLabel>
+      <Accordion className="practice-filter-options" defaultExpanded={showDesktopTools}><AccordionSummary><MuiIcon aria-hidden="true" sx={{ fontSize: 16 }}>{'tune'}</MuiIcon> Filters <MuiIcon aria-hidden="true" sx={{ fontSize: 15 }}>{'expand_more'}</MuiIcon></AccordionSummary><AccordionDetails sx={{ p: 0 }}>
+        <Box className="filter-row">
+        <NativeSelect disableUnderline value={topic} onChange={e => setTopic(e.target.value)} inputProps={{ "aria-label": "Pattern" }}><option value="">All patterns</option>{[...new Set(trackerProblems.map(item => item.topic))].map(item => <option key={item}>{item}</option>)}</NativeSelect>
+        <NativeSelect disableUnderline value={difficulty} onChange={e => setDifficulty(e.target.value)} inputProps={{ "aria-label": "Difficulty" }}><option value="">Any difficulty</option>{['Easy', 'Medium', 'Hard'].map(item => <option key={item}>{item}</option>)}</NativeSelect>
+        <NativeSelect disableUnderline value={status} onChange={e => setStatus(e.target.value)} inputProps={{ "aria-label": "Status" }}><option value="">Any status</option>{statusFilters.map(item => <option key={item}>{item}</option>)}</NativeSelect>
+        <NativeSelect disableUnderline value={sort} onChange={e => setSort(e.target.value)} inputProps={{ "aria-label": "Sort" }}><option value="topic">Sort by pattern</option><option value="title">Sort by name</option></NativeSelect></Box>
+      </AccordionDetails></Accordion></Box>
+      {list.length ? <><TableContainer className="table-scroller practice-table"><Table><TableHead><TableRow><TableCell>Problem</TableCell><TableCell>Pattern</TableCell><TableCell>Difficulty</TableCell><TableCell>Status</TableCell><TableCell>Practice</TableCell></TableRow></TableHead><TableBody>{visible.map(item => {
         const status = problemStatus(item);
-        return <tr key={item.id}><td><Link to={problemURL(item.id)}>{item.title}</Link></td><td>{item.topic}</td><td>{item.difficulty || '—'}</td><td><Badge tone={statusTone(status)}>{status}</Badge></td><td><Button to={problemURL(item.id)} kind="text">Open <ArrowUpRight size={14} /></Button></td></tr>;
-      })}</tbody></table></div>
-      <ul className="practice-cards">{visible.map(item => {
+        return <TableRow key={item.id}><TableCell><MuiLink component={RouterLink} underline="none" to={problemURL(item.id)}>{item.title}</MuiLink></TableCell><TableCell>{item.topic}</TableCell><TableCell>{item.difficulty || '—'}</TableCell><TableCell><MuiChip size="small" className={"badge " + (statusTone(status))} label={<> {status}</>} /></TableCell><TableCell><MuiButton variant="text" className="button text" component={RouterLink} to={problemURL(item.id)}>Open <MuiIcon aria-hidden="true" sx={{ fontSize: 14 }}>{'north_east'}</MuiIcon></MuiButton></TableCell></TableRow>;
+      })}</TableBody></Table></TableContainer>
+      <Box component="ul" className="practice-cards">{visible.map(item => {
         const status = problemStatus(item);
-        return <li key={item.id}><Link to={problemURL(item.id)}><span className="mini-icon"><CodeXml size={18} /></span><span className="practice-card-title"><strong>{item.title}</strong><small>{[item.topic, item.difficulty].filter(Boolean).join(' · ')}</small></span><Badge tone={statusTone(status)}>{status}</Badge><ChevronRight size={16} /></Link></li>;
-      })}</ul>{list.length > visible.length && <div className="row"><small className="muted">Showing {visible.length} of {list.length} problems</small><Button onClick={() => setDisplayLimit(limit => limit + practicePageSize)}>Show more problems</Button></div>}</> : <Empty title="No problems match" detail="Try a different filter or save a problem to review later." />}
-    </Panel></div>
-  </Page>;
+        return <Box component="li" key={item.id}><MuiLink component={RouterLink} underline="none" to={problemURL(item.id)}><Box component="span" className="mini-icon"><MuiIcon aria-hidden="true" sx={{ fontSize: 18 }}>{'code'}</MuiIcon></Box><Box component="span" className="practice-card-title"><Typography component="strong" variant="inherit">{item.title}</Typography><Typography component="small" variant="inherit">{[item.topic, item.difficulty].filter(Boolean).join(' · ')}</Typography></Box><MuiChip size="small" className={"badge " + (statusTone(status))} label={<> {status}</>} /><MuiIcon aria-hidden="true" sx={{ fontSize: 16 }}>{'chevron_right'}</MuiIcon></MuiLink></Box>;
+      })}</Box>{list.length > visible.length && <Box className="row"><Typography component="small" variant="inherit" className="muted">Showing {visible.length} of {list.length} problems</Typography><MuiButton variant="outlined" className="button" type="submit" onClick={() => setDisplayLimit(limit => limit + practicePageSize)}>Show more problems</MuiButton></Box>}</> : <Box className="empty"><Typography component="strong" variant="inherit">{"No problems match"}</Typography><Typography component="p" variant="inherit">{"Try a different filter or save a problem to review later."}</Typography></Box>}
+    </Paper></Box>
+  </>;
 }
 
-function NeetCodeRoadmapView({ collection, onChangeCollection }) {
-  const { state } = useApp();
-  const [topic, setTopic] = useState(collection.groups[0].topic);
-  const groups = collection.groups.map(group => ({ ...group,
-    solved: group.problems.filter(problem => practiceStatus(state.practice, problem) === 'Solved').length,
-  }));
-  const current = groups.find(group => group.topic === topic);
-  const prerequisites = current.prerequisites.filter(parent => groups.some(group => group.topic === parent));
-  const solved = groups.reduce((total, group) => total + group.solved, 0);
-  const size = collection.problems.length;
-  const practiceURL = '/app/coding?view=neetcode&collection=' + collection.id;
-  return <div className="grid wide-left">
-    <Panel className="stack">
-      <SectionTitle action={<Button to={practiceURL + '&sync=1'}><RefreshCw size={15} /> Sync practice</Button>}>{collection.name}</SectionTitle>
-      <NeetCodeCollectionPicker value={collection.id} onChange={onChangeCollection} />
-      <div><strong>{solved}/{size} solved</strong><p className="muted">Matching LeetCode solves and imported NeetCode progress count toward this collection.</p><Progress value={Math.round(solved / size * 100)} /></div>
-      <div className="grid two roadmap-grid">{groups.map(group => <button type="button" key={group.topic}
-        className={cls('roadmap-node', topic === group.topic && 'selected')} onClick={() => setTopic(group.topic)} aria-pressed={topic === group.topic}>
-        <strong>{group.topic}</strong><small>{group.solved}/{group.problems.length} solved</small><Progress value={Math.round(group.solved / group.problems.length * 100)} />
-      </button>)}</div>
-    </Panel>
-    <div className="stack"><Panel>
-      <SectionTitle>{current.topic}</SectionTitle>
-      {prerequisites.length > 0 && <div className="row provider-strip"><span className="muted">Prerequisites</span>
-        {prerequisites.map(parent => <Button type="button" key={parent} onClick={() => setTopic(parent)}>{parent}</Button>)}
-      </div>}
-      {current.problems.map(problem => {
-        const status = trackerStatus(state, problem);
-        return <Link key={problem.id} className="list-row" to={practiceURL + '&problem=' + problem.id}>
-          <div><strong>{problem.title}</strong><small>{problem.difficulty}</small></div><Badge tone={statusTone(status)}>{status}</Badge>
-        </Link>;
-      })}
-    </Panel><Panel><SectionTitle>NeetCode resources</SectionTitle><div className="row">
-      <External url={collection.url}>Open {collection.name}</External><External url={connectors.neetcode.signIn}>Sign in to NeetCode</External>
-      <External url="https://neetcode.io/practice/company-tagged">Company-tagged problems</External>
-      <External url="https://neetcode.io/courses">Courses</External><External url="https://neetcode.io/cheatsheets">Cheat sheets</External>
-    </div></Panel></div>
-  </div>;
-}
+export { default as Roadmaps } from './roadmap-design.jsx';
 
-export function Roadmaps() { return <RoadmapDesign/>; }
-
-export function Vault() { return <VaultDesign/>; }
+export { default as Vault } from './vault-design.jsx';
 
 export { Revision } from './daily-revision.jsx';
 
-export function Projects() {
-  return <ProjectsDesign />;
-}
+export { default as Projects } from './projects-design.jsx';
 
-export function Library() { return <LibraryDesign/>; }
+export { default as Library } from './library-design.jsx';
 
-export function GithubExplore() { return <GithubDesign/>; }
+export { default as GithubExplore } from './github-design.jsx';
 
-export function Mentor() { return <MentorDesign />; }
+export { default as Mentor } from './mentor-design.jsx';
 
 export { PracticeHub as Coding } from './practice-hub.jsx';

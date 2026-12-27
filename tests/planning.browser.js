@@ -49,6 +49,7 @@ try {
   await page.getByRole('button', { name: 'Save day changes' }).click();
   await visible(page.getByRole('button', { name: 'Complete Practise state updates' }));
   await page.getByRole('button', { name: /^Day 2,/ }).click();
+  await page.waitForURL(url => url.searchParams.get('day') === '1');
   await page.getByRole('button', { name: 'Edit this day' }).click();
   await page.getByLabel('Day topic', { exact: true }).fill('Custom future plan');
   await page.getByLabel('Activity title', { exact: true }).fill('Build my own React dashboard');

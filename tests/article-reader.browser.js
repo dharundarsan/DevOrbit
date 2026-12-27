@@ -47,8 +47,8 @@ try {
   await page.getByRole('button', { name: 'Start quick drill', exact: true }).click();
   await page.getByLabel('How would you apply this idea in a project?').fill('Resolve the final slug before building the URL.');
   await page.getByLabel('What trade-off or edge case would you test?').fill('Test a missing slug and a legacy redirect.');
-  await page.locator('dialog[open]').getByRole('button', { name: 'Save to Vault', exact: true }).click();
-  await page.locator('dialog[open]').waitFor({ state: 'hidden' });
+  await page.getByRole('dialog', { name: 'Practice this · 2 min' }).getByRole('button', { name: 'Save to Vault', exact: true }).click();
+  await page.getByRole('dialog', { name: 'Practice this · 2 min' }).waitFor({ state: 'hidden' });
   const popupWait = page.waitForEvent('popup');
   await page.getByRole('link', { name: 'Open original article', exact: true }).click();
   const popup = await popupWait;

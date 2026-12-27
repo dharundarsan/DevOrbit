@@ -7,7 +7,7 @@ const errors = [];
 page.on('pageerror', error => errors.push(error.message));
 await mkdir('output/orbit-intelligence', { recursive: true });
 try {
-  await page.goto('http://127.0.0.1:5173/app/intelligence');
+  await page.goto((process.env.DEVGROWTH_TEST_ORIGIN || 'http://127.0.0.1:5173') + '/app/intelligence');
   await page.getByRole('heading', { name: 'Orbit Intelligence', exact: true }).waitFor();
   await page.getByRole('button', { name: 'Find my next step' }).click();
   await page.getByRole('link', { name: 'Open Coding Practice' }).waitFor();

@@ -1,40 +1,28 @@
+import { DialogTitle, DialogContent, Accordion, AccordionSummary, AccordionDetails, Dialog, Alert, Box, FormLabel, IconButton, InputBase, LinearProgress, Button as MuiButton, Chip as MuiChip, Icon as MuiIcon, Link as MuiLink, NativeSelect, Paper, Skeleton, ToggleButton, ToggleButtonGroup, Typography } from '@mui/material';
 import ReadingReels from './reading-reels.jsx';
-import { Link, useLocation, useMatch } from 'react-router-dom';
+import { Link as RouterLink, useLocation, useMatch } from 'react-router-dom';
 import ArticleReader from './article-reader.jsx';
-import { useEffect, useEffectEvent, useId, useLayoutEffect, useRef, useState } from 'react';
-import { ArrowDown, ArrowRight, ArrowUp, ArrowUpRight, Bookmark, Check, ChevronDown, CodeXml, Ellipsis, EyeOff, Film, Heart, Link2, Newspaper, Search, Share2, X } from 'lucide-react';
-import { Brain, ListFilter, RefreshCw, TrendingUp, Zap } from 'lucide-react';
+import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from 'react';
+
 import { feedModes, feedDescriptions, feedSummary, rankFeed, storyDate, readMinutes, studyCard, articleOptions, selectFeedArticles, practiceNote } from '../shared/feed.js';
 import './tech-feed.css';
 import { safeURL } from '../shared/model.js';
-import { Badge, Button, Empty, External, Page, Panel, Remote, Tabs, cls, dateText, useApp, useRemote } from './ui.jsx';
+import { cls, dateText, useApp, useRemote } from './ui.jsx';
 
 const articleSourceURL = (article, user) => user ? '/api/v1/articles/' + article.id + '/open' : safeURL(article.url);
 const sourceMarks = { 'Hacker News': 'HN', 'DEV Community': 'DEV', 'Heap Heap Hurray': 'HHH' };
 const heapEventsURL = 'https://events.heapheaphurray.com/';
 
-function ReelSheet({ sheet, title, children }) {
-  const heading = useId();
-  return <dialog ref={sheet} className="reel-sheet" aria-labelledby={heading} onClick={event => {
-    if (event.target === event.currentTarget) sheet.current.close();
-  }}>
-    <div className="reel-sheet-panel">
-      <header><h2 id={heading}>{title}</h2><button type="button" className="icon-button" aria-label="Close" onClick={() => sheet.current.close()}><X size={20} /></button></header>
-      <div className="reel-sheet-body">{children}</div>
-    </div>
-  </dialog>;
-}
-
 function ArticleActions({ article, readTarget, readAfter, reel, mode, queue, onOpen }) {
   const { state, user, act, simple, pending, notify, queueReelReaction, flushReelReactions } = useApp();
   const item = state.articles[article.id] ?? {};
-  const practice = useRef(null);
+  const [practiceOpen, setPracticeOpen] = useState(false);
   const [answer, setAnswer] = useState('');
   const update = (value, enabled, message) => simple({ type: 'article', id: article.id, value, enabled }, { ...articleOptions(article), message });
   const react = (value, message) => reel ? queueReelReaction({ id: article.id, value, enabled: !item[value] }) : update(value, !item[value], message);
   const markRead = useEffectEvent(() => { if (!item.read) update('read', true); });
   const stopReading = useRef(null);
-  const actionSheet = useRef(null);
+  const [actionSheetOpen, setActionSheetOpen] = useState(false);
 
   useEffect(() => {
     if (!readAfter) return;
@@ -84,200 +72,113 @@ function ArticleActions({ article, readTarget, readAfter, reel, mode, queue, onO
     try { await navigator.share({ title: article.title, url: article.url }); }
     catch (error) { if (error.name !== 'AbortError') await copy(); }
   };
-  const label = text => (reel || text === 'Save' || text === 'Saved') && <span>{text}</span>;
-  const source = <External url={articleSourceURL(article, user)} kind="primary" className={reel ? 'reel-source' : undefined}>{reel ? 'Source' : 'Open source'}</External>;
-  const read = <Button type="button" disabled={pending} aria-pressed={Boolean(item.read)} kind={item.read ? 'selected' : ''} onClick={() => {
+  const label = text => (reel || text === 'Save' || text === 'Saved') && <Box component="span">{text}</Box>;
+  const source = ((articleSourceURL(article, user)) && <MuiButton variant="outlined" href={articleSourceURL(article, user)} className={"button " + ("primary") + " " + (reel ? 'reel-source' : undefined)} target="_blank" rel="noopener noreferrer">{reel ? 'Source' : 'Open source'}<MuiIcon aria-hidden="true" sx={{ fontSize: 13 }}>{'open_in_new'}</MuiIcon></MuiButton>);
+  const read = <ToggleButton value="toggle" className={"button " + (item.read ? 'selected' : '')} type="button" disabled={pending} selected={Boolean(item.read)} onClick={() => {
     stopReading.current?.();
     update('read', !item.read, item.read ? 'Marked unread.' : 'Marked as read.');
-  }}><Check size={16} /> <span>{item.read ? 'Read' : 'Mark read'}</span></Button>;
-  const save = <Button type="button" disabled={!reel && pending} aria-pressed={Boolean(item.saved)} aria-label={item.saved ? 'Remove bookmark' : 'Save article'} kind={item.saved ? 'selected' : ''} onClick={() => react('saved', item.saved ? 'Bookmark removed.' : 'Article saved.')}><Bookmark size={16} />{label(item.saved ? 'Saved' : 'Save')}</Button>;
-  const like = <Button type="button" disabled={!reel && pending} aria-pressed={Boolean(item.liked)} aria-label={item.liked ? 'Remove like' : 'Like article'} kind={item.liked ? 'selected' : ''} onClick={() => react('liked')}><Heart size={16} />{label(item.liked ? 'Liked' : 'Like')}</Button>;
-  const copyLink = <Button type="button" aria-label="Copy source link" onClick={copy}><Link2 size={16} />{label('Copy link')}</Button>;
-  const hide = <Button type="button" disabled={pending} aria-label={item.hidden ? 'Show article' : 'Hide article'} onClick={() => {
+  }}><MuiIcon aria-hidden="true" sx={{ fontSize: 16 }}>{'check'}</MuiIcon> <Box component="span">{item.read ? 'Read' : 'Mark read'}</Box></ToggleButton>;
+  const save = <ToggleButton value="toggle" className={"button " + (item.saved ? 'selected' : '')} type="button" disabled={!reel && pending} selected={Boolean(item.saved)} aria-label={item.saved ? 'Remove bookmark' : 'Save article'} onClick={() => react('saved', item.saved ? 'Bookmark removed.' : 'Article saved.')}><MuiIcon aria-hidden="true" sx={{ fontSize: 16 }}>{'bookmark_border'}</MuiIcon>{label(item.saved ? 'Saved' : 'Save')}</ToggleButton>;
+  const like = <ToggleButton value="toggle" className={"button " + (item.liked ? 'selected' : '')} type="button" disabled={!reel && pending} selected={Boolean(item.liked)} aria-label={item.liked ? 'Remove like' : 'Like article'} onClick={() => react('liked')}><MuiIcon aria-hidden="true" sx={{ fontSize: 16 }}>{'favorite_border'}</MuiIcon>{label(item.liked ? 'Liked' : 'Like')}</ToggleButton>;
+  const copyLink = <MuiButton variant="outlined" className="button" type="button" aria-label="Copy source link" onClick={copy}><MuiIcon aria-hidden="true" sx={{ fontSize: 16 }}>{'link'}</MuiIcon>{label('Copy link')}</MuiButton>;
+  const hide = <MuiButton variant="outlined" className="button" type="button" disabled={pending} aria-label={item.hidden ? 'Show article' : 'Hide article'} onClick={() => {
     if (reel) flushReelReactions();
     update('hidden', !item.hidden, item.hidden ? 'Article restored to discovery.' : 'Article hidden from discovery.');
-  }}><EyeOff size={16} />{label(item.hidden ? 'Show' : 'Hide')}</Button>;
+  }}><MuiIcon aria-hidden="true" sx={{ fontSize: 16 }}>{'visibility_off'}</MuiIcon>{label(item.hidden ? 'Show' : 'Hide')}</MuiButton>;
   if (!reel) {
     const revision = mode === 'read';
     const card = studyCard(article);
     const exists = state.cards.some(saved => saved.front === card.item.front);
-    return <div className="tf-footer">
-      <ArticleTopics article={article} />
-      <div className="article-actions">
+    return <Box className="tf-footer">
+      {Boolean(article.topics?.length) && <Box className="row">{article.topics.map(topic => <MuiChip size="small" className="badge" label={topic} key={topic} />)}</Box>}
+      <Box className="article-actions">
         {!revision && save}
-        <button disabled={pending} onClick={() => {
-          if (!revision) return practice.current.showModal();
+        <MuiButton type="submit" disabled={pending} onClick={() => {
+          if (!revision) return setPracticeOpen(true);
           if (exists) return notify('Already in Daily Revision.');
           simple(card, { message: 'Flashcard added to Daily Revision.' });
         }}>
-          {revision ? <Brain size={15} /> : <Zap size={15} />}
-          {revision && exists ? 'Added' : revision ? <><span className="tf-wide">+ Smart Revision</span><span className="tf-phone">+ Revision</span></> : <>Practice<span className="tf-wide"> this</span></>}
-        </button>
-        <Link className="tf-open" to={'/app/feed/' + article.id} state={{ article, queue, fromFeed: true }} onClick={onOpen}>
-          {revision ? 'Re-open' : 'Read'} <ArrowUpRight size={13}/>
-        </Link>
-      </div>
-      <ReelSheet sheet={practice} title="Practice this idea">
-        <form className="tf-study" onSubmit={async event => {
+          {revision ? <MuiIcon aria-hidden="true" sx={{ fontSize: 15 }}>{'psychology'}</MuiIcon> : <MuiIcon aria-hidden="true" sx={{ fontSize: 15 }}>{'bolt'}</MuiIcon>}
+          {revision && exists ? 'Added' : revision ? <><Box component="span" className="tf-wide">+ Smart Revision</Box><Box component="span" className="tf-phone">+ Revision</Box></> : <>Practice<Box component="span" className="tf-wide"> this</Box></>}
+        </MuiButton>
+        <MuiLink component={RouterLink} underline="none" className="tf-open" to={'/app/feed/' + article.id} state={{ article, queue, fromFeed: true }} onClick={onOpen}>
+          {revision ? 'Re-open' : 'Read'} <MuiIcon aria-hidden="true" sx={{ fontSize: 13 }}>{'north_east'}</MuiIcon>
+        </MuiLink>
+      </Box>
+      <Dialog open={practiceOpen} disablePortal onClose={() => setPracticeOpen(false)}
+      slotProps={{ container: { sx: { alignItems: 'flex-end' } }, paper: { "aria-label": "Practice this idea", className: 'reel-sheet', sx: { m: 0, width: 'min(100%, 520px)', maxWidth: 'none', background: 'transparent' } } }}>
+      <Paper elevation={0} className="reel-sheet-panel">
+        <DialogTitle component="header"><Typography component="h2" variant="inherit">{"Practice this idea"}</Typography><IconButton aria-label="Close" className="icon-button" onClick={() => setPracticeOpen(false)}><MuiIcon aria-hidden="true" sx={{ fontSize: 20 }}>{'close'}</MuiIcon></IconButton></DialogTitle>
+        <DialogContent className="reel-sheet-body">
+        <Box component="form" className="tf-study" onSubmit={async event => {
           event.preventDefault();
           try {
             await act(practiceNote(article, answer), { message: 'Your approach was saved to Knowledge Vault.' });
-            practice.current.close();
+            setPracticeOpen(false);
             setAnswer('');
           } catch (error) { notify(error.message); }
         }}>
-          <p>{article.title}</p>
-          <p>Take two minutes to describe how you could apply this idea in a project. Include one trade-off.</p>
-          <label>Your approach<textarea aria-label="Your approach" required maxLength={10000} value={answer} onChange={event => setAnswer(event.target.value)} /></label>
-          <Button kind="primary" disabled={pending || !answer.trim()}>Save to Vault</Button>
-        </form>
-      </ReelSheet>
-    </div>;
+          <Typography component="p" variant="inherit">{article.title}</Typography>
+          <Typography component="p" variant="inherit">Take two minutes to describe how you could apply this idea in a project. Include one trade-off.</Typography>
+          <FormLabel component="label">Your approach<InputBase multiline required value={answer} onChange={event => setAnswer(event.target.value)} slotProps={{ input: { "aria-label": "Your approach", "maxLength": 10000 } }} /></FormLabel>
+          <MuiButton variant="contained" className="button primary" type="submit" disabled={pending || !answer.trim()}>Save to Vault</MuiButton>
+        </Box>
+      </DialogContent>
+      </Paper>
+    </Dialog>
+    </Box>;
   }
-  return <div className="reel-actions">
-    {like}{save}<Button type="button" aria-label="Share article" onClick={share}><Share2 size={16} /><span>Share</span></Button>{read}
-    <div className="reel-desktop-actions">{source}{copyLink}{hide}</div>
-    <Button type="button" className="reel-mobile-only" aria-label="More story actions" aria-haspopup="dialog" onClick={() => actionSheet.current.showModal()}><Ellipsis size={20} /><span>More</span></Button>
-    <ReelSheet sheet={actionSheet} title="Story actions"><div className="row" onClick={event => {
-      if (event.target.closest('button, a')) actionSheet.current.close();
-    }}>{source}{copyLink}{hide}</div></ReelSheet>
-  </div>;
-}
-
-function previewParagraphs(html, remaining) {
-  // The template is never mounted. Only its plain text is displayed.
-  const template = document.createElement('template');
-  template.innerHTML = html;
-  template.content.querySelectorAll('script, style, pre, iframe, svg').forEach(node => node.remove());
-  const paragraphs = [...template.content.querySelectorAll('p, li')].map(node => node.textContent.trim()).filter(Boolean);
-  return (paragraphs.length ? paragraphs : [template.content.textContent.trim()]).slice(0, 5).flatMap(paragraph => {
-    if (!paragraph || remaining <= 0) return [];
-    const text = paragraph.length > remaining ? paragraph.slice(0, remaining).replace(/\s+\S*$/, '') + '…' : paragraph;
-    remaining -= paragraph.length;
-    return [text];
-  });
-}
-
-function StoryPreview({ article, reel, remote: { data, loading } }) {
-  const paragraphs = data?.html ? previewParagraphs(data.html, reel ? 900 : 1400) : [];
-  const hasExcerpt = paragraphs.length > 0;
-  return <div className="story-preview">
-    {hasExcerpt && data.fromDiscussion && <small className="eyebrow">From the Hacker News discussion</small>}
-    {hasExcerpt ? paragraphs.map((paragraph, index) => <p key={index}>{paragraph}</p>) : <p>{article.description || (loading ? 'Loading preview…' : 'Open the original source to read the full story.')}</p>}
-  </div>;
-}
-
-function ArticleTopics({ article }) {
-  return article.topics?.length > 0 && <div className="row">{article.topics.map(topic => <Badge key={topic}>{topic}</Badge>)}</div>;
-}
-
-function articleDate(article) {
-  return (article.timestampKind === 'discussion' ? 'Discussed ' : 'Published ') + dateText(article.timestamp);
+  return <Box className="reel-actions">
+    {like}{save}<MuiButton variant="outlined" className="button" type="button" aria-label="Share article" onClick={share}><MuiIcon aria-hidden="true" sx={{ fontSize: 16 }}>{'share'}</MuiIcon><Box component="span">Share</Box></MuiButton>{read}
+    <Box className="reel-desktop-actions">{source}{copyLink}{hide}</Box>
+    <MuiButton variant="outlined" className="button reel-mobile-only" type="button" aria-label="More story actions" aria-haspopup="dialog" onClick={() => setActionSheetOpen(true)}><MuiIcon aria-hidden="true" sx={{ fontSize: 20 }}>{'more_horiz'}</MuiIcon><Box component="span">More</Box></MuiButton>
+    <Dialog open={actionSheetOpen} disablePortal onClose={() => setActionSheetOpen(false)}
+      slotProps={{ container: { sx: { alignItems: 'flex-end' } }, paper: { "aria-label": "Story actions", className: 'reel-sheet', sx: { m: 0, width: 'min(100%, 520px)', maxWidth: 'none', background: 'transparent' } } }}>
+      <Paper elevation={0} className="reel-sheet-panel">
+        <DialogTitle component="header"><Typography component="h2" variant="inherit">{"Story actions"}</Typography><IconButton aria-label="Close" className="icon-button" onClick={() => setActionSheetOpen(false)}><MuiIcon aria-hidden="true" sx={{ fontSize: 20 }}>{'close'}</MuiIcon></IconButton></DialogTitle>
+        <DialogContent className="reel-sheet-body"><Box className="row" onClick={event => {
+      if (event.target.closest('button, a')) setActionSheetOpen(false);
+    }}>{source}{copyLink}{hide}</Box></DialogContent>
+      </Paper>
+    </Dialog>
+  </Box>;
 }
 
 function FeedArticle({ article, mode, rank, match, queue, onOpen }) {
-  return <article className="panel article-card">
-    <div className="article-main">
-      <div className="tf-line tf-meta"><div className="tf-meta-left">
-        {mode === 'trending' && <span className="tf-badge rank">#{rank}</span>}
-        <span className={cls('tf-badge', article.source === 'Hacker News' && 'hn', mode === 'read' && 'done', mode === 'for-you' && match && 'matched')}>
-          {mode === 'read' ? 'Read' : mode === 'for-you' && match ? 'Matched: ' + match : article.source}
-        </span>
-        <span className="tf-wide">{[(mode === 'read' || mode === 'for-you' && match) && article.source, article.author, mode === 'trending' ? (article.popularity ?? 0) + (article.source === 'Hacker News' ? ' points' : ' reactions') : mode !== 'for-you' && storyDate(article)].filter(Boolean).join(' • ')}</span>
-        {mode === 'trending' && <span className="tf-phone">{article.popularity ?? 0} {article.source === 'Hacker News' ? 'points' : 'reactions'}</span>}
-      </div><code>{!article.minutes && '~'}{readMinutes(article)} min<span className="tf-wide"> read</span></code></div>
-      <h2><Link id={'feed-article-' + article.id} className="article-toggle" to={'/app/feed/' + article.id} state={{ article, queue, fromFeed: true }} onClick={onOpen}>{article.title}</Link></h2>
-      {article.description && <p className="article-teaser">{article.description}</p>}
-      <p className="tf-phone tf-byline">{mode === 'read' ? [article.source, storyDate(article)].filter(Boolean).join(' • ') : mode === 'saved' ? [article.author, storyDate(article), article.topics?.[0]].filter(Boolean).join(' • ') : article.description || article.author || article.source}</p>
+  return <Paper component="article" elevation={0} className="panel article-card">
+    <Box className="article-main">
+      <Box className="tf-line tf-meta"><Box className="tf-meta-left">
+        {mode === 'trending' && <MuiChip size="small" className="tf-badge rank" label={<> #{rank}</>} />}
+        <MuiChip size="small" className={cls('tf-badge', article.source === 'Hacker News' && 'hn', mode === 'read' && 'done', mode === 'for-you' && match && 'matched')}
+          label={mode === 'read' ? 'Read' : mode === 'for-you' && match ? 'Matched: ' + match : article.source} />
+        <Box component="span" className="tf-wide">{[(mode === 'read' || mode === 'for-you' && match) && article.source, article.author, mode === 'trending' ? (article.popularity ?? 0) + (article.source === 'Hacker News' ? ' points' : ' reactions') : mode !== 'for-you' && storyDate(article)].filter(Boolean).join(' • ')}</Box>
+        {mode === 'trending' && <Box component="span" className="tf-phone">{article.popularity ?? 0} {article.source === 'Hacker News' ? 'points' : 'reactions'}</Box>}
+      </Box><Typography component="code" variant="inherit">{!article.minutes && '~'}{readMinutes(article)} min<Box component="span" className="tf-wide"> read</Box></Typography></Box>
+      <Typography component="h2" variant="inherit"><MuiLink component={RouterLink} underline="none" id={'feed-article-' + article.id} className="article-toggle" to={'/app/feed/' + article.id} state={{ article, queue, fromFeed: true }} onClick={onOpen}>{article.title}</MuiLink></Typography>
+      {article.description && <Typography component="p" variant="inherit" className="article-teaser">{article.description}</Typography>}
+      <Typography component="p" variant="inherit" className="tf-phone tf-byline">{mode === 'read' ? [article.source, storyDate(article)].filter(Boolean).join(' • ') : mode === 'saved' ? [article.author, storyDate(article), article.topics?.[0]].filter(Boolean).join(' • ') : article.description || article.author || article.source}</Typography>
       <ArticleActions article={article} mode={mode} queue={queue} onOpen={onOpen}/>
-    </div>
-  </article>;
+    </Box>
+  </Paper>;
 }
-
-function Reel({ article, index, count, previous, next }) {
-  const { user } = useApp();
-  const card = useRef(null);
-  const swipe = useRef(null);
-  const scrolled = useRef(0);
-  const previewSheet = useRef(null);
-  const previewRemote = useRemote('/articles/' + article.id + '/preview');
-  const sourceMeta = [article.author, articleDate(article), article.minutes && article.minutes + ' min read'].filter(Boolean).join(' · ');
-  const canScroll = (body, distance, offset = body?.scrollTop) => body && (distance < 0 ? offset > 0 : offset + body.clientHeight < body.scrollHeight - 1);
-  return <>
-    <article ref={card} tabIndex={0} aria-label="Article viewer" className="reel-card" data-cover={index % 3} onKeyDown={event => {
-      if (event.target !== event.currentTarget) return;
-      if (['ArrowDown', 'PageDown', 'ArrowUp', 'PageUp'].includes(event.key)) {
-        event.preventDefault();
-        ['ArrowDown', 'PageDown'].includes(event.key) ? next() : previous();
-      }
-    }} onTouchStart={event => {
-      swipe.current = null;
-      if (event.touches.length !== 1 || event.target.closest('button, a')) return;
-      const body = event.target.closest('.reel-body');
-      const { clientX: x, clientY: y } = event.touches[0];
-      swipe.current = { x, y, body, offset: body?.scrollTop };
-    }} onTouchCancel={() => { swipe.current = null; }} onTouchMove={event => {
-      if (event.touches.length > 1) swipe.current = null;
-    }} onTouchEnd={event => {
-      if (!swipe.current) return;
-      const { x, y, body, offset } = swipe.current;
-      const { clientX, clientY } = event.changedTouches[0];
-      const distance = y - clientY;
-      swipe.current = null;
-      if (Math.abs(distance) > Math.max(45, Math.abs(x - clientX)) && !canScroll(body, distance, offset)) distance > 0 ? next() : previous();
-    }} onWheel={event => {
-      if (canScroll(event.target.closest('.reel-body'), event.deltaY)) return;
-      if (Math.abs(event.deltaY) > 33 && Date.now() - scrolled.current > 350) {
-        scrolled.current = Date.now();
-        event.deltaY > 0 ? next() : previous();
-      }
-    }}>
-      <div className="reel-art reel-mobile-only" aria-hidden="true"><span><CodeXml size={56} strokeWidth={1.35} /></span></div>
-      <div className="reel-top"><span className="eyebrow">{article.source}</span><span aria-live="polite" aria-label={'Story ' + (index + 1) + ' of ' + count}>{index + 1} / {count}</span></div>
-      <div className="reel-body" key={article.id} tabIndex={0} aria-label="Story preview">
-        <div className="reel-byline reel-mobile-only"><span className="reel-publisher" aria-hidden="true"><Newspaper size={17} /></span><div><strong>{article.source}</strong><small>{[article.author, article.minutes && article.minutes + ' min read'].filter(Boolean).join(' · ')}</small></div></div>
-        <h2>{article.title}</h2>
-        <small className="reel-meta">{sourceMeta}</small>
-        <div className="reel-desktop-preview"><StoryPreview article={article} reel remote={previewRemote} /></div>
-        {article.description && <p className="reel-teaser reel-mobile-only">{article.description}</p>}
-        <Button type="button" className="reel-read-preview reel-mobile-only" aria-haspopup="dialog" onClick={() => previewSheet.current.showModal()}>Read preview <ArrowUpRight size={16} /></Button>
-      </div>
-      <div className="reel-topics"><ArticleTopics article={article} /></div>
-      <div className="reel-position reel-mobile-only" aria-hidden="true"><span style={{ width: (index + 1) / count * 100 + '%' }} /></div>
-    </article>
-    <aside className="reel-rail" aria-label="Story actions">
-      <div className="reel-controls"><Button aria-label="Previous story" disabled={index === 0} onClick={previous}><ArrowUp size={18} /></Button><Button aria-label="Next story" disabled={index >= count - 1} onClick={next}><ArrowDown size={18} /></Button></div>
-      <ArticleActions article={article} readTarget={card} readAfter={8000} reel />
-    </aside>
-    <ReelSheet sheet={previewSheet} title={article.title}>
-      <p className="reel-sheet-meta">{article.source}{sourceMeta && ' · ' + sourceMeta}</p>
-      <ArticleTopics article={article} />
-      <StoryPreview article={article} reel remote={previewRemote} />
-      <External url={articleSourceURL(article, user)} kind="primary" className="reel-sheet-feed">Open source</External>
-    </ReelSheet>
-  </>;
-}
-
-
 
 function HeapEvents({ events }) {
-  return <details className="panel">
-    <summary><strong>Upcoming events from Heap Heap Hurray</strong></summary>
-    {events.status === 'cached' && <p className="muted">Showing events from the last successful refresh.</p>}
+  return <Accordion className="panel"><AccordionSummary expandIcon={<MuiIcon aria-hidden="true">{'expand_more'}</MuiIcon>}><Typography component="strong" variant="inherit">Upcoming events from Heap Heap Hurray</Typography></AccordionSummary><AccordionDetails sx={{ p: 0 }}>
+    {events.status === 'cached' && <Typography component="p" variant="inherit" className="muted">Showing events from the last successful refresh.</Typography>}
     {events.items.map(event => {
       const start = dateText(event.start);
       const end = dateText(event.end);
-      return <a className="list-row" href={safeURL(event.url)} target="_blank" rel="noopener noreferrer" key={event.url + event.start}>
-        <span><strong>{event.title}</strong><small>{[end && end !== start ? start + ' – ' + end : start, event.location].filter(Boolean).join(' · ')}</small></span>
-        <ArrowUpRight size={15} aria-hidden="true" />
-      </a>;
+      return <MuiLink underline="none" className="list-row" href={safeURL(event.url)} target="_blank" rel="noopener noreferrer" key={event.url + event.start}>
+        <Box component="span"><Typography component="strong" variant="inherit">{event.title}</Typography><Typography component="small" variant="inherit">{[end && end !== start ? start + ' – ' + end : start, event.location].filter(Boolean).join(' · ')}</Typography></Box>
+        <MuiIcon baseClassName="material-symbols-outlined" sx={{ fontSize: 15 }} aria-hidden="true">{'north_east'}</MuiIcon>
+      </MuiLink>;
     })}
-    {!events.items.length && <p className="muted">{events.status === 'unavailable' ? 'The event preview is unavailable.' : 'No public events are listed right now.'}</p>}
-    <div className="row">
-      <External url={heapEventsURL} kind="text">Full Events Hub</External>
-      <External url={heapEventsURL + 'call-for-speakers'} kind="text">Call for speakers</External>
-    </div>
-  </details>;
+    {!events.items.length && <Typography component="p" variant="inherit" className="muted">{events.status === 'unavailable' ? 'The event preview is unavailable.' : 'No public events are listed right now.'}</Typography>}
+    <Box className="row">
+      {(heapEventsURL) && <MuiButton variant="outlined" href="https://events.heapheaphurray.com/" className="button text" target="_blank" rel="noopener noreferrer">Full Events Hub<MuiIcon aria-hidden="true" sx={{ fontSize: 13 }}>{'open_in_new'}</MuiIcon></MuiButton>}
+      {(heapEventsURL + 'call-for-speakers') && <MuiButton variant="outlined" href="https://events.heapheaphurray.com/call-for-speakers" className="button text" target="_blank" rel="noopener noreferrer">Call for speakers<MuiIcon aria-hidden="true" sx={{ fontSize: 13 }}>{'open_in_new'}</MuiIcon></MuiButton>}
+    </Box>
+  </AccordionDetails></Accordion>;
 }
 
 function FeedTools({ mode, summary, sources, refresh, latest, setTopic, topic, tune, sprint }) {
@@ -286,31 +187,31 @@ function FeedTools({ mode, summary, sources, refresh, latest, setTopic, topic, t
   const remaining = Math.max(0, goal - summary.today);
   const sync = latest && new Date(latest);
   const context = {
-    latest: <><div className="tf-line"><label>Daily reading</label><code>{summary.today} / {goal} reads</code></div>
-      <progress max={goal} value={summary.today} aria-label="Daily reading" />
-      <p>{remaining ? `Read ${remaining} more article${remaining === 1 ? '' : 's'} or turn a saved read into a 2-minute Practice prompt.` : 'Daily reading goal complete.'}</p></>,
-    'for-you': <><div className="tf-line"><label>Feed personalization</label><code>{summary.interests.length ? 'Active' : 'Explore'}</code></div>
-      <p>{summary.plan ? 'Ranking using your pinned ' + summary.plan + ' and saved engineering topics.' : 'Choose topics to personalize your feed.'}</p>
-      <button onClick={tune}>Adjust topic weights</button></>,
-    trending: <><h3><TrendingUp size={16} color="#fbbf24" /> Rising topics today</h3>
-      {summary.topics.slice(0, 3).map(([name, count]) => <button className="tf-line" key={name} onClick={() => setTopic(name)}>{name}<code>{count} {count === 1 ? 'article' : 'articles'}</code></button>)}</>,
-    saved: <><label>Saved queue</label><div><b>{summary.minutes} min</b> across {summary.saved} saved reads</div>
-      <button className="sprint" disabled={!summary.minutes} onClick={sprint}>Start 10-min reading sprint</button></>,
-    read: <><label>Reading history</label><div><b>{summary.month}</b> articles read this month</div>
-      <p>{summary.revisions} Smart Revision cards created from Tech Feed.</p></>,
+    latest: <><Box className="tf-line"><FormLabel component="label">Daily reading</FormLabel><Typography component="code" variant="inherit">{summary.today} / {goal} reads</Typography></Box>
+      <LinearProgress variant="determinate" value={summary.today * 100 / goal} aria-label="Daily reading" />
+      <Typography component="p" variant="inherit">{remaining ? `Read ${remaining} more article${remaining === 1 ? '' : 's'} or turn a saved read into a 2-minute Practice prompt.` : 'Daily reading goal complete.'}</Typography></>,
+    'for-you': <><Box className="tf-line"><FormLabel component="label">Feed personalization</FormLabel><Typography component="code" variant="inherit">{summary.interests.length ? 'Active' : 'Explore'}</Typography></Box>
+      <Typography component="p" variant="inherit">{summary.plan ? 'Ranking using your pinned ' + summary.plan + ' and saved engineering topics.' : 'Choose topics to personalize your feed.'}</Typography>
+      <MuiButton type="submit" onClick={tune}>Adjust topic weights</MuiButton></>,
+    trending: <><Typography component="h3" variant="inherit"><MuiIcon aria-hidden="true" sx={{ fontSize: 16 }} color="#fbbf24">{'trending_up'}</MuiIcon> Rising topics today</Typography>
+      {summary.topics.slice(0, 3).map(([name, count]) => <MuiButton type="submit" className="tf-line" key={name} onClick={() => setTopic(name)}>{name}<Typography component="code" variant="inherit">{count} {count === 1 ? 'article' : 'articles'}</Typography></MuiButton>)}</>,
+    saved: <><FormLabel component="label">Saved queue</FormLabel><Box><Typography component="b" variant="inherit">{summary.minutes} min</Typography> across {summary.saved} saved reads</Box>
+      <MuiButton type="submit" className="sprint" disabled={!summary.minutes} onClick={sprint}>Start 10-min reading sprint</MuiButton></>,
+    read: <><FormLabel component="label">Reading history</FormLabel><Box><Typography component="b" variant="inherit">{summary.month}</Typography> articles read this month</Box>
+      <Typography component="p" variant="inherit">{summary.revisions} Smart Revision cards created from Tech Feed.</Typography></>,
   };
-  return <aside className="tf-rail">
-    <section>{context[mode]}</section>
-    {mode === 'latest' && <section><h3>Topics in your plans</h3><div className="tf-pills">
+  return <Box component="aside" className="tf-rail">
+    <Box component="section">{context[mode]}</Box>
+    {mode === 'latest' && <Box component="section"><Typography component="h3" variant="inherit">Topics in your plans</Typography><Box className="tf-pills">
       {['All topics', ...new Set([...summary.interests, ...summary.topics.map(([name]) => name)])].slice(0, 6).map(name =>
-        <button key={name} aria-pressed={(topic || 'All topics') === name} onClick={() => setTopic(name === 'All topics' ? '' : name)}>{name}</button>)}
-    </div></section>}
-    {['latest', 'for-you'].includes(mode) && <section>
-      <div className="tf-line"><h3>Sources</h3><button onClick={refresh}><RefreshCw size={13} /> Refresh</button></div>
-      {sources.map(item => <div key={item.name} className="tf-line tf-source" data-status={item.status}>{item.name}<code title={item.updatedAt}>{item.status}</code></div>)}
-      {sync && <small>Last synced {storyDate({ timestamp: latest })}</small>}
-    </section>}
-  </aside>;
+        <ToggleButton value="toggle" selected={(topic || 'All topics') === name} type="submit" key={name} onClick={() => setTopic(name === 'All topics' ? '' : name)}>{name}</ToggleButton>)}
+    </Box></Box>}
+    {['latest', 'for-you'].includes(mode) && <Box component="section">
+      <Box className="tf-line"><Typography component="h3" variant="inherit">Sources</Typography><MuiButton type="submit" onClick={refresh}><MuiIcon aria-hidden="true" sx={{ fontSize: 13 }}>{'refresh'}</MuiIcon> Refresh</MuiButton></Box>
+      {sources.map(item => <Box key={item.name} className="tf-line tf-source" data-status={item.status}>{item.name}<Typography component="code" variant="inherit" title={item.updatedAt}>{item.status}</Typography></Box>)}
+      {sync && <Typography component="small" variant="inherit">Last synced {storyDate({ timestamp: latest })}</Typography>}
+    </Box>}
+  </Box>;
 }
 
 function Sprint({ end, stop }) {
@@ -323,7 +224,7 @@ function Sprint({ end, stop }) {
     }, 1000);
     return () => clearInterval(timer);
   }, [end]);
-  return <div className="tf-summary">{seconds ? 'Reading sprint · ' + Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0') : 'Sprint complete'}<button onClick={stop}>End sprint</button></div>;
+  return <Box className="tf-summary">{seconds ? 'Reading sprint · ' + Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0') : 'Sprint complete'}<MuiButton type="submit" onClick={stop}>End sprint</MuiButton></Box>;
 }
 
 export function Feed({ reels = false }) {
@@ -332,7 +233,6 @@ export function Feed({ reels = false }) {
   const [query, setQuery] = useState('');
   const [source, setSource] = useState('');
   const [cursor, setCursor] = useState('');
-  const [selected, setSelected] = useState(0);
   const readerId = useMatch('/app/feed/:articleId')?.params.articleId;
   const location = useLocation();
   const feedScroll = useRef(0);
@@ -345,11 +245,10 @@ export function Feed({ reels = false }) {
     previousReader.current = readerId;
   }, [readerId]);
   const [activeQuery, setActiveQuery] = useState('');
-  const browseSheet = useRef(null);
   const [searching, setSearching] = useState(false);
   const [end, setEnd] = useState(null);
   const startSprint = () => setEnd(Date.now() + 600000);
-  const tune = useRef(null);
+  const [tuneOpen, setTuneOpen] = useState(false);
   const storageKey = 'feed-topics:' + (user?.id || 'guest');
   const [preferences, setPreferences] = useState({ key: '', topics: [] });
   const preferred = preferences.key === storageKey ? preferences.topics : [];
@@ -363,16 +262,9 @@ export function Feed({ reels = false }) {
   const rawMode = !user && personal ? 'latest' : mode;
   const remote = useRemote('/articles?' + new URLSearchParams({ mode: rawMode, source, q: activeQuery, cursor, order: mode === 'read' ? 'activity' : '' }), { poll: !reels && !personal && !cursor ? 15 * 60000 : 0, revision: user && mode === 'saved' ? reelSavedRevision : undefined });
   const items = selectFeedArticles(state, remote.data?.items || [], { mode, source, query: activeQuery, guest: !user });
-  const index = Math.min(selected, items.length - 1);
   const reset = (page = '') => {
     if (reels) flushReelReactions();
     setCursor(page);
-    setSelected(0);
-  };
-  const moveReel = nextIndex => {
-    if (index === nextIndex) return;
-    flushReelReactions();
-    setSelected(nextIndex);
   };
   useEffect(() => {
     if (reels) return;
@@ -388,29 +280,15 @@ export function Feed({ reels = false }) {
     }, 300);
     return () => clearTimeout(timer);
   }, [query, activeQuery, reels]);
-  const views = <Tabs items={feedModes} value={mode} onChange={value => { setMode(value); reset(); }} label="Article views" />;
-  const filters = <form className="filter-row" onSubmit={event => { event.preventDefault(); setActiveQuery(query.trim()); reset(); }}>
-      <label className="search-field"><Search size={17} /><input aria-label="Search articles" placeholder={reels ? 'Search stories…' : 'Search headlines or topics…'} value={query} onChange={event => setQuery(event.target.value)} /></label>
-      <Button>Search</Button>
-      <select aria-label="Sources" value={source} onChange={event => { setSource(event.target.value); reset(); }}>
-        <option value="">All sources</option>
-        {Object.keys(sourceMarks).map(name => <option key={name}>{name}</option>)}
-      </select>
-    </form>;
   const data = remote.data || (!user && personal ? { items: [], sources: [], cursor: null } : null);
   const feedRemote = data && !remote.data ? { ...remote, data } : remote;
   const latest = data?.sources?.filter(item => !source || source === item.name).map(item => item.updatedAt || '').sort().at(-1);
-  const status = data && <div className="row source-row">
-    {data.sources.map(item => <Badge tone={item.status === 'live' ? 'green' : item.status === 'cached' ? 'amber' : ''} key={item.name} title={item.updatedAt}>{item.name} · {item.status}{item.latestAt && ' · newest ' + new Date(item.latestAt).toLocaleDateString()}</Badge>)}
-    {latest && <small className="muted">Last successful sync {new Date(latest).toLocaleString()}</small>}
-    <Button kind="text" onClick={() => { if (reels) flushReelReactions(); remote.refresh(); }}>Refresh</Button>
-  </div>;
-  const pages = data && <div className="row feed-pages">
-    {cursor && <Button onClick={() => reset()}>Back to first page</Button>}
-    {data.cursor && <Button onClick={() => reset(data.cursor)}>More articles <ArrowRight size={15} /></Button>}
-    {items.length > 0 && !data.cursor && <small className="muted">You’ve reached the end of this feed.</small>}
-  </div>;
-  const empty = <Panel className="feed-empty"><Empty icon={Newspaper} title={personal ? 'Nothing here yet' : 'No articles found'} detail={personal ? 'Use the bookmark or read action to add an article here.' : 'Change your filters or refresh the available sources.'} /></Panel>;
+  const pages = data && <Box className="row feed-pages">
+    {cursor && <MuiButton variant="outlined" className="button" type="submit" onClick={() => reset()}>Back to first page</MuiButton>}
+    {data.cursor && <MuiButton variant="outlined" className="button" type="submit" onClick={() => reset(data.cursor)}>More articles <MuiIcon aria-hidden="true" sx={{ fontSize: 15 }}>{'arrow_forward'}</MuiIcon></MuiButton>}
+    {items.length > 0 && !data.cursor && <Typography component="small" variant="inherit" className="muted">You’ve reached the end of this feed.</Typography>}
+  </Box>;
+  const empty = <Paper component="section" elevation={0} className="panel feed-empty"><Box className="empty"><Box className="empty-icon"><MuiIcon aria-hidden="true" sx={{ fontSize: 22 }}>{"newspaper"}</MuiIcon></Box><Typography component="strong" variant="inherit">{personal ? 'Nothing here yet' : 'No articles found'}</Typography>{(personal ? 'Use the bookmark or read action to add an article here.' : 'Change your filters or refresh the available sources.') && <Typography component="p" variant="inherit">{personal ? 'Use the bookmark or read action to add an article here.' : 'Change your filters or refresh the available sources.'}</Typography>}</Box></Paper>;
   if (reels) return <ReadingReels items={items} remote={remote} mode={mode} setMode={value => { setMode(value); reset(); }} source={source} setSource={value => { setSource(value); reset(); }} query={query} setQuery={value => { setQuery(value); setActiveQuery(value); reset(); }} more={data?.cursor ? () => reset(data.cursor) : null}/>;
   const summary = feedSummary(state, items);
   const ordered = rankFeed(items, mode === 'for-you' ? summary.interests : [], mode === 'for-you' ? preferred : []);
@@ -420,51 +298,55 @@ export function Feed({ reels = false }) {
   const setTopic = value => { setQuery(value); setActiveQuery(value); reset(); };
   const lastSync = latest && new Date(latest);
   const count = mode === 'saved' ? summary.saved : summary.read;
-  return <div className={cls('tech-stream', 'tf-' + mode, searching && 'finding')}>
-    <header className="tf-heading"><div><h1>Tech Feed</h1><p>{feedDescriptions[mode]}</p></div>
-      <Link to="/app/reels"><Film size={16}/>Open Tech Reels <ArrowRight size={14}/></Link>
-    </header>
-    <div className="tf-bar">
-      <Tabs items={feedModes.map(([id, title]) => [id, id === mode && personal ? title + ' (' + count + ')' : title])}
-        value={mode} label="Article views" onChange={id => { setMode(id); setSource(''); setTopic(''); }} />
-      <form onSubmit={event => { event.preventDefault(); setTopic(query.trim()); }}>
-        <label><ListFilter size={14}/><input type="search" aria-label="Search articles" placeholder={mode === 'saved' ? 'Search saved reads' : mode === 'read' ? 'Search read history' : 'Filter headlines or topics'}
-          value={query} onChange={e => { setQuery(e.target.value); if (!e.target.value) setTopic(''); }} /></label>
-        {!personal && <select aria-label="Sources" value={source} onChange={event => { setSource(event.target.value); reset(); }}>
+  return <Box className={cls('tech-stream', 'tf-' + mode, searching && 'finding')}>
+    <Box component="header" className="tf-heading"><Box><Typography component="h1" variant="inherit">Tech Feed</Typography><Typography component="p" variant="inherit">{feedDescriptions[mode]}</Typography></Box>
+      <MuiLink component={RouterLink} underline="none" to="/app/reels"><MuiIcon aria-hidden="true" sx={{ fontSize: 16 }}>{'movie'}</MuiIcon>Open Tech Reels <MuiIcon aria-hidden="true" sx={{ fontSize: 14 }}>{'arrow_forward'}</MuiIcon></MuiLink>
+    </Box>
+    <Box className="tf-bar">
+      <ToggleButtonGroup exclusive aria-label="Article views" className="tabs" value={mode} onChange={(_, next) => { if (next !== null) (id => { setMode(id); setSource(''); setTopic(''); })(next); }}>{(feedModes.map(([id, title]) => [id, id === mode && personal ? title + ' (' + count + ')' : title])).map(item => { const [key, label] = Array.isArray(item) ? item : [item, item]; return <ToggleButton key={key} value={key} className={key === mode ? "tab selected" : "tab"}>{label}</ToggleButton>; })}</ToggleButtonGroup>
+      <Box component="form" onSubmit={event => { event.preventDefault(); setTopic(query.trim()); }}>
+        <FormLabel component="label"><MuiIcon aria-hidden="true" sx={{ fontSize: 14 }}>{'filter_list'}</MuiIcon><InputBase type="search" placeholder={mode === 'saved' ? 'Search saved reads' : mode === 'read' ? 'Search read history' : 'Filter headlines or topics'} value={query} onChange={e => { setQuery(e.target.value); if (!e.target.value) setTopic(''); }} slotProps={{ input: { "aria-label": "Search articles" } }} /></FormLabel>
+        {!personal && <NativeSelect disableUnderline value={source} onChange={event => { setSource(event.target.value); reset(); }} inputProps={{ "aria-label": "Sources" }}>
           <option value="">All sources</option>
           {Object.keys(sourceMarks).map(name => <option key={name}>{name}</option>)}
-        </select>}
-        <button className="tf-phone">Search</button>
-      </form>
-    </div>
-    <Remote remote={feedRemote}>{() => <>
-      {mode === 'latest' && <div className="tf-summary tf-phone">Daily reading: {summary.today} of 3 done
-        <button onClick={remote.refresh}>{lastSync ? 'Synced ' + Math.max(0, Math.floor((Date.now() - lastSync.getTime()) / 60000)) + 'm ago' : 'Refresh'}</button></div>}
-      {mode === 'for-you' && <div className="tf-summary tf-phone">Ranked by your active plans<button onClick={() => tune.current.showModal()}>Tune</button></div>}
-      {mode === 'saved' && <div className="tf-summary tf-phone">{summary.saved} saved reads • ~{summary.minutes} min total<button disabled={!items.length} onClick={startSprint}>Sprint</button></div>}
+        </NativeSelect>}
+        <MuiButton type="submit" className="tf-phone">Search</MuiButton>
+      </Box>
+    </Box>
+    <> {(feedRemote).loading && !(feedRemote).data ? <Skeleton variant="rounded" animation="wave" height={70} role="status" aria-label="Loading" /> : <>{(feedRemote).error && <Alert severity="error" className="error" action={feedRemote.refresh ? <MuiButton color="inherit" onClick={feedRemote.refresh}>Retry</MuiButton> : null}>{feedRemote.error}</Alert>}{(feedRemote).data != null && (() => <>
+      {mode === 'latest' && <Box className="tf-summary tf-phone">Daily reading: {summary.today} of 3 done
+        <MuiButton type="submit" onClick={remote.refresh}>{lastSync ? 'Synced ' + Math.max(0, Math.floor((Date.now() - lastSync.getTime()) / 60000)) + 'm ago' : 'Refresh'}</MuiButton></Box>}
+      {mode === 'for-you' && <Box className="tf-summary tf-phone">Ranked by your active plans<MuiButton type="submit" onClick={() => setTuneOpen(true)}>Tune</MuiButton></Box>}
+      {mode === 'saved' && <Box className="tf-summary tf-phone">{summary.saved} saved reads • ~{summary.minutes} min total<MuiButton type="submit" disabled={!items.length} onClick={startSprint}>Sprint</MuiButton></Box>}
       {end && <Sprint key={end} end={end} stop={() => setEnd(null)} />}
-      <div className="tf-grid"><section className="tf-list" aria-label="Engineering articles">
-        {!personal && data.events && <details><summary>Community events</summary><HeapEvents events={data.events} /></details>}
+      <Box className="tf-grid"><Box component="section" className="tf-list" aria-label="Engineering articles">
+        {!personal && data.events && <Accordion><AccordionSummary expandIcon={<MuiIcon aria-hidden="true">{'expand_more'}</MuiIcon>}>Community events</AccordionSummary><AccordionDetails sx={{ p: 0 }}><HeapEvents events={data.events} /></AccordionDetails></Accordion>}
         {ordered.length ? ordered.map(({ article, match }, i) => <FeedArticle key={article.id} article={article} mode={mode} match={match} rank={i + 1}
           queue={ordered.map(item => item.article)} onOpen={() => { feedScroll.current = window.scrollY; }} />) : empty}
         {pages}
-      </section>
+      </Box>
       <FeedTools mode={mode} summary={summary} sources={data.sources ?? []} latest={latest} refresh={remote.refresh}
-        setTopic={setTopic} topic={activeQuery} tune={() => tune.current.showModal()} sprint={startSprint} />
-      </div>
-    </>}</Remote>
-    <ReelSheet sheet={tune} title="Adjust topic weights">
-      <p>Choose topics to prioritize in For you.</p>
-      <div className="tf-pills">{[...new Set([...preferred, ...summary.interests, ...summary.topics.map(([name]) => name)])].map(name =>
-        <button key={name} aria-pressed={preferred.includes(name)} onClick={() => {
+        setTopic={setTopic} topic={activeQuery} tune={() => setTuneOpen(true)} sprint={startSprint} />
+      </Box>
+    </>)((feedRemote).data)}</>}</>
+    <Dialog open={tuneOpen} disablePortal onClose={() => setTuneOpen(false)}
+      slotProps={{ container: { sx: { alignItems: 'flex-end' } }, paper: { "aria-label": "Adjust topic weights", className: 'reel-sheet', sx: { m: 0, width: 'min(100%, 520px)', maxWidth: 'none', background: 'transparent' } } }}>
+      <Paper elevation={0} className="reel-sheet-panel">
+        <DialogTitle component="header"><Typography component="h2" variant="inherit">{"Adjust topic weights"}</Typography><IconButton aria-label="Close" className="icon-button" onClick={() => setTuneOpen(false)}><MuiIcon aria-hidden="true" sx={{ fontSize: 20 }}>{'close'}</MuiIcon></IconButton></DialogTitle>
+        <DialogContent className="reel-sheet-body">
+      <Typography component="p" variant="inherit">Choose topics to prioritize in For you.</Typography>
+      <Box className="tf-pills">{[...new Set([...preferred, ...summary.interests, ...summary.topics.map(([name]) => name)])].map(name =>
+        <ToggleButton value="toggle" selected={preferred.includes(name)} type="submit" key={name} onClick={() => {
           const values = preferred.includes(name) ? preferred.filter(item => item !== name) : [...preferred, name];
           setPreferences({ key: storageKey, topics: values });
           try { localStorage.setItem(storageKey, JSON.stringify(values)); }
           catch { notify('Topic preferences could not be saved in this browser.'); }
-        }}>{name}</button>)}</div>
-      <Button onClick={() => tune.current.close()}>Done</Button>
-    </ReelSheet>
-  </div>;
+        }}>{name}</ToggleButton>)}</Box>
+      <MuiButton variant="outlined" className="button" type="submit" onClick={() => setTuneOpen(false)}>Done</MuiButton>
+    </DialogContent>
+      </Paper>
+    </Dialog>
+  </Box>;
 }
 
 export function Reels() { return <Feed reels />; }

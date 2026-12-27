@@ -1,10 +1,9 @@
-import {useEffect,useRef} from 'react';
-import {Button,Field,ErrorBox,useApp,useSubmit} from './ui.jsx';
+import { Dialog as MuiDialog, Alert, Box, Checkbox, FormControl, FormLabel, InputBase, Button as MuiButton, Typography } from '@mui/material';
+import { useApp, useSubmit } from './ui.jsx';
 
 export default function SaveRepository({ name, saved, pinned, collections, memberships, onClose }) {
   const { act, state } = useApp();
-  const dialog = useRef(null);
-  useEffect(() => { dialog.current.showModal(); }, []);
+
   const save = useSubmit(async event => {
     const values = new FormData(event.currentTarget);
     const selected = values.getAll('collections');
@@ -19,25 +18,24 @@ export default function SaveRepository({ name, saved, pinned, collections, membe
       removeCollections: memberships.filter(label => !chosen.has(label.toLowerCase())),
       ...(nextPinned !== pinned && { pinned: nextPinned }),
     }, { message: saved ? 'Saved repository updated.' : 'Repository saved.' });
-    dialog.current?.close();
+    onClose();
   });
 
-  return <dialog ref={dialog} className="panel repo-save-dialog" aria-labelledby="repo-save-title" onClose={onClose}
-    onCancel={event => { if (save.pending) event.preventDefault(); }}>
-    <h2 id="repo-save-title">{saved ? 'Edit saved repository' : 'Save repository'}</h2>
-    <p className="muted">{name}</p>
-    <form className="form-stack" onSubmit={save.submit}>
-      {collections.length > 0 && <fieldset><legend>Collections</legend>{collections.map(({ name: label }) =>
-        <label className="checkbox-field" key={label}><input type="checkbox" name="collections" value={label} defaultChecked={memberships.includes(label)} /><span>{label}</span></label>
-      )}</fieldset>}
-      <Field label="Study note"><textarea name="note" maxLength={1000} defaultValue={state.repoStudyNotes?.find(item=>item.name.toLowerCase()===name.toLowerCase())?.note||''} placeholder="Architecture notes and what to study next…" /></Field>
-      <Field label="New collection name"><input name="newCollection" maxLength={60} placeholder="e.g. System design" /></Field>
-      <label className="checkbox-field"><input type="checkbox" name="pinned" defaultChecked={pinned} /> Pin repository</label>
-      <ErrorBox error={save.error} />
-      <div className="row">
-        <Button kind="primary" disabled={save.pending}>{save.pending ? 'Saving…' : 'Save repository'}</Button>
-        <Button type="button" disabled={save.pending} onClick={() => dialog.current.close()}>Cancel</Button>
-      </div>
-    </form>
-  </dialog>;
+  return <MuiDialog open disablePortal onClose={save.pending ? undefined : onClose} slotProps={{ paper: { className: "panel repo-save-dialog" } }} aria-labelledby="repo-save-title">
+    <Typography component="h2" variant="inherit" id="repo-save-title">{saved ? 'Edit saved repository' : 'Save repository'}</Typography>
+    <Typography component="p" variant="inherit" className="muted">{name}</Typography>
+    <Box component="form" className="form-stack" onSubmit={save.submit}>
+      {collections.length > 0 && <Box component="fieldset"><Box component="legend">Collections</Box>{collections.map(({ name: label }) =>
+        <FormLabel component="label" className="checkbox-field" key={label}><Checkbox size="small" name="collections" value={label} defaultChecked={memberships.includes(label)} /><Box component="span">{label}</Box></FormLabel>
+      )}</Box>}
+      <FormControl component="label" className="field"><Typography component="span" variant="inherit">{"Study note"}</Typography><InputBase multiline name="note" defaultValue={state.repoStudyNotes?.find(item=>item.name.toLowerCase()===name.toLowerCase())?.note||''} placeholder="Architecture notes and what to study next…" slotProps={{ input: { "maxLength": 1000 } }} /></FormControl>
+      <FormControl component="label" className="field"><Typography component="span" variant="inherit">{"New collection name"}</Typography><InputBase name="newCollection" placeholder="e.g. System design" slotProps={{ input: { "maxLength": 60 } }} /></FormControl>
+      <FormLabel component="label" className="checkbox-field"><Checkbox size="small" name="pinned" defaultChecked={pinned} /> Pin repository</FormLabel>
+      {save.error ? <Alert severity="error" className="error">{save.error}</Alert> : null}
+      <Box className="row">
+        <MuiButton variant="contained" className="button primary" type="submit" disabled={save.pending}>{save.pending ? 'Saving…' : 'Save repository'}</MuiButton>
+        <MuiButton variant="outlined" className="button" type="button" disabled={save.pending} onClick={onClose}>Cancel</MuiButton>
+      </Box>
+    </Box>
+  </MuiDialog>;
 }

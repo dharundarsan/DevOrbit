@@ -1,63 +1,62 @@
+import { Alert, Dialog, Box, FormLabel, IconButton, InputBase, Button as MuiButton, Icon as MuiIcon, Link as MuiLink, ToggleButton, Typography } from '@mui/material';
 import ContextualAI from './contextual-ai.jsx';
 import { useEffect, useEffectEvent, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { ArrowLeft, Bookmark, Check, CircleCheck, ExternalLink, Lightbulb, X, Zap } from 'lucide-react';
+import { Link as RouterLink, useLocation, useNavigate } from 'react-router-dom';
+
 import { articleOptions, readMinutes, storyDate } from '../shared/feed.js';
 import { articleBlocks, readerPracticeNote, readerTakeaways } from '../shared/article-reader.js';
 import { safeURL } from '../shared/model.js';
 import { useApp, useRemote } from './ui.jsx';
 import './article-reader.css';
 
-function Inline({ runs }) {
+function inlineText(runs) {
   return runs?.map((run, index) => {
     if (run.text !== undefined) return run.text;
-    const children = <Inline runs={run.children}/>;
-    if (run.type === 'code') return <code key={index}>{children}</code>;
-    if (run.type === 'strong') return <strong key={index}>{children}</strong>;
-    if (run.type === 'em') return <em key={index}>{children}</em>;
-    return run.url ? <a key={index} href={run.url} target="_blank" rel="noopener noreferrer">{children}</a> : <span key={index}>{children}</span>;
+    const children = inlineText(run.children);
+    if (run.type === 'code') return <Typography component="code" variant="inherit" key={index}>{children}</Typography>;
+    if (run.type === 'strong') return <Typography component="strong" variant="inherit" key={index}>{children}</Typography>;
+    if (run.type === 'em') return <Box component="em" key={index}>{children}</Box>;
+    return run.url ? <MuiLink underline="none" key={index} href={run.url} target="_blank" rel="noopener noreferrer">{children}</MuiLink> : <Box component="span" key={index}>{children}</Box>;
   });
 }
 
 export function Prose({ blocks }) {
   const lead = blocks.findIndex(block => block.type === 'paragraph');
   return blocks.map((block, index) => {
-    if (block.type === 'code') return <figure key={index} className="ar-code">
-      <figcaption>{block.language || 'Code example'}</figcaption><pre><code>{block.text}</code></pre>
-    </figure>;
-    const content = <Inline runs={block.runs}/>;
-    if (block.type === 'heading') return block.level > 2 ? <h3 key={index}>{content}</h3> : <h2 key={index}>{content}</h2>;
-    if (block.type === 'quote') return <blockquote key={index}>{content}</blockquote>;
-    if (block.type === 'list') return <ul key={index}><li>{content}</li></ul>;
-    return <p key={index} className={index === lead ? 'ar-lead' : undefined}>{content}</p>;
+    if (block.type === 'code') return <Box component="figure" key={index} className="ar-code">
+      <Typography component="figcaption" variant="inherit">{block.language || 'Code example'}</Typography><Typography component="pre" variant="inherit"><Typography component="code" variant="inherit">{block.text}</Typography></Typography>
+    </Box>;
+    const content = inlineText(block.runs);
+    if (block.type === 'heading') return block.level > 2 ? <Typography component="h3" variant="inherit" key={index}>{content}</Typography> : <Typography component="h2" variant="inherit" key={index}>{content}</Typography>;
+    if (block.type === 'quote') return <Typography component="blockquote" variant="inherit" key={index}>{content}</Typography>;
+    if (block.type === 'list') return <Box component="ul" key={index}><Box component="li">{content}</Box></Box>;
+    return <Typography component="p" variant="inherit" key={index} className={index === lead ? 'ar-lead' : undefined}>{content}</Typography>;
   });
 }
 
-export function ReaderPractice({ article, sheet }) {
+export function ReaderPractice({ article, open, onClose }) {
   const { act, pending, notify } = useApp();
   const heading = useId();
   const [application, setApplication] = useState('');
   const [tradeoff, setTradeoff] = useState('');
   const [error, setError] = useState('');
-  return <dialog ref={sheet} className="ar-practice" aria-labelledby={heading} onClick={event => {
-    if (event.target === event.currentTarget && !pending) sheet.current.close();
-  }}><form onSubmit={async event => {
+  return <Dialog open={open} disablePortal onClose={pending ? undefined : onClose} aria-labelledby={heading} slotProps={{ paper: { className: "ar-practice" } }}><Box component="form" onSubmit={async event => {
     event.preventDefault();
     setError('');
     try {
       await act(readerPracticeNote(article, application, tradeoff));
-      sheet.current.close();
+      onClose();
       setApplication(''); setTradeoff('');
       notify('Your practice answers were saved to Knowledge Vault.');
     } catch (failure) { setError(failure.message); }
   }}>
-    <header><h2 id={heading}>Practice this · 2 min</h2><button type="button" aria-label="Close practice" onClick={() => sheet.current.close()}><X size={20}/></button></header>
-    <p>{article.title}</p>
-    <label>How would you apply this idea in a project?<textarea required maxLength={4500} value={application} onChange={event => setApplication(event.target.value)}/></label>
-    <label>What trade-off or edge case would you test?<textarea required maxLength={4500} value={tradeoff} onChange={event => setTradeoff(event.target.value)}/></label>
-    {error && <p role="alert">{error}</p>}
-    <button className="ar-primary" disabled={pending || !application.trim() || !tradeoff.trim()}>Save to Vault</button>
-  </form></dialog>;
+    <Box component="header"><Typography component="h2" variant="inherit" id={heading}>Practice this · 2 min</Typography><IconButton type="button" aria-label="Close practice" onClick={onClose}><MuiIcon aria-hidden="true" sx={{ fontSize: 20 }}>{'close'}</MuiIcon></IconButton></Box>
+    <Typography component="p" variant="inherit">{article.title}</Typography>
+    <FormLabel component="label">How would you apply this idea in a project?<InputBase multiline required value={application} onChange={event => setApplication(event.target.value)} slotProps={{ input: { "maxLength": 4500 } }} /></FormLabel>
+    <FormLabel component="label">What trade-off or edge case would you test?<InputBase multiline required value={tradeoff} onChange={event => setTradeoff(event.target.value)} slotProps={{ input: { "maxLength": 4500 } }} /></FormLabel>
+    {error && <Alert severity="error">{error}</Alert>}
+    <MuiButton type="submit" className="ar-primary" disabled={pending || !application.trim() || !tradeoff.trim()}>Save to Vault</MuiButton>
+  </Box></Dialog>;
 }
 
 export default function ArticleReader({ id, initialArticle, queue = [] }) {
@@ -72,7 +71,7 @@ export default function ArticleReader({ id, initialArticle, queue = [] }) {
   const takeaways = article ? readerTakeaways(article, blocks) : [];
   const [aiOpen,setAiOpen]=useState(false);
   useEffect(()=>setAiOpen(false),[id]);
-  const sheet = useRef(null);
+  const [sheetOpen, setSheetOpen] = useState(false);
   const prose = useRef(null);
   const title = useRef(null);
   const back = () => location.state?.fromFeed ? navigate(-1) : navigate('/app/feed', { replace: true });
@@ -100,57 +99,56 @@ export default function ArticleReader({ id, initialArticle, queue = [] }) {
     return () => { clearTimeout(timer); observer.disconnect(); document.removeEventListener('visibilitychange', sync); };
   }, [article?.id, record.read, blocks.length]);
   const original = article ? user ? '/api/v1/articles/' + id + '/open' : safeURL(article.url) : '';
-  const save = article && <button type="button" className="ar-save" disabled={pending} aria-pressed={Boolean(record.saved)} aria-label={record.saved ? 'Remove bookmark' : 'Save to Vault'}
-    onClick={() => update('saved', !record.saved, record.saved ? 'Bookmark removed.' : 'Article saved.')}>
-    <Bookmark size={15}/><span>{record.saved ? 'Saved to Vault' : 'Save to Vault'}</span></button>;
-  const source = original && <a className="ar-original" href={original} target="_blank" rel="noopener noreferrer" aria-label="Open original article"><span>Open original</span><ExternalLink size={14}/></a>;
+  const save = article && <ToggleButton value="toggle" selected={Boolean(record.saved)} type="button" className="ar-save" disabled={pending} aria-label={record.saved ? 'Remove bookmark' : 'Save to Vault'} onClick={() => update('saved', !record.saved, record.saved ? 'Bookmark removed.' : 'Article saved.')}>
+    <MuiIcon aria-hidden="true" sx={{ fontSize: 15 }}>{'bookmark_border'}</MuiIcon><Box component="span">{record.saved ? 'Saved to Vault' : 'Save to Vault'}</Box></ToggleButton>;
+  const source = original && <MuiLink underline="none" className="ar-original" href={original} target="_blank" rel="noopener noreferrer" aria-label="Open original article"><Box component="span">Open original</Box><MuiIcon aria-hidden="true" sx={{ fontSize: 14 }}>{'open_in_new'}</MuiIcon></MuiLink>;
   const actions = article && <>
-    <button type="button" className="ar-mark" disabled={pending} aria-pressed={Boolean(record.read)} onClick={() => update('read', !record.read, record.read ? 'Marked unread.' : 'Marked as read.')}>
-      <CircleCheck size={16}/><span>{record.read ? 'Read' : <><span className="ar-desktop">Mark as read</span><span className="ar-mobile">Mark read</span></>}</span>
-    </button>
-    <button type="button" className="ar-primary" onClick={() => sheet.current.showModal()}><Zap size={16}/><span>Practice this<span className="ar-desktop"> (2 min)</span></span></button>
+    <ToggleButton value="toggle" selected={Boolean(record.read)} type="button" className="ar-mark" disabled={pending} onClick={() => update('read', !record.read, record.read ? 'Marked unread.' : 'Marked as read.')}>
+      <MuiIcon aria-hidden="true" sx={{ fontSize: 16 }}>{'check_circle'}</MuiIcon><Box component="span">{record.read ? 'Read' : <><Box component="span" className="ar-desktop">Mark as read</Box><Box component="span" className="ar-mobile">Mark read</Box></>}</Box>
+    </ToggleButton>
+    <MuiButton type="button" className="ar-primary" onClick={() => setSheetOpen(true)}><MuiIcon aria-hidden="true" sx={{ fontSize: 16 }}>{'bolt'}</MuiIcon><Box component="span">Practice this<Box component="span" className="ar-desktop"> (2 min)</Box></Box></MuiButton>
   </>;
   const position = queue.findIndex(item => item.id === id);
   const next = queue.slice(position + 1).filter(item => item.id !== id && !state.articles[item.id]?.hidden).slice(0, 2);
-  return <div className={'article-reader'+(aiOpen?' ai-panel-open':'')}>
-    <header className="ar-topbar">
-      <div className="ar-back-area"><button type="button" onClick={back} aria-label="Back to Tech Feed"><ArrowLeft size={16}/><span>Back to Tech Feed</span></button><span className="ar-context">Tech Feed / Article Reader</span></div>
-      <code className="ar-mobile">{article && <>{!article.minutes && '~'}{readMinutes(article)} min read</>}</code>
-      <div className="ar-top-actions"><code className="ar-desktop ar-selection-hint">Highlight any text to ask AI</code>{save}{source}</div>
-    </header>
-    {!article ? <div className="ar-missing" role="status"><h1 ref={title} tabIndex={-1}>{remote.loading ? 'Loading article…' : 'Article unavailable'}</h1>
-      <p>{remote.error || (!remote.loading && 'Return to the feed to choose another story.')}</p>{remote.error && <button onClick={remote.refresh}>Try again</button>}
-      <button onClick={back}>Back to Tech Feed</button></div> : <>
-      <div className="ar-grid">
-        <article className="ar-paper" aria-label="Article reader">
-          <header className="ar-article-header">
-            <div className="ar-meta"><div><span className={'ar-source' + (article.source === 'Hacker News' ? ' hn' : '')}>{article.source}</span><span className="ar-desktop">{[article.author, storyDate(article)].filter(Boolean).join(' • ')}</span></div>
-              <code className="ar-desktop">{!article.minutes && '~'}{readMinutes(article)} min read</code><span className="ar-mobile">{storyDate(article)}</span></div>
-            <h1 ref={title} tabIndex={-1}>{article.title}</h1>
-            <div className="ar-tags ar-desktop">{article.topics?.map(topic => <span key={topic}>{topic}</span>)}</div>
-            <p className="ar-mobile ar-author">{[article.author && 'By ' + article.author, article.topics?.join(', ')].filter(Boolean).join(' • ')}</p>
-          </header>
-          <section className="ar-callout ar-mobile ar-selection-hint"><p>Select text or tap a paragraph to ask DevOrbit AI</p></section>
-          <div className="ar-prose" ref={prose}>
-            {remote.data?.fromDiscussion && <aside className="ar-preview-notice">This excerpt is from the Hacker News discussion. Open the original for the linked article.</aside>}
-            {remote.loading && !blocks.length ? <p role="status">Loading article…</p> : blocks.length ? <Prose blocks={blocks}/> : <p className="ar-lead">{article.description || 'Read this story on the original publisher’s site.'}</p>}
-            {remote.data?.truncated && <aside className="ar-preview-notice">You’re reading an excerpt. Continue on the original site for the full article.</aside>}
-            {(remote.error || !remote.loading && !blocks.length) && <aside className="ar-preview-notice">The article body isn’t available here. Open the original to continue reading.{remote.error && <button onClick={remote.refresh}>Retry preview</button>}</aside>}
-          </div>
-          <footer className="ar-completion">{actions}</footer>
-        </article>
-        <aside className="ar-companion" aria-label="Reading companion">
-          {takeaways.length > 0 && <section><h2><Lightbulb size={16}/>Key takeaways</h2><ul>{takeaways.map((text, index) => <li key={index}><Check size={14}/><span>{text}</span></li>)}</ul></section>}
-          <section className="ar-drill"><header><h2>Turn into practice</h2><code>2 min</code></header><p>Apply the main idea to a project and identify a trade-off or edge case in a 2-question drill.</p>
-            <button type="button" onClick={() => sheet.current.showModal()}><Zap size={16}/>Start quick drill</button></section>
-          <section><h2>Next in Tech Feed</h2>{next.map(item => <Link key={item.id} replace to={'/app/feed/' + item.id} state={{ article: item, queue, fromFeed: location.state?.fromFeed }}>
-            <code className={item.source === 'Hacker News' ? 'hn' : undefined}>{item.source} • {!item.minutes && '~'}{readMinutes(item)} min</code><span>{item.title}</span></Link>)}
-            {!next.length && <p>You’re up to date with this reading queue. Return to Tech Feed for more stories.</p>}</section>
-        </aside>
-      </div>
-      <div className="ar-dock">{actions}</div>
+  return <Box className={'article-reader'+(aiOpen?' ai-panel-open':'')}>
+    <Box component="header" className="ar-topbar">
+      <Box className="ar-back-area"><MuiButton type="button" onClick={back} aria-label="Back to Tech Feed"><MuiIcon aria-hidden="true" sx={{ fontSize: 16 }}>{'arrow_back'}</MuiIcon><Box component="span">Back to Tech Feed</Box></MuiButton><Box component="span" className="ar-context">Tech Feed / Article Reader</Box></Box>
+      <Typography component="code" variant="inherit" className="ar-mobile">{article && <>{!article.minutes && '~'}{readMinutes(article)} min read</>}</Typography>
+      <Box className="ar-top-actions"><Typography component="code" variant="inherit" className="ar-desktop ar-selection-hint">Highlight any text to ask AI</Typography>{save}{source}</Box>
+    </Box>
+    {!article ? <Box className="ar-missing" role="status"><Typography component="h1" variant="inherit" ref={title} tabIndex={-1}>{remote.loading ? 'Loading article…' : 'Article unavailable'}</Typography>
+      <Typography component="p" variant="inherit">{remote.error || (!remote.loading && 'Return to the feed to choose another story.')}</Typography>{remote.error && <MuiButton type="submit" onClick={remote.refresh}>Try again</MuiButton>}
+      <MuiButton type="submit" onClick={back}>Back to Tech Feed</MuiButton></Box> : <>
+      <Box className="ar-grid">
+        <Box component="article" className="ar-paper" aria-label="Article reader">
+          <Box component="header" className="ar-article-header">
+            <Box className="ar-meta"><Box><Box component="span" className={'ar-source' + (article.source === 'Hacker News' ? ' hn' : '')}>{article.source}</Box><Box component="span" className="ar-desktop">{[article.author, storyDate(article)].filter(Boolean).join(' • ')}</Box></Box>
+              <Typography component="code" variant="inherit" className="ar-desktop">{!article.minutes && '~'}{readMinutes(article)} min read</Typography><Box component="span" className="ar-mobile">{storyDate(article)}</Box></Box>
+            <Typography component="h1" variant="inherit" ref={title} tabIndex={-1}>{article.title}</Typography>
+            <Box className="ar-tags ar-desktop">{article.topics?.map(topic => <Box component="span" key={topic}>{topic}</Box>)}</Box>
+            <Typography component="p" variant="inherit" className="ar-mobile ar-author">{[article.author && 'By ' + article.author, article.topics?.join(', ')].filter(Boolean).join(' • ')}</Typography>
+          </Box>
+          <Box component="section" className="ar-callout ar-mobile ar-selection-hint"><Typography component="p" variant="inherit">Select text or tap a paragraph to ask DevOrbit AI</Typography></Box>
+          <Box className="ar-prose" ref={prose}>
+            {remote.data?.fromDiscussion && <Box component="aside" className="ar-preview-notice">This excerpt is from the Hacker News discussion. Open the original for the linked article.</Box>}
+            {remote.loading && !blocks.length ? <Typography component="p" variant="inherit" role="status">Loading article…</Typography> : blocks.length ? <Prose blocks={blocks}/> : <Typography component="p" variant="inherit" className="ar-lead">{article.description || 'Read this story on the original publisher’s site.'}</Typography>}
+            {remote.data?.truncated && <Box component="aside" className="ar-preview-notice">You’re reading an excerpt. Continue on the original site for the full article.</Box>}
+            {(remote.error || !remote.loading && !blocks.length) && <Box component="aside" className="ar-preview-notice">The article body isn’t available here. Open the original to continue reading.{remote.error && <MuiButton type="submit" onClick={remote.refresh}>Retry preview</MuiButton>}</Box>}
+          </Box>
+          <Box component="footer" className="ar-completion">{actions}</Box>
+        </Box>
+        <Box component="aside" className="ar-companion" aria-label="Reading companion">
+          {takeaways.length > 0 && <Box component="section"><Typography component="h2" variant="inherit"><MuiIcon aria-hidden="true" sx={{ fontSize: 16 }}>{'lightbulb'}</MuiIcon>Key takeaways</Typography><Box component="ul">{takeaways.map((text, index) => <Box component="li" key={index}><MuiIcon aria-hidden="true" sx={{ fontSize: 14 }}>{'check'}</MuiIcon><Box component="span">{text}</Box></Box>)}</Box></Box>}
+          <Box component="section" className="ar-drill"><Box component="header"><Typography component="h2" variant="inherit">Turn into practice</Typography><Typography component="code" variant="inherit">2 min</Typography></Box><Typography component="p" variant="inherit">Apply the main idea to a project and identify a trade-off or edge case in a 2-question drill.</Typography>
+            <MuiButton type="button" onClick={() => setSheetOpen(true)}><MuiIcon aria-hidden="true" sx={{ fontSize: 16 }}>{'bolt'}</MuiIcon>Start quick drill</MuiButton></Box>
+          <Box component="section"><Typography component="h2" variant="inherit">Next in Tech Feed</Typography>{next.map(item => <MuiLink component={RouterLink} underline="none" key={item.id} replace to={'/app/feed/' + item.id} state={{ article: item, queue, fromFeed: location.state?.fromFeed }}>
+            <Typography component="code" variant="inherit" className={item.source === 'Hacker News' ? 'hn' : undefined}>{item.source} • {!item.minutes && '~'}{readMinutes(item)} min</Typography><Box component="span">{item.title}</Box></MuiLink>)}
+            {!next.length && <Typography component="p" variant="inherit">You’re up to date with this reading queue. Return to Tech Feed for more stories.</Typography>}</Box>
+        </Box>
+      </Box>
+      <Box className="ar-dock">{actions}</Box>
       <ContextualAI key={article.id} article={article} prose={prose} content={remote.data?.html} onPanelChange={setAiOpen} takeaways={takeaways} next={next} queue={queue}/>
-      <ReaderPractice article={article} sheet={sheet}/>
+      <ReaderPractice article={article} open={sheetOpen} onClose={() => setSheetOpen(false)}/>
     </>}
-  </div>;
+  </Box>;
 }

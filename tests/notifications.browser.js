@@ -35,7 +35,8 @@ try {
  await Promise.all([page.waitForResponse(r=>r.url().endsWith('/notifications')),page.getByRole('button',{name:'Mark all read',exact:true}).click()]);
  assert.equal(writes,1);
  assert.equal(gets,3);
- await bell.click();
+ await page.keyboard.press('Escape');
+ await page.getByRole('dialog', { name: 'Notifications' }).waitFor({ state: 'hidden' });
  await page.clock.fastForward(65000);
  assert.equal(gets,3);
  await Promise.all([page.waitForResponse(r=>r.url().endsWith('/notifications')),bell.click()]);

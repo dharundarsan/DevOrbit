@@ -56,8 +56,8 @@
   border-radius: 0 9px 9px 0;
   font-size: 15px;
 }
-.dr-example :is(svg, strong) { color: var(--accent); }
-.dr-example svg { margin-top: 3px; }
+.dr-example :is(:is(svg, .MuiIcon-root), strong) { color: var(--accent); }
+.dr-example :is(svg, .MuiIcon-root) { margin-top: 3px; }
 .dr-example p, .dr-feedback p { margin-top: 3px; }
 .dr-question { border-top: 1px solid var(--border); padding-top: 20px; }
 .dr-question h3 { font-size: 18px; line-height: 1.4; margin: 6px 0 15px; }
@@ -87,7 +87,7 @@
 }
 .dr-options button:not(:disabled):hover { border-color: var(--accent); background: var(--accent-bg); }
 .dr-options button:disabled { opacity: 1; cursor: default; color: var(--muted); }
-.dr-options svg { margin-left: auto; }
+.dr-options :is(svg, .MuiIcon-root) { margin-left: auto; }
 .dr-options .dr-right:disabled, .dr-success { color: var(--green); }
 .dr-options .dr-wrong:disabled, .dr-miss { color: var(--red); }
 .dr-options :is(.dr-right, .dr-wrong):disabled {
@@ -99,7 +99,7 @@
 .dr-next { border-top: 1px solid var(--border); padding-top: 17px; margin-top: 22px; }
 .dr-next strong { display: block; margin-top: 4px; }
 .dr-note { padding: 20px; gap: 16px; }
-.dr-note svg { color: var(--accent); }
+.dr-note :is(svg, .MuiIcon-root) { color: var(--accent); }
 .dr-note div { flex: 1; }
 .dr-note h3, .dr-suggestion h3 { margin: 6px 0; }
 .dr-note p { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
@@ -109,7 +109,7 @@
 .dr-queue .between { margin-bottom: 12px; }
 .dr-queue .between strong { color: var(--accent); font-size: 13px; }
 .dr-side .dr-queue a { color: var(--text); border-bottom: 1px solid var(--border); min-height: 43px; }
-.dr-queue a:is(:hover, :focus-visible), .dr-queue a svg { color: var(--accent); }
+.dr-queue a:is(:hover, :focus-visible), .dr-queue a :is(svg, .MuiIcon-root) { color: var(--accent); }
 .dr-queue a span { margin-left: auto; font-weight: 600; }
 .dr-side .panel > p { margin: 14px 0 0; line-height: 1.55; }
 .dr-queue .button { width: 100%; min-height: 43px; margin-top: 16px; font-size: 14px; }
@@ -120,16 +120,16 @@
 .dr-days time[aria-current] span { outline: 1px solid var(--accent); color: var(--accent); }
 .dr-days .dr-active span { background: var(--accent-bg); color: var(--accent); }
 .dr-week .inline-link, .dr-suggestion .row { margin-top: 15px; font-size: 13px; }
-.dr-side summary { cursor: pointer; font-weight: 600; }
+.dr-side .MuiAccordionSummary-root { cursor: pointer; font-weight: 600; }
 .dr-session { margin-inline: auto; padding: clamp(18px, 3vw, 32px); font-size: 16px; line-height: 1.6; }
 .dr-session progress { display: block; width: 100%; height: 6px; accent-color: var(--accent-solid); }
 .dr-session .badge { white-space: normal; }
 .dr-session .button { min-height: 42px; font-size: 14px; }
 .dr-ratings { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 9px; }
 .dr-ratings .button { width: 100%; flex-direction: column; gap: 3px; padding-block: 11px; }
-.dr-session details pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 14px; }
+.dr-session .MuiAccordion-root pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 14px; }
 .dr-ratings small, .dr-result small { display: block; color: var(--muted); font-weight: 400; }
-.dr-result svg { color: var(--green); }
+.dr-result :is(svg, .MuiIcon-root) { color: var(--green); }
 .dr-page :focus-visible { outline-color: var(--accent); }
 @media (max-width: 1050px) {
   .dr-page .dr-layout { grid-template-columns: minmax(0, 1fr); }

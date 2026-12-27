@@ -85,7 +85,7 @@ html:has(.mentor-design){scrollbar-width:none}html:has(.mentor-design)::-webkit-
 .am-delete-session{opacity:.65;padding:5px;min-width:26px}
 .am-history>.am-muted{margin-top:12px}
 .am-history-dialog{width:min(500px,calc(100vw - 32px));max-height:80dvh;overflow:auto;background:#1d1a23;border:1px solid #494454;border-radius:12px;color:#e7e0ed;padding:20px;font:14px/20px Geist,sans-serif;box-shadow:0 12px 50px #0008}
-.am-history-dialog::backdrop{background:#0009}
+
 .am-transcript{display:flex;flex-direction:column;gap:24px;min-width:0}
 .am-question{background:#513e7f;border:1px solid #6e579e;border-radius:12px 12px 4px 12px;padding:16px 20px;margin-left:auto;width:90%;max-width:100%;color:var(--am-text)}
 .am-question>div{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px}

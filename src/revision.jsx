@@ -1,10 +1,11 @@
+import { Accordion, AccordionSummary, AccordionDetails, Alert, Box, Checkbox, FormControl, FormLabel, InputBase, LinearProgress, Button as MuiButton, Chip as MuiChip, Icon as MuiIcon, Link as MuiLink, Paper, ToggleButton, ToggleButtonGroup, Typography } from '@mui/material';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
-import { ArrowRight, CheckCircle2, FileUp, Plus, RotateCcw, Trash2 } from 'lucide-react';
+import { Link as RouterLink, useSearchParams } from 'react-router-dom';
+
 import { addDays, localDay, reviewSchedule, safeURL } from '../shared/model.js';
 import { drills } from '../shared/practice-experience.js';
 import { defaultRevisionDigest, flashcardOverview, revisionInterval, revisionImportSummary, revisionModes, revisionOverview, revisionProblem, revisionProblemId, revisionPrompt, revisionRatings, revisionRetention, revisionSessionSize, revisionViews } from '../shared/revision.js';
-import { Badge, Button, Empty, ErrorBox, External, Field, Panel, SectionTitle, Tabs, dateText, downloadJSON, readJSON, useApp, useSubmit } from './ui.jsx';
+import { dateText, downloadJSON, readJSON, useApp, useSubmit } from './ui.jsx';
 
 const fields = event => Object.fromEntries(new FormData(event.currentTarget));
 
@@ -58,59 +59,59 @@ export function SmartRevision({ today }) {
 
   if (session) return <ReviewSession entries={session.map(id => ({ type: 'problem', id }))} today={today} onClose={() => setSession(null)} />;
 
-  const row = item => <div className="list-row revision-row" key={item.id}>
-    <div><strong>{item.title}</strong><small>{[
+  const row = item => <Box className="list-row revision-row" key={item.id}>
+    <Box><Typography component="strong" variant="inherit">{item.title}</Typography><Typography component="small" variant="inherit">{[
       item.topic,
       item.activity && `${item.activity.attempts} observed ${item.activity.attempts === 1 ? 'attempt' : 'attempts'} · ${item.activity.accepted ? 'Accepted' : 'No acceptance observed'}`,
       item.due && (item.due <= today ? 'Ready to review' : `Due ${dateText(item.due)}`),
-    ].filter(Boolean).join(' · ') || 'Practice logged in DevOrbit'}</small></div>
-    <div className="row">
-      {item.status === 'suggested' ? <Button disabled={pending} onClick={() => simple({ type: 'revision-add', id: item.id }, { message: 'Added to your revision queue.' })}>Add to queue</Button>
-        : item.due <= today && <Button kind="primary" onClick={() => setSession([item.id])}>Review</Button>}
-      {item.status === 'queued' && <Button onClick={() => { note.setError(''); setEditing(item.id); }}>Notes</Button>}
-      <Button kind="text" disabled={pending} onClick={() => simple({ type: 'revision-dismiss', id: item.id })}>{item.status === 'suggested' ? 'Dismiss' : 'Remove from queue'}</Button>
-    </div>
-  </div>;
+    ].filter(Boolean).join(' · ') || 'Practice logged in DevOrbit'}</Typography></Box>
+    <Box className="row">
+      {item.status === 'suggested' ? <MuiButton variant="outlined" className="button" type="submit" disabled={pending} onClick={() => simple({ type: 'revision-add', id: item.id }, { message: 'Added to your revision queue.' })}>Add to queue</MuiButton>
+        : item.due <= today && <MuiButton variant="contained" className="button primary" type="submit" onClick={() => setSession([item.id])}>Review</MuiButton>}
+      {item.status === 'queued' && <MuiButton variant="outlined" className="button" type="submit" onClick={() => { note.setError(''); setEditing(item.id); }}>Notes</MuiButton>}
+      <MuiButton variant="text" className="button text" type="submit" disabled={pending} onClick={() => simple({ type: 'revision-dismiss', id: item.id })}>{item.status === 'suggested' ? 'Dismiss' : 'Remove from queue'}</MuiButton>
+    </Box>
+  </Box>;
 
-  return <div className="stack">
-    <Panel className="revision-today">
-      <SectionTitle>Problem reviews</SectionTitle>
-      <dl className="revision-stats"><div><dt>Problems due</dt><dd>{due.length}</dd></div><div><dt>Problems reviewed today</dt><dd>{history.filter(item => localDay(new Date(item.at), state.preferences.timezone) === today).length}</dd></div><div><dt>New suggestions</dt><dd>{suggested.length}</dd></div></dl>
-      <div className="row">
-        {daily.length > 0 && <Button kind="primary" onClick={() => setSession(daily)}>Start revision <ArrowRight size={16} /></Button>}
-        {daily.length > 0 && <span className="muted">{daily.length} {daily.length === 1 ? 'problem' : 'problems'} · About {daily.length * 3} min</span>}
-        {daily.length === 0 && <p className="muted">{suggested.length ? 'Add a suggestion to start reviewing.' : 'You’re caught up on problem reviews.'}</p>}
-      </div>
-    </Panel>
-    <div className="row">
-      <Button onClick={() => { add.setError(''); setShowAdd(!showAdd); }} aria-expanded={showAdd}><Plus size={16} /> Add problem</Button>
-      <Button onClick={() => file.current.click()} disabled={importActivity.pending}><FileUp size={16} /> Import activity</Button>
-      <input type="file" ref={file} onChange={importActivity.submit} accept=".json,application/json" hidden />
-      <Button kind="text" onClick={() => downloadJSON('revision-activity-example.json', [{ slug: 'two-sum', title: 'Two Sum', at: `${today}T12:00:00Z`, accepted: true }])}>Download import example</Button>
-    </div>
-    <ErrorBox error={importActivity.error} />
-    {status && <small role="status" className="muted">{status}</small>}
-    {showAdd && <Panel><SectionTitle>Add a problem</SectionTitle><form className="form-stack" onSubmit={add.submit}>
-      <Field label="LeetCode link or problem slug"><input name="problem" required maxLength={200} placeholder="two-sum" /></Field>
-      <Field label="Title (optional)"><input name="title" maxLength={240} /></Field>
-      <ErrorBox error={add.error} /><div className="row"><Button kind="primary" disabled={add.pending}>Add to queue</Button><Button type="button" onClick={() => setShowAdd(false)}>Cancel</Button></div>
-    </form></Panel>}
-    {selected && <Panel><SectionTitle>Notes for {selected.title}</SectionTitle><form className="form-stack" key={selected.id} onSubmit={note.submit}>
-      <Field label="Intuition, complexity and mistakes"><textarea name="notes" defaultValue={selected.notes} maxLength={4000} /></Field>
-      <Field label="Personal flashcard question (optional)"><input name="question" defaultValue={selected.question} maxLength={300} /></Field>
-      <Field label="Personal flashcard answer (optional)"><textarea name="answer" defaultValue={selected.answer} maxLength={4000} /></Field>
-      <ErrorBox error={note.error} /><div className="row"><Button kind="primary" disabled={note.pending}>Save notes</Button><Button type="button" onClick={() => setEditing('')}>Cancel</Button></div>
-    </form></Panel>}
-    <Tabs items={revisionViews} value={view} onChange={value => { setView(value); setLimit(20); }} />
-    {view === 'Suggested' && <Panel>{suggested.length ? suggested.slice(0, limit).map(row) : <Empty title="No suggestions yet" detail="Log a practice attempt, sync a linked LeetCode profile, or import a submission file." />}</Panel>}
-    {view === 'My queue' && <Panel>{queue.length ? queue.slice(0, limit).map(row) : <Empty title="Your queue is empty" detail="Add a problem or pick a suggestion to schedule your first review." />}</Panel>}
+  return <Box className="stack">
+    <Paper component="section" elevation={0} className="panel revision-today">
+      <Box className="section-title"><Typography component="h2" variant="inherit">Problem reviews</Typography></Box>
+      <Box component="dl" className="revision-stats"><Box><Box component="dt">Problems due</Box><Box component="dd">{due.length}</Box></Box><Box><Box component="dt">Problems reviewed today</Box><Box component="dd">{history.filter(item => localDay(new Date(item.at), state.preferences.timezone) === today).length}</Box></Box><Box><Box component="dt">New suggestions</Box><Box component="dd">{suggested.length}</Box></Box></Box>
+      <Box className="row">
+        {daily.length > 0 && <MuiButton variant="contained" className="button primary" type="submit" onClick={() => setSession(daily)}>Start revision <MuiIcon aria-hidden="true" sx={{ fontSize: 16 }}>{'arrow_forward'}</MuiIcon></MuiButton>}
+        {daily.length > 0 && <Box component="span" className="muted">{daily.length} {daily.length === 1 ? 'problem' : 'problems'} · About {daily.length * 3} min</Box>}
+        {daily.length === 0 && <Typography component="p" variant="inherit" className="muted">{suggested.length ? 'Add a suggestion to start reviewing.' : 'You’re caught up on problem reviews.'}</Typography>}
+      </Box>
+    </Paper>
+    <Box className="row">
+      <MuiButton variant="outlined" className="button" type="submit" onClick={() => { add.setError(''); setShowAdd(!showAdd); }} aria-expanded={showAdd}><MuiIcon aria-hidden="true" sx={{ fontSize: 16 }}>{'add'}</MuiIcon> Add problem</MuiButton>
+      <MuiButton variant="outlined" className="button" type="submit" onClick={() => file.current.click()} disabled={importActivity.pending}><MuiIcon aria-hidden="true" sx={{ fontSize: 16 }}>{'upload_file'}</MuiIcon> Import activity</MuiButton>
+      <InputBase type="file" inputRef={file} onChange={importActivity.submit} hidden slotProps={{ input: { "accept": ".json,application/json" } }} />
+      <MuiButton variant="text" className="button text" type="submit" onClick={() => downloadJSON('revision-activity-example.json', [{ slug: 'two-sum', title: 'Two Sum', at: `${today}T12:00:00Z`, accepted: true }])}>Download import example</MuiButton>
+    </Box>
+    {importActivity.error ? <Alert severity="error" className="error">{importActivity.error}</Alert> : null}
+    {status && <Typography component="small" variant="inherit" role="status" className="muted">{status}</Typography>}
+    {showAdd && <Paper component="section" elevation={0} className="panel"><Box className="section-title"><Typography component="h2" variant="inherit">Add a problem</Typography></Box><Box component="form" className="form-stack" onSubmit={add.submit}>
+      <FormControl component="label" className="field"><Typography component="span" variant="inherit">{"LeetCode link or problem slug"}</Typography><InputBase name="problem" required placeholder="two-sum" slotProps={{ input: { "maxLength": 200 } }} /></FormControl>
+      <FormControl component="label" className="field"><Typography component="span" variant="inherit">{"Title (optional)"}</Typography><InputBase name="title" slotProps={{ input: { "maxLength": 240 } }} /></FormControl>
+      {add.error ? <Alert severity="error" className="error">{add.error}</Alert> : null}<Box className="row"><MuiButton variant="contained" className="button primary" type="submit" disabled={add.pending}>Add to queue</MuiButton><MuiButton variant="outlined" className="button" type="button" onClick={() => setShowAdd(false)}>Cancel</MuiButton></Box>
+    </Box></Paper>}
+    {selected && <Paper component="section" elevation={0} className="panel"><Box className="section-title"><Typography component="h2" variant="inherit">Notes for {selected.title}</Typography></Box><Box component="form" className="form-stack" key={selected.id} onSubmit={note.submit}>
+      <FormControl component="label" className="field"><Typography component="span" variant="inherit">{"Intuition, complexity and mistakes"}</Typography><InputBase multiline name="notes" defaultValue={selected.notes} slotProps={{ input: { "maxLength": 4000 } }} /></FormControl>
+      <FormControl component="label" className="field"><Typography component="span" variant="inherit">{"Personal flashcard question (optional)"}</Typography><InputBase name="question" defaultValue={selected.question} slotProps={{ input: { "maxLength": 300 } }} /></FormControl>
+      <FormControl component="label" className="field"><Typography component="span" variant="inherit">{"Personal flashcard answer (optional)"}</Typography><InputBase multiline name="answer" defaultValue={selected.answer} slotProps={{ input: { "maxLength": 4000 } }} /></FormControl>
+      {note.error ? <Alert severity="error" className="error">{note.error}</Alert> : null}<Box className="row"><MuiButton variant="contained" className="button primary" type="submit" disabled={note.pending}>Save notes</MuiButton><MuiButton variant="outlined" className="button" type="button" onClick={() => setEditing('')}>Cancel</MuiButton></Box>
+    </Box></Paper>}
+    <ToggleButtonGroup exclusive aria-label="Filter" className="tabs" value={view} onChange={(_, next) => { if (next !== null) (value => { setView(value); setLimit(20); })(next); }}>{(revisionViews).map(item => { const [key, label] = Array.isArray(item) ? item : [item, item]; return <ToggleButton key={key} value={key} className={key === view ? "tab selected" : "tab"}>{label}</ToggleButton>; })}</ToggleButtonGroup>
+    {view === 'Suggested' && <Paper component="section" elevation={0} className="panel">{suggested.length ? suggested.slice(0, limit).map(row) : <Box className="empty"><Typography component="strong" variant="inherit">{"No suggestions yet"}</Typography><Typography component="p" variant="inherit">{"Log a practice attempt, sync a linked LeetCode profile, or import a submission file."}</Typography></Box>}</Paper>}
+    {view === 'My queue' && <Paper component="section" elevation={0} className="panel">{queue.length ? queue.slice(0, limit).map(row) : <Box className="empty"><Typography component="strong" variant="inherit">{"Your queue is empty"}</Typography><Typography component="p" variant="inherit">{"Add a problem or pick a suggestion to schedule your first review."}</Typography></Box>}</Paper>}
     {view === 'Reviewed' && <>
-      {retention.length > 0 && <Panel><SectionTitle>Recall by topic</SectionTitle><p className="muted">Share of reviews you rated Good or Easy.</p>{retention.map(topic => <div className="list-row" key={topic.name}><div><strong>{topic.name}</strong><small>{topic.confident} of {topic.total} reviews</small></div><Badge>{topic.percent}%</Badge></div>)}</Panel>}
-      <Panel><SectionTitle>Problem review history</SectionTitle>{history.length ? history.slice(0, limit).map(item => <div className="list-row" key={`${item.problemId}-${item.id}`}><div><strong>{item.title}</strong><small>{item.mode} · {item.rating} · Next due {dateText(item.due)}</small></div><time dateTime={item.at}>{dateText(item.at)}</time></div>) : <Empty title="No problem reviews yet" />}</Panel>
+      {retention.length > 0 && <Paper component="section" elevation={0} className="panel"><Box className="section-title"><Typography component="h2" variant="inherit">Recall by topic</Typography></Box><Typography component="p" variant="inherit" className="muted">Share of reviews you rated Good or Easy.</Typography>{retention.map(topic => <Box className="list-row" key={topic.name}><Box><Typography component="strong" variant="inherit">{topic.name}</Typography><Typography component="small" variant="inherit">{topic.confident} of {topic.total} reviews</Typography></Box><MuiChip size="small" className="badge" label={<> {topic.percent}%</>} /></Box>)}</Paper>}
+      <Paper component="section" elevation={0} className="panel"><Box className="section-title"><Typography component="h2" variant="inherit">Problem review history</Typography></Box>{history.length ? history.slice(0, limit).map(item => <Box className="list-row" key={`${item.problemId}-${item.id}`}><Box><Typography component="strong" variant="inherit">{item.title}</Typography><Typography component="small" variant="inherit">{item.mode} · {item.rating} · Next due {dateText(item.due)}</Typography></Box><Box component="time" dateTime={item.at}>{dateText(item.at)}</Box></Box>) : <Box className="empty"><Typography component="strong" variant="inherit">{"No problem reviews yet"}</Typography></Box>}</Paper>
     </>}
-    {(view === 'Reviewed' ? history : view === 'Suggested' ? suggested : queue).length > limit && <Button kind="text" onClick={() => setLimit(limit + 20)}>Show more</Button>}
+    {(view === 'Reviewed' ? history : view === 'Suggested' ? suggested : queue).length > limit && <MuiButton variant="text" className="button text" type="submit" onClick={() => setLimit(limit + 20)}>Show more</MuiButton>}
     {user && <DigestSettings key={user.id} />}
-  </div>;
+  </Box>;
 }
 
 export function DigestSettings() {
@@ -120,12 +121,12 @@ export function DigestSettings() {
     const { enabled, time } = fields(event);
     await act({ type: 'revision-digest', enabled: Boolean(enabled), time }, { message: 'Daily reminder preferences saved.' });
   });
-  return <Panel><details><summary>Daily reminder</summary><form className="form-stack import-box" onSubmit={save.submit}>
-    <label className="row"><input type="checkbox" name="enabled" defaultChecked={digest.enabled} /> Combine due reviews and new suggestions in one daily digest</label>
-    <Field label={`Reminder time (${state.preferences.timezone})`}><input type="time" name="time" defaultValue={digest.time} required /></Field>
-    <small className="muted">{config.revisionPush ? 'Enable mobile push on the devices where you want reminders.' : 'Mobile push delivery is unavailable on this server.'}</small>
-    <ErrorBox error={save.error} /><Button disabled={save.pending}>Save reminder</Button>
-  </form></details></Panel>;
+  return <Paper component="section" elevation={0} className="panel"><Accordion><AccordionSummary expandIcon={<MuiIcon aria-hidden="true">{'expand_more'}</MuiIcon>}>Daily reminder</AccordionSummary><AccordionDetails sx={{ p: 0 }}><Box component="form" className="form-stack import-box" onSubmit={save.submit}>
+    <FormLabel component="label" className="row"><Checkbox size="small" name="enabled" defaultChecked={digest.enabled} /> Combine due reviews and new suggestions in one daily digest</FormLabel>
+    <FormControl component="label" className="field"><Typography component="span" variant="inherit">{`Reminder time (${state.preferences.timezone})`}</Typography><InputBase type="time" name="time" defaultValue={digest.time} required /></FormControl>
+    <Typography component="small" variant="inherit" className="muted">{config.revisionPush ? 'Enable mobile push on the devices where you want reminders.' : 'Mobile push delivery is unavailable on this server.'}</Typography>
+    {save.error ? <Alert severity="error" className="error">{save.error}</Alert> : null}<MuiButton variant="outlined" className="button" type="submit" disabled={save.pending}>Save reminder</MuiButton>
+  </Box></AccordionDetails></Accordion></Paper>;
 }
 
 function Ratings({ item, isCard, mode, today, onSaved }) {
@@ -140,17 +141,15 @@ function Ratings({ item, isCard, mode, today, onSaved }) {
     const saved = (isCard ? state.cards : state.revision.items).find(row => row.id === item.id);
     onSaved(saved.due, rating);
   });
-  return <div className="stack">
-    <strong>How well did you recall it?</strong>
-    <div className="dr-ratings">{revisionRatings.map(rating => {
+  return <Box className="stack">
+    <Typography component="strong" variant="inherit">How well did you recall it?</Typography>
+    <Box className="dr-ratings">{revisionRatings.map(rating => {
       const due = isCard ? reviewSchedule(item.stage, rating, today).due : addDays(today, revisionInterval(rating, item.history));
       const label = due === addDays(today, 1) ? 'Tomorrow' : dateText(due);
-      return <Button key={rating} aria-label={rating} aria-description={'Next due ' + label}
-        disabled={rate.pending || Boolean(request.current && request.current.rating !== rating)}
-        onClick={() => rate.submit(rating)}>{rating}<small>{label}</small></Button>;
-    })}</div>
-    <ErrorBox error={rate.error} />
-  </div>;
+      return <MuiButton variant="outlined" className="button" type="submit" key={rating} aria-label={rating} aria-description={'Next due ' + label} disabled={rate.pending || Boolean(request.current && request.current.rating !== rating)} onClick={() => rate.submit(rating)}>{rating}<Typography component="small" variant="inherit">{label}</Typography></MuiButton>;
+    })}</Box>
+    {rate.error ? <Alert severity="error" className="error">{rate.error}</Alert> : null}
+  </Box>;
 }
 
 function RecallQuestion({ item, isCard, today, onSaved }) {
@@ -167,23 +166,22 @@ function RecallQuestion({ item, isCard, today, onSaved }) {
   const practiceNote = practice?.attempts?.find(attempt => attempt.notes)?.notes;
   const reSolve = mode === 'Re-solve';
   return <>
-    {item.topic && <Badge>{item.topic}</Badge>}
-    <h2>{isCard ? item.front : item.title}</h2>
-    {!isCard && <><Tabs label="Review method" items={revisionModes} value={mode}
-      onChange={value => { if (!pending) { setMode(value); setRevealed(false); } }} />
-      <p>{prompt.question}</p></>}
-    {reSolve ? (source ? <External url={source} kind="primary">{practice?.reflection ? 'Open original problem' : 'Open on ' + provider.provider}</External>
-      : <Button to={'/app/coding?' + new URLSearchParams(drill ? { section: 'drills', drill: drill.id } : { section: 'log', reflect: item.id })}>Open practice</Button>)
-      : <Button kind={revealed ? 'text' : 'primary'} disabled={pending} aria-expanded={revealed} onClick={() => setRevealed(!revealed)}>
-        {revealed ? 'Hide' : 'Reveal'} {isCard ? 'answer' : 'explanation'} {!revealed && <ArrowRight size={15} />}
-      </Button>}
-    {revealed && <div className="stack">
-      <p className="prewrap answer">{prompt.answer}</p>
-      {practiceNote && !prompt.answer.includes(practiceNote) && <p className="prewrap"><strong>From your practice log</strong>{'\n'}{practiceNote}</p>}
-      {solution && <details><summary>Saved solution · {solution.language}</summary><pre>{solution.code}</pre></details>}
-      {note && <Link className="inline-link" to={'/app/vault?note=' + encodeURIComponent(note.id)}>Read original note <ArrowRight size={15} /></Link>}
-      {!isCard && source && <External url={source}>Open problem</External>}
-    </div>}
+    {item.topic && <MuiChip size="small" className="badge" label={<> {item.topic}</>} />}
+    <Typography component="h2" variant="inherit">{isCard ? item.front : item.title}</Typography>
+    {!isCard && <><ToggleButtonGroup exclusive aria-label="Review method" className="tabs" value={mode} onChange={(_, next) => { if (next !== null) (value => { if (!pending) { setMode(value); setRevealed(false); } })(next); }}>{(revisionModes).map(item => { const [key, label] = Array.isArray(item) ? item : [item, item]; return <ToggleButton key={key} value={key} className={key === mode ? "tab selected" : "tab"}>{label}</ToggleButton>; })}</ToggleButtonGroup>
+      <Typography component="p" variant="inherit">{prompt.question}</Typography></>}
+    {reSolve ? (source ? ((source) && <MuiButton variant="outlined" href={source} className="button primary" target="_blank" rel="noopener noreferrer">{practice?.reflection ? 'Open original problem' : 'Open on ' + provider.provider}<MuiIcon aria-hidden="true" sx={{ fontSize: 13 }}>{'open_in_new'}</MuiIcon></MuiButton>)
+      : <MuiButton variant="outlined" className="button" component={RouterLink} to={'/app/coding?' + new URLSearchParams(drill ? { section: 'drills', drill: drill.id } : { section: 'log', reflect: item.id })}>Open practice</MuiButton>)
+      : <MuiButton variant={(revealed ? 'text' : 'primary') === "primary" ? "contained" : "outlined"} className={"button " + (revealed ? 'text' : 'primary')} type="submit" disabled={pending} aria-expanded={revealed} onClick={() => setRevealed(!revealed)}>
+        {revealed ? 'Hide' : 'Reveal'} {isCard ? 'answer' : 'explanation'} {!revealed && <MuiIcon aria-hidden="true" sx={{ fontSize: 15 }}>{'arrow_forward'}</MuiIcon>}
+      </MuiButton>}
+    {revealed && <Box className="stack">
+      <Typography component="p" variant="inherit" className="prewrap answer">{prompt.answer}</Typography>
+      {practiceNote && !prompt.answer.includes(practiceNote) && <Typography component="p" variant="inherit" className="prewrap"><Typography component="strong" variant="inherit">From your practice log</Typography>{'\n'}{practiceNote}</Typography>}
+      {solution && <Accordion><AccordionSummary expandIcon={<MuiIcon aria-hidden="true">{'expand_more'}</MuiIcon>}>Saved solution · {solution.language}</AccordionSummary><AccordionDetails sx={{ p: 0 }}><Typography component="pre" variant="inherit">{solution.code}</Typography></AccordionDetails></Accordion>}
+      {note && <MuiLink component={RouterLink} underline="none" className="inline-link" to={'/app/vault?note=' + encodeURIComponent(note.id)}>Read original note <MuiIcon aria-hidden="true" sx={{ fontSize: 15 }}>{'arrow_forward'}</MuiIcon></MuiLink>}
+      {!isCard && source && ((source) && <MuiButton variant="outlined" href={source} className="button" target="_blank" rel="noopener noreferrer">Open problem<MuiIcon aria-hidden="true" sx={{ fontSize: 13 }}>{'open_in_new'}</MuiIcon></MuiButton>)}
+    </Box>}
     {(revealed || reSolve) && item.due <= today && <Ratings item={item} isCard={isCard} mode={mode} today={today} onSaved={onSaved} />}
   </>;
 }
@@ -200,28 +198,28 @@ export function ReviewSession({ entries, today, onClose }) {
   const next = () => setIndex(position => position + 1);
   const heading = useRef(null);
   useEffect(() => { heading.current?.focus(); }, [index, saved]);
-  return <Panel className="flashcard revision-session dr-session">
-    <div className="between">
-      <span ref={heading} tabIndex={-1} className="dr-label">{current ? (isCard ? 'Flashcard' : 'Problem') + ' · ' + (index + 1) + ' of ' + entries.length : 'Session complete'}</span>
-      <Button kind="text" disabled={pending} onClick={onClose}>Back to revision</Button>
-    </div>
-    <progress aria-label="Session progress" max={entries.length} value={index + Number(Boolean(saved))} />
+  return <Paper component="section" elevation={0} className="panel flashcard revision-session dr-session">
+    <Box className="between">
+      <Box component="span" ref={heading} tabIndex={-1} className="dr-label">{current ? (isCard ? 'Flashcard' : 'Problem') + ' · ' + (index + 1) + ' of ' + entries.length : 'Session complete'}</Box>
+      <MuiButton variant="text" className="button text" type="submit" disabled={pending} onClick={onClose}>Back to revision</MuiButton>
+    </Box>
+    <LinearProgress variant="determinate" value={index + Number(Boolean(saved)) * 100 / entries.length} aria-label="Session progress" />
     {!current ? <>
-      <h2>{results.length} {results.length === 1 ? 'review' : 'reviews'} completed</h2>
-      {results.map(row => <div className="dr-result" key={row.index}><CheckCircle2 size={18} />
-        <div><strong>{row.title}</strong><small>{row.rating} · Next due {dateText(row.due)}</small></div></div>)}
-      <Button kind="primary" onClick={onClose}>Done</Button>
+      <Typography component="h2" variant="inherit">{results.length} {results.length === 1 ? 'review' : 'reviews'} completed</Typography>
+      {results.map(row => <Box className="dr-result" key={row.index}><MuiIcon aria-hidden="true" sx={{ fontSize: 18 }}>{'check_circle'}</MuiIcon>
+        <Box><Typography component="strong" variant="inherit">{row.title}</Typography><Typography component="small" variant="inherit">{row.rating} · Next due {dateText(row.due)}</Typography></Box></Box>)}
+      <MuiButton variant="contained" className="button primary" type="submit" onClick={onClose}>Done</MuiButton>
     </> : saved ? <>
-      <h2>Review saved</h2><p role="status">{saved.rating} · Next due {dateText(saved.due)}</p>
-      <Button kind="primary" onClick={next}>{index + 1 === entries.length ? 'Finish revision' : entries[index + 1].type === 'card' ? 'Next flashcard' : 'Next problem'} <ArrowRight size={16} /></Button>
+      <Typography component="h2" variant="inherit">Review saved</Typography><Typography component="p" variant="inherit" role="status">{saved.rating} · Next due {dateText(saved.due)}</Typography>
+      <MuiButton variant="contained" className="button primary" type="submit" onClick={next}>{index + 1 === entries.length ? 'Finish revision' : entries[index + 1].type === 'card' ? 'Next flashcard' : 'Next problem'} <MuiIcon aria-hidden="true" sx={{ fontSize: 16 }}>{'arrow_forward'}</MuiIcon></MuiButton>
     </> : ready ? <RecallQuestion key={index} item={item} isCard={isCard} today={today}
       onSaved={(due, rating) => setResults(rows => [...rows, { index, title: isCard ? item.front : item.title, due, rating }])} />
-      : <><p>This item is no longer due.</p><Button onClick={next}>Continue</Button></>}
-  </Panel>;
+      : <><Typography component="p" variant="inherit">This item is no longer due.</Typography><MuiButton variant="outlined" className="button" type="submit" onClick={next}>Continue</MuiButton></>}
+  </Paper>;
 }
 
 export function FlashcardRevision({ today, editing, setEditing }) {
-  const { state, act, simple, notify } = useApp();
+  const { state, act, simple, notify, confirm } = useApp();
   const [params, setParams] = useSearchParams();
   const [tab, setTab] = useState('Due for review');
   const { cards, due } = flashcardOverview(state.cards, today);
@@ -236,36 +234,35 @@ export function FlashcardRevision({ today, editing, setEditing }) {
   });
   const history = tab === 'Review history' && state.cards.flatMap(item => item.history.map(row => ({ ...row, title: item.front })))
     .sort((a, b) => b.at.localeCompare(a.at)).slice(0, 40);
-  return <div className="stack">
-    <Tabs items={['Due for review', 'All flashcards', 'Review history']} value={tab} onChange={setTab} />
-    {editing && <Panel><SectionTitle>{edit ? 'Edit flashcard' : 'New flashcard'}</SectionTitle>
-      <form key={editing} className="form-stack" onSubmit={save.submit}>
-        <Field label="Question"><input name="front" required maxLength={300} defaultValue={edit?.front} /></Field>
-        <Field label="Answer"><textarea name="back" required maxLength={6000} defaultValue={edit?.back} /></Field>
-        <Field label="Topic"><input name="topic" maxLength={80} defaultValue={edit?.topic} /></Field>
-        <ErrorBox error={save.error} /><div className="row"><Button kind="primary" disabled={save.pending}>Save card</Button>
-          <Button type="button" onClick={() => setEditing(null)}>Cancel</Button></div>
-      </form></Panel>}
-    {tab === 'Due for review' && <Panel className="flashcard revision-session dr-session">
-      {pinned && <Button kind="text" onClick={() => setParams({ view: 'flashcards' })}>Back to due cards</Button>}
+  return <Box className="stack">
+    <ToggleButtonGroup exclusive aria-label="Filter" className="tabs" value={tab} onChange={(_, next) => { if (next !== null) (setTab)(next); }}>{(['Due for review', 'All flashcards', 'Review history']).map(item => { const [key, label] = Array.isArray(item) ? item : [item, item]; return <ToggleButton key={key} value={key} className={key === tab ? "tab selected" : "tab"}>{label}</ToggleButton>; })}</ToggleButtonGroup>
+    {editing && <Paper component="section" elevation={0} className="panel"><Box className="section-title"><Typography component="h2" variant="inherit">{edit ? 'Edit flashcard' : 'New flashcard'}</Typography></Box>
+      <Box component="form" key={editing} className="form-stack" onSubmit={save.submit}>
+        <FormControl component="label" className="field"><Typography component="span" variant="inherit">{"Question"}</Typography><InputBase name="front" required defaultValue={edit?.front} slotProps={{ input: { "maxLength": 300 } }} /></FormControl>
+        <FormControl component="label" className="field"><Typography component="span" variant="inherit">{"Answer"}</Typography><InputBase multiline name="back" required defaultValue={edit?.back} slotProps={{ input: { "maxLength": 6000 } }} /></FormControl>
+        <FormControl component="label" className="field"><Typography component="span" variant="inherit">{"Topic"}</Typography><InputBase name="topic" defaultValue={edit?.topic} slotProps={{ input: { "maxLength": 80 } }} /></FormControl>
+        {save.error ? <Alert severity="error" className="error">{save.error}</Alert> : null}<Box className="row"><MuiButton variant="contained" className="button primary" type="submit" disabled={save.pending}>Save card</MuiButton>
+          <MuiButton variant="outlined" className="button" type="button" onClick={() => setEditing(null)}>Cancel</MuiButton></Box>
+      </Box></Paper>}
+    {tab === 'Due for review' && <Paper component="section" elevation={0} className="panel flashcard revision-session dr-session">
+      {pinned && <MuiButton variant="text" className="button text" type="submit" onClick={() => setParams({ view: 'flashcards' })}>Back to due cards</MuiButton>}
       {card ? <>
-        <div className="dr-label">{card.due > today ? 'Preview · Due ' + dateText(card.due) + ' · Schedule unchanged' : due.length + ' due'}</div>
+        <Box className="dr-label">{card.due > today ? 'Preview · Due ' + dateText(card.due) + ' · Schedule unchanged' : due.length + ' due'}</Box>
         <RecallQuestion key={card.id} item={card} isCard today={today} onSaved={date => {
           notify('Review saved · Next due ' + dateText(date));
           if (pinned) setParams({ view: 'flashcards' }, { replace: true });
         }} />
-      </> : pinned ? <Empty title="This flashcard is unavailable" detail="Open All flashcards to find a saved question." />
-        : <Empty icon={RotateCcw} title="You’re caught up" detail={nextDate ? 'Your next card is due ' + dateText(nextDate) + '.' : 'Save a question from today’s reading or create your own flashcard.'}
-          action={<Button to="/app/revision">Today’s reading <ArrowRight size={15} /></Button>} />}
-    </Panel>}
-    {tab === 'All flashcards' && <Panel>{cards.length ? cards.map(item => <div className="list-row revision-row" key={item.id}>
-      <div><strong>{item.front}</strong><small>Due {dateText(item.due)} · {item.history.length} reviews</small></div>
-      <div className="row"><Button onClick={() => { setParams({ view: 'flashcards', card: item.id }); setTab('Due for review'); }}>{item.due > today ? 'Preview' : 'Review'}</Button>
-        <Button onClick={() => setEditing(item.id)}>Edit</Button>
-        <Button kind="danger" aria-label={'Delete ' + item.front} onClick={() => window.confirm('Delete this flashcard?') && simple({ type: 'card-delete', id: item.id }, { message: 'Flashcard deleted.' })}><Trash2 size={15} /></Button></div>
-    </div>) : <Empty title="No flashcards yet" />}</Panel>}
-    {tab === 'Review history' && <Panel>{history.length ? history.map(item => <div className="list-row" key={item.id}>
-      <div><strong>{item.title}</strong><small>Rated {item.rating} · Next due {dateText(item.due)}</small></div>
-      <time>{dateText(item.at)}</time></div>) : <Empty title="No reviews recorded" />}</Panel>}
-  </div>;
+      </> : pinned ? <Box className="empty"><Typography component="strong" variant="inherit">{"This flashcard is unavailable"}</Typography><Typography component="p" variant="inherit">{"Open All flashcards to find a saved question."}</Typography></Box>
+        : <Box className="empty"><Box className="empty-icon"><MuiIcon aria-hidden="true" sx={{ fontSize: 22 }}>{"restart_alt"}</MuiIcon></Box><Typography component="strong" variant="inherit">{"You’re caught up"}</Typography>{(nextDate ? 'Your next card is due ' + dateText(nextDate) + '.' : 'Save a question from today’s reading or create your own flashcard.') && <Typography component="p" variant="inherit">{nextDate ? 'Your next card is due ' + dateText(nextDate) + '.' : 'Save a question from today’s reading or create your own flashcard.'}</Typography>}{<MuiButton variant="outlined" className="button" component={RouterLink} to="/app/revision">Today’s reading <MuiIcon aria-hidden="true" sx={{ fontSize: 15 }}>{'arrow_forward'}</MuiIcon></MuiButton>}</Box>}
+    </Paper>}
+    {tab === 'All flashcards' && <Paper component="section" elevation={0} className="panel">{cards.length ? cards.map(item => <Box className="list-row revision-row" key={item.id}>
+      <Box><Typography component="strong" variant="inherit">{item.front}</Typography><Typography component="small" variant="inherit">Due {dateText(item.due)} · {item.history.length} reviews</Typography></Box>
+      <Box className="row"><MuiButton variant="outlined" className="button" type="submit" onClick={() => { setParams({ view: 'flashcards', card: item.id }); setTab('Due for review'); }}>{item.due > today ? 'Preview' : 'Review'}</MuiButton>
+        <MuiButton variant="outlined" className="button" type="submit" onClick={() => setEditing(item.id)}>Edit</MuiButton>
+        <MuiButton variant="outlined" className="button danger" type="submit" aria-label={'Delete ' + item.front} onClick={async () => await confirm('Delete this flashcard?') && simple({ type: 'card-delete', id: item.id }, { message: 'Flashcard deleted.' })}><MuiIcon aria-hidden="true" sx={{ fontSize: 15 }}>{'delete_outline'}</MuiIcon></MuiButton></Box>
+    </Box>) : <Box className="empty"><Typography component="strong" variant="inherit">{"No flashcards yet"}</Typography></Box>}</Paper>}
+    {tab === 'Review history' && <Paper component="section" elevation={0} className="panel">{history.length ? history.map(item => <Box className="list-row" key={item.id}>
+      <Box><Typography component="strong" variant="inherit">{item.title}</Typography><Typography component="small" variant="inherit">Rated {item.rating} · Next due {dateText(item.due)}</Typography></Box>
+      <Box component="time">{dateText(item.at)}</Box></Box>) : <Box className="empty"><Typography component="strong" variant="inherit">{"No reviews recorded"}</Typography></Box>}</Paper>}
+  </Box>;
 }

@@ -59,7 +59,7 @@
 .tf-heading { align-items: end; margin-bottom: 16px }
 .tf-heading p { color: var(--secondary); margin-top: 4px; max-width: 65ch }
 .tf-heading a { flex: none; padding: 0 16px; height: 40px; border: 1px solid var(--edge); border-radius: 8px; background: var(--low); color: var(--ink) }
-.tf-heading a svg:first-child { color: var(--lav) }
+.tf-heading a :is(svg, .MuiIcon-root):first-child { color: var(--lav) }
 .tf-bar { flex-wrap: wrap; gap: 8px; margin-bottom: 24px }
 .tech-stream .tf-bar .tabs { display: flex; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; width: fit-content; max-width: 100%; margin: 0; padding: 4px; gap: 4px; border-radius: 12px; border: 1px solid var(--edge); background: var(--low) }
 .tech-stream .tf-bar .tabs .tab { flex: none; min-height: 28px; padding: 6px 14px; border-radius: 8px; font: 500 12px/16px Geist, sans-serif; color: var(--secondary); white-space: nowrap }
@@ -68,7 +68,7 @@
 .tf-bar form label, .tf-bar form select { height: 36px; min-height: 36px; padding: 0 12px; border: 1px solid var(--edge); border-radius: 8px; background: var(--low); font-size: 12px; color: var(--ink); color-scheme: dark }
 .tf-bar form label { width: 224px; color: var(--hint) }
 .tf-bar form select { width: 133px }
-.tf-bar form label svg { flex: none }
+.tf-bar form label :is(svg, .MuiIcon-root) { flex: none }
 .tech-stream .tf-bar input[type=search] { min-height: 0; padding: 0; border: 0; background: transparent; width: 100%; min-width: 0; color: var(--ink); font-size: 12px }
 .tech-stream .tf-bar input::placeholder { color: var(--hint) }
 .tf-bar label:focus-within { outline: 1px solid var(--lav) }
@@ -79,7 +79,7 @@
 .tech-stream .article-main { display: flex; flex-direction: column; gap: 12px; min-width: 0 }
 .tech-stream .article-main h2 { margin: 0; font: 600 22px/28px 'Space Grotesk', sans-serif; letter-spacing: -.15px; overflow-wrap: anywhere; text-wrap: balance }
 .tech-stream .article-toggle { display: block; text-align: left; width: 100%; padding: 0; color: inherit; font: inherit; letter-spacing: inherit; background: none }
-.tech-stream .article-toggle svg, .tech-stream .article-toggle::after { display: none }
+.tech-stream .article-toggle :is(svg, .MuiIcon-root), .tech-stream .article-toggle::after { display: none }
 .tech-stream .article-teaser { margin: -6px 0 0; color: var(--secondary); font: 14px/20px Geist, sans-serif; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; white-space: normal; overflow-wrap: anywhere }
 .tf-meta { color: var(--secondary); font-size: 12px; line-height: 16px; align-items: start }
 .tf-meta-left { flex-wrap: wrap; min-width: 0 }

@@ -42,7 +42,7 @@
   box-shadow: 0 2px 0 var(--border);
   color: var(--muted);
 }
-.home-dot svg { width: 19px }
+.home-dot :is(svg, .MuiIcon-root) { width: 19px }
 .finished .home-dot,.home-week time.logged { background: #10755e; color: white }
 .home-node[aria-pressed=true]:not(.finished) .home-dot { background: #ffc45b; color: #292032; outline: 2px solid var(--panel); box-shadow: 0 0 0 7px #ffbd4945 }
 .home-map .connector {

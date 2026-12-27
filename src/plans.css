@@ -40,7 +40,7 @@
 .plans-redesign .pinned-card { border-color: var(--accent-border); }
 .track-progress { display: grid; gap: 10px; font-size: 12px; margin-top: auto; }
 .plans-redesign .progress { background: var(--panel2); height: 6px; }
-.plans-redesign .progress > span { background: var(--accent-solid); }
+.plans-redesign .progress .MuiLinearProgress-bar { background: var(--accent-solid); }
 .companion-track { display: flex; flex-direction: column; gap: 18px; align-items: flex-start; justify-content: center; border-style: dashed !important; background: transparent !important; }
 .companion-track p, .clone-track p, .plan-import-panel p, .builder-preview p { color: var(--muted); font-size: 13px; line-height: 1.7; }
 .plan-import-panel { display: flex; gap: 20px; align-items: flex-start; }
@@ -57,7 +57,7 @@
 .clone-track p { margin-top: 6px; }
 .section-note { margin-top: -8px; margin-bottom: 18px; font-size: 12px; }
 .plans-mobile-availability, .mobile-label { display: none; }
-.plan-availability-details > summary { cursor: pointer; color: var(--muted); font-size: 13px; padding-bottom: 12px; }
+.plan-availability-details  .MuiAccordionSummary-root { cursor: pointer; color: var(--muted); font-size: 13px; padding-bottom: 12px; }
 .plan-builder-layout { display: grid; grid-template-columns: minmax(0, 1fr) 310px; gap: 28px; align-items: start; }
 .builder-fields { min-width: 0; gap: 24px; }
 .builder-preview { position: sticky; top: 24px; display: grid; gap: 22px; }
@@ -73,7 +73,7 @@
 .compact-schedule .section-title { display: none; }
 .compact-schedule .schedule-progress { display: none; }
 .compact-schedule .schedule-calendar { margin: 0; border: 0; padding: 0; }
-.compact-schedule .schedule-calendar > summary { margin-bottom: 20px; font-size: 14px; }
+.compact-schedule .schedule-calendar  .MuiAccordionSummary-root { margin-bottom: 20px; font-size: 14px; }
 .compact-schedule .schedule-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
 .compact-schedule .schedule-day { min-height: 54px; padding: 8px 2px; font-size: 12px; }
 .compact-schedule .day-tile-status { font-size: 9px; }
@@ -88,7 +88,7 @@
 .session-day-heading h3 { font-size: 24px; line-height: 1.4; }
 .session-day-heading p { font-size: 12px; }
 .session-duration { color: var(--muted); font-size: 13px; }
-.session-duration summary { cursor: pointer; padding: 5px 0; }
+.session-duration .MuiAccordionSummary-root { cursor: pointer; padding: 5px 0; }
 .session-duration[open] > .row { padding: 12px 0; flex-wrap: wrap; }
 .session-duration .field { max-width: 240px; }
 .plans-redesign .schedule-overview { background: var(--accent-bg); border-color: var(--accent-border); }
@@ -105,7 +105,7 @@
   .plans-redesign .tab { flex: 1; font-size: 13px; padding-inline: 10px; }
   .desktop-label { display: none; } .mobile-label { display: inline; }
   .plan-header-actions > .primary { width: 40px; height: 40px; padding: 0; font-size: 0; gap: 0; }
-  .plan-header-actions > .primary svg { width: 20px; height: 20px; }
+  .plan-header-actions > .primary :is(svg, .MuiIcon-root) { width: 20px; height: 20px; }
   .plan-up-next { padding: 18px; gap: 14px; }
   .plan-up-next h2 { font-size: 19px; line-height: 1.4; }
   .plan-up-next h2 > span { display: block; font-size: 12px; margin-top: 6px; color: var(--muted); }
@@ -226,7 +226,7 @@
 .builder-basics .form-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
 .builder-basics .form-grid > .field:last-child { grid-column: 1 / -1; }
 .builder-extra { font-size: 12px; color: var(--muted); }
-.builder-extra > summary { cursor: pointer; padding: 4px 0; }
+.builder-extra  .MuiAccordionSummary-root { cursor: pointer; padding: 4px 0; }
 .builder-extra[open] > .field { margin-top: 12px; }
 .task-input-grid { display: grid; grid-template-columns: minmax(0,2fr) minmax(0,1fr); gap: 12px; }
 .task-input-grid .field > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }

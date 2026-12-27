@@ -1,12 +1,11 @@
+import { BottomNavigation, BottomNavigationAction, ListItemButton, DialogActions, DialogTitle, Avatar, Badge, Dialog, Popover, Snackbar, StyledEngineProvider, ThemeProvider, Alert, Box, ButtonBase, IconButton, InputBase, Button as MuiButton, Icon as MuiIcon, Link as MuiLink, Skeleton, Typography } from '@mui/material';
 import { StrictMode, Suspense, lazy, useCallback, useEffect, useEffectEvent, useMemo, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import { BrowserRouter, Link, Navigate, NavLink, Outlet, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
-import {
-  Activity, Archive, Orbit, ArrowRight, Bell, BookOpen, CalendarDays, ChartNoAxesCombined, ChevronRight, CircleHelp, CodeXml, Ellipsis,
-  Film, GitBranch, Hammer, House, Layers3, LogOut, Menu, Newspaper, NotebookPen, Search, Settings2, Sparkles, Swords, Trophy, UserRound, Users, X,
-} from 'lucide-react';
+import { BrowserRouter, Link as RouterLink, Navigate, NavLink, Outlet, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
+
 import { applyAction, articleReactionSchema, countGuestProgress, guestProgressSchema, guestProgressToImport, maxArticleReactions, newWorkspace } from '../shared/model.js';
-import { AppContext, Brand, Button, ErrorBox, ThemeToggle, api, cls, useRemote } from './ui.jsx';
+import { AppContext, api, brandTagline, cls, useRemote } from './ui.jsx';
+import { workspaceThemes } from './theme.js';
 import './style.css';
 import './mobile.css';
 import './design-fonts.css';
@@ -26,14 +25,14 @@ const [Feed, Reels] = ['Feed', 'Reels'].map(name => selectPage(() => import('./f
 const [Battles, Friends, Leaderboard] = ['Battles', 'Friends', 'Leaderboard'].map(name => selectPage(community, name));
 
 export const groups = [
-  ['Daily preparation', [['today', 'Today', House, Today], ['plans', 'Plans', CalendarDays, Plans], ['coding', 'Practice', CodeXml, Coding], ['revision', 'Daily Revision', Activity, Revision]]],
-  ['Learn & build', [['roadmaps', 'Learning Roadmaps', Layers3, Roadmaps], ['library', 'Learning Library', BookOpen, Library], ['projects', 'Build Projects', Hammer, Projects], ['vault', 'Knowledge Vault', NotebookPen, Vault], ['mentor', 'AI Mentor', Sparkles, Mentor]]],
-  ['Discover', [['feed', 'Tech Feed', Newspaper, Feed], ['reels', 'Tech Reels', Film, Reels], ['github', 'GitHub Explore', GitBranch, GithubExplore]]],
-  ['Community', [['friends', 'Friends & Developers', Users, Friends], ['battles', 'Battle Arena', Swords, Battles], ['leaderboard', 'Leaderboard', Trophy, Leaderboard]]],
-  ['Progress & settings', [['analytics', 'Growth Analytics', ChartNoAxesCombined, Analytics], ['profile', 'Your Profile', UserRound, MyProfile], ['intelligence', 'Orbit Intelligence', Sparkles, Intelligence], ['settings', 'Settings', Settings2, Settings]]],
+  ['Daily preparation', [['today', 'Today', "home", Today], ['plans', 'Plans', "calendar_month", Plans], ['coding', 'Practice', "code", Coding], ['revision', 'Daily Revision', "monitor_heart", Revision]]],
+  ['Learn & build', [['roadmaps', 'Learning Roadmaps', "layers", Roadmaps], ['library', 'Learning Library', "menu_book", Library], ['projects', 'Build Projects', "construction", Projects], ['vault', 'Knowledge Vault', "edit_note", Vault], ['mentor', 'AI Mentor', "auto_awesome", Mentor]]],
+  ['Discover', [['feed', 'Tech Feed', "newspaper", Feed], ['reels', 'Tech Reels', "movie", Reels], ['github', 'GitHub Explore', "account_tree", GithubExplore]]],
+  ['Community', [['friends', 'Friends & Developers', "group", Friends], ['battles', 'Battle Arena', "swords", Battles], ['leaderboard', 'Leaderboard', "emoji_events", Leaderboard]]],
+  ['Progress & settings', [['analytics', 'Growth Analytics', "show_chart", Analytics], ['profile', 'Your Profile', "person", MyProfile], ['intelligence', 'Orbit Intelligence', "auto_awesome", Intelligence], ['settings', 'Settings', "settings", Settings]]],
 ];
 const sections = groups.flatMap(([, items]) => items);
-const mobileTabs = [['today', 'Today', House], ['plans', 'Plans', CalendarDays], ['coding', 'Practice', CodeXml], ['reels', 'Reels', Film]];
+const mobileTabs = [['today', 'Today', "home"], ['plans', 'Plans', "calendar_month"], ['coding', 'Practice', "code"], ['reels', 'Reels', "movie"]];
 const quickAccess = ['feed', 'revision', 'friends', 'settings'];
 const mobileGroups = [
   ['Quick access', quickAccess.map(id => sections.find(section => section[0] === id))],
@@ -88,12 +87,29 @@ function App() {
   const [problem, setProblem] = useState('');
   const [pending, setPending] = useState(false);
   const [toast, notify] = useState('');
+  const [confirmation, setConfirmation] = useState(null);
+  const pendingConfirmation = useRef(null);
+  const finishConfirmation = accepted => {
+    pendingConfirmation.current?.(accepted);
+    pendingConfirmation.current = null;
+    setConfirmation(null);
+  };
+  const confirm = message => new Promise(resolve => {
+    pendingConfirmation.current?.(false);
+    pendingConfirmation.current = resolve;
+    setConfirmation(message);
+  });
+  useEffect(() => () => {
+    pendingConfirmation.current?.(false);
+    pendingConfirmation.current = null;
+  }, [location.key]);
   const [showSearch, setShowSearch] = useState(false);
   const [search, setSearch] = useState('');
-  const mobileDirectory = useRef(null);
+  const [mobileDirectoryOpen, setMobileDirectoryOpen] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
-  const [showNotifications, setShowNotifications] = useState(false);
-  const [showAccount, setShowAccount] = useState(false);
+  const [notificationAnchor, setNotificationAnchor] = useState(null);
+  const showNotifications = Boolean(notificationAnchor);
+  const [accountAnchor, setAccountAnchor] = useState(null);
   const queue = useRef(Promise.resolve());
   const reelOutbox = useRef({ owner: null, changes: new Map() });
   const [reelChanges, setReelChanges] = useState(() => new Map());
@@ -143,15 +159,16 @@ function App() {
   }, [user?.id]);
   useEffect(() => {
     const mobile = window.matchMedia('(max-width: 800px)');
-    const closeOnDesktop = event => { if (!event.matches) mobileDirectory.current?.close(); };
+    const closeOnDesktop = event => { if (!event.matches) setMobileDirectoryOpen(false); };
     mobile.addEventListener('change', closeOnDesktop);
     return () => mobile.removeEventListener('change', closeOnDesktop);
   }, []);
   useEffect(() => {
-    mobileDirectory.current?.close();
+    setMobileDirectoryOpen(false);
+    setConfirmation(null);
     setShowSearch(false);
-    setShowAccount(false);
-    setShowNotifications(false);
+    setAccountAnchor(null);
+    setNotificationAnchor(null);
     window.scrollTo(0, 0);
   }, [location.pathname]);
   useEffect(() => {
@@ -162,7 +179,6 @@ function App() {
   useEffect(() => {
     const handle = event => {
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') { event.preventDefault(); setShowSearch(value => !value); }
-      if (event.key === 'Escape') { setShowSearch(false); setShowNotifications(false); setShowAccount(false); }
     };
     window.addEventListener('keydown', handle);
     return () => window.removeEventListener('keydown', handle);
@@ -258,8 +274,8 @@ function App() {
   const headerProject = state.projects.find(item => item.id === projectParams.get('project'));
   const projectHeading = projectEditor ? projectParams.has('edit') ? 'Edit project' : 'New project' : projectParams.has('project') ? 'Project detail' : 'Build projects';
   const articleReaderPage = feedPage && /^\/app\/feed\/[^/]+\/?$/.test(location.pathname);
-  const feedTabs = [...mobileTabs.slice(0, 3), ['vault', 'Vault', Archive], ['feed', 'Feed', Newspaper]];
-  const roadmapTabs = [...mobileTabs.slice(0, 3), ['roadmaps', 'Roadmaps', Layers3], ['feed', 'Feed', Newspaper]];
+  const feedTabs = [...mobileTabs.slice(0, 3), ['vault', 'Vault', "archive"], ['feed', 'Feed', "newspaper"]];
+  const roadmapTabs = [...mobileTabs.slice(0, 3), ['roadmaps', 'Roadmaps', "layers"], ['feed', 'Feed', "newspaper"]];
   const secondaryPage = current && !mobileTabs.some(([id]) => id === current[0]);
   const searchResults = sections.filter(([, title]) => title.toLowerCase().includes(search.trim().toLowerCase())).slice(0, 10);
   const planReminder = learningReminder(state, planningNow);
@@ -285,87 +301,107 @@ function App() {
     const counts = countGuestProgress(progress);
     return Object.values(counts).some(Boolean) ? { progress, counts } : null;
   }, [state, guestSnapshot, user]);
-  const context = { state: displayState, user, accountName, theme, changeTheme, act, simple, pending, notify, refreshSession,
+  const context = { state: displayState, user, accountName, theme, changeTheme, act, simple, pending, notify, confirm, refreshSession,
     guestTransfer, queueReelReaction, flushReelReactions, reelSavedRevision, config: config.data ?? {}, configRemote: config };
   const inApp = location.pathname.startsWith('/app');
-  return <AppContext.Provider value={context}>
-    <Suspense fallback={<div className="app-loader"><Brand /><div className="skeleton" role="status" aria-label="Loading"><i /><i /><i /></div></div>}>
-    {!ready ? <div className="app-loader"><Brand /><div className="skeleton"><i /><i /><i /></div><span>Opening your workspace…</span></div> :
-      problem ? <div className="app-loader"><Brand /><ErrorBox error={problem} retry={initialize} /></div> :
-      inApp ? <div className={cls('layout', vaultPage && 'vault-page', mentorPage && 'mentor-page', feedPage && 'feed-page', articleReaderPage && 'article-reader-page', collapsed && 'rail-collapsed', current?.[0] === 'reels' && 'reels-page')}>
-        <a href="#main-content" className="skip">Skip to content</a>
-        <aside className="sidebar" aria-label="Primary navigation">
-          <Brand />
-          <nav>{groups.map(([title, items]) => <div className="nav-group" key={title}><div className="nav-label">{title}</div>{items.map(([id, name, Icon]) =>
-            <NavLink key={id} to={'/app/' + id} title={name} className={({ isActive }) => cls('nav-item', isActive && 'active')}><Icon size={17} /><span>{name}</span></NavLink>)}</div>)}</nav>
-          <div className="sidebar-bottom"><span className="online-dot" /><span>{user ? 'Account workspace' : 'Guest workspace'}</span></div>
-        </aside>
-        <div className="main-area">
-          <div className="topbar">{projectsPage && (projectEditor || projectParams.has('project')) ? <div className="brand mobile-brand pj-mobile-heading"><Link to="/app/projects" className="icon-button" aria-label="Back to projects">{projectEditor ? <X size={20}/> : <ChevronRight size={20} style={{transform:'rotate(180deg)'}}/>}</Link><b>{projectHeading}</b></div> : <Brand compact mark={feedPage ? <Orbit className="feed-brand-mark" aria-hidden="true" /> : undefined} label={vaultPage ? 'Knowledge vault' : mentorPage ? 'AI mentor' : projectsPage ? projectHeading : feedPage ? 'Tech Feed' : current?.[0] === 'plans' ? 'Plans' : current?.[0] === 'coding' ? 'Practice' : 'DevOrbit'} />}<div className="breadcrumb">
-            <button className="icon-button menu-desktop" aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'} onClick={() => setCollapsed(value => !value)}><Menu size={18} /></button>
-            <span className="breadcrumb-root">Workspace</span><ChevronRight size={14} className="breadcrumb-root" /><strong>{current?.[1] || 'Today'}</strong>
-          </div><div className="top-actions">
-            <div className="stitch-mobile-tools">{vaultPage ? <><button className="kv-mobile-export" aria-label="Export notes" onClick={() => window.dispatchEvent(new Event('vault-export'))}><span className="kv-icon" aria-hidden="true">download</span></button><Button kind="primary" onClick={() => window.dispatchEvent(new Event('vault-new'))}>+ New</Button></> : mentorPage ? <><button className="am-header-history" aria-label="Recent mentor sessions" onClick={() => window.dispatchEvent(new Event('mentor-history'))}><span className="am-icon" aria-hidden="true">history</span>{user ? state.mentorSessions?.length || 0 : 0}</button><Button kind="primary" onClick={() => window.dispatchEvent(new Event('mentor-new-session'))}>+ New</Button></> : projectsPage ? projectEditor ? <Button kind="primary" disabled={pending} onClick={() => window.dispatchEvent(new Event('projects-submit'))}>{projectParams.has('edit') ? 'Save' : 'Create'}</Button> : headerProject ? headerProject.status !== 'Completed' && <Button kind="primary" disabled={pending} onClick={() => simple({type:'project',id:headerProject.id,item:{...headerProject,status:headerProject.status === 'Backlog' ? 'In progress' : 'Completed'}})}>{headerProject.status === 'Backlog' ? 'Start building' : 'Complete'}</Button> : <Button kind="primary" to="/app/projects?new=1">+ New</Button> : feedPage ? <><button className="icon-button" aria-label="Filter feed" onClick={() => window.dispatchEvent(new Event('toggle-feed-search'))}><Search size={17}/></button><Button to="/app/reels"><Film size={16}/>Reels</Button></> : current?.[0] === 'plans' ? <><Button to="/app/plans?availability=1" aria-label="Learning availability"><CalendarDays size={17} /></Button><Button kind="primary" aria-label="Create plan" to="/app/plans?new=1"><span>+</span> New</Button></> : current?.[0] === 'coding' ? <Button kind="primary" to="/app/coding#practice-quick-log">+ Quick log</Button> : null}</div>
-            <button className="search-button" onClick={() => { setSearch(''); setShowSearch(true); }} aria-label="Search workspace"><Search size={17} /><span>Search workspace</span><kbd>Ctrl K</kbd></button>
-            <div className="top-theme"><ThemeToggle /></div>
-            <div className="menu-anchor"><button className="icon-button bell" aria-label={'Notifications' + (unread ? ', ' + unread + ' unread' : '')} aria-expanded={showNotifications} onClick={() => { setShowNotifications(value => !value); setShowAccount(false); }}><Bell size={18} />{unread > 0 && <i />}</button>
-              {showNotifications && <div className="popover"><div className="popover-title">Notifications {user?.profile && <Button kind="text" disabled={notificationList.loading} onClick={notificationList.refresh}>Refresh</Button>}{unread > 0 && <Button kind="text" onClick={() => Promise.all([
+  return <ThemeProvider theme={workspaceThemes[theme]}><AppContext.Provider value={context}>
+    <Suspense fallback={<Box className="app-loader"><MuiLink component={RouterLink} to="/app/today" underline="none" aria-label="DevOrbit home" className="brand"> <Box component="img" className="brand-mark" src="/devorbit.svg" alt="" width={39} height={39} /><Box component="span"><Typography component="b" variant="inherit">DevOrbit</Typography>{<Typography component="small" variant="inherit">{brandTagline}</Typography>}</Box></MuiLink><Skeleton variant="rounded" animation="wave" height={70} role="status" aria-label="Loading" /></Box>}>
+    {!ready ? <Box className="app-loader"><MuiLink component={RouterLink} to="/app/today" underline="none" aria-label="DevOrbit home" className="brand"> <Box component="img" className="brand-mark" src="/devorbit.svg" alt="" width={39} height={39} /><Box component="span"><Typography component="b" variant="inherit">DevOrbit</Typography>{<Typography component="small" variant="inherit">{brandTagline}</Typography>}</Box></MuiLink><Skeleton variant="rounded" animation="wave" height={70} role="status" aria-label="Loading" /><Box component="span">Opening your workspace…</Box></Box> :
+      problem ? <Box className="app-loader"><MuiLink component={RouterLink} to="/app/today" underline="none" aria-label="DevOrbit home" className="brand"> <Box component="img" className="brand-mark" src="/devorbit.svg" alt="" width={39} height={39} /><Box component="span"><Typography component="b" variant="inherit">DevOrbit</Typography>{<Typography component="small" variant="inherit">{brandTagline}</Typography>}</Box></MuiLink>{problem ? <Alert severity="error" className="error" action={initialize ? <MuiButton color="inherit" onClick={initialize}>Retry</MuiButton> : null}>{problem}</Alert> : null}</Box> :
+      inApp ? <Box className={cls('layout', vaultPage && 'vault-page', mentorPage && 'mentor-page', feedPage && 'feed-page', articleReaderPage && 'article-reader-page', collapsed && 'rail-collapsed', current?.[0] === 'reels' && 'reels-page')}>
+        <MuiLink underline="none" href="#main-content" className="skip">Skip to content</MuiLink>
+        <Box component="aside" className="sidebar" aria-label="Primary navigation">
+          <MuiLink component={RouterLink} to="/app/today" underline="none" aria-label="DevOrbit home" className="brand"> <Box component="img" className="brand-mark" src="/devorbit.svg" alt="" width={39} height={39} /><Box component="span"><Typography component="b" variant="inherit">DevOrbit</Typography>{<Typography component="small" variant="inherit">{brandTagline}</Typography>}</Box></MuiLink>
+          <Box component="nav">{groups.map(([title, items]) => <Box className="nav-group" key={title}><Box className="nav-label">{title}</Box>{items.map(([id, name, Icon]) =>
+            <ListItemButton component={NavLink} key={id} to={'/app/' + id} title={name} selected={current?.[0] === id} className={cls('nav-item', current?.[0] === id && 'active')}><MuiIcon aria-hidden="true" sx={{ fontSize: 17 }}>{Icon}</MuiIcon><Box component="span">{name}</Box></ListItemButton>)}</Box>)}</Box>
+          <Box className="sidebar-bottom"><Box component="span" className="online-dot" /><Box component="span">{user ? 'Account workspace' : 'Guest workspace'}</Box></Box>
+        </Box>
+        <Box className="main-area">
+          <Box className="topbar">{projectsPage && (projectEditor || projectParams.has('project')) ? <Box className="brand mobile-brand pj-mobile-heading"><MuiLink component={RouterLink} underline="none" to="/app/projects" className="icon-button" aria-label="Back to projects">{projectEditor ? <MuiIcon aria-hidden="true" sx={{ fontSize: 20 }}>{'close'}</MuiIcon> : <MuiIcon aria-hidden="true" sx={{ fontSize: 20 }} style={{transform:'rotate(180deg)'}}>{'chevron_right'}</MuiIcon>}</MuiLink><Typography component="b" variant="inherit">{projectHeading}</Typography></Box> : <MuiLink component={RouterLink} to="/app/today" underline="none" aria-label="DevOrbit home" className="brand mobile-brand">{(feedPage ? <MuiIcon baseClassName="material-symbols-outlined" className="feed-brand-mark" aria-hidden="true">{'orbit'}</MuiIcon> : undefined) ?? <Box component="img" className="brand-mark" src="/devorbit.svg" alt="" width={39} height={39} />}<Box component="span"><Typography component="b" variant="inherit">{vaultPage ? 'Knowledge vault' : mentorPage ? 'AI mentor' : projectsPage ? projectHeading : feedPage ? 'Tech Feed' : current?.[0] === 'plans' ? 'Plans' : current?.[0] === 'coding' ? 'Practice' : 'DevOrbit'}</Typography></Box></MuiLink>}<Box className="breadcrumb">
+            <IconButton type="submit" className="icon-button menu-desktop" aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'} onClick={() => setCollapsed(value => !value)}><MuiIcon aria-hidden="true" sx={{ fontSize: 18 }}>{'menu'}</MuiIcon></IconButton>
+            <Box component="span" className="breadcrumb-root">Workspace</Box><MuiIcon aria-hidden="true" sx={{ fontSize: 14 }} className="breadcrumb-root">{'chevron_right'}</MuiIcon><Typography component="strong" variant="inherit">{current?.[1] || 'Today'}</Typography>
+          </Box><Box className="top-actions">
+            <Box className="stitch-mobile-tools">{vaultPage ? <><IconButton type="submit" className="kv-mobile-export" aria-label="Export notes" onClick={() => window.dispatchEvent(new Event('vault-export'))}><MuiIcon baseClassName="material-symbols-outlined" className="kv-icon" aria-hidden="true">{'download'}</MuiIcon></IconButton><MuiButton variant="contained" className="button primary" type="submit" onClick={() => window.dispatchEvent(new Event('vault-new'))}>+ New</MuiButton></> : mentorPage ? <><MuiButton type="submit" className="am-header-history" aria-label="Recent mentor sessions" onClick={() => window.dispatchEvent(new Event('mentor-history'))}><MuiIcon baseClassName="material-symbols-outlined" className="am-icon" aria-hidden="true">{'history'}</MuiIcon>{user ? state.mentorSessions?.length || 0 : 0}</MuiButton><MuiButton variant="contained" className="button primary" type="submit" onClick={() => window.dispatchEvent(new Event('mentor-new-session'))}>+ New</MuiButton></> : projectsPage ? projectEditor ? <MuiButton variant="contained" className="button primary" type="submit" disabled={pending} onClick={() => window.dispatchEvent(new Event('projects-submit'))}>{projectParams.has('edit') ? 'Save' : 'Create'}</MuiButton> : headerProject ? headerProject.status !== 'Completed' && <MuiButton variant="contained" className="button primary" type="submit" disabled={pending} onClick={() => simple({type:'project',id:headerProject.id,item:{...headerProject,status:headerProject.status === 'Backlog' ? 'In progress' : 'Completed'}})}>{headerProject.status === 'Backlog' ? 'Start building' : 'Complete'}</MuiButton> : <MuiButton variant="contained" className="button primary" component={RouterLink} to="/app/projects?new=1">+ New</MuiButton> : feedPage ? <><IconButton type="submit" className="icon-button" aria-label="Filter feed" onClick={() => window.dispatchEvent(new Event('toggle-feed-search'))}><MuiIcon aria-hidden="true" sx={{ fontSize: 17 }}>{'search'}</MuiIcon></IconButton><MuiButton variant="outlined" className="button" component={RouterLink} to="/app/reels"><MuiIcon aria-hidden="true" sx={{ fontSize: 16 }}>{'movie'}</MuiIcon>Reels</MuiButton></> : current?.[0] === 'plans' ? <><MuiButton variant="outlined" className="button" component={RouterLink} to="/app/plans?availability=1" aria-label="Learning availability"><MuiIcon aria-hidden="true" sx={{ fontSize: 17 }}>{'calendar_month'}</MuiIcon></MuiButton><MuiButton variant="contained" className="button primary" component={RouterLink} to="/app/plans?new=1" aria-label="Create plan"><Box component="span">+</Box> New</MuiButton></> : current?.[0] === 'coding' ? <MuiButton variant="contained" className="button primary" component={RouterLink} to="/app/coding#practice-quick-log">+ Quick log</MuiButton> : null}</Box>
+            <MuiButton type="submit" className="search-button" onClick={() => { setSearch(''); setShowSearch(true); }} aria-label="Search workspace"><MuiIcon aria-hidden="true" sx={{ fontSize: 17 }}>{'search'}</MuiIcon><Box component="span">Search workspace</Box><Box component="kbd">Ctrl K</Box></MuiButton>
+            <Box className="top-theme"><IconButton type="button" className="icon-button" aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"} title={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"} onClick={() => changeTheme(theme === "dark" ? "light" : "dark")}><MuiIcon aria-hidden="true" sx={{ fontSize: 18 }}>{theme === "dark" ? "light_mode" : "dark_mode"}</MuiIcon></IconButton></Box>
+            <Box className="menu-anchor"><IconButton type="submit" className="icon-button bell" aria-label={'Notifications' + (unread ? ', ' + unread + ' unread' : '')} aria-expanded={showNotifications} aria-haspopup="dialog" onClick={event => { setNotificationAnchor(event.currentTarget); setAccountAnchor(null); }}><Badge color="primary" variant="dot" invisible={!unread}><MuiIcon aria-hidden="true" sx={{ fontSize: 18 }}>{'notifications'}</MuiIcon></Badge></IconButton>
+              <Popover open={Boolean(notificationAnchor)} anchorEl={notificationAnchor} onClose={() => setNotificationAnchor(null)} anchorOrigin={{ vertical: "bottom", horizontal: "right" }} transformOrigin={{ vertical: "top", horizontal: "right" }} slotProps={{ paper: { className: "popover", role: "dialog", "aria-label": "Notifications" } }}><Box className="popover-title">Notifications {user?.profile && <MuiButton variant="text" className="button text" type="submit" disabled={notificationList.loading} onClick={notificationList.refresh}>Refresh</MuiButton>}{unread > 0 && <MuiButton variant="text" className="button text" type="submit" onClick={() => Promise.all([
                 ...(user ? [api('/notifications/read', { method: 'PUT' })] : []),
                 ...(planReminder ? [act({ type: 'plan-reminder', windowKey: planReminder.id, action: 'dismiss' })] : []),
-              ]).then(notificationList.refresh).catch(error => notify(error.message))}>Mark all read</Button>}</div>
+              ]).then(notificationList.refresh).catch(error => notify(error.message))}>Mark all read</MuiButton>}</Box>
                 {planReminder && <PlanReminderCard />}
-                <ErrorBox error={notificationList.error} retry={notificationList.refresh} />
-                {notificationList.loading && <p role="status">Loading notifications…</p>}
-                {notificationList.data?.length ? notificationList.data.map(item => <Link to={item.path} key={item.id} onClick={() => setShowNotifications(false)}>{item.text}{item.unread && <span className="online-dot" />}</Link>) : !notificationList.loading && !notificationList.error && <p>{user ? 'You’re caught up.' : 'Sign in for friend and battle updates.'}</p>}</div>}
-            </div>
-            <div className="menu-anchor"><button className="account-button" aria-label="Account menu" aria-expanded={showAccount} onClick={() => { setShowAccount(value => !value); setShowNotifications(false); }}><span className="avatar">{accountName.slice(0, 1).toUpperCase()}</span><span>{accountName}</span></button>
-              {showAccount && <div className="popover"><div className="popover-title">{accountName}</div>{!user && <p>Progress stays in this browser.</p>}<Link to="/app/settings" onClick={() => setShowAccount(false)}><Settings2 size={15} /> Settings</Link>
-                <div className="account-theme"><span>Appearance</span><ThemeToggle /></div>
-                {user ? <button onClick={signOut}><LogOut size={15} /> Sign out</button> : <Link to="/login"><ArrowRight size={15} /> Sign in</Link>}</div>}</div>
-          </div></div>
-          <main id="main-content" className="content">
-            {!user && <div className="guest-banner guest-mode"><CircleHelp size={15} /><span>Guest workspace <span className="guest-detail">· Progress stays in this browser.</span></span><Link to="/login">Sign in <ArrowRight size={13} /></Link></div>}
-            {user && guestTransfer && current?.[0] === 'today' && <div className="guest-banner"><CircleHelp size={15} /><span>Guest progress is available in this browser.</span><Link to="/app/settings?tab=Account">Review guest progress <ArrowRight size={13} /></Link></div>}
-            {user && !user.profile && current?.[0] === 'today' && <div className="guest-banner"><UserRound size={15} /><span>Set up your profile to publish plans or join the community.</span><Link to="/app/profile">Set up profile <ArrowRight size={13} /></Link></div>}
+                {notificationList.error ? <Alert severity="error" className="error" action={notificationList.refresh ? <MuiButton color="inherit" onClick={notificationList.refresh}>Retry</MuiButton> : null}>{notificationList.error}</Alert> : null}
+                {notificationList.loading && <Typography component="p" variant="inherit" role="status">Loading notifications…</Typography>}
+                {notificationList.data?.length ? notificationList.data.map(item => <MuiLink component={RouterLink} underline="none" to={item.path} key={item.id} onClick={() => setNotificationAnchor(null)}>{item.text}{item.unread && <Box component="span" className="online-dot" />}</MuiLink>) : !notificationList.loading && !notificationList.error && <Typography component="p" variant="inherit">{user ? 'You’re caught up.' : 'Sign in for friend and battle updates.'}</Typography>}</Popover>
+            </Box>
+            <Box className="menu-anchor"><MuiButton type="submit" className="account-button" aria-label="Account menu" aria-expanded={Boolean(accountAnchor)} aria-haspopup="dialog" onClick={event => { setAccountAnchor(event.currentTarget); setNotificationAnchor(null); }}><Avatar className="avatar">{accountName.slice(0, 1).toUpperCase()}</Avatar><Box component="span">{accountName}</Box></MuiButton>
+              <Popover open={Boolean(accountAnchor)} anchorEl={accountAnchor} onClose={() => setAccountAnchor(null)} anchorOrigin={{ vertical: "bottom", horizontal: "right" }} transformOrigin={{ vertical: "top", horizontal: "right" }} slotProps={{ paper: { className: "popover", role: "dialog", "aria-label": "Account menu" } }}><Box className="popover-title">{accountName}</Box>{!user && <Typography component="p" variant="inherit">Progress stays in this browser.</Typography>}<MuiLink component={RouterLink} underline="none" to="/app/settings" onClick={() => setAccountAnchor(null)}><MuiIcon aria-hidden="true" sx={{ fontSize: 15 }}>{'settings'}</MuiIcon> Settings</MuiLink>
+                <Box className="account-theme"><Box component="span">Appearance</Box><IconButton type="button" className="icon-button" aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"} title={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"} onClick={() => changeTheme(theme === "dark" ? "light" : "dark")}><MuiIcon aria-hidden="true" sx={{ fontSize: 18 }}>{theme === "dark" ? "light_mode" : "dark_mode"}</MuiIcon></IconButton></Box>
+                {user ? <MuiButton type="submit" onClick={signOut}><MuiIcon aria-hidden="true" sx={{ fontSize: 15 }}>{'logout'}</MuiIcon> Sign out</MuiButton> : <MuiLink component={RouterLink} underline="none" to="/login"><MuiIcon aria-hidden="true" sx={{ fontSize: 15 }}>{'arrow_forward'}</MuiIcon> Sign in</MuiLink>}</Popover></Box>
+          </Box></Box>
+          <Box component="main" id="main-content" className="content">
+            {!user && <Box className="guest-banner guest-mode"><MuiIcon aria-hidden="true" sx={{ fontSize: 15 }}>{'help_outline'}</MuiIcon><Box component="span">Guest workspace <Box component="span" className="guest-detail">· Progress stays in this browser.</Box></Box><MuiLink component={RouterLink} underline="none" to="/login">Sign in <MuiIcon aria-hidden="true" sx={{ fontSize: 13 }}>{'arrow_forward'}</MuiIcon></MuiLink></Box>}
+            {user && guestTransfer && current?.[0] === 'today' && <Box className="guest-banner"><MuiIcon aria-hidden="true" sx={{ fontSize: 15 }}>{'help_outline'}</MuiIcon><Box component="span">Guest progress is available in this browser.</Box><MuiLink component={RouterLink} underline="none" to="/app/settings?tab=Account">Review guest progress <MuiIcon aria-hidden="true" sx={{ fontSize: 13 }}>{'arrow_forward'}</MuiIcon></MuiLink></Box>}
+            {user && !user.profile && current?.[0] === 'today' && <Box className="guest-banner"><MuiIcon aria-hidden="true" sx={{ fontSize: 15 }}>{'person'}</MuiIcon><Box component="span">Set up your profile to publish plans or join the community.</Box><MuiLink component={RouterLink} underline="none" to="/app/profile">Set up profile <MuiIcon aria-hidden="true" sx={{ fontSize: 13 }}>{'arrow_forward'}</MuiIcon></MuiLink></Box>}
             {!showNotifications && !articleReaderPage && !mentorPage && <PlanReminderCard />}
-            <Suspense fallback={<div className="skeleton" role="status" aria-label="Loading page"><i /><i /><i /></div>}><Routes>
+            <Suspense fallback={<Skeleton variant="rounded" animation="wave" height={70} role="status" aria-label="Loading" />}><Routes>
               <Route path="/app" element={<Navigate to="/app/today" replace />} />
               {sections.map(([id, , , View]) => <Route path={'/app/' + id + '/*'} key={id} element={<View key={id} />} />)}
               <Route path="*" element={<Navigate to="/app/today" replace />} />
             </Routes></Suspense>
-          </main>
-          <nav className="bottom-nav" aria-label="Mobile workspace">
-            {(current?.[0] === 'roadmaps' ? roadmapTabs : feedPage || current?.[0] === 'reels' ? feedTabs : mobileTabs).map(([id, label, Icon]) => <NavLink key={id} to={'/app/' + id} className={({ isActive }) => cls((isActive || id === 'feed' && current?.[0] === 'reels') && 'active')}><span className="tab-icon"><Icon size={21} /></span><span>{label}</span></NavLink>)}
-            {!feedPage && !['reels','roadmaps'].includes(current?.[0]) && <button type="button" className={cls(secondaryPage && 'active')} aria-haspopup="dialog" aria-controls="mobile-directory" onClick={() => { setShowAccount(false); setShowNotifications(false); mobileDirectory.current?.showModal(); }}><span className="tab-icon"><Ellipsis size={23} /></span><span>More</span></button>}
-          </nav>
-          <dialog ref={mobileDirectory} id="mobile-directory" className="mobile-directory" aria-labelledby="mobile-directory-title" onClick={event => { if (event.target === event.currentTarget) mobileDirectory.current.close(); }}>
-            <div className="directory-sheet">
-              <header className="directory-heading"><h2 id="mobile-directory-title">More</h2><button type="button" className="icon-button" aria-label="Close navigation" onClick={() => mobileDirectory.current.close()}><X size={20} /></button></header>
-              <div className="directory-groups">{mobileGroups.map(([title, items]) => <section className="directory-group" key={title}>
-                <h3>{title}</h3><div>{items.map(([id, label, Icon]) => <NavLink key={id} to={'/app/' + id} onClick={() => mobileDirectory.current.close()}><span className="mini-icon"><Icon size={18} /></span><span>{label}</span></NavLink>)}</div>
-              </section>)}</div>
-            </div>
-          </dialog>
-        </div>
-      </div> :
+          </Box>
+          <BottomNavigation component="nav" className="bottom-nav" aria-label="Mobile workspace" showLabels
+            value={current?.[0] === 'reels' ? 'feed' : secondaryPage && !feedPage && current?.[0] !== 'roadmaps' ? 'more' : current?.[0]}>
+            {(current?.[0] === 'roadmaps' ? roadmapTabs : feedPage || current?.[0] === 'reels' ? feedTabs : mobileTabs).map(([id, label, icon]) =>
+              <BottomNavigationAction component={NavLink} key={id} value={id} label={label} to={'/app/' + id}
+                icon={<Box component="span" className="tab-icon"><MuiIcon aria-hidden="true" sx={{ fontSize: 21 }}>{icon}</MuiIcon></Box>} />
+            )}
+            {!feedPage && !['reels', 'roadmaps'].includes(current?.[0]) &&
+              <BottomNavigationAction value="more" label="More" aria-haspopup="dialog" aria-controls="mobile-directory"
+                onClick={() => { setAccountAnchor(null); setNotificationAnchor(null); setMobileDirectoryOpen(true); }}
+                icon={<Box component="span" className="tab-icon"><MuiIcon aria-hidden="true" sx={{ fontSize: 23 }}>{'more_horiz'}</MuiIcon></Box>} />}
+          </BottomNavigation>
+          <Dialog open={mobileDirectoryOpen} onClose={() => setMobileDirectoryOpen(false)} aria-labelledby="mobile-directory-title" slotProps={{ container: { sx: { alignItems: "flex-end" } }, paper: { id: "mobile-directory", className: "mobile-directory", sx: { m: 0, width: "min(100%, 540px)", maxWidth: "none", background: "transparent" } } }}>
+            <Box className="directory-sheet">
+              <Box component="header" className="directory-heading"><Typography component="h2" variant="inherit" id="mobile-directory-title">More</Typography><IconButton type="button" className="icon-button" aria-label="Close navigation" onClick={() => setMobileDirectoryOpen(false)}><MuiIcon aria-hidden="true" sx={{ fontSize: 20 }}>{'close'}</MuiIcon></IconButton></Box>
+              <Box className="directory-groups">{mobileGroups.map(([title, items]) => <Box component="section" className="directory-group" key={title}>
+                <Typography component="h3" variant="inherit">{title}</Typography><Box>{items.map(([id, label, Icon]) => <ButtonBase component={NavLink} key={id} to={'/app/' + id} onClick={() => setMobileDirectoryOpen(false)}><Box component="span" className="mini-icon"><MuiIcon aria-hidden="true" sx={{ fontSize: 18 }}>{Icon}</MuiIcon></Box><Box component="span">{label}</Box></ButtonBase>)}</Box>
+              </Box>)}</Box>
+            </Box>
+          </Dialog>
+        </Box>
+      </Box> :
       <Routes>
         <Route path="/" element={<Navigate to="/app/today" replace />} />
         {['login', 'register', 'forgot-password', 'reset-password', 'verify-email'].map(mode => <Route key={mode} path={'/' + mode} element={<AccountScreen mode={mode} />} />)}
-        <Route element={<div className="public-shell"><div className="brand-row"><Brand /><ThemeToggle /></div><Outlet /></div>}>
+        <Route element={<Box className="public-shell"><Box className="brand-row"><MuiLink component={RouterLink} to="/app/today" underline="none" aria-label="DevOrbit home" className="brand"> <Box component="img" className="brand-mark" src="/devorbit.svg" alt="" width={39} height={39} /><Box component="span"><Typography component="b" variant="inherit">DevOrbit</Typography>{<Typography component="small" variant="inherit">{brandTagline}</Typography>}</Box></MuiLink><IconButton type="button" className="icon-button" aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"} title={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"} onClick={() => changeTheme(theme === "dark" ? "light" : "dark")}><MuiIcon aria-hidden="true" sx={{ fontSize: 18 }}>{theme === "dark" ? "light_mode" : "dark_mode"}</MuiIcon></IconButton></Box><Outlet /></Box>}>
           <Route path="/plans/:id" element={<PublicPlan />} />
           <Route path="/developers/:handle" element={<PublicProfile />} />
         </Route>
         <Route path="*" element={<Navigate to="/app/today" replace />} />
       </Routes>}
     </Suspense>
-    {showSearch && <div className="dialog-overlay" onClick={() => setShowSearch(false)}><div className="dialog search-dialog" role="dialog" aria-modal="true" aria-label="Search workspace" onClick={event => event.stopPropagation()}>
-      <div className="search-field"><Search size={19} /><input autoFocus aria-label="Search workspace" placeholder="Search workspace pages…" value={search} onChange={event => setSearch(event.target.value)} /><button className="icon-button" aria-label="Close search" onClick={() => setShowSearch(false)}><X size={18} /></button></div>
-      {searchResults.map(([id, title, Icon]) => <Link key={id} to={'/app/' + id} onClick={() => setShowSearch(false)}><Icon size={17} />{title}<ChevronRight size={15} /></Link>)}
-      {!searchResults.length && <p className="search-empty">No pages match your search.</p>}
-      <Link to="/app/intelligence" onClick={() => setShowSearch(false)}><Sparkles size={17} />Describe what you want to do with Orbit<ChevronRight size={15} /></Link>
-    </div></div>}
-    {toast && <div className="toast" role="status">{toast}<button className="icon-button" aria-label="Dismiss message" onClick={() => notify('')}><X size={16} /></button></div>}
-  </AppContext.Provider>;
+    <Dialog open={showSearch} onClose={() => setShowSearch(false)} slotProps={{ paper: { "aria-label": "Search workspace", className: "dialog search-dialog" }, container: { sx: { alignItems: "flex-start", pt: "min(12vh, 100px)" } } }}>
+      <Box className="search-field"><MuiIcon aria-hidden="true" sx={{ fontSize: 19 }}>{'search'}</MuiIcon><InputBase autoFocus placeholder="Search workspace pages…" value={search} onChange={event => setSearch(event.target.value)} slotProps={{ input: { "aria-label": "Search workspace" } }} /><IconButton type="submit" className="icon-button" aria-label="Close search" onClick={() => setShowSearch(false)}><MuiIcon aria-hidden="true" sx={{ fontSize: 18 }}>{'close'}</MuiIcon></IconButton></Box>
+      {searchResults.map(([id, title, Icon]) => <MuiLink component={RouterLink} underline="none" key={id} to={'/app/' + id} onClick={() => setShowSearch(false)}><MuiIcon aria-hidden="true" sx={{ fontSize: 17 }}>{Icon}</MuiIcon>{title}<MuiIcon aria-hidden="true" sx={{ fontSize: 15 }}>{'chevron_right'}</MuiIcon></MuiLink>)}
+      {!searchResults.length && <Typography component="p" variant="inherit" className="search-empty">No pages match your search.</Typography>}
+      <MuiLink component={RouterLink} underline="none" to="/app/intelligence" onClick={() => setShowSearch(false)}><MuiIcon aria-hidden="true" sx={{ fontSize: 17 }}>{'auto_awesome'}</MuiIcon>Describe what you want to do with Orbit<MuiIcon aria-hidden="true" sx={{ fontSize: 15 }}>{'chevron_right'}</MuiIcon></MuiLink>
+    </Dialog>
+    <Dialog open={confirmation !== null} onClose={() => finishConfirmation(false)} aria-labelledby="confirmation-title">
+      <DialogTitle id="confirmation-title">{confirmation}</DialogTitle>
+      <DialogActions>
+        <MuiButton autoFocus type="button" onClick={() => finishConfirmation(false)}>Cancel</MuiButton>
+        <MuiButton variant="contained" color="error" type="button" onClick={() => finishConfirmation(true)}>Confirm</MuiButton>
+      </DialogActions>
+    </Dialog>
+    <Snackbar
+      open={Boolean(toast)}
+      message={toast}
+      onClose={(_, reason) => { if (reason !== 'clickaway') notify(''); }}
+      slotProps={{ content: { role: 'status' } }}
+      action={<IconButton aria-label="Dismiss message" onClick={() => notify('')}><MuiIcon aria-hidden="true">{'close'}</MuiIcon></IconButton>}
+    />
+  </AppContext.Provider></ThemeProvider>;
 }
 
-createRoot(document.getElementById('root')).render(<StrictMode><BrowserRouter><App /></BrowserRouter></StrictMode>);
+createRoot(document.getElementById('root')).render(<StrictMode><BrowserRouter><StyledEngineProvider injectFirst><App /></StyledEngineProvider></BrowserRouter></StrictMode>);

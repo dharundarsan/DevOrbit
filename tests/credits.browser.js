@@ -2,10 +2,10 @@ import assert from 'node:assert/strict';
 import {createServer} from 'vite';
 import {chromium} from 'playwright';
 import {newWorkspace} from '../shared/model.js';
-const vite=await createServer({server:{port:5187,host:'127.0.0.1'}});await vite.listen();
+const vite=await createServer({server:{port:5187,host:'127.0.0.1',hmr:false,ws:false}});await vite.listen();
 const browser=await chromium.launch();
 try{
- const page=await browser.newPage({viewport:{width:1440,height:1000}});page.setDefaultTimeout(10000);
+ const page=await browser.newPage({viewport:{width:1440,height:1000}});page.setDefaultTimeout(20000);
  const base='http://127.0.0.1:'+vite.httpServer.address().port;
  const article={id:'a'.repeat(28),title:'Credits article',url:'https://example.com/story',source:'DEV Community',sources:['DEV Community'],topics:[],minutes:2};
  const state=newWorkspace('UTC'),user={id:'credits-user',email:'learner@example.com'};

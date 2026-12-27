@@ -1,26 +1,9 @@
 import { createContext, useContext, useEffect, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
-import { ArrowRight, ExternalLink, Moon, RefreshCw, Sun } from 'lucide-react';
 
 export const AppContext = createContext(null);
 export const useApp = () => useContext(AppContext);
 export const cls = (...names) => names.filter(Boolean).join(' ');
 export const brandTagline = 'Your entire developer universe.';
-
-export function Brand({ compact, showTagline = !compact, label = 'DevOrbit', tagline = brandTagline, mark }) {
-  return <Link to="/app/today" className={cls('brand', compact && 'mobile-brand')} aria-label="DevOrbit home">
-    {mark ?? <img className="brand-mark" src="/devorbit.svg" alt="" width={39} height={39} />}
-    <span><b>{label}</b>{showTagline && <small>{tagline}</small>}</span>
-  </Link>;
-}
-
-export function ThemeToggle() {
-  const { theme, changeTheme } = useApp();
-  const next = theme === 'dark' ? 'light' : 'dark';
-  const Icon = next === 'light' ? Sun : Moon;
-  const label = 'Switch to ' + next + ' mode';
-  return <button type="button" className="icon-button" aria-label={label} title={label} onClick={() => changeTheme(next)}><Icon size={18} aria-hidden="true" /></button>;
-}
 
 export async function api(path, { method = 'GET', data, signal, keepalive = false } = {}) {
   const response = await fetch('/api/v1' + path, {
@@ -68,44 +51,6 @@ export function useSubmit(callback) {
   return { pending, error, submit, setError };
 }
 
-export function Button({ children, to, kind, className, ...props }) {
-  const style = cls('button', kind, className);
-  return to ? <Link to={to} className={style} {...props}>{children}</Link> : <button className={style} {...props}>{children}</button>;
-}
-export function External({ url, children, kind, className }) {
-  if (!url) return null;
-  return <a className={cls('button', kind, className)} href={url} target="_blank" rel="noopener noreferrer">{children}<ExternalLink size={13} /></a>;
-}
-export function Page({ eyebrow, title, meta, description, action, children }) {
-  return <><header className="page-heading"><div>{eyebrow && <div className="eyebrow">{eyebrow}</div>}<h1>{title}</h1>{meta}{description && <p>{description}</p>}</div>{action}</header>{children}</>;
-}
-export function Panel({ children, className }) { return <section className={cls('panel', className)}>{children}</section>; }
-export function SectionTitle({ children, action }) { return <div className="section-title"><h2>{children}</h2>{action}</div>; }
-export function Badge({ children, tone, title }) { return <span className={cls('badge', tone)} title={title}>{children}</span>; }
-export function Progress({ value }) { return <div className="progress" role="progressbar" aria-label="Completion" aria-valuenow={value} aria-valuemin={0} aria-valuemax={100}><span style={{ width: value + '%' }} /></div>; }
-export function Tabs({ items, value, onChange, label = 'Filter', className }) {
-  return <div className={cls('tabs', className)} aria-label={label}>{items.map(item => {
-    const [key, title] = Array.isArray(item) ? item : [item, item];
-    return <button type="button" key={key} className={cls('tab', key === value && 'selected')} aria-pressed={key === value} onClick={() => onChange(key)}>{title}</button>;
-  })}</div>;
-}
-export function Empty({ icon: Icon, title, detail, action }) {
-  return <div className="empty">{Icon && <div className="empty-icon"><Icon size={22} /></div>}<strong>{title}</strong>{detail && <p>{detail}</p>}{action}</div>;
-}
-export function ErrorBox({ error, retry }) {
-  return error ? <div className="error" role="alert">{error}{retry && <Button type="button" onClick={retry}><RefreshCw size={14} /> Retry</Button>}</div> : null;
-}
-export function Remote({ remote, children }) {
-  if (remote.loading && !remote.data) return <div className="skeleton" role="status" aria-label="Loading"><i /><i /><i /></div>;
-  return <><ErrorBox error={remote.error} retry={remote.refresh} />{remote.data != null && children(remote.data)}</>;
-}
-export function Metric({ title, value, note, icon: Icon, tone = 'violet' }) {
-  return <Panel className="metric"><div className="metric-top"><span>{title}</span><span className={'metric-icon ' + tone}><Icon size={16} /></span></div><strong>{value}</strong><small>{note}</small></Panel>;
-}
-export function Field({ label, children }) { return <label className="field"><span>{label}</span>{children}</label>; }
-export function SignInPrompt({ detail }) {
-  return <Panel><Empty title="Sign in to continue" detail={detail} action={<Button to="/login" kind="primary">Sign in <ArrowRight size={15} /></Button>} /></Panel>;
-}
 export function downloadJSON(name, data) {
   const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }));
   const anchor = document.createElement('a');
