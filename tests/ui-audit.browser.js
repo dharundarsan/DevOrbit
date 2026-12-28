@@ -35,7 +35,11 @@ try {
       const start = errors.length;
       await page.goto(new URL(path, origin).href);
       await page.getByLabel('Loading page', { exact: true }).waitFor({ state: 'hidden' });
-      await page.locator(path.startsWith('/app/') ? '#main-content h1:not(.sr-only)' : 'h1').first().waitFor({ state: 'attached' });
+      await page.locator(path.startsWith('/app/') ? '#main-content h1:not(.sr-only)' : 'h1').first().waitFor({ state: 'attached' }).catch(async error => {
+        console.error({ path, width, errors, body: (await page.locator('body').innerText()).slice(-2500) });
+        await page.screenshot({ path: `tmp/batch8/audit-failure-${width}.png` });
+        throw error;
+      });
       if (path === '/app/library?new=1') {
         await page.getByRole('button', { name: width <= 800 ? '+ Add' : 'Add resource', exact: true }).click();
         await page.getByRole('heading', { name: /^Add resource/ }).waitFor();

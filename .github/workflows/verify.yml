@@ -32,11 +32,5 @@ jobs:
       - run: npm test
       - run: npm run test:mongo
       - run: npx playwright install --with-deps chromium
-      - name: Run browser smoke checks
-        run: |
-          npm run dev > dev-server.log 2>&1 &
-          if ! curl --fail --silent --show-error --retry 20 --retry-connrefused --retry-delay 1 http://127.0.0.1:5173/api/v1/health; then
-            cat dev-server.log
-            exit 1
-          fi
-          npm run test:browser
+      - name: Run web browser verification
+        run: npm run test:web:browser

@@ -24,7 +24,9 @@
     "start": "node --env-file-if-exists=.env server/local.js",
     "test:practice:browser": "node tests/practice.browser.js",
     "ui": "node scripts/ui.js",
-    "test:mui:browser": "node tests/material-ui.browser.js"
+    "test:mui:browser": "node tests/material-ui.browser.js",
+    "test:web:browser": "node scripts/verify-web.js",
+    "test:ui:audit": "node tests/ui-audit.browser.js"
   },
   "dependencies": {
     "@codemirror/language": "^6.13.1",

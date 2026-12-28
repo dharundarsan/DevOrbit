@@ -1,5 +1,7 @@
 # Web Material UI migration
 
+This document retains the original inventory for historical comparison. The completed migration and current verification results are consolidated in [the batch 9 report](MUI-FINAL-BATCH-9.md); the [batch plan](MUI-BATCH-PLAN.md) links each implementation checkpoint.
+
 ## Scope and compatibility
 
 The Vite entry points are `index.html`, `vite.config.js` and `src/main.jsx`. The workspace routes come from `groups` in `src/main.jsx`. The same file defines the auth, published plan and developer profile routes. The layout includes desktop navigation, mobile navigation, the workspace directory, the account and notifications popovers, workspace search and feedback messages.
@@ -34,7 +36,7 @@ The route inventory below records original names so callers can be compared with
 - `src/projects-design.jsx` maps the filtered project data directly to `Card` and milestone progress to `LinearProgress`.
 - `src/mentor-design.jsx` uses `List`, `ListItem`, `ListItemButton`, `IconButton`, `Paper` and `Dialog` for session management.
 - `src/feed.jsx` now maps ranked articles to `Card`, `Chip`, `Typography` and router-aware `Link` elements. The same route reads the Reels path and passes its query state to `src/reading-reels.jsx`. The former story preview, topic and inactive Reel layouts have been removed.
-- `src/library-design.jsx` and `src/roadmap-design.jsx` still interpret the shared templates. These screens now select Material UI controls directly, including `Tabs` and `Tab` for the roadmap views. The library composer keeps the note input value separate from the rendered template children.
+- `src/library-design.jsx` and `src/roadmap-design.jsx` now compose MUI directly; their recursive web template renderers were removed in batch 5. Shared roadmap templates remain for the separate native app. The user-approved original graph is data-driven alongside a core MUI list with a comparison toggle.
 
 ## Route inventory before migration
 
@@ -63,9 +65,11 @@ The input migration uses Material UI’s native input slots for constraints, dat
 - [Accordion](https://mui.com/material-ui/react-accordion/)
 - [Icon API](https://mui.com/material-ui/api/icon/)
 
-## Approved exception
+## Approved exceptions
 
 `src/code-editor.jsx` and its caller in `src/learning.jsx` retain CodeMirror by request. Material UI and MUI X do not provide an editable code control with the current syntax highlighting, gutter and keyboard behavior. The MUI X chat code block is a display surface. No MUI X dependency or license was added for this migration.
+
+`src/roadmap-design.jsx` retains the original SVG dependency graph using `shared/roadmap-graph.json`, by explicit request, alongside an MUI List design. The Graph/MUI list toggle shares the selected pattern between both presentations. The daily activity heatmap was replaced with the requested free core MUI Table.
 
 - [Material UI component catalog](https://mui.com/material-ui/all-components/)
 - [MUI X Chat code block](https://mui.com/x/react-chat/material/examples/code-block/)
