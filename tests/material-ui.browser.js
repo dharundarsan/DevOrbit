@@ -189,8 +189,26 @@ try {
     await page.keyboard.press('ArrowUp');
     const lightMode = accountMenu.getByRole('menuitem', { name: 'Switch to light mode', exact: true });
     assert.equal(await lightMode.evaluate(node => node === document.activeElement), true);
+    await page.evaluate(() => {
+      window.themeReveals = [];
+      document.addEventListener('animationstart', event => {
+        if (event.animationName === 'theme-reveal') window.themeReveals.push(event.pseudoElement);
+      });
+    });
     await page.keyboard.press('Enter');
     await accountMenu.getByRole('menuitem', { name: 'Switch to dark mode', exact: true }).waitFor();
+    if (await page.evaluate(() => Boolean(document.startViewTransition))) {
+      await page.waitForFunction(() => window.themeReveals.includes('::view-transition-new(root)'));
+      await page.waitForFunction(() => !document.documentElement.hasAttribute('data-theme-reveal'));
+    }
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.keyboard.press('Enter');
+    await lightMode.waitFor();
+    assert.equal(await page.locator('html').getAttribute('data-theme'), 'dark');
+    assert.equal(await page.locator('html[data-theme-reveal]').count(), 0);
+    await page.keyboard.press('Enter');
+    await accountMenu.getByRole('menuitem', { name: 'Switch to dark mode', exact: true }).waitFor();
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
     assert.equal(await page.evaluate(() => localStorage.getItem('devgrowth-theme')), 'light');
     await page.keyboard.press('Escape');
     await accountMenu.waitFor({ state: 'hidden' });

@@ -89,6 +89,20 @@ function workspaceTheme(mode, colors) {
           body: {
             minWidth: 320
           },
+          '@keyframes theme-reveal': {
+            from: { clipPath: 'circle(0px at var(--theme-origin))' },
+            to: { clipPath: 'circle(var(--theme-radius) at var(--theme-origin))' }
+          },
+          ':root[data-theme-reveal] *': { transition: 'none !important' },
+          ':root[data-theme-reveal]::view-transition-old(root), :root[data-theme-reveal]::view-transition-new(root)': {
+            animation: 'none',
+            mixBlendMode: 'normal'
+          },
+          '@media (prefers-reduced-motion: no-preference)': {
+            ':root[data-theme-reveal]::view-transition-new(root)': {
+              animation: 'theme-reveal 260ms cubic-bezier(0.22, 0.7, 0.35, 1) both'
+            }
+          },
           '@media (max-width: 1250px)': {
             ':root': {
               '--nav-width': '210px'

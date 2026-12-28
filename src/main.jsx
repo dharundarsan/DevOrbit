@@ -1,6 +1,7 @@
 import { useMediaQuery, AppBar, Breadcrumbs, Container, CssBaseline, DialogContent, Divider, InputAdornment, List, ListItem, ListItemIcon, ListItemText, ListSubheader, Menu, MenuItem, Stack, TextField, BottomNavigation, BottomNavigationAction, ListItemButton, DialogActions, DialogTitle, Avatar, Badge, Dialog, Popover, Snackbar, StyledEngineProvider, ThemeProvider, Alert, Box, IconButton, Button as MuiButton, Icon as MuiIcon, Link as MuiLink, Skeleton, Typography } from '@mui/material';
 import { StrictMode, Suspense, lazy, useCallback, useEffect, useEffectEvent, useMemo, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
+import { flushSync } from 'react-dom';
 import { BrowserRouter, Link as RouterLink, Navigate, NavLink, Outlet, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import { applyAction, articleReactionSchema, countGuestProgress, guestProgressSchema, guestProgressToImport, maxArticleReactions, newWorkspace } from '../shared/model.js';
 import { AppContext, api, brandTagline, cls, useRemote } from './ui.jsx';
@@ -380,12 +381,43 @@ function App() {
   const planReminder = learningReminder(state, planningNow);
   const unread = (notificationList.data?.filter(item => item.unread).length || 0) + Number(Boolean(planReminder));
   const accountName = user?.profile?.displayName || user?.suggestion?.displayName || 'Guest learner';
-  const changeTheme = next => {
-    applyTheme(next);
-    setTheme(next);
-    try {
-      localStorage.setItem(themeKey, next);
-    } catch {/* The theme still works when browser storage is unavailable. */}
+  const themeTransition = useRef(null);
+  const changeTheme = event => {
+    themeTransition.current?.skipTransition();
+    const next = theme === 'dark' ? 'light' : 'dark';
+    const commit = () => {
+      applyTheme(next);
+      setTheme(next);
+      try {
+        localStorage.setItem(themeKey, next);
+      } catch {/* The theme still works when browser storage is unavailable. */}
+    };
+    if (!document.startViewTransition || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      commit();
+      return;
+    }
+
+    // Use the control center for pointer, touch and keyboard activation alike.
+    const rect = event.currentTarget.getBoundingClientRect();
+    const x = rect.left + rect.width / 2;
+    const y = rect.top + rect.height / 2;
+    const radius = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+    const root = document.documentElement;
+    root.style.setProperty('--theme-origin', x + 'px ' + y + 'px');
+    root.style.setProperty('--theme-radius', Math.ceil(radius) + 'px');
+    // Capture the new MUI palette and the document colors in the same frame.
+    const transition = document.startViewTransition(() => {
+      root.dataset.themeReveal = '';
+      flushSync(commit);
+    });
+    themeTransition.current = transition;
+    transition.finished.finally(() => {
+      if (themeTransition.current !== transition) return;
+      themeTransition.current = null;
+      delete root.dataset.themeReveal;
+      root.style.removeProperty('--theme-origin');
+      root.style.removeProperty('--theme-radius');
+    });
   };
   const displayState = useMemo(() => {
     if (!reelChanges.size) return state;
@@ -784,7 +816,7 @@ function App() {
                     minWidth: 44,
                     minHeight: 44,
                     color: 'text.secondary'
-                  }} aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"} title={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"} onClick={() => changeTheme(theme === "dark" ? "light" : "dark")}><MuiIcon aria-hidden="true" sx={{
+                  }} aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"} title={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"} onClick={changeTheme}><MuiIcon aria-hidden="true" sx={{
                       fontSize: 18
                     }}>{theme === "dark" ? "light_mode" : "dark_mode"}</MuiIcon></IconButton></Box>
             <IconButton type="button" className="bell" aria-label={'Notifications' + (unread ? ', ' + unread + ' unread' : '')} aria-expanded={showNotifications} aria-haspopup="dialog" aria-controls={showNotifications ? 'notification-panel' : undefined} onClick={event => {
@@ -921,7 +953,7 @@ function App() {
                   }}>Progress stays in this browser.</Typography>}
               <Divider />
               <MenuItem component={RouterLink} to="/app/settings" onClick={() => setAccountAnchor(null)}><ListItemIcon><MuiIcon aria-hidden="true">settings</MuiIcon></ListItemIcon>Settings</MenuItem>
-              <MenuItem aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'} onClick={() => changeTheme(theme === 'dark' ? 'light' : 'dark')}>
+              <MenuItem aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'} onClick={changeTheme}>
                 <ListItemIcon><MuiIcon aria-hidden="true">{theme === 'dark' ? 'light_mode' : 'dark_mode'}</MuiIcon></ListItemIcon>{theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
               </MenuItem>
               {user ? <MenuItem onClick={() => {
@@ -1100,7 +1132,7 @@ function App() {
                 minWidth: 44,
                 minHeight: 44,
                 color: 'text.secondary'
-              }} aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"} title={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"} onClick={() => changeTheme(theme === "dark" ? "light" : "dark")}><MuiIcon aria-hidden="true" sx={{
+              }} aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"} title={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"} onClick={changeTheme}><MuiIcon aria-hidden="true" sx={{
                   fontSize: 18
                 }}>{theme === "dark" ? "light_mode" : "dark_mode"}</MuiIcon></IconButton></Stack><Outlet /></Container>}>
           <Route path="/plans/:id" element={<PublicPlan />} />
