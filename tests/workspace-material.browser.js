@@ -71,9 +71,10 @@ try {
     assert.equal(await flashcard.getByRole('textbox', { name: 'Answer (Back)', exact: true }).inputValue(), 'Keep the note and flashcard relationship.');
     await flashcard.getByRole('button', { name: 'Save to Smart Revision', exact: true }).click();
     await flashcard.waitFor({ state: 'hidden' });
-    const exportEvent = page.waitForEvent('download');
-    await page.getByRole('button', { name: 'Export notes', exact: true }).click();
-    const download = await exportEvent;
+    const [download] = await Promise.all([
+      page.waitForEvent('download'),
+      page.getByRole('button', { name: 'Export notes', exact: true }).click(),
+    ]);
     assert.equal(download.suggestedFilename(), 'devorbit-notes.json');
     const stream = await download.createReadStream();
     const chunks = [];

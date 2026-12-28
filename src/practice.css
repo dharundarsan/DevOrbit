@@ -158,3 +158,5 @@
  .plans-redesign.practice-redesign .overview-log .pattern-log-row { padding: 14px; }
  .plans-redesign.practice-redesign .overview-log .pattern-log-row > div { min-width: 0; }
 }
+
+@media (max-width: 600px) { .practice-redesign > .page-heading { display: none; } }

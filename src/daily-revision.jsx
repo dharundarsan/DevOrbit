@@ -4,7 +4,7 @@ import { Link as RouterLink, useSearchParams } from 'react-router-dom';
 import { dailyReading, readingCardId, readingKey } from '../shared/daily-reading.js';
 import { addDays, localDay } from '../shared/model.js';
 import { dailyRevision } from '../shared/daily-revision.js';
-import { usePlanningClock } from './planning.jsx';
+import { usePlanningClock } from './planning-clock.js';
 import { DigestSettings, FlashcardRevision, ReviewSession, SmartRevision } from './revision.jsx';
 import { cls, dateText, useApp, useSubmit } from './ui.jsx';
 import './daily-revision.css';

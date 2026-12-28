@@ -1,4 +1,4 @@
-@font-face{font-family:MentorSymbols;src:url('../shared/assets/fonts/MaterialSymbols.ttf') format('truetype');font-weight:100 700;font-display:block}
+@font-face{font-family:MentorSymbols;src:url('../shared/assets/fonts/web/MaterialSymbols.woff2') format('woff2');font-weight:100 700;font-display:block}
 .layout.mentor-page .main-area{background:var(--bg)}
 html:has(.mentor-design){scrollbar-width:none}html:has(.mentor-design)::-webkit-scrollbar{display:none}
 .content:has(.mentor-design){max-width:none;padding:32px;background:var(--bg);min-height:calc(100dvh - 65px)}

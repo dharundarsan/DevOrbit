@@ -7,7 +7,8 @@ const newWindow = () => ({
   minutes: 120,
   remind: false
 });
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
+import { usePlanningClock } from './planning-clock.js';
 import { kinds, planDayAccess, planSchedule, planTaskProblem } from '../shared/model.js';
 import { activeLearningWindow, buildPlanSession, durationLabel, planSessionFocus, planSuggestions, routineFor, routinePresets, routineSummary, sessionBlockDone, taskIdentity, windowEnd } from '../shared/planning.js';
 import { learningTask, planDisplayTitle } from '../shared/learning-flow.js';
@@ -698,17 +699,4 @@ export function PlanSession({
       flexWrap: "wrap"
     }}>{!session ? <MuiButton variant="contained" type="button" disabled={!blocks.length || submit.pending || budget < 5 || !Number.isFinite(budget)} onClick={submit.submit}>Start plan session</MuiButton> : <><MuiButton variant="outlined" type="button" disabled={status.pending} onClick={() => status.submit(session.status === 'paused' ? 'active' : 'paused')}>{session.status === 'paused' ? 'Resume session' : 'Pause session'}</MuiButton><MuiButton variant="contained" type="button" disabled={status.pending} onClick={() => status.submit('ended')}>End & save session</MuiButton></>}</Box>
   </Paper>;
-}
-export function usePlanningClock() {
-  const [now, setNow] = useState(() => new Date());
-  useEffect(() => {
-    const update = () => setNow(new Date());
-    const timer = setInterval(update, 15000);
-    window.addEventListener('focus', update);
-    return () => {
-      clearInterval(timer);
-      window.removeEventListener('focus', update);
-    };
-  }, []);
-  return now;
 }

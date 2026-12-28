@@ -8,19 +8,31 @@ import { workspaceThemes } from './theme.js';
 import './style.css';
 import './mobile.css';
 import './design-fonts.css';
-import { usePlanningClock } from './planning.jsx';
+import { usePlanningClock } from './planning-clock.js';
 import { learningReminder } from '../shared/planning.js';
 const selectPage = (load, name) => lazy(() => load().then(module => ({
   default: module[name]
 })));
 const planPages = () => import('./plans.jsx');
 const settings = () => import('./settings.jsx');
-const learning = () => import('./learning.jsx');
 const community = () => import('./community.jsx');
+// Fetch the known landing screen while session discovery is in flight, rather
+// than waiting for it to finish before React encounters the lazy route.
+const landingPath = window.location.pathname;
+if (/^\/app\/(today|plans|analytics)(?:\/|$)/.test(landingPath) || /^\/plans\//.test(landingPath)) {
+  planPages().catch(() => {});
+}
 const Intelligence = selectPage(() => import('./intelligence.jsx'), 'Intelligence');
 const [Today, Plans, PublicPlan, Analytics] = ['Today', 'Plans', 'PublicPlan', 'Analytics'].map(name => selectPage(planPages, name));
 const [AccountScreen, Settings, PublicProfile, MyProfile] = ['AccountScreen', 'Settings', 'PublicProfile', 'MyProfile'].map(name => selectPage(settings, name));
-const [Coding, GithubExplore, Library, Mentor, Projects, Revision, Roadmaps, Vault] = ['Coding', 'GithubExplore', 'Library', 'Mentor', 'Projects', 'Revision', 'Roadmaps', 'Vault'].map(name => selectPage(learning, name));
+const Coding = selectPage(() => import('./practice-hub.jsx'), 'PracticeHub');
+const GithubExplore = lazy(() => import('./github-design.jsx'));
+const Library = lazy(() => import('./library-design.jsx'));
+const Mentor = lazy(() => import('./mentor-design.jsx'));
+const Projects = lazy(() => import('./projects-design.jsx'));
+const Revision = selectPage(() => import('./daily-revision.jsx'), 'Revision');
+const Roadmaps = lazy(() => import('./roadmap-design.jsx'));
+const Vault = lazy(() => import('./vault-design.jsx'));
 const Feed = selectPage(() => import('./feed.jsx'), 'Feed');
 const [Battles, Friends, Leaderboard] = ['Battles', 'Friends', 'Leaderboard'].map(name => selectPage(community, name));
 export const groups = [['Daily preparation', [['today', 'Today', "home", Today], ['plans', 'Plans', "calendar_month", Plans], ['coding', 'Practice', "code", Coding], ['revision', 'Daily Revision', "monitor_heart", Revision]]], ['Learn & build', [['roadmaps', 'Learning Roadmaps', "layers", Roadmaps], ['library', 'Learning Library', "menu_book", Library], ['projects', 'Build Projects', "construction", Projects], ['vault', 'Knowledge Vault', "edit_note", Vault], ['mentor', 'AI Mentor', "auto_awesome", Mentor]]], ['Discover', [['feed', 'Tech Feed', "newspaper", Feed], ['reels', 'Tech Reels', "movie", Feed], ['github', 'GitHub Explore', "account_tree", GithubExplore]]], ['Community', [['friends', 'Friends & Developers', "group", Friends], ['battles', 'Battle Arena', "swords", Battles], ['leaderboard', 'Leaderboard', "emoji_events", Leaderboard]]], ['Progress & settings', [['analytics', 'Growth Analytics', "show_chart", Analytics], ['profile', 'Your Profile', "person", MyProfile], ['intelligence', 'Orbit Intelligence', "auto_awesome", Intelligence], ['settings', 'Settings', "settings", Settings]]]];
@@ -691,7 +703,7 @@ function App() {
                   gap: 1.75
                 }
               }}>
-            <Box className="stitch-mobile-tools">{vaultPage ? <><IconButton type="button" className="kv-mobile-export" aria-label="Export notes" onClick={() => window.dispatchEvent(new Event('vault-export'))}><MuiIcon baseClassName="material-symbols-outlined" className="kv-icon" aria-hidden="true">{'download'}</MuiIcon></IconButton><MuiButton variant="contained" type="button" onClick={() => window.dispatchEvent(new Event('vault-new'))}>+ New</MuiButton></> : mentorPage ? <><MuiButton type="button" className="am-header-history" aria-label="Recent mentor sessions" onClick={() => window.dispatchEvent(new Event('mentor-history'))}><MuiIcon baseClassName="material-symbols-outlined" className="am-icon" aria-hidden="true">{'history'}</MuiIcon>{user ? state.mentorSessions?.length || 0 : 0}</MuiButton><MuiButton variant="contained" type="button" onClick={() => window.dispatchEvent(new Event('mentor-new-session'))}>+ New</MuiButton></> : projectsPage ? projectEditor ? <MuiButton variant="contained" type="button" disabled={pending} onClick={() => window.dispatchEvent(new Event('projects-submit'))}>{projectParams.has('edit') ? 'Save' : 'Create'}</MuiButton> : headerProject ? headerProject.status !== 'Completed' && <MuiButton variant="contained" type="button" disabled={pending} onClick={() => simple({
+            <Box className="stitch-mobile-tools" sx={{ display: "none", "@media(max-width:800px)": { display: "flex", gap: 1 } }}>{vaultPage ? <><IconButton type="button" className="kv-mobile-export" aria-label="Export notes" onClick={() => window.dispatchEvent(new Event('vault-export'))}><MuiIcon baseClassName="material-symbols-outlined" className="kv-icon" aria-hidden="true">{'download'}</MuiIcon></IconButton><MuiButton variant="contained" type="button" onClick={() => window.dispatchEvent(new Event('vault-new'))}>+ New</MuiButton></> : mentorPage ? <><MuiButton type="button" className="am-header-history" aria-label="Recent mentor sessions" onClick={() => window.dispatchEvent(new Event('mentor-history'))}><MuiIcon baseClassName="material-symbols-outlined" className="am-icon" aria-hidden="true">{'history'}</MuiIcon>{user ? state.mentorSessions?.length || 0 : 0}</MuiButton><MuiButton variant="contained" type="button" onClick={() => window.dispatchEvent(new Event('mentor-new-session'))}>+ New</MuiButton></> : projectsPage ? projectEditor ? <MuiButton variant="contained" type="button" disabled={pending} onClick={() => window.dispatchEvent(new Event('projects-submit'))}>{projectParams.has('edit') ? 'Save' : 'Create'}</MuiButton> : headerProject ? headerProject.status !== 'Completed' && <MuiButton variant="contained" type="button" disabled={pending} onClick={() => simple({
                     type: 'project',
                     id: headerProject.id,
                     item: {

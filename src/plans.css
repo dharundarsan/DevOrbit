@@ -43,7 +43,7 @@
 .clone-track > div { flex: 1; }
 .clone-track p { margin-top: 6px; }
 .section-note { margin-top: -8px; margin-bottom: 18px; font-size: 12px; }
-.plans-mobile-availability, .mobile-label { display: none; }
+.plans-mobile-availability { display: none; }
 .plan-availability-details  .MuiAccordionSummary-root { cursor: pointer; color: var(--muted); font-size: 13px; padding-bottom: 12px; }
 .plan-builder-layout { display: grid; grid-template-columns: minmax(0, 1fr) 310px; gap: 28px; align-items: start; }
 .builder-fields { min-width: 0; gap: 24px; }
@@ -82,7 +82,7 @@
   .plans-redesign .page-heading { flex-direction: row; align-items: flex-start; gap: 12px; margin-bottom: 20px; }
   .plans-redesign .page-heading h1 { font-size: 26px; }
   .plans-redesign .page-heading p { font-size: 12px; line-height: 1.6; }
-  .desktop-label { display: none; } .mobile-label { display: inline; }
+
   .plan-header-actions > .primary { width: 40px; height: 40px; padding: 0; font-size: 0; gap: 0; }
   .plan-header-actions > .primary :is(svg, .MuiIcon-root) { width: 20px; height: 20px; }
   .plan-up-next { padding: 18px; gap: 14px; }
@@ -169,13 +169,13 @@
 .plans-redesign .recommended-tracks .card-footer { padding-top: 8px; }
 .plans-redesign .recommended-tracks .plan-card { gap: 10px; }
 
-.stitch-mobile-tools { display: none; }
+
 @media(max-width:600px) {
   .layout:has(.plans-redesign) .top-actions > :not(.stitch-mobile-tools) { display: none; }
   .layout:has(.plans-redesign) .stitch-mobile-tools { display: flex; gap: 8px; }
   .stitch-mobile-tools .primary { color: #3c0091; background: #d0bcff; border-color: #d0bcff; }
   .layout:has(.plans-redesign) .mobile-brand b { font-family: 'Space Grotesk',sans-serif; font-size: 22px; font-weight: 600; }
-  .plans-redesign .page-heading:has(> .plan-header-actions), .practice-redesign > .page-heading { display: none; }
+  .plans-redesign .page-heading:has(> .plan-header-actions) { display: none; }
   .plans-redesign .plan-header-actions > .primary { font-size: 0; }
   .plans-redesign .track-card-heading .track-subtitle { font-size: 11px; line-height: 16px; }
   .plans-redesign .track-card-heading h2 { font-size: 16px; line-height: 22px; }

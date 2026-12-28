@@ -1,4 +1,4 @@
-@font-face{font-family:SettingsSymbols;src:url('../shared/assets/fonts/MaterialSymbols.ttf') format('truetype');font-style:normal;font-weight:100 700;font-display:block}
+@font-face{font-family:SettingsSymbols;src:url('../shared/assets/fonts/web/MaterialSymbols.woff2') format('woff2');font-style:normal;font-weight:100 700;font-display:block}
 html:has(.settings-design){scrollbar-width:none}
 html:has(.settings-design)::-webkit-scrollbar{display:none}
 

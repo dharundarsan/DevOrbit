@@ -364,3 +364,6 @@ td a:hover { text-decoration: underline; }
 :root[data-theme="light"] .auth-intro { background: radial-gradient(ellipse at 50% 48%, #e4d4fa, transparent 68%), #f3ebfc; border-color: var(--accent-border); }
 :root[data-theme="light"] .auth-art p { color: var(--muted); }
 :root[data-theme="light"] .toast { background: var(--accent-bg); border-color: var(--accent-border); color: var(--text); box-shadow: 0 10px 25px var(--shadow); }
+
+.mobile-label { display: none; }
+@media (max-width: 600px) { .desktop-label { display: none; } .mobile-label { display: inline; } }

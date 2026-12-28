@@ -1,4 +1,4 @@
-@font-face{font-family:ProjectSymbols;src:url('../shared/assets/fonts/MaterialSymbols.ttf') format('truetype');font-weight:100 700;font-style:normal;font-display:block}
+@font-face{font-family:ProjectSymbols;src:url('../shared/assets/fonts/web/MaterialSymbols.woff2') format('woff2');font-weight:100 700;font-style:normal;font-display:block}
 .layout.projects-page .main-area{background:var(--bg)}
 html:has(.projects-design){scrollbar-width:none}html:has(.projects-design)::-webkit-scrollbar{display:none}
 .content:has(.projects-design){max-width:none;padding:32px;min-height:calc(100dvh - 65px);background:var(--bg)}
