@@ -10,9 +10,17 @@ import './mobile.css';
 import './design-fonts.css';
 import { usePlanningClock } from './planning-clock.js';
 import { learningReminder } from '../shared/planning.js';
-const selectPage = (load, name) => lazy(() => load().then(module => ({
-  default: module[name]
-})));
+const pageLoaders = new Map();
+function selectPage(load, name = 'default') {
+  let pending;
+  const preload = () => pending ??= load().then(module => ({ default: module[name] })).catch(error => {
+    pending = undefined;
+    throw error;
+  });
+  const page = lazy(preload);
+  pageLoaders.set(page, preload);
+  return page;
+}
 const planPages = () => import('./plans.jsx');
 const settings = () => import('./settings.jsx');
 const community = () => import('./community.jsx');
@@ -26,17 +34,25 @@ const Intelligence = selectPage(() => import('./intelligence.jsx'), 'Intelligenc
 const [Today, Plans, PublicPlan, Analytics] = ['Today', 'Plans', 'PublicPlan', 'Analytics'].map(name => selectPage(planPages, name));
 const [AccountScreen, Settings, PublicProfile, MyProfile] = ['AccountScreen', 'Settings', 'PublicProfile', 'MyProfile'].map(name => selectPage(settings, name));
 const Coding = selectPage(() => import('./practice-hub.jsx'), 'PracticeHub');
-const GithubExplore = lazy(() => import('./github-design.jsx'));
-const Library = lazy(() => import('./library-design.jsx'));
-const Mentor = lazy(() => import('./mentor-design.jsx'));
-const Projects = lazy(() => import('./projects-design.jsx'));
+const GithubExplore = selectPage(() => import('./github-design.jsx'));
+const Library = selectPage(() => import('./library-design.jsx'));
+const Mentor = selectPage(() => import('./mentor-design.jsx'));
+const Projects = selectPage(() => import('./projects-design.jsx'));
 const Revision = selectPage(() => import('./daily-revision.jsx'), 'Revision');
-const Roadmaps = lazy(() => import('./roadmap-design.jsx'));
-const Vault = lazy(() => import('./vault-design.jsx'));
+const Roadmaps = selectPage(() => import('./roadmap-design.jsx'));
+const Vault = selectPage(() => import('./vault-design.jsx'));
 const Feed = selectPage(() => import('./feed.jsx'), 'Feed');
 const [Battles, Friends, Leaderboard] = ['Battles', 'Friends', 'Leaderboard'].map(name => selectPage(community, name));
 export const groups = [['Daily preparation', [['today', 'Today', "home", Today], ['plans', 'Plans', "calendar_month", Plans], ['coding', 'Practice', "code", Coding], ['revision', 'Daily Revision', "monitor_heart", Revision]]], ['Learn & build', [['roadmaps', 'Learning Roadmaps', "layers", Roadmaps], ['library', 'Learning Library', "menu_book", Library], ['projects', 'Build Projects', "construction", Projects], ['vault', 'Knowledge Vault', "edit_note", Vault], ['mentor', 'AI Mentor', "auto_awesome", Mentor]]], ['Discover', [['feed', 'Tech Feed', "newspaper", Feed], ['reels', 'Tech Reels', "movie", Feed], ['github', 'GitHub Explore', "account_tree", GithubExplore]]], ['Community', [['friends', 'Friends & Developers', "group", Friends], ['battles', 'Battle Arena', "swords", Battles], ['leaderboard', 'Leaderboard', "emoji_events", Leaderboard]]], ['Progress & settings', [['analytics', 'Growth Analytics', "show_chart", Analytics], ['profile', 'Your Profile', "person", MyProfile], ['intelligence', 'Orbit Intelligence', "auto_awesome", Intelligence], ['settings', 'Settings', "settings", Settings]]]];
 const sections = groups.flatMap(([, items]) => items);
+// Start fetching on navigation intent, including keyboard and touch input.
+function navigationEvents(id) {
+  const load = pageLoaders.get(sections.find(section => section[0] === id)?.[3]);
+  const prepare = () => {
+    if (!navigator.connection?.saveData) load?.().catch(() => {});
+  };
+  return { onPointerEnter: prepare, onFocus: prepare, onPointerDown: prepare };
+}
 const mobileTabs = [['today', 'Today', "home"], ['plans', 'Plans', "calendar_month"], ['coding', 'Practice', "code"], ['reels', 'Reels', "movie"]];
 const quickAccess = ['feed', 'revision', 'friends', 'settings'];
 const mobileGroups = [['Quick access', quickAccess.map(id => sections.find(section => section[0] === id))], ...groups.map(([title, items]) => [title, items.filter(([id]) => !quickAccess.includes(id) && !mobileTabs.some(tab => tab[0] === id))])].filter(([, items]) => items.length);
@@ -569,7 +585,7 @@ function App() {
                 textTransform: 'uppercase'
               }}>{title}</ListSubheader>}>
             {items.map(([id, name, icon]) => <ListItem key={id} disablePadding>
-              <ListItemButton component={NavLink} to={'/app/' + id} aria-label={name} title={name} selected={current?.[0] === id} sx={{
+              <ListItemButton component={NavLink} {...navigationEvents(id)} to={'/app/' + id} aria-label={name} title={name} selected={current?.[0] === id} sx={{
                     minHeight: 36,
                     px: 1,
                     py: 0.75,
@@ -703,7 +719,7 @@ function App() {
                   gap: 1.75
                 }
               }}>
-            <Box className="stitch-mobile-tools" sx={{ display: "none", "@media(max-width:800px)": { display: "flex", gap: 1 } }}>{vaultPage ? <><IconButton type="button" className="kv-mobile-export" aria-label="Export notes" onClick={() => window.dispatchEvent(new Event('vault-export'))}><MuiIcon baseClassName="material-symbols-outlined" className="kv-icon" aria-hidden="true">{'download'}</MuiIcon></IconButton><MuiButton variant="contained" type="button" onClick={() => window.dispatchEvent(new Event('vault-new'))}>+ New</MuiButton></> : mentorPage ? <><MuiButton type="button" className="am-header-history" aria-label="Recent mentor sessions" onClick={() => window.dispatchEvent(new Event('mentor-history'))}><MuiIcon baseClassName="material-symbols-outlined" className="am-icon" aria-hidden="true">{'history'}</MuiIcon>{user ? state.mentorSessions?.length || 0 : 0}</MuiButton><MuiButton variant="contained" type="button" onClick={() => window.dispatchEvent(new Event('mentor-new-session'))}>+ New</MuiButton></> : projectsPage ? projectEditor ? <MuiButton variant="contained" type="button" disabled={pending} onClick={() => window.dispatchEvent(new Event('projects-submit'))}>{projectParams.has('edit') ? 'Save' : 'Create'}</MuiButton> : headerProject ? headerProject.status !== 'Completed' && <MuiButton variant="contained" type="button" disabled={pending} onClick={() => simple({
+            <Box className="stitch-mobile-tools" sx={{ display: "none" }}>{vaultPage ? <><IconButton type="button" className="kv-mobile-export" aria-label="Export notes" onClick={() => window.dispatchEvent(new Event('vault-export'))}><MuiIcon baseClassName="material-symbols-outlined" className="kv-icon" aria-hidden="true">{'download'}</MuiIcon></IconButton><MuiButton variant="contained" type="button" onClick={() => window.dispatchEvent(new Event('vault-new'))}>+ New</MuiButton></> : mentorPage ? <><MuiButton type="button" className="am-header-history" aria-label="Recent mentor sessions" onClick={() => window.dispatchEvent(new Event('mentor-history'))}><MuiIcon baseClassName="material-symbols-outlined" className="am-icon" aria-hidden="true">{'history'}</MuiIcon>{user ? state.mentorSessions?.length || 0 : 0}</MuiButton><MuiButton variant="contained" type="button" onClick={() => window.dispatchEvent(new Event('mentor-new-session'))}>+ New</MuiButton></> : projectsPage ? projectEditor ? <MuiButton variant="contained" type="button" disabled={pending} onClick={() => window.dispatchEvent(new Event('projects-submit'))}>{projectParams.has('edit') ? 'Save' : 'Create'}</MuiButton> : headerProject ? headerProject.status !== 'Completed' && <MuiButton variant="contained" type="button" disabled={pending} onClick={() => simple({
                     type: 'project',
                     id: headerProject.id,
                     item: {
@@ -992,7 +1008,7 @@ function App() {
                 }
               }
             }} value={current?.[0] === 'reels' ? 'feed' : secondaryPage && !feedPage && current?.[0] !== 'roadmaps' ? 'more' : current?.[0]}>
-            {(current?.[0] === 'roadmaps' ? roadmapTabs : feedPage || current?.[0] === 'reels' ? feedTabs : mobileTabs).map(([id, label, icon]) => <BottomNavigationAction component={NavLink} key={id} value={id} label={label} to={'/app/' + id} icon={<Box component="span" className="tab-icon"><MuiIcon aria-hidden="true" sx={{
+            {(current?.[0] === 'roadmaps' ? roadmapTabs : feedPage || current?.[0] === 'reels' ? feedTabs : mobileTabs).map(([id, label, icon]) => <BottomNavigationAction component={NavLink} {...navigationEvents(id)} key={id} value={id} label={label} to={'/app/' + id} icon={<Box component="span" className="tab-icon"><MuiIcon aria-hidden="true" sx={{
                   fontSize: 21
                 }}>{icon}</MuiIcon></Box>} />)}
             {!feedPage && !['reels', 'roadmaps'].includes(current?.[0]) && <BottomNavigationAction value="more" label="More" aria-haspopup="dialog" aria-controls="mobile-directory" onClick={() => {
@@ -1032,7 +1048,7 @@ function App() {
                   bgcolor: 'background.paper',
                   px: 0
                 }}>{title}</ListSubheader>}>
-              {items.map(([id, label, icon]) => <ListItem key={id} disablePadding><ListItemButton component={NavLink} to={'/app/' + id} selected={current?.[0] === id} onClick={() => setMobileDirectoryOpen(false)} sx={{
+              {items.map(([id, label, icon]) => <ListItem key={id} disablePadding><ListItemButton component={NavLink} {...navigationEvents(id)} to={'/app/' + id} selected={current?.[0] === id} onClick={() => setMobileDirectoryOpen(false)} sx={{
                       minHeight: 48
                     }}>
                 <ListItemIcon sx={{

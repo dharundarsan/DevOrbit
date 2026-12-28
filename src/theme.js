@@ -3,6 +3,14 @@ const fontFamily = 'Geist, "Segoe UI", system-ui, sans-serif';
 function workspaceTheme(mode, colors) {
   const light = mode === 'light';
   return createTheme({
+    motion: { reducedMotion: 'system' },
+    transitions: {
+      duration: {
+        shortest: 60, shorter: 75, short: 90, standard: 100,
+        complex: 120, enteringScreen: 110, leavingScreen: 80
+      },
+      getAutoHeightDuration: height => height ? 100 : 0
+    },
     palette: {
       mode,
       primary: {
@@ -140,6 +148,7 @@ function workspaceTheme(mode, colors) {
         }
       },
       MuiButtonBase: {
+        defaultProps: { disableTouchRipple: true },
         styleOverrides: {
           root: {
             '&.Mui-focusVisible': {

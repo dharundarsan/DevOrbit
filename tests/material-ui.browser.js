@@ -44,6 +44,13 @@ async function fixture(width) {
 }
 
 try {
+  const tablet = await fixture(768);
+  await tablet.page.goto(new URL('/app/plans', origin).href);
+  await tablet.page.getByRole('heading', { name: 'Learning plans', exact: true }).waitFor();
+  await tablet.page.getByRole('button', { name: 'Create plan', exact: true }).waitFor();
+  assert.equal(await tablet.page.getByRole('link', { name: 'Create plan', exact: true }).count(), 0);
+  await tablet.page.close();
+
   const startup = await fixture(1440);
   await startup.page.route('**/api/v1/session', route => route.fulfill({ status: 503, json: { message: 'Fixture session unavailable' } }));
   await startup.page.goto(origin);

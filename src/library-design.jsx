@@ -97,7 +97,14 @@ export default function LibraryDesign() {
     }} />
  {!resource ? <>
  <ToggleButtonGroup exclusive value={status} onChange={(_, v) => v !== null && setStatus(v)} aria-label="Resource status" sx={{
-        flexWrap: 'wrap'
+        '@media(max-width: 520px)': {
+          display: 'grid',
+          gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
+          gap: 0.5,
+          '& .MuiToggleButtonGroup-grouped.MuiToggleButton-root': {
+            m: 0, border: 1, borderColor: 'divider', borderRadius: 1, px: 0.5
+          }
+        }
       }}>{['All', 'In progress', 'Not started', 'Completed'].map(v => <ToggleButton key={v} value={v}>{v === 'In progress' ? 'Reading now' : v === 'Not started' ? 'Queued' : v} ({v === 'All' ? all.length : all.filter(r => r.status === v).length})</ToggleButton>)}</ToggleButtonGroup>
  <Stack direction={{
         xs: 'column',

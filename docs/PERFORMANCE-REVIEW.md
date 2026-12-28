@@ -54,3 +54,11 @@ Local evidence: `tmp/performance/live-before.json`, `bundle-before.json`, `local
 Further performance work should target the large shared business/model/catalog payload that still loads on Today, with an explicit bundle/performance budget. Signed-in workspace size, production provider latency and a user's existing saved-data volume were not reproduced. The isolated guest results do not establish the cause of every signed-in interaction delay. Re-measure the deployed build after these changes are published before attributing the remaining delay to infrastructure or MUI rendering.
 
 For later icon additions: install FontTools and Brotli in a maintenance Python environment, run `python scripts/build-web-fonts.py`, then run `npm test`. The original font assets stay available; no runtime generator or network font service is used.
+
+## Follow-up on navigation and motion
+
+The web build now stores repeated practice problem slugs once and reconstructs the original rows at startup. A round-trip test compares every row with the source JSON. The entry script fell from about 971 KB to 908 KB, or 281 KB to 267 KB gzip. The catalog still loads at startup and Vite still flags the entry size.
+
+Under the same throttling and three-sample guest test, median Today visibility was 3.05 seconds. The first immediate click into Library measured 930 ms versus 947 ms before, a small difference. Starting the download on pointer entry gave a median 262 ms from click to heading when the pointer had already hovered for 250 ms. That timing excludes the hover period. Keyboard focus and touch also initiate loading. The app skips speculative loads when the browser reports data saver mode.
+
+The theme uses 60–120 ms transitions and disables touch ripples. The production account menu used a 100 ms fade with normal motion and zero duration with reduced motion. Visual review covered Today, Plans, Practice, Library and Vault at 390, 768 and 1280 pixels. Changes removed duplicate tablet actions, legacy borders on MUI search fields and uneven phone filter wrapping.

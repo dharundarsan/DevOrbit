@@ -51,7 +51,6 @@
 .plans-redesign.practice-redesign .quick-log { padding: 20px; background: #211e27; }
 .plans-redesign.practice-redesign .quick-log .section-title { margin-bottom: 12px; }
 .plans-redesign.practice-redesign .quick-log form { gap: 8px; }
-.plans-redesign.practice-redesign .quick-log .search-field { background: #1d1a23; border-color: var(--border); }
 .plans-redesign.practice-redesign .quick-log .section-title h2 { display: flex; align-items: center; gap: 8px; }
 .practice-revision-banner { background: var(--panel); padding: 14px 20px; border-color: var(--border); }
 .practice-revision-banner .feature-icon { width: 36px; height: 36px; background: #513e7f; }

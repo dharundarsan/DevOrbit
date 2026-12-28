@@ -2,8 +2,18 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile, readdir, stat } from 'node:fs/promises';
 import { resolve, extname } from 'node:path';
+import { compactCatalog } from '../scripts/compact-catalog.js';
 
 const root = resolve(import.meta.dirname, '..');
+
+test('web practice catalog preserves every problem, provider slug and collection membership', async () => {
+  const source = await readFile(resolve(root, 'shared/neetcode.json'), 'utf8');
+  const data = JSON.parse(source);
+  const code = compactCatalog(data);
+  assert.ok(code.length < JSON.stringify(data).length * 0.7);
+  const module = await import('data:text/javascript;base64,' + Buffer.from(code).toString('base64'));
+  assert.deepEqual(module.default, data);
+});
 async function sources(folder) {
   const files = [];
   for (const entry of await readdir(folder, { withFileTypes: true })) {
