@@ -101,7 +101,14 @@ export function Intelligence() {
       }}><MuiIcon aria-hidden="true" sx={{
           fontSize: 14
         }}>{'verified_user'}</MuiIcon> Every suggestion is yours to review</Box></Box>
-    {tab === 'Workspace' ? <Box className="oi-capabilities">{Object.entries(decisionTasks).map(([key, item], index) => <ToggleButton type="button" disabled={pending} key={key} onClick={() => selectTask(key)} selected={task === key} value={key} className="oi-capability"><Box component="span" className="oi-cap-number">0{index + 1}</Box><Typography component="strong" variant="inherit">{item.title}</Typography><Box component="span">{item.description}</Box><Box component="span" className="oi-cap-link">{task === key ? 'Selected' : 'Explore'} <MuiIcon aria-hidden="true" sx={{
+    {tab === 'Workspace' ? <Box className="oi-capabilities" sx={{
+      "@media(max-width:600px)": {
+        "&.oi-capabilities": { gridTemplateColumns: "minmax(0,1fr)" },
+        "& .oi-capability": { flexDirection: "row", justifyContent: "flex-start", gap: 1.5, py: 1.5 },
+        "& .oi-cap-number": { mb: 0 },
+        "& .oi-cap-link": { mt: 0, ml: "auto", alignItems: "center", gap: 0.5 }
+      }
+    }}>{Object.entries(decisionTasks).map(([key, item], index) => <ToggleButton type="button" disabled={pending} key={key} onClick={() => selectTask(key)} selected={task === key} value={key} className="oi-capability"><Box component="span" className="oi-cap-number">0{index + 1}</Box><Typography component="strong" variant="inherit">{item.title}</Typography><Box component="span">{item.description}</Box><Box component="span" className="oi-cap-link">{task === key ? 'Selected' : 'Explore'} <MuiIcon aria-hidden="true" sx={{
             fontSize: 14
           }}>{'arrow_forward'}</MuiIcon></Box></ToggleButton>)}</Box> : <Paper component="section" elevation={0} className="oi-lab" sx={{
       minWidth: 0,

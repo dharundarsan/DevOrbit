@@ -84,8 +84,8 @@ export default function AddLibraryResource({
         }}>{'arrow_back'}</MuiIcon></IconButton><Box><Typography component="h1" variant="inherit">Add resource <Box component="span">to library</Box></Typography><Typography component="p" variant="inherit">Save a book, engineering paper, or documentation link to track your reading progress and capture notes.</Typography></Box><MuiButton type="submit" className="la-mobile-save" form="library-add-form" disabled={pending} variant="contained" sx={{
         ml: "auto"
       }}>Save</MuiButton></Box>
-  <Box className="la-layout"><Box component="form" id="library-add-form" className="la-form" onSubmit={save}>
-   <FormControl component="fieldset" className="la-formats"><FormLabel component="legend"><Box component="span" className="la-label-wide">Resource format</Box><Box component="span" className="la-label-short">Format</Box></FormLabel><Box>{resourceFormats.map((format, i) => {
+  <Box className="la-layout" sx={{ "&.la-layout": { "@media(max-width:1050px)": { gridTemplateColumns: "minmax(0,1fr)" } } }}><Box component="form" id="library-add-form" className="la-form" onSubmit={save}>
+   <FormControl component="fieldset" className="la-formats"><FormLabel component="legend"><Box component="span" className="la-label-wide">Resource format</Box><Box component="span" className="la-label-short">Format</Box></FormLabel><Box sx={{ "&&": { display: "grid", gridTemplateColumns: "repeat(2,minmax(0,1fr))" } }}>{resourceFormats.map((format, i) => {
               const Icon = icons[i];
               return <ToggleButton value="toggle" selected={form.type === format} type="button" key={format} onClick={() => change('type', format)}><MuiIcon aria-hidden="true" sx={{
                   fontSize: 16
@@ -101,7 +101,7 @@ export default function AddLibraryResource({
             }} /><MuiButton type="button" disabled={fetching || !form.url.trim()} onClick={fetchDetails}><MuiIcon aria-hidden="true" sx={{
                 fontSize: 16
               }}>{'download'}</MuiIcon>{fetching ? 'Fetching…' : 'Fetch'}</MuiButton></Box></Box>
-   <Box className="la-details">{<TextField name={'title'} value={form['title']} required={'title' === 'title'} type={'title' === 'url' ? 'url' : 'text'} placeholder={'e.g. Designing Data-Intensive Applications'} onChange={e => change('title', e.target.value)} slotProps={{
+   <Box className="la-details" sx={{ "&.la-details": { gridTemplateColumns: "repeat(auto-fit,minmax(min(100%,215px),1fr))" } }}>{<TextField name={'title'} value={form['title']} required={'title' === 'title'} type={'title' === 'url' ? 'url' : 'text'} placeholder={'e.g. Designing Data-Intensive Applications'} onChange={e => change('title', e.target.value)} slotProps={{
             htmlInput: {
               "aria-label": 'Title',
               "maxLength": 150
@@ -126,6 +126,7 @@ export default function AddLibraryResource({
             htmlInput: {
               "aria-label": "Reading status"
             },
+            inputLabel: { shrink: true },
             select: {
               native: true
             }
@@ -173,7 +174,7 @@ export default function AddLibraryResource({
               }}>{'newspaper'}</MuiIcon>}</Box><Box component="span"><Typography component="strong" variant="inherit">{item.title}</Typography><Typography component="small" variant="inherit">{item.source} · {item.author}</Typography></Box><MuiIcon aria-hidden="true" sx={{
               fontSize: 20
             }}>{'add'}</MuiIcon></MuiButton>)}</Box></Box></Box>
-  <Box className="la-mobile-dock"><MuiButton type="submit" form="library-add-form" disabled={pending} variant="contained"><MuiIcon aria-hidden="true" sx={{
+  <Box className="la-mobile-dock" sx={{ "&.la-mobile-dock": { bottom: "calc(68px + env(safe-area-inset-bottom))" } }}><MuiButton fullWidth type="submit" form="library-add-form" disabled={pending} variant="contained"><MuiIcon aria-hidden="true" sx={{
           fontSize: 18
         }}>{'add'}</MuiIcon>{pending ? 'Adding…' : 'Add to Learning Library'}</MuiButton></Box>
  </Box>;

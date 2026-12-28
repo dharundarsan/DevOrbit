@@ -205,19 +205,16 @@ function SolutionPanel({
   });
   return <Paper component="section" elevation={0} className="solution-panel" sx={{
     minWidth: 0,
+    "& form": { gridTemplateColumns: "minmax(0, 1fr)" },
     border: 1,
     borderColor: "divider",
     borderRadius: 2,
     bgcolor: "background.paper",
-    p: 2.5
+    p: { xs: 1.5, sm: 2.5 }
   }}>
     <Box sx={{
-      display: "flex",
-      justifyContent: "space-between",
-      alignItems: "center",
-      flexWrap: "wrap",
-      gap: 1.5,
-      mb: 1.5
+      display: "flex", justifyContent: "space-between", alignItems: "center",
+      flexWrap: "wrap", gap: 1.5, mb: 1.5
     }}><Typography component="h2" variant="inherit">Solution editor</Typography>{view && !editing && <MuiButton variant="outlined" type="button" onClick={beginEdit} disabled={pending}>Edit</MuiButton>}</Box>
     <Box component="form" onSubmit={save.submit} sx={{
       display: "grid",
@@ -227,6 +224,7 @@ function SolutionPanel({
         htmlInput: {
           "aria-label": "View version"
         },
+        inputLabel: { shrink: true },
         select: {
           native: true
         }
@@ -462,6 +460,7 @@ function ProblemDetail({
                 htmlInput: {
                   "aria-label": "Platform"
                 },
+                inputLabel: { shrink: true },
                 select: {
                   native: true
                 }
@@ -473,6 +472,7 @@ function ProblemDetail({
                 htmlInput: {
                   "aria-label": "Status"
                 },
+                inputLabel: { shrink: true },
                 select: {
                   native: true
                 }
@@ -500,6 +500,7 @@ function ProblemDetail({
                 htmlInput: {
                   "aria-label": "Confidence"
                 },
+                inputLabel: { shrink: true },
                 select: {
                   native: true
                 }
@@ -763,6 +764,7 @@ export function CodingTracker() {
                   htmlInput: {
                     "aria-label": "Default platform"
                   },
+                  inputLabel: { shrink: true },
                   select: {
                     native: true
                   }
@@ -806,6 +808,7 @@ export function CodingTracker() {
             htmlInput: {
               "aria-label": "NeetCode collection"
             },
+            inputLabel: { shrink: true },
             select: {
               native: true
             }
@@ -839,6 +842,7 @@ export function CodingTracker() {
                   htmlInput: {
                     "aria-label": "Pattern"
                   },
+                  inputLabel: { shrink: true },
                   select: {
                     native: true
                   }
@@ -849,6 +853,7 @@ export function CodingTracker() {
                   htmlInput: {
                     "aria-label": "Difficulty"
                   },
+                  inputLabel: { shrink: true },
                   select: {
                     native: true
                   }
@@ -859,6 +864,7 @@ export function CodingTracker() {
                   htmlInput: {
                     "aria-label": "Status"
                   },
+                  inputLabel: { shrink: true },
                   select: {
                     native: true
                   }
@@ -869,6 +875,7 @@ export function CodingTracker() {
                   htmlInput: {
                     "aria-label": "Sort"
                   },
+                  inputLabel: { shrink: true },
                   select: {
                     native: true
                   }

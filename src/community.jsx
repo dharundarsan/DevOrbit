@@ -50,8 +50,12 @@ export function Friends() {
       bgcolor: "background.paper",
       p: 2.5
     }}><Box sx={{
+        display: "grid",
+        justifyItems: "center",
         textAlign: "center",
-        p: 3,
+        gap: 1.5,
+        p: { xs: 1, sm: 3 },
+        "& strong": { color: "text.primary", fontWeight: 600 },
         color: "text.secondary"
       }}><Typography component="strong" variant="inherit">{"Sign in to continue"}</Typography><Typography component="p" variant="inherit">{"Verified accounts can connect with other developers and compete in live matches."}</Typography>{<MuiButton variant="contained" component={RouterLink} to="/login">Sign in <MuiIcon aria-hidden="true" sx={{
             fontSize: 15
@@ -63,8 +67,12 @@ export function Friends() {
       bgcolor: "background.paper",
       p: 2.5
     }}><Box sx={{
+        display: "grid",
+        justifyItems: "center",
         textAlign: "center",
-        p: 3,
+        gap: 1.5,
+        p: { xs: 1, sm: 3 },
+        "& strong": { color: "text.primary", fontWeight: 600 },
         color: "text.secondary"
       }}><Box className="empty-icon"><MuiIcon aria-hidden="true" sx={{
             fontSize: 22
@@ -150,8 +158,12 @@ export function Friends() {
               bgcolor: "background.paper",
               p: 2.5
             }}><Box sx={{
+                display: "grid",
+                justifyItems: "center",
                 textAlign: "center",
-                p: 3,
+                gap: 1.5,
+                p: { xs: 1, sm: 3 },
+                "& strong": { color: "text.primary", fontWeight: 600 },
                 color: "text.secondary"
               }}><Box className="empty-icon"><MuiIcon aria-hidden="true" sx={{
                     fontSize: 22
@@ -387,8 +399,12 @@ export function Battles() {
         bgcolor: "background.paper",
         p: 2.5
       }}><Box sx={{
+          display: "grid",
+          justifyItems: "center",
           textAlign: "center",
-          p: 3,
+          gap: 1.5,
+          p: { xs: 1, sm: 3 },
+          "& strong": { color: "text.primary", fontWeight: 600 },
           color: "text.secondary"
         }}><Typography component="strong" variant="inherit">{"Sign in to continue"}</Typography><Typography component="p" variant="inherit">{"Verified accounts can connect with other developers and compete in live matches."}</Typography>{<MuiButton variant="contained" component={RouterLink} to="/login">Sign in <MuiIcon aria-hidden="true" sx={{
               fontSize: 15
@@ -400,8 +416,12 @@ export function Battles() {
         bgcolor: "background.paper",
         p: 2.5
       }}><Box sx={{
+          display: "grid",
+          justifyItems: "center",
           textAlign: "center",
-          p: 3,
+          gap: 1.5,
+          p: { xs: 1, sm: 3 },
+          "& strong": { color: "text.primary", fontWeight: 600 },
           color: "text.secondary"
         }}><Box className="empty-icon"><MuiIcon aria-hidden="true" sx={{
               fontSize: 22
@@ -470,8 +490,12 @@ export function Battles() {
                         minWidth: 0
                       }
                     }}><Box><Typography component="strong" variant="inherit">{item.mode} · {item.opponent}</Typography><Typography component="small" variant="inherit">{dateText(item.createdAt)}</Typography></Box><MuiChip size="small" label={<> {stateLabel[item.state]}</>} /></ListItemButton></ListItem>)}</List> : <Box sx={{
+                  display: "grid",
+                  justifyItems: "center",
                   textAlign: "center",
-                  p: 3,
+                  gap: 1.5,
+                  p: { xs: 1, sm: 3 },
+                  "& strong": { color: "text.primary", fontWeight: 600 },
                   color: "text.secondary"
                 }}><Box className="empty-icon"><MuiIcon aria-hidden="true" sx={{
                       fontSize: 22
@@ -511,8 +535,12 @@ export function Leaderboard() {
       bgcolor: "background.paper",
       p: 2.5
     }}><Box sx={{
+        display: "grid",
+        justifyItems: "center",
         textAlign: "center",
-        p: 3,
+        gap: 1.5,
+        p: { xs: 1, sm: 3 },
+        "& strong": { color: "text.primary", fontWeight: 600 },
         color: "text.secondary"
       }}><Typography component="strong" variant="inherit">{"Sign in to continue"}</Typography><Typography component="p" variant="inherit">{"Sign in to see rankings among your friends."}</Typography>{<MuiButton variant="contained" component={RouterLink} to="/login">Sign in <MuiIcon aria-hidden="true" sx={{
             fontSize: 15
@@ -538,8 +566,12 @@ export function Leaderboard() {
               mb: 1.5
             }}><Typography component="h2" variant="inherit">Rankings</Typography>{_data.startsAt ? <MuiChip size="small" label={<> Week of {new Date(_data.startsAt).toISOString().slice(0, 10)} UTC</>} /> : null}</Box>
         {_data.items.length ? <TableContainer className="table-scroller"><Table aria-label="Developer rankings"><TableHead><TableRow><TableCell>Rank</TableCell><TableCell>Developer</TableCell><TableCell>XP</TableCell><TableCell>Wins</TableCell></TableRow></TableHead><TableBody>{_data.items.map(row => <TableRow key={row.handle}><TableCell>{row.rank}</TableCell><TableCell><MuiLink component={RouterLink} underline="none" to={'/developers/' + row.handle}>{row.displayName}</MuiLink><Typography component="small" variant="inherit">@{row.handle}</Typography></TableCell><TableCell>{row.xp}</TableCell><TableCell>{row.wins}</TableCell></TableRow>)}</TableBody></Table></TableContainer> : <Box sx={{
+              display: "grid",
+              justifyItems: "center",
               textAlign: "center",
-              p: 3,
+              gap: 1.5,
+              p: { xs: 1, sm: 3 },
+              "& strong": { color: "text.primary", fontWeight: 600 },
               color: "text.secondary"
             }}><Box className="empty-icon"><MuiIcon aria-hidden="true" sx={{
                   fontSize: 22

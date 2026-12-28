@@ -31,7 +31,7 @@ html:has(.mentor-design){scrollbar-width:none}html:has(.mentor-design)::-webkit-
 .am-access-notice{display:flex;align-items:center;gap:10px;border:1px solid var(--am-border);border-radius:8px;padding:12px;background:var(--am-field);font-size:12px;color:var(--am-muted)}
 .am-access-notice>span:nth-child(2){flex:1}
 .am-empty{text-align:center;padding:32px;min-height:424px;display:flex;flex-direction:column;align-items:center;justify-content:center}
-.am-empty-symbol{height:48px;width:48px;display:flex;align-items:center;justify-content:center;background:#332b40;border-radius:12px;margin-bottom:20px}
+.am-empty-symbol{height:48px;width:48px;display:flex;align-items:center;justify-content:center;background:var(--accent-bg);border-radius:12px;margin-bottom:20px}
 .am-empty-symbol>.am-icon{font-size:28px;color:var(--am-primary)}
 .am-empty h2{font-size:22px;line-height:28px;font-weight:600}
 .am-empty>p{font-size:14px;line-height:20px;max-width:448px;margin:6px auto 20px}
@@ -114,7 +114,7 @@ html:has(.mentor-design){scrollbar-width:none}html:has(.mentor-design)::-webkit-
  .am-heading,.am-aside{display:none}.am-layout{display:block}.am-main{gap:16px}
  .am-plan-banner{padding:12px;gap:10px;margin-bottom:16px;align-items:flex-start;border-radius:12px}
  .am-plan-banner>.am-icon{font-size:18px;margin-top:2px}.am-plan-copy{gap:2px}.am-plan-copy strong{font-size:12px;line-height:18px}.am-plan-copy>span{font-size:11px;line-height:16px;color:var(--am-muted)}.am-plan-copy small{font:10px/16px 'Space Mono',monospace}
- .am-mode-row{margin:0 -16px 16px;padding:0 16px;overflow-x:auto;scrollbar-width:none;gap:8px}.am-modes{border:0;background:transparent;padding:0;border-radius:0;overflow:visible;gap:8px;flex:none}
+ .am-mode-row{margin:0 -16px 16px;padding:0 16px;flex-wrap:wrap;gap:16px}.am-modes{border:0;background:transparent;padding:0;border-radius:0;overflow:hidden;flex:1 1 100%;width:100%}
  .am-empty{min-height:0;padding:24px 20px;border-radius:12px}.am-empty-symbol{width:40px;height:40px;border-radius:10px;margin-bottom:16px}.am-empty-symbol>.am-icon{font-size:24px}.am-empty h2{font-size:18px;line-height:24px;font-weight:600}.am-empty>p{font-size:12px;line-height:18px;margin:10px 0 20px;max-width:300px}.am-starters{grid-template-columns:1fr;gap:10px}.am-starters strong{font-size:12px;line-height:18px}.am-starters span{font-size:10px;line-height:16px}
  .am-composer{padding:12px;border-radius:12px}.am-composer-meta{display:none}.am-composer-footer{margin-top:10px;gap:8px}.am-composer-footer .am-icon{font-size:14px}.am-consent{font-size:10px;line-height:16px;gap:6px}
  .am-access-notice{font-size:11px;line-height:17px;padding:10px}.am-access-notice>.am-icon{font-size:16px}
@@ -124,6 +124,6 @@ html:has(.mentor-design){scrollbar-width:none}html:has(.mentor-design)::-webkit-
  .am-notice{flex-wrap:wrap;font-size:11px;padding:10px}.am-history-dialog{padding:16px}.am-history-dialog h2{font-size:16px}.am-history-list{max-height:60dvh}
  .am-empty{padding:20px}.am-empty>p.am-phone{display:block!important;line-height:16px;margin:6px 0 16px}.am-starters span.am-phone{display:block!important}
  .am-comparisons{grid-template-columns:1fr;gap:10px;margin:12px 0}.am-comparisons blockquote{margin:0}.am-plan-banner>.am-icon{display:none}.am-plan-copy small{font-family:Geist,sans-serif;font-size:11px}.am-empty h2{font-size:16px;line-height:24px}
- .am-starters span{font-size:12px}.am-starters strong{font-size:11px}.mentor-page .brand.mobile-brand b{font:600 22px/28px 'Space Grotesk',sans-serif}.am-reply .am-mode-tag{display:none}.am-question-topic{display:none}.am-reply h2{font:600 16px/24px 'Space Grotesk',sans-serif}
+ .am-starters span{font-size:12px}.am-starters strong{font-size:13px}.mentor-page .brand.mobile-brand b{font:600 22px/28px 'Space Grotesk',sans-serif}.am-reply .am-mode-tag{display:none}.am-question-topic{display:none}.am-reply h2{font:600 16px/24px 'Space Grotesk',sans-serif}
  .am-plan-banner{padding:10px 12px}.am-mode-row{margin-bottom:20px}.am-starters{gap:8px}.am-empty>p.am-phone{margin-bottom:12px}.am-code-heading{display:none}.am-followups{border:0;padding-top:0;margin-top:12px}.am-followups>small{display:none}.am-reply>header{padding-bottom:8px;margin-bottom:12px}.am-phone-context{align-items:flex-start;gap:6px;font-size:11px;line-height:16px;color:var(--am-muted)}
 }

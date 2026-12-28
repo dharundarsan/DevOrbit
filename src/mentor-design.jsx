@@ -310,13 +310,7 @@ export function MentorExperience({
             }
           }} size="small">Skip</MuiButton></>}</Box></Box>}
     <Box component="header" className="am-heading"><Box><Typography component="h1" variant="inherit">AI mentor</Typography><Typography component="p" variant="inherit">Get structured explanations, progressive hints, or solution feedback grounded in your active sprint.</Typography></Box><MuiButton variant="contained" type="button" className="am-desktop" onClick={fresh}><MuiIcon baseClassName="material-symbols-outlined" className="am-icon" aria-hidden="true">{'add'}</MuiIcon> New session</MuiButton></Box>
-    <Box className="am-mode-row"><Tabs className="am-modes" aria-label="Teaching modes" selectionFollowsFocus value={mentorModes.slice(0, 4).some(item => item.id === mode.id) ? mode.id : false} onChange={(_, value) => setMode(value)} slotProps={{
-        indicator: {
-          sx: {
-            display: 'none'
-          }
-        }
-      }}>
+    <Box className="am-mode-row"><Tabs variant="scrollable" scrollButtons="auto" allowScrollButtonsMobile className="am-modes" aria-label="Teaching modes" selectionFollowsFocus value={mentorModes.slice(0, 4).some(item => item.id === mode.id) ? mode.id : false} onChange={(_, value) => setMode(value)} sx={{ "& .MuiTab-root": { px: 1.25, minWidth: 0 }, "& .MuiTabs-scrollButtons": { width: 28 } }}>
       {mentorModes.slice(0, 4).map(item => <Tab value={item.id} label={item.title} disabled={busy} key={item.id} id={"mentor-tab-" + item.id} aria-controls="mentor-mode-panel" />)}
     </Tabs><TextField value={['article', 'revision'].includes(mode.id) ? mode.id : ''} disabled={busy} onChange={event => {
         if (event.target.value) setMode(event.target.value);
@@ -324,6 +318,7 @@ export function MentorExperience({
         htmlInput: {
           "aria-label": "Additional teaching modes"
         },
+        inputLabel: { shrink: true },
         select: {
           native: true
         }
@@ -335,7 +330,7 @@ export function MentorExperience({
       }]}><option value="">More</option>{mentorModes.slice(4).map(item => <option value={item.id} key={item.id}>{item.title}</option>)}</TextField></Box>
     <Box className="am-layout"><Box className="am-main" role="tabpanel" id="mentor-mode-panel" aria-labelledby={mentorModes.slice(0, 4).some(item => item.id === mode.id) ? "mentor-tab-" + mode.id : undefined} aria-label={mentorModes.slice(0, 4).some(item => item.id === mode.id) ? undefined : mode.title}>
       {gated && <Box className="am-access-notice" role="status"><MuiIcon baseClassName="material-symbols-outlined" className="am-icon" aria-hidden="true">{unavailable ? 'info' : 'lock'}</MuiIcon><Box component="span">{unavailable ? 'AI mentor is temporarily unavailable. You can prepare a question and revisit saved replies.' : 'Sign in to ask the mentor and save conversations to your account.'}</Box>{!user && <MuiButton component={RouterLink} to="/login" variant="outlined" size="small">Sign in</MuiButton>}</Box>}
-      {!visible.length ? <Paper component="section" elevation={0} className="am-panel am-empty"><Box className="am-empty-symbol"><MuiIcon baseClassName="material-symbols-outlined" className="am-icon" aria-hidden="true">{'auto_awesome'}</MuiIcon></Box><Typography component="h2" variant="inherit"><Box component="span" className="am-desktop">What are we working on today?</Box><Box component="span" className="am-phone">What are we working on?</Box></Typography><Typography component="p" variant="inherit" className="am-desktop">No question asked yet. Choose a teaching mode above or pick a starter below{data.plan ? `—your mentor can use your ${data.plan} context.` : '.'}</Typography><Typography component="p" variant="inherit" className="am-phone">No question asked yet. Pick a mode above or tap a starter below.</Typography><Box className="am-starters">{mentorStarters.map(item => <MuiButton type="button" key={item.mode} disabled={busy} onClick={() => choose(item.mode, item.prompt)}><Typography component="strong" variant="inherit">{item.title}</Typography><Box component="span" className="am-desktop">{item.description}</Box><Box component="span" className="am-phone">{item.short}</Box></MuiButton>)}</Box></Paper> : <Box className="am-transcript" aria-label="Mentor conversation">{visible.map(turn => <Reply key={turn.id} turn={turn} context={context} choose={choose} busy={busy} retrySave={async turn => {
+      {!visible.length ? <Paper component="section" elevation={0} className="am-panel am-empty"><Box className="am-empty-symbol"><MuiIcon baseClassName="material-symbols-outlined" className="am-icon" aria-hidden="true">{'auto_awesome'}</MuiIcon></Box><Typography component="h2" variant="inherit"><Box component="span" className="am-desktop">What are we working on today?</Box><Box component="span" className="am-phone">What are we working on?</Box></Typography><Typography component="p" variant="inherit" className="am-desktop">No question asked yet. Choose a teaching mode above or pick a starter below{data.plan ? `—your mentor can use your ${data.plan} context.` : '.'}</Typography><Typography component="p" variant="inherit" className="am-phone">No question asked yet. Pick a mode above or tap a starter below.</Typography><Box className="am-starters" sx={{ "&&": { gridTemplateColumns: "repeat(auto-fit,minmax(min(100%,220px),1fr))" } }}>{mentorStarters.map(item => <MuiButton variant="outlined" sx={{ flexDirection: "column", textAlign: "left", alignItems: "flex-start", p: 1.5, gap: 0.5, borderColor: "divider" }} type="button" key={item.mode} disabled={busy} onClick={() => choose(item.mode, item.prompt)}><Typography component="strong" variant="inherit">{item.title}</Typography><Box component="span" className="am-desktop">{item.description}</Box><Box component="span" className="am-phone">{item.short}</Box></MuiButton>)}</Box></Paper> : <Box className="am-transcript" aria-label="Mentor conversation">{visible.map(turn => <Reply key={turn.id} turn={turn} context={context} choose={choose} busy={busy} retrySave={async turn => {
             try {
               await persist(turn, turn.sessionId);
               setTransient(null);

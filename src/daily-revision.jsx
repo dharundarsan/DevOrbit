@@ -51,6 +51,7 @@ function RevisionPage({
     <ToggleButtonGroup exclusive aria-label="Revision materials" className="dr-nav" value={view} onChange={(_, next) => {
       if (next !== null) navigate(next);
     }} sx={{
+      "& .MuiToggleButton-root": { flex: { xs: 1, sm: "0 0 auto" }, px: { xs: 0.5, sm: 2 } },
       display: "flex",
       maxWidth: "100%",
       overflowX: "auto",

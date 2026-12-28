@@ -27,7 +27,7 @@
 .rr-notice { font-size:12px; color:var(--muted) }
 .rr-paper footer { border-top:1px solid var(--border); padding-top:16px; display:flex; flex-wrap:wrap; gap:8px; align-items:center }
 .rr-paper footer a { border:0; background:none }
-.reading-reels .rr-next { margin-left:auto; background:var(--accent); color:#14003b; border-color:transparent }
+.reading-reels .rr-next { margin-left:auto; }
 .rr-queue { display:flex; flex-direction:column; gap:16px }
 .rr-queue section { padding:20px; border-radius:12px }
 .rr-queue h3 { display:flex; justify-content:space-between; gap:8px; font:600 16px/24px 'Space Grotesk',sans-serif; margin-bottom:12px }

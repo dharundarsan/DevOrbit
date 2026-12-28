@@ -49,6 +49,47 @@ try {
   await tablet.page.getByRole('heading', { name: 'Learning plans', exact: true }).waitFor();
   await tablet.page.getByRole('button', { name: 'Create plan', exact: true }).waitFor();
   assert.equal(await tablet.page.getByRole('link', { name: 'Create plan', exact: true }).count(), 0);
+  const shell = tablet.page;
+  const resize = width => shell.setViewportSize({ width, height: 900 });
+  const expand = shell.getByRole('button', { name: 'Expand sidebar' });
+  const collapse = shell.getByRole('button', { name: 'Collapse sidebar' });
+  await resize(820);
+  await expand.waitFor();
+  const rail = shell.getByRole('complementary', { name: 'Primary navigation' });
+  const compact = await rail.boundingBox();
+  await expand.focus();
+  await shell.keyboard.press('Enter');
+  await collapse.waitFor();
+  assert.ok((await rail.boundingBox()).width > compact.width);
+  await collapse.click();
+  await resize(1280);
+  await collapse.waitFor();
+  await resize(820);
+  await expand.waitFor();
+  await resize(390);
+  await shell.getByRole('navigation', { name: 'Mobile workspace' }).waitFor();
+  assert.equal(await rail.count(), 0);
+  await resize(320);
+  await shell.goto(new URL('/app/roadmaps', origin).href);
+  const graph = shell.getByLabel('DSA pattern dependency tree');
+  await graph.getByRole('button', { name: 'Linked List', exact: true }).waitFor();
+  assert.ok(await graph.evaluate(n => n.scrollWidth <= n.clientWidth), 'Graph requires horizontal scrolling');
+  await graph.getByRole('button', { name: 'Stack', exact: true }).click();
+  await shell.getByRole('button', { name: 'MUI list', exact: true }).click();
+  await shell.getByRole('list', { name: 'DSA patterns list' }).waitFor();
+  await shell.getByRole('button', { name: 'Graph', exact: true }).click();
+  await graph.getByRole('button', { name: 'Stack', exact: true, pressed: true }).waitFor();
+  await shell.goto(new URL('/app/projects', origin).href);
+  const statuses = shell.getByRole('group', { name: 'Project status' }).getByRole('button');
+  await statuses.first().waitFor();
+  assert.ok(await statuses.evaluateAll(nodes => nodes.every(n => n.scrollWidth <= n.clientWidth &&
+    n.getBoundingClientRect().right <= innerWidth)), 'Project status filters must fit on small phones');
+  await shell.goto(new URL('/app/plans?availability=1', origin).href);
+  const save = shell.getByRole('button', { name: 'Save availability' });
+  await save.scrollIntoViewIfNeeded();
+  await save.click({ trial: true });
+  assert.ok(await save.evaluate(n => !['fixed', 'sticky'].includes(getComputedStyle(n).position)));
+  assert.deepEqual(tablet.errors, []);
   await tablet.page.close();
 
   const startup = await fixture(1440);
@@ -62,6 +103,20 @@ try {
   await startup.page.close();
   for (const width of [1440, 390]) {
     const { page, errors } = await fixture(width);
+    for (const [route, filter, expected] of [
+      ['plans', /Discover/, 4], ['coding', /Problem.*Log/, 3],
+      ['github', null, 1], ['settings?tab=Preferences', null, 1]
+    ]) {
+      await page.goto(new URL('/app/' + route, origin).href);
+      if (filter) await page.getByRole('button', { name: filter }).first().click();
+      const selects = page.locator('main select:visible');
+      await selects.first().waitFor();
+      const fields = await selects.evaluateAll(nodes => nodes.filter(n => !n.value).map(n => {
+        const label = n.closest('.MuiFormControl-root').querySelector('label');
+        return label.getBoundingClientRect().bottom <= n.getBoundingClientRect().top + parseFloat(getComputedStyle(n).paddingTop) + 1;
+      }));
+      assert.ok(fields.length >= expected && fields.every(Boolean), route + ' overlapping select labels at ' + width);
+    }
     for (const section of sections) {
       await page.goto(new URL('/app/' + section, origin).href);
       const main = page.locator('#main-content');
@@ -78,6 +133,10 @@ try {
     }
 
     await page.goto(new URL('/app/today', origin).href);
+    await page.getByRole('heading', { name: 'Your daily workspace' }).waitFor();
+    const clipped = await page.locator('main .MuiIcon-root:visible').evaluateAll(nodes =>
+      nodes.filter(n => parseFloat(getComputedStyle(n).lineHeight) > n.clientHeight + 1).map(n => n.textContent));
+    assert.deepEqual(clipped, [], 'Today icon line boxes exceed their bounds');
     if (width === 390) {
       const trigger = page.getByRole('button', { name: 'More', exact: true });
       await trigger.click();

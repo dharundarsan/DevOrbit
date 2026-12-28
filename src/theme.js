@@ -49,6 +49,7 @@ function workspaceTheme(mode, colors) {
     },
     typography: {
       fontFamily,
+      htmlFontSize: 14,
       fontSize: 14,
       body1: {
         fontSize: 14,
@@ -139,6 +140,7 @@ function workspaceTheme(mode, colors) {
         styleOverrides: {
           root: {
             minWidth: 32,
+            minHeight: 34,
             gap: 6,
             "@media(max-width:800px)": {
               minHeight: 44,
@@ -189,6 +191,7 @@ function workspaceTheme(mode, colors) {
           root: {
             fontFamily: 'Material Symbols Outlined',
             fontStyle: 'normal',
+            lineHeight: 1,
             fontWeight: 400,
             letterSpacing: 'normal',
             textTransform: 'none',
@@ -250,6 +253,7 @@ function workspaceTheme(mode, colors) {
           root: {
             textTransform: "none",
             minWidth: 32,
+            minHeight: 34,
             gap: 6,
             "@media(max-width:800px)": {
               minHeight: 44,

@@ -129,6 +129,7 @@ export default function RoadmapDesign() {
   };
   const ordered = [...metadata.map(m => engineeringPaths.find(p => p.title === m.title)), ...engineeringPaths.filter(p => !metadata.some(m => m.title === p.title))].filter(Boolean);
   const diagram = graph[mobile ? 'mobile' : 'desktop'];
+  const graphWidth = Number(diagram.viewBox.split(' ')[2]);
   const related = problems.filter(item => item.topic === pattern);
   return <Stack id="roadmap-design" spacing={3}>
  <Stack direction="row" sx={{
@@ -168,9 +169,11 @@ export default function RoadmapDesign() {
             maxWidth: '100%'
           }}><Box sx={{
               position: 'relative',
-              minWidth: mobile ? 300 : 620,
+              width: '100%',
+              maxWidth: graphWidth,
+              mx: 'auto',
               height: diagram.height
-            }}><SvgIcon viewBox={diagram.viewBox} aria-hidden="true" sx={{
+            }}><SvgIcon preserveAspectRatio="none" viewBox={diagram.viewBox} aria-hidden="true" sx={{
                 position: 'absolute',
                 inset: 0,
                 width: '100%',
@@ -180,10 +183,14 @@ export default function RoadmapDesign() {
                 const name = alias[node.label] || node.label;
                 return <ToggleButton key={node.label} value={name} selected={pattern === name} onClick={() => setPattern(name)} sx={{
                   position: 'absolute',
-                  ...node.position,
-                  fontSize: mobile ? 10 : 12,
-                  px: 1,
-                  py: 0.75,
+                  top: node.position.top,
+                  left: (parseFloat(node.position.left) / graphWidth * 100) + '%',
+                  width: (parseFloat(node.position.width) / graphWidth * 100) + '%',
+                  fontSize: mobile ? 12 : 13,
+                  lineHeight: 1.2,
+                  minHeight: 44,
+                  px: 0.25,
+                  py: 0.5,
                   bgcolor: 'background.paper',
                   borderColor: 'divider',
                   borderRadius: 1
@@ -387,6 +394,7 @@ export default function RoadmapDesign() {
           htmlInput: {
             "aria-label": "When to study this path"
           },
+          inputLabel: { shrink: true },
           select: {
             native: true
           }

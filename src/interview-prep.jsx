@@ -67,6 +67,7 @@ export function InterviewSetup({
           htmlInput: {
             "aria-label": "Target role"
           },
+          inputLabel: { shrink: true },
           select: {
             native: true
           }

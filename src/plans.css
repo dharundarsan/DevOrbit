@@ -137,7 +137,7 @@
 .track-category { display: none; }
 .plans-redesign .plan-card { gap: 16px; }
 .plans-redesign .plan-card .track-description { font-size: 14px; line-height: 20px; margin: 0; }
-.plans-redesign .plan-card .card-footer { border-top: 1px solid var(--border); padding-top: 12px; flex-wrap: nowrap; }
+.plans-redesign .plan-card .card-footer { border-top: 1px solid var(--border); padding-top: 12px; flex-wrap: wrap; gap: 8px; }
 .track-progress .between, .track-progress > small { font-family: 'Space Mono', monospace; font-size: 11px; }
 .companion-track { gap: 10px; justify-content: flex-start; }
 .companion-track > .row { width: 100%; border-top: 1px solid var(--border); margin-top: auto; padding-top: 12px; }
@@ -146,7 +146,7 @@
 .recommended-tracks .track-card-heading { flex-direction: column; gap: 5px; }
 .recommended-tracks .track-card-heading > .feature-icon, .recommended-tracks .track-subtitle { display: none; }
 .recommended-tracks .track-category { display: block; order: -1; color: var(--accent); font-size: 11px; }
-.recommended-tracks .plan-card { padding: 20px; gap: 12px; }
+.recommended-tracks .plan-card { gap: 12px; }
 .recommended-tracks .plan-card .track-description { font-size: 12px; line-height: 17px; }
 .recommended-tracks .card-footer { font-family: 'Space Mono', monospace; }
 .plan-availability-details { display: none; }
@@ -189,9 +189,10 @@
 .task-quick-fields { gap: 8px; font-size: 11px; }
 .plans-redesign .editor-task { padding: 16px; gap: 12px; }
 .plans-redesign .task-extra { font-size: 11px; }
+@media(max-width:800px) { .plan-builder-layout .builder-submit { bottom: calc(68px + env(safe-area-inset-bottom)); } }
 .builder-submit { position: sticky; bottom: 0; z-index: 5; border-top: 1px solid var(--border); padding: 12px 0; background: var(--bg); justify-content: flex-end; }
 .builder-resources:has(.stack:empty) { padding-block: 12px; }
-@media(max-width:600px) { .task-input-grid { grid-template-columns: 1fr; } .builder-submit { bottom: 68px; } .builder-basics .form-grid { grid-template-columns: 1fr; } }
+@media(max-width:600px) { .task-input-grid { grid-template-columns: 1fr; }  .builder-basics .form-grid { grid-template-columns: 1fr; } }
 
 @media(max-width:600px) {
   .up-next-label { font-size: 0; }

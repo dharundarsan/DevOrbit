@@ -359,7 +359,7 @@ export function AvailabilityPanel({
           flexWrap: "wrap"
         }}><Typography component="p" variant="inherit" sx={{
             color: "text.secondary"
-          }}>Reminders appear in your inbox while open, and via push in the mobile app.</Typography><MuiChip size="small" label={<> Timezone: {state.preferences.timezone}</>} /></Box></Paper>{submit.error ? <Alert severity="error" className="error">{submit.error}</Alert> : null}<MuiButton variant="contained" className="availability-save" type="submit" disabled={submit.pending}>Save availability</MuiButton></Box><Box component="aside"><Paper component="section" elevation={0} className="availability-capacity" sx={{
+          }}>Reminders appear in your inbox while open, and via push in the mobile app.</Typography><MuiChip size="small" label={<> Timezone: {state.preferences.timezone}</>} /></Box></Paper>{submit.error ? <Alert severity="error" className="error">{submit.error}</Alert> : null}<MuiButton variant="contained" sx={{ justifySelf: { xs: "stretch", sm: "end" }, minHeight: 44 }} type="submit" disabled={submit.pending}>Save availability</MuiButton></Box><Box component="aside"><Paper component="section" elevation={0} className="availability-capacity" sx={{
         minWidth: 0,
         border: 1,
         borderColor: "divider",
@@ -478,6 +478,7 @@ export function PlanDayEditor({
               htmlInput: {
                 "aria-label": "Activity type"
               },
+              inputLabel: { shrink: true },
               select: {
                 native: true
               }

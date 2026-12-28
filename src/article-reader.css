@@ -21,7 +21,7 @@
 .ar-back-area { gap: 12px }
 .ar-context { color: var(--ar-muted); font-size: 12px; white-space: nowrap }
 .ar-top-actions .ar-original { color: var(--ar-muted) }
-.ar-save[aria-pressed=true] { background: var(--accent-bg); color: #c3adf7 }
+.ar-save[aria-pressed=true] { background: var(--accent-bg); color: var(--ar-primary) }
 .ar-grid { display: grid; grid-template-columns: repeat(12, minmax(0,1fr)); align-items: start; gap: 32px; max-width: 1152px; margin: auto; padding: 32px }
 .ar-paper { grid-column: span 8; display: flex; flex-direction: column; gap: 24px; padding: 24px; border: 1px solid var(--ar-edge); border-radius: 12px; background: var(--ar-low); min-width: 0 }
 .ar-article-header { display: flex; flex-direction: column; gap: 12px; padding-bottom: 16px; border-bottom: 1px solid var(--ar-edge) }
@@ -43,7 +43,7 @@
 .ar-prose a { display: inline; font: inherit; color: var(--ar-primary); padding: 0; border: 0; background: none; border-radius: 0; text-decoration: underline; text-underline-offset: 3px; overflow-wrap: anywhere }
 .ar-prose ul { padding-left: 20px }
 .ar-prose blockquote { padding-left: 16px; border-left: 3px solid var(--accent-bg) }
-.ar-code { padding: 16px; border: 1px solid var(--ar-edge); border-radius: 12px; background: #0f0d15; min-width: 0 }
+.ar-code { padding: 16px; border: 1px solid var(--ar-edge); border-radius: 12px; background: var(--ar-box); min-width: 0 }
 .ar-code figcaption { margin-bottom: 8px; color: var(--ar-muted); font: 500 11px/14px Geist, sans-serif; letter-spacing: .4px }
 .ar-code pre { overflow-x: auto; white-space: pre; color: var(--ar-ink); font: 12px/19.5px 'Space Mono', monospace; tab-size: 2; scrollbar-width: thin; border: 0; background: transparent; padding: 0 }
 .ar-code pre code { font: inherit; white-space: pre }
@@ -99,7 +99,7 @@
   .ar-code { padding: 14px }
   .ar-code figcaption { margin-bottom: 6px }
   .ar-code pre { font-size: 11px; line-height: 18px }
-  .article-reader .ar-dock { display: flex; position: fixed; bottom: 0; left: 0; right: 0; z-index: 40; align-items: center; gap: 12px; padding: 12px 16px max(20px,env(safe-area-inset-bottom)); border-top: 1px solid var(--ar-edge); background: #0f0d15 }
+  .article-reader .ar-dock { display: flex; position: fixed; bottom: 0; left: 0; right: 0; z-index: 40; align-items: center; gap: 12px; padding: 12px 16px max(20px,env(safe-area-inset-bottom)); border-top: 1px solid var(--ar-edge); background: var(--ar-low) }
   .ar-dock .ar-primary { background: #a078ff }
   .ar-practice { padding: 20px }
 }

@@ -157,6 +157,7 @@ export function Today() {
       htmlInput: {
         "aria-label": "Active plan"
       },
+      inputLabel: { shrink: true },
       select: {
         native: true
       }
@@ -574,6 +575,7 @@ function Builder({
                 htmlInput: {
                   "aria-label": "Category"
                 },
+                inputLabel: { shrink: true },
                 select: {
                   native: true
                 }
@@ -587,6 +589,7 @@ function Builder({
                 htmlInput: {
                   "aria-label": "Level"
                 },
+                inputLabel: { shrink: true },
                 select: {
                   native: true
                 }
@@ -708,6 +711,7 @@ function Builder({
                       htmlInput: {
                         "aria-label": "Type"
                       },
+                      inputLabel: { shrink: true },
                       select: {
                         native: true
                       }
@@ -831,6 +835,7 @@ function Builder({
             htmlInput: {
               "aria-label": "Plan type"
             },
+            inputLabel: { shrink: true },
             select: {
               native: true
             }
@@ -1771,6 +1776,7 @@ export function Plans() {
           htmlInput: {
             "aria-label": "Category"
           },
+          inputLabel: { shrink: true },
           select: {
             native: true
           }
@@ -1781,6 +1787,7 @@ export function Plans() {
           htmlInput: {
             "aria-label": "Level"
           },
+          inputLabel: { shrink: true },
           select: {
             native: true
           }
@@ -1791,6 +1798,7 @@ export function Plans() {
           htmlInput: {
             "aria-label": "Duration"
           },
+          inputLabel: { shrink: true },
           select: {
             native: true
           }
@@ -1801,6 +1809,7 @@ export function Plans() {
           htmlInput: {
             "aria-label": "Daily time"
           },
+          inputLabel: { shrink: true },
           select: {
             native: true
           }
@@ -1840,7 +1849,7 @@ export function Plans() {
                 ...task,
                 done: entry.done[d + ':' + t]
               }))).find(task => !task.done);
-              return <Card key={entry?.id ?? entry.plan.id} component="section" elevation={0} className={cls("", 'plan-card', entry && 'enrolled-card', entry?.id === state.activePlan && 'pinned-card')}>
+              return <Card key={entry?.id ?? entry.plan.id} component="section" variant="outlined" sx={{ p: { xs: 2, sm: 2.5 } }} className={cls("", 'plan-card', entry && 'enrolled-card', entry?.id === state.activePlan && 'pinned-card')}>
       <Box className="track-card-heading"><Box component="span" className="feature-icon"><MuiIcon aria-hidden="true" sx={{
                       fontSize: 22
                     }}>{_icon}</MuiIcon></Box><Box><Typography component="h2" variant="inherit">{planDisplayTitle(entry.plan)}</Typography><Box className="track-subtitle">{entry.plan.category} · {entry.plan.level}{entry && <Box component="span" className="desktop-label"> · {meanMinutes(entry.plan)} min/day</Box>}</Box></Box>{entry && <MuiChip size="small" label={<> {entry.id === state.activePlan ? 'Pinned' : entry.completedAt ? 'Completed' : 'Enrolled'}</>} color="primary" />}{!entry && <Typography component="small" variant="inherit" className="track-category">{entry.plan.category} · {entry.plan.days.length} days</Typography>}</Box>
@@ -1900,7 +1909,7 @@ export function Plans() {
                 ...task,
                 done: entry.done[d + ':' + t]
               }))).find(task => !task.done);
-              return <Card key={entry?.id ?? entry.plan.id} component="section" elevation={0} className={cls("", 'plan-card', entry && 'enrolled-card', entry?.id === state.activePlan && 'pinned-card')}>
+              return <Card key={entry?.id ?? entry.plan.id} component="section" variant="outlined" sx={{ p: { xs: 2, sm: 2.5 } }} className={cls("", 'plan-card', entry && 'enrolled-card', entry?.id === state.activePlan && 'pinned-card')}>
       <Box className="track-card-heading"><Box component="span" className="feature-icon"><MuiIcon aria-hidden="true" sx={{
                       fontSize: 22
                     }}>{_icon2}</MuiIcon></Box><Box><Typography component="h2" variant="inherit">{planDisplayTitle(entry.plan)}</Typography><Box className="track-subtitle">{entry.plan.category} · {entry.plan.level}{entry && <Box component="span" className="desktop-label"> · {meanMinutes(entry.plan)} min/day</Box>}</Box></Box>{entry && <MuiChip size="small" label={<> {entry.id === state.activePlan ? 'Pinned' : entry.completedAt ? 'Completed' : 'Enrolled'}</>} color="primary" />}{!entry && <Typography component="small" variant="inherit" className="track-category">{entry.plan.category} · {entry.plan.days.length} days</Typography>}</Box>
@@ -1944,7 +1953,7 @@ export function Plans() {
                 ...task,
                 done: null.done[d + ':' + t]
               }))).find(task => !task.done);
-              return <Card key={null?.id ?? plan.id} component="section" elevation={0} className={cls("", 'plan-card', null && 'enrolled-card', null?.id === state.activePlan && 'pinned-card')}>
+              return <Card key={null?.id ?? plan.id} component="section" variant="outlined" sx={{ p: { xs: 2, sm: 2.5 } }} className={cls("", 'plan-card', null && 'enrolled-card', null?.id === state.activePlan && 'pinned-card')}>
       <Box className="track-card-heading"><Box component="span" className="feature-icon"><MuiIcon aria-hidden="true" sx={{
                       fontSize: 22
                     }}>{_icon3}</MuiIcon></Box><Box><Typography component="h2" variant="inherit">{planDisplayTitle(plan)}</Typography><Box className="track-subtitle">{plan.category} · {plan.level}{null && <Box component="span" className="desktop-label"> · {meanMinutes(plan)} min/day</Box>}</Box></Box>{null && <MuiChip size="small" label={<> {null.id === state.activePlan ? 'Pinned' : null.completedAt ? 'Completed' : 'Enrolled'}</>} color="primary" />}{!null && <Typography component="small" variant="inherit" className="track-category">{plan.category} · {plan.days.length} days</Typography>}</Box>
@@ -2027,7 +2036,7 @@ export function Plans() {
                 ...task,
                 done: null.done[d + ':' + t]
               }))).find(task => !task.done);
-              return <Card key={null?.id ?? plan.id} component="section" elevation={0} className={cls("", 'plan-card', null && 'enrolled-card', null?.id === state.activePlan && 'pinned-card')}>
+              return <Card key={null?.id ?? plan.id} component="section" variant="outlined" sx={{ p: { xs: 2, sm: 2.5 } }} className={cls("", 'plan-card', null && 'enrolled-card', null?.id === state.activePlan && 'pinned-card')}>
       <Box className="track-card-heading"><Box component="span" className="feature-icon"><MuiIcon aria-hidden="true" sx={{
                       fontSize: 22
                     }}>{_icon4}</MuiIcon></Box><Box><Typography component="h2" variant="inherit">{planDisplayTitle(plan)}</Typography><Box className="track-subtitle">{plan.category} · {plan.level}{null && <Box component="span" className="desktop-label"> · {meanMinutes(plan)} min/day</Box>}</Box></Box>{null && <MuiChip size="small" label={<> {null.id === state.activePlan ? 'Pinned' : null.completedAt ? 'Completed' : 'Enrolled'}</>} color="primary" />}{!null && <Typography component="small" variant="inherit" className="track-category">{plan.category} · {plan.days.length} days</Typography>}</Box>
@@ -2099,7 +2108,7 @@ export function Plans() {
               ...task,
               done: null.done[d + ':' + t]
             }))).find(task => !task.done);
-            return <Card key={null?.id ?? plan.id} component="section" elevation={0} className={cls("", 'plan-card', null && 'enrolled-card', null?.id === state.activePlan && 'pinned-card')}>
+            return <Card key={null?.id ?? plan.id} component="section" variant="outlined" sx={{ p: { xs: 2, sm: 2.5 } }} className={cls("", 'plan-card', null && 'enrolled-card', null?.id === state.activePlan && 'pinned-card')}>
       <Box className="track-card-heading"><Box component="span" className="feature-icon"><MuiIcon aria-hidden="true" sx={{
                     fontSize: 22
                   }}>{_icon5}</MuiIcon></Box><Box><Typography component="h2" variant="inherit">{planDisplayTitle(plan)}</Typography><Box className="track-subtitle">{plan.category} · {plan.level}{null && <Box component="span" className="desktop-label"> · {meanMinutes(plan)} min/day</Box>}</Box></Box>{null && <MuiChip size="small" label={<> {null.id === state.activePlan ? 'Pinned' : null.completedAt ? 'Completed' : 'Enrolled'}</>} color="primary" />}{!null && <Typography component="small" variant="inherit" className="track-category">{plan.category} · {plan.days.length} days</Typography>}</Box>
@@ -2244,9 +2253,12 @@ export function Analytics() {
     }}><Box sx={{
         display: "grid",
         gap: 2,
-        alignItems: "start",
+        alignItems: "stretch",
+        "& .metric": { p: { xs: 1.5, sm: 2 }, overflowWrap: "anywhere" },
+        "& .metric-top": { minHeight: 32, lineHeight: 1.3 },
+        "& .metric-icon": { flexShrink: 0 },
         gridTemplateColumns: {
-          xs: "minmax(0,1fr)",
+          xs: "repeat(auto-fit,minmax(min(100%,150px),1fr))",
           sm: "repeat(2,minmax(0,1fr))",
           lg: "repeat(4,minmax(0,1fr))"
         }

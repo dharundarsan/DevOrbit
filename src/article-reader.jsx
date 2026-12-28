@@ -147,9 +147,9 @@ export default function ArticleReader({
     <MuiIcon aria-hidden="true" sx={{
       fontSize: 15
     }}>{'bookmark_border'}</MuiIcon><Box component="span">{record.saved ? 'Saved to Vault' : 'Save to Vault'}</Box></ToggleButton>;
-  const source = original && <MuiLink underline="none" className="ar-original" href={original} target="_blank" rel="noopener noreferrer" aria-label="Open original article"><Box component="span">Open original</Box><MuiIcon aria-hidden="true" sx={{
+  const source = original && <MuiButton className="ar-original" href={original} target="_blank" rel="noopener noreferrer" aria-label="Open original article"><Box component="span">Open original</Box><MuiIcon aria-hidden="true" sx={{
       fontSize: 14
-    }}>{'open_in_new'}</MuiIcon></MuiLink>;
+    }}>{'open_in_new'}</MuiIcon></MuiButton>;
   const actions = article && <>
     <ToggleButton value="toggle" selected={Boolean(record.read)} type="button" className="ar-mark" disabled={pending} onClick={() => update('read', !record.read, record.read ? 'Marked unread.' : 'Marked as read.')}>
       <MuiIcon aria-hidden="true" sx={{
@@ -230,7 +230,7 @@ export default function ArticleReader({
             {!next.length && <Typography component="p" variant="inherit">You’re up to date with this reading queue. Return to Tech Feed for more stories.</Typography>}</Box>
         </Box>
       </Box>
-      <Box className="ar-dock">{actions}</Box>
+      <Box className="ar-dock" sx={{ "& > button": { flex: 1, px: 0.5 } }}>{actions}</Box>
       <ContextualAI key={article.id} article={article} prose={prose} content={remote.data?.html} onPanelChange={setAiOpen} takeaways={takeaways} next={next} queue={queue} />
       <ReaderPractice article={article} open={sheetOpen} onClose={() => setSheetOpen(false)} />
     </>}

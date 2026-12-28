@@ -104,6 +104,7 @@ function Reflection({
         htmlInput: {
           "aria-label": "Initial struggle tag"
         },
+        inputLabel: { shrink: true },
         select: {
           native: true
         }
@@ -357,7 +358,7 @@ export function PracticeHub() {
         mb: 2
       }}>{practiceSections.map(([key, title]) => [key, key === 'log' ? <><Box component="span" className="desktop-label">Problem & Pattern Log</Box><Box component="span" className="mobile-label">Problem Log</Box></> : key === 'plans' ? <><Box component="span" className="desktop-label">Practice Plans</Box><Box component="span" className="mobile-label">Plans</Box></> : title]).map(item => {
           const [key, label] = Array.isArray(item) ? item : [item, item];
-          return <ToggleButton key={key} value={key} className={key === section ? " selected" : ""}>{label}</ToggleButton>;
+          return <ToggleButton key={key} value={key} sx={{ "&.MuiToggleButton-root": { minWidth: "min-content", px: { xs: 0.75, sm: 1.5 }, "@media(max-width:359px)": { flexShrink: 0, whiteSpace: "nowrap", px: 1.5 } } }} className={key === section ? " selected" : ""}>{label}</ToggleButton>;
         })}</ToggleButtonGroup><Box className="practice-content" sx={{
         display: "grid",
         alignContent: "start",
@@ -403,7 +404,7 @@ export function PracticeHub() {
                 setPattern(item);
                 setSection('log');
               }}>{item}</MuiButton>)}</Box></Paper>
-      <Box className="practice-revision-banner"><Box component="span" className="feature-icon"><MuiIcon aria-hidden="true" sx={{
+      <Box className="practice-revision-banner" sx={{ "& .MuiButton-root": { "@media(max-width:420px)": { width: "100%" } } }}><Box component="span" className="feature-icon"><MuiIcon aria-hidden="true" sx={{
                 fontSize: 19
               }}>{'restart_alt'}</MuiIcon></Box><Box><Typography component="strong" variant="inherit">{due.length ? due.length + (due.length === 1 ? ' practice problem due' : ' practice problems due') : 'Today’s reading is ready'}</Typography><Typography component="p" variant="inherit">Read a concept or review your practice in a short round.</Typography></Box><MuiButton variant="outlined" component={RouterLink} to="/app/revision">Daily revision <MuiIcon aria-hidden="true" sx={{
                 fontSize: 16
@@ -610,6 +611,7 @@ export function PracticeHub() {
               htmlInput: {
                 "aria-label": "Pattern"
               },
+              inputLabel: { shrink: true },
               select: {
                 native: true
               }
@@ -619,6 +621,7 @@ export function PracticeHub() {
               htmlInput: {
                 "aria-label": "Revision"
               },
+              inputLabel: { shrink: true },
               select: {
                 native: true
               }
@@ -628,6 +631,7 @@ export function PracticeHub() {
               htmlInput: {
                 "aria-label": "Difficulty"
               },
+              inputLabel: { shrink: true },
               select: {
                 native: true
               }

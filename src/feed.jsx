@@ -173,7 +173,7 @@ function ArticleActions({
               }
             }}> this</Box></>}
         </MuiButton>
-        <MuiLink component={RouterLink} underline="none" className="tf-open" to={'/app/feed/' + article.id} state={{
+        <MuiButton component={RouterLink} variant="contained" className="tf-open" to={'/app/feed/' + article.id} state={{
           article,
           queue,
           fromFeed: true
@@ -181,7 +181,7 @@ function ArticleActions({
           {revision ? 'Re-open' : 'Read'} <MuiIcon aria-hidden="true" sx={{
             fontSize: 13
           }}>{'north_east'}</MuiIcon>
-        </MuiLink>
+        </MuiButton>
       </Box>
       <Dialog aria-labelledby="reel-practice-title" open={practiceOpen} disablePortal onClose={() => setPracticeOpen(false)} slotProps={{
         container: {
@@ -458,11 +458,11 @@ export function Feed() {
   };
   return <Box className={cls('tech-stream', 'tf-' + mode, searching && 'finding')}>
     <Box component="header" className="tf-heading"><Box><Typography component="h1" variant="inherit">Tech Feed</Typography><Typography component="p" variant="inherit">{feedDescriptions[mode]}</Typography></Box>
-      <MuiLink component={RouterLink} underline="none" to="/app/reels"><MuiIcon aria-hidden="true" sx={{
+      <MuiButton variant="outlined" component={RouterLink} to="/app/reels" sx={{ flexShrink: 0 }}><MuiIcon aria-hidden="true" sx={{
           fontSize: 16
         }}>{'movie'}</MuiIcon>Open Tech Reels <MuiIcon aria-hidden="true" sx={{
           fontSize: 14
-        }}>{'arrow_forward'}</MuiIcon></MuiLink>
+        }}>{'arrow_forward'}</MuiIcon></MuiButton>
     </Box>
     <Box className="tf-bar">
       <ToggleButtonGroup exclusive aria-label="Article views" value={mode} onChange={(_, next) => {
@@ -478,7 +478,7 @@ export function Feed() {
         mb: 2
       }}>{feedModes.map(([id, title]) => [id, id === mode && personal ? title + ' (' + count + ')' : title]).map(item => {
           const [key, label] = Array.isArray(item) ? item : [item, item];
-          return <ToggleButton key={key} value={key} className={key === mode ? " selected" : ""}>{label}</ToggleButton>;
+          return <ToggleButton key={key} value={key} sx={{ whiteSpace: "nowrap", flexShrink: 0, px: { xs: 0.5, sm: 1.5 }, fontSize: { xs: 12, sm: 14 } }} className={key === mode ? " selected" : ""}>{label}</ToggleButton>;
         })}</ToggleButtonGroup>
       <Box component="form" onSubmit={event => {
         event.preventDefault();
@@ -501,6 +501,7 @@ export function Feed() {
           htmlInput: {
             "aria-label": "Sources"
           },
+          inputLabel: { shrink: true },
           select: {
             native: true
           }

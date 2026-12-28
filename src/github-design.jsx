@@ -56,7 +56,16 @@ export default function GithubDesign() {
           setTab('saved');
           setText('');
         }} selected={tab === "saved"} value="saved">Saved & Collections ({state.repos.length})</ToggleButton></ToggleButtonGroup></Box>
- <Box component="section" className="gx-toolbar">{tab === 'discover' ? <><Box component="form" onSubmit={e => {
+ <Box component="section" className="gx-toolbar" sx={{
+    "& form": { display: "flex", gap: 1.5, alignItems: "center" },
+    "@media(max-width:1050px)": {
+      "& form": { display: "grid", gridTemplateColumns: "repeat(2,minmax(0,1fr))", rowGap: 2 },
+      "& form > :first-child, & form > button": { gridColumn: "1 / -1" },
+      "& .gx-topics": { flexWrap: "wrap" },
+      "& .gx-topics .MuiToggleButton-root": { flexGrow: 1, px: 1 }
+    },
+    "@media(max-width:359px)": { "& form": { gridTemplateColumns: "minmax(0,1fr)" } }
+  }}>{tab === 'discover' ? <><Box component="form" onSubmit={e => {
           e.preventDefault();
           search();
         }}><TextField value={text} onChange={e => setText(e.target.value)} placeholder="Search by repo, architecture, or topic (e.g. raft, agent, compiler)" slotProps={{
@@ -72,6 +81,7 @@ export default function GithubDesign() {
             htmlInput: {
               "aria-label": "Language"
             },
+            inputLabel: { shrink: true },
             select: {
               native: true
             }
@@ -84,18 +94,19 @@ export default function GithubDesign() {
             htmlInput: {
               "aria-label": "Sort repositories"
             },
+            inputLabel: { shrink: true },
             select: {
               native: true
             }
           }} label="Sort repositories" size="small" fullWidth={true} select={true} sx={{
             minWidth: 0
-          }}><option value="stars">Most stars</option><option value="updated">Recently updated</option></TextField><MuiButton type="submit">Search</MuiButton></Box><Box className="gx-topics">{githubTopics.map((t, i) => <ToggleButton type="button" key={t} onClick={() => {
+          }}><option value="stars">Most stars</option><option value="updated">Recently updated</option></TextField><MuiButton variant="contained" type="submit" sx={{ flexShrink: 0 }}>Search</MuiButton></Box><Box className="gx-topics">{githubTopics.map((t, i) => <ToggleButton type="button" sx={{ flexShrink: 0, whiteSpace: "nowrap" }} key={t} onClick={() => {
             setTopic(i);
             search(githubQueries[i]);
           }} selected={topic === i} value={i}>{t}</ToggleButton>)}</Box></> : <Box className="gx-between gx-wrap"><Box className="gx-topics">{[{
             name: '',
             repos: state.repos
-          }, ...collections].map(c => <ToggleButton type="button" key={c.name} onClick={() => setFilter(c.name)} selected={filter === c.name} value={c.name}>{c.name || 'All saved'} ({c.repos.length})</ToggleButton>)}</Box><TextField value={text} onChange={e => setText(e.target.value)} placeholder="Filter saved repos…" slotProps={{
+          }, ...collections].map(c => <ToggleButton type="button" sx={{ flexShrink: 0 }} key={c.name} onClick={() => setFilter(c.name)} selected={filter === c.name} value={c.name}>{c.name || 'All saved'} ({c.repos.length})</ToggleButton>)}</Box><TextField value={text} onChange={e => setText(e.target.value)} placeholder="Filter saved repos…" slotProps={{
           htmlInput: {
             "aria-label": "Filter saved repos"
           }

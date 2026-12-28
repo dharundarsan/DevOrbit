@@ -149,7 +149,7 @@ export function AccountScreen({
               fontSize: 16
             }}>{'arrow_forward'}</MuiIcon></MuiButton>
       </Box>}
-      <Box className="auth-links">{mode === 'login' ? <>New to DevOrbit? <MuiLink component={RouterLink} underline="none" to="/register">Create an account</MuiLink></> : <MuiLink component={RouterLink} underline="none" to="/login">Back to sign in</MuiLink>}<MuiLink component={RouterLink} underline="none" to="/app/today">Continue as guest</MuiLink></Box>
+      <Box className="auth-links" sx={{ alignItems: "center", "& a": { display: "inline-flex", alignItems: "center", minHeight: 36 }, "@media(max-width:480px)": { justifyContent: "center", "& a:last-child": { flexBasis: "100%", justifyContent: "center" } } }}>{mode === 'login' ? <>New to DevOrbit? <MuiLink component={RouterLink} underline="none" to="/register">Create an account</MuiLink></> : <MuiLink component={RouterLink} underline="none" to="/login">Back to sign in</MuiLink>}<MuiLink component={RouterLink} underline="none" to="/app/today">Continue as guest</MuiLink></Box>
     </Paper></Box>
   </Box>;
 }
@@ -183,8 +183,12 @@ export function MyProfile() {
       bgcolor: "background.paper",
       p: 2.5
     }}><Box sx={{
+        display: "grid",
+        justifyItems: "center",
         textAlign: "center",
-        p: 3,
+        gap: 1.5,
+        p: { xs: 1, sm: 3 },
+        "& strong": { color: "text.primary", fontWeight: 600 },
         color: "text.secondary"
       }}><Typography component="strong" variant="inherit">{"Sign in to continue"}</Typography><Typography component="p" variant="inherit">{"Create a profile to find other developers, publish plans and join battles."}</Typography>{<MuiButton variant="contained" component={RouterLink} to="/login">Sign in <MuiIcon aria-hidden="true" sx={{
             fontSize: 15
@@ -276,6 +280,7 @@ export function MyProfile() {
           htmlInput: {
             "aria-label": "Visibility"
           },
+          inputLabel: { shrink: true },
           select: {
             native: true
           }
@@ -357,8 +362,12 @@ export function PublicProfile() {
                 }}>{plan.title}<MuiIcon aria-hidden="true" sx={{
                     fontSize: 15
                   }}>{'arrow_forward'}</MuiIcon></ListItemButton></ListItem>)}</List> : <Box sx={{
+              display: "grid",
+              justifyItems: "center",
               textAlign: "center",
-              p: 3,
+              gap: 1.5,
+              p: { xs: 1, sm: 3 },
+              "& strong": { color: "text.primary", fontWeight: 600 },
               color: "text.secondary"
             }}><Typography component="strong" variant="inherit">{"No published plans"}</Typography></Box>}</Paper></Box>
   </>}</>}</>;

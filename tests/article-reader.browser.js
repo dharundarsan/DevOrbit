@@ -71,6 +71,28 @@ try {
   await reader.getByRole('heading', { name: stories[1].title }).waitFor();
   assert.equal(await page.getByRole('navigation', { name: 'Workspace pages' }).getByText('Daily preparation', { exact: true }).evaluate(node => getComputedStyle(node).color), 'rgb(96, 86, 111)');
   assert.equal(await page.locator('.article-reader').evaluate(node => getComputedStyle(node).backgroundColor), 'rgb(247, 246, 251)');
+  await page.setViewportSize({ width: 390, height: 884 });
+  const mark = page.getByRole('button', { name: 'Mark read', exact: true });
+  await mark.waitFor();
+  for (const target of [reader.locator('pre').first(), mark]) {
+    const contrast = await target.evaluate(node => {
+      const luminance = color => {
+        const channels = color.match(/[\d.]+/g).slice(0, 3).map(value => {
+          const channel = Number(value) / 255;
+          return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
+        });
+        return channels[0] * 0.2126 + channels[1] * 0.7152 + channels[2] * 0.0722;
+      };
+      let surface = node;
+      while (surface.parentElement && getComputedStyle(surface).backgroundColor === 'rgba(0, 0, 0, 0)') {
+        surface = surface.parentElement;
+      }
+      const text = luminance(getComputedStyle(node).color);
+      const background = luminance(getComputedStyle(surface).backgroundColor);
+      return (Math.max(text, background) + 0.05) / (Math.min(text, background) + 0.05);
+    });
+    assert.ok(contrast >= 4.5, 'Light reader contrast ratio: ' + contrast);
+  }
   await page.evaluate(() => localStorage.setItem('devgrowth-theme', 'dark'));
   await page.reload();
   await reader.getByRole('heading', { name: stories[1].title }).waitFor();

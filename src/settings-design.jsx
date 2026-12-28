@@ -148,6 +148,7 @@ function Preferences() {
             htmlInput: {
               "aria-label": "Timezone"
             },
+            inputLabel: { shrink: true },
             select: {
               native: true
             }
@@ -160,6 +161,7 @@ function Preferences() {
             htmlInput: {
               "aria-label": "Experience level"
             },
+            inputLabel: { shrink: true },
             select: {
               native: true
             }
@@ -464,7 +466,7 @@ function Plans({
       }}><MuiButton variant="outlined" type="button" disabled={remote.loading} onClick={() => {
           if (user) remote.refresh();else notify('Sign in to view your account credits.');
         }}><MuiIcon baseClassName="material-symbols-outlined" className="st-symbol" aria-hidden="true">{'refresh'}</MuiIcon>{remote.loading ? 'Refreshing…' : 'Refresh credits'}</MuiButton>{!pro && <MuiButton variant="contained" type="button" onClick={onCheckout}><MuiIcon baseClassName="material-symbols-outlined" className="st-symbol" aria-hidden="true">{'auto_awesome'}</MuiIcon>Subscribe to Pro</MuiButton>}</Box>{remote.error ? <Alert severity="error" className="error">{remote.error}</Alert> : null}</Paper>
-    <Box component="section" className="st-plans-section"><Box component="header" className="st-section-heading"><Box><Typography component="h2" variant="inherit">Choose your plan</Typography><Typography component="p" variant="inherit">Unlock Contextual AI across articles, code snippets, and revision decks.</Typography></Box><ToggleButtonGroup exclusive className="st-cycle" aria-label="Billing cycle" value={cycle} onChange={(_, value) => {
+    <Box component="section" className="st-plans-section"><Box component="header" className="st-section-heading" sx={{ "@media(max-width:520px)": { flexDirection: "column", "&.st-section-heading": { alignItems: "stretch" }, "& .MuiToggleButton-root": { flex: 1, whiteSpace: "nowrap" } } }}><Box><Typography component="h2" variant="inherit">Choose your plan</Typography><Typography component="p" variant="inherit">Unlock Contextual AI across articles, code snippets, and revision decks.</Typography></Box><ToggleButtonGroup exclusive className="st-cycle" aria-label="Billing cycle" value={cycle} onChange={(_, value) => {
           if (value !== null) setCycle(value);
         }}>
       {['Monthly', 'Annual'].map(value => <ToggleButton value={value} key={value} type="button">
@@ -556,7 +558,7 @@ function Checkout({
   } = useApp();
   const [method, setMethod] = useState('Card');
   const [notice, setNotice] = useState('');
-  return <Box className="st-checkout"><MuiButton variant="outlined" type="button" onClick={onBack}><MuiIcon baseClassName="material-symbols-outlined" className="st-symbol" aria-hidden="true">{'arrow_back'}</MuiIcon>Back to Plan & AI Credits</MuiButton><Box component="header" className="st-heading"><Typography component="h1" variant="inherit">{pack ? `Add ${pack} AI credits` : 'Upgrade to DevOrbit Pro'}</Typography><Typography component="p" variant="inherit">{pack ? 'Top up your Contextual AI balance.' : 'Start your 7-day free trial and unlock 300 monthly AI credits immediately.'}</Typography></Box><Alert severity="info">Checkout preview · Payments are not configured.</Alert><Box className="st-checkout-grid"><Box sx={{
+  return <Box className="st-checkout"><MuiButton sx={{ mb: 2 }} variant="outlined" type="button" onClick={onBack}><MuiIcon baseClassName="material-symbols-outlined" className="st-symbol" aria-hidden="true">{'arrow_back'}</MuiIcon>Back to Plan & AI Credits</MuiButton><Box component="header" className="st-heading"><Typography component="h1" variant="inherit">{pack ? `Add ${pack} AI credits` : 'Upgrade to DevOrbit Pro'}</Typography><Typography component="p" variant="inherit">{pack ? 'Top up your Contextual AI balance.' : 'Start your 7-day free trial and unlock 300 monthly AI credits immediately.'}</Typography></Box><Alert severity="info">Checkout preview · Payments are not configured.</Alert><Box className="st-checkout-grid"><Box sx={{
         display: "flex",
         flexDirection: "column",
         gap: 3
@@ -570,14 +572,14 @@ function Checkout({
             xs: 2,
             md: 3
           }
-        }}><Typography component="h2" variant="inherit">1. Billing cycle</Typography><Box className="st-billing-options">{['Annual', 'Monthly'].map(value => <ToggleButton value="toggle" type="button" className={"" + (cycle === value ? "" : '')} key={value} selected={cycle === value} onClick={() => setCycle(value)} sx={{
+        }}><Typography component="h2" variant="inherit">1. Billing cycle</Typography><Box className="st-billing-options" sx={{ "&.st-billing-options": { gridTemplateColumns: "repeat(auto-fit,minmax(min(100%,145px),1fr))" } }}>{['Annual', 'Monthly'].map(value => <ToggleButton value="toggle" type="button" className={"" + (cycle === value ? "" : '')} key={value} selected={cycle === value} onClick={() => setCycle(value)} sx={{
               display: "flex",
               flexDirection: "column",
               alignItems: "stretch",
               textAlign: "left",
               p: 2,
               gap: 1
-            }}><Box component="span">{value}{value === 'Annual' && <MuiChip size="small" label={<> Save 33%</>} color="success" />}</Box><Typography component="small" variant="inherit" className="st-mono">{value === 'Annual' ? '$8/mo · billed $96/yr' : '$12/mo · billed monthly'}</Typography></ToggleButton>)}</Box></Paper><Paper component="section" elevation={0} className="st-payment" sx={{
+            }}><Box component="span" sx={{ display: "flex", flexWrap: "wrap", gap: 1, alignItems: "center" }}>{value}{value === 'Annual' && <MuiChip size="small" label={<> Save 33%</>} color="success" />}</Box><Typography component="small" variant="inherit" className="st-mono">{value === 'Annual' ? '$8/mo · billed $96/yr' : '$12/mo · billed monthly'}</Typography></ToggleButton>)}</Box></Paper><Paper component="section" elevation={0} className="st-payment" sx={{
           minWidth: 0,
           border: 1,
           borderColor: "divider",
@@ -818,7 +820,8 @@ export default function SettingsDesign() {
     });
     window.scrollTo(0, 0);
   };
-  return <Box className="settings-design">{checkout ? <Checkout cycle={cycle} setCycle={setCycle} onBack={() => selectTab('Plan & AI Credits')} pack={pack} /> : <><Box component="header" className="st-heading"><Typography component="h1" variant="inherit">Settings</Typography><Typography component="p" variant="inherit">{settingsDescriptions[tab]}</Typography></Box><Tabs className="st-tabs" aria-label="Settings sections" value={tab} onChange={(_, value) => selectTab(value)} selectionFollowsFocus variant="scrollable" scrollButtons={false} sx={{
+  return <Box className="settings-design">{checkout ? <Checkout cycle={cycle} setCycle={setCycle} onBack={() => selectTab('Plan & AI Credits')} pack={pack} /> : <><Box component="header" className="st-heading"><Typography component="h1" variant="inherit">Settings</Typography><Typography component="p" variant="inherit">{settingsDescriptions[tab]}</Typography></Box><Tabs className="st-tabs" aria-label="Settings sections" value={tab} onChange={(_, value) => selectTab(value)} selectionFollowsFocus variant="scrollable" scrollButtons="auto" allowScrollButtonsMobile sx={{
+        "& .MuiTabs-scrollButtons": { width: 28 },
         minHeight: 44,
         "& .MuiTab-root": {
           minHeight: 44,

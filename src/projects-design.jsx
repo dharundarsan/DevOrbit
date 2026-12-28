@@ -53,6 +53,7 @@ function ProjectBoard({
         htmlInput: {
           "aria-label": "Tech stack filter"
         },
+        inputLabel: { shrink: true },
         select: {
           native: true
         }
@@ -63,6 +64,7 @@ function ProjectBoard({
         htmlInput: {
           "aria-label": "Skill track filter"
         },
+        inputLabel: { shrink: true },
         select: {
           native: true
         }
@@ -71,7 +73,7 @@ function ProjectBoard({
       }}><option>All skill tracks</option>{projectTracks.map(item => <option key={item}>{item}</option>)}</TextField>
       <Box className="pj-view-toggle pj-desktop" role="group" aria-label="Project view">{['Board', 'List'].map(item => <ToggleButton value="toggle" type="button" key={item} selected={view === item} onClick={() => setView(item)}><MuiIcon baseClassName="material-symbols-outlined" className="pj-icon" aria-hidden="true">{item === 'Board' ? 'view_column' : 'view_list'}</MuiIcon>{item}</ToggleButton>)}</Box>
     </Paper>
-    <Box className="pj-status-filters" role="group" aria-label="Project status">{['All', ...projectStatuses].map(item => <ToggleButton value="toggle" type="button" key={item} selected={status === item} onClick={() => setStatus(item)}>{item} ({item === 'All' ? state.projects.length : state.projects.filter(project => project.status === item).length})</ToggleButton>)}</Box>
+    <Box className="pj-status-filters" sx={{ "@media(max-width:480px)": { "&.pj-status-filters": { display: "grid", gridTemplateColumns: "repeat(2,minmax(0,1fr))" } } }} role="group" aria-label="Project status">{['All', ...projectStatuses].map(item => <ToggleButton value="toggle" type="button" key={item} selected={status === item} onClick={() => setStatus(item)}>{item} ({item === 'All' ? state.projects.length : state.projects.filter(project => project.status === item).length})</ToggleButton>)}</Box>
     {save.error ? <Alert severity="error" className="error">{save.error}</Alert> : null}
     {!state.projects.length ? <Paper component="section" elevation={0} className="pj-panel pj-empty"><MuiIcon baseClassName="material-symbols-outlined" className="pj-icon" aria-hidden="true">{'construction'}</MuiIcon><Typography component="h2" variant="inherit">Start your first build</Typography><Typography component="p" variant="inherit">Turn a learning goal into a project you can show. Add milestones and follow it from idea to completion.</Typography><Box className="pj-actions"><MuiButton variant="contained" type="button" onClick={onNew}>New project</MuiButton><MuiButton variant="outlined" type="button" onClick={onSuggest}>Suggest project</MuiButton></Box></Paper> : !items.length ? <Paper component="section" elevation={0} className="pj-panel pj-empty"><Typography component="h2" variant="inherit">No matching projects</Typography><Typography component="p" variant="inherit">Try another search, stack or skill track.</Typography><MuiButton variant="outlined" type="button" onClick={() => {
         setQuery('');
@@ -222,7 +224,7 @@ function ProjectForm({
   return <Box component="form" ref={form} onSubmit={save.submit} className="pj-editor">
     <Box component="header" className="pj-heading pj-form-heading"><Box><Typography component="h1" variant="inherit"><Box component="span" className="pj-desktop">{project ? 'Edit your build project' : 'Create a build project'}</Box><Box component="span" className="pj-mobile">{project ? 'Edit project' : 'New project'}</Box></Typography><Typography component="p" variant="inherit">Define your project scope, tech stack, starting status, and milestone checklist before you start coding.</Typography></Box><Box className="pj-actions"><MuiButton variant="outlined" type="button" onClick={onCancel}>Cancel</MuiButton><MuiButton type="submit" disabled={pending || save.pending} variant="contained"><MuiIcon baseClassName="material-symbols-outlined" className="pj-icon" aria-hidden="true">{'check'}</MuiIcon>{save.pending ? 'Saving…' : project ? 'Save project' : 'Create project'}</MuiButton></Box></Box>
     {save.error ? <Alert severity="error" className="error">{save.error}</Alert> : null}
-    <Box className="pj-editor-grid"><Box className="pj-editor-main"><Paper component="section" elevation={0} className="pj-panel pj-basics"><Typography component="h2" variant="inherit" className="pj-desktop">Project basics</Typography><TextField required value={draft.title} onChange={event => change('title', event.target.value)} placeholder="What are you building?" slotProps={{
+    <Box className="pj-editor-grid"><Box className="pj-editor-main"><Paper component="section" elevation={0} className="pj-panel pj-basics" sx={{ "& > .MuiTextField-root": { mb: 2 } }}><Typography component="h2" variant="inherit" className="pj-desktop">Project basics</Typography><TextField required value={draft.title} onChange={event => change('title', event.target.value)} placeholder="What are you building?" slotProps={{
             htmlInput: {
               "maxLength": 120,
               "aria-label": "Project title"
@@ -252,7 +254,7 @@ function ProjectForm({
                 setCustom(false);
               }}>Add stack</MuiButton></Box>}</Box>
     </Paper>
-    <Paper component="section" elevation={0} className="pj-panel pj-form-milestones"><Box className="pj-between"><Box><Typography component="h2" variant="inherit">Milestones & points</Typography><Typography component="p" variant="inherit" className="pj-desktop">Add the exact steps you want to complete. You can add more points later.</Typography></Box><MuiButton variant="outlined" type="button" disabled={!draft.title.trim() || draft.milestones.length >= 100} onClick={() => {
+    <Paper component="section" elevation={0} className="pj-panel pj-form-milestones"><Box className="pj-between" sx={{ flexWrap: "wrap" }}><Box><Typography component="h2" variant="inherit">Milestones & points</Typography><Typography component="p" variant="inherit" className="pj-desktop">Add the exact steps you want to complete. You can add more points later.</Typography></Box><MuiButton variant="outlined" type="button" disabled={!draft.title.trim() || draft.milestones.length >= 100} onClick={() => {
               const steps = suggestedProjectSteps(draft);
               change('milestones', [...draft.milestones, ...steps].slice(0, 100));
               setSuggestion(steps.length ? 'Suggested steps added. Edit them to fit your scope.' : 'These suggested steps are already in your checklist.');
@@ -281,7 +283,7 @@ function ProjectForm({
                 minWidth: 0
               }} /><MuiButton variant="outlined" type="button" aria-label={`Remove milestone ${index + 1}`} onClick={() => change('milestones', draft.milestones.filter(step => step.id !== item.id))}><MuiIcon baseClassName="material-symbols-outlined" className="pj-icon" aria-hidden="true">{'close'}</MuiIcon></MuiButton></Box>)}</Box>
       {!draft.milestones.length && <Typography component="p" variant="inherit" className="pj-muted">Break your build into small, testable steps.</Typography>}
-      <Box className="pj-add-point"><TextField placeholder="Add another milestone point..." value={point} onChange={event => setPoint(event.target.value)} onKeyDown={event => {
+      <Box className="pj-add-point" sx={{ "&&": { gridTemplateColumns: "minmax(0,1fr) minmax(0,1fr)", "& > :first-child": { gridColumn: "1 / -1" }, "@media(min-width:1151px)": { gridTemplateColumns: "minmax(0,1fr) 96px auto", "& > :first-child": { gridColumn: "auto" } } } }}><TextField placeholder="Add another milestone point..." value={point} onChange={event => setPoint(event.target.value)} onKeyDown={event => {
               if (event.key === 'Enter') {
                 event.preventDefault();
                 add();
@@ -305,10 +307,11 @@ function ProjectForm({
             }} /><MuiButton variant="contained" type="button" aria-label="Add point" disabled={!point.trim() || draft.milestones.length >= 100 || Number(pointHours) < 0 || Number(pointHours) > 1000} onClick={add}><MuiIcon baseClassName="material-symbols-outlined" className="pj-icon" aria-hidden="true">{'add'}</MuiIcon><Box component="span" className="pj-desktop">Add point</Box><Box component="span" className="pj-mobile">Add</Box></MuiButton></Box>
       {suggestion && <Typography component="p" variant="inherit" role="status">{suggestion}</Typography>}
     </Paper>
-    </Box><Box component="aside" className="pj-editor-aside">    <Paper component="section" elevation={0} className="pj-panel pj-placement"><Typography component="h2" variant="inherit" className="pj-desktop">Placement & track</Typography><Box className="pj-placement-fields"><TextField value={draft.status} onChange={event => change('status', event.target.value)} slotProps={{
+    </Box><Box component="aside" className="pj-editor-aside">    <Paper component="section" elevation={0} className="pj-panel pj-placement"><Typography component="h2" variant="inherit" className="pj-desktop">Placement & track</Typography><Box className="pj-placement-fields" sx={{ "&&": { gridTemplateColumns: "repeat(auto-fit,minmax(min(100%,155px),1fr))" } }}><TextField value={draft.status} onChange={event => change('status', event.target.value)} slotProps={{
               htmlInput: {
                 "aria-label": "Starting column"
               },
+              inputLabel: { shrink: true },
               select: {
                 native: true
               }
@@ -318,6 +321,7 @@ function ProjectForm({
               htmlInput: {
                 "aria-label": "Skill track"
               },
+              inputLabel: { shrink: true },
               select: {
                 native: true
               }
@@ -327,6 +331,7 @@ function ProjectForm({
               htmlInput: {
                 "aria-label": "Difficulty"
               },
+              inputLabel: { shrink: true },
               select: {
                 native: true
               }
@@ -346,6 +351,7 @@ function ProjectForm({
             htmlInput: {
               "aria-label": "Link a learning plan (optional)"
             },
+            inputLabel: { shrink: true },
             select: {
               native: true
             }
@@ -421,6 +427,7 @@ function ProjectDetail({
           htmlInput: {
             "aria-label": "Project status"
           },
+          inputLabel: { shrink: true },
           select: {
             native: true
           }
@@ -435,6 +442,7 @@ function ProjectDetail({
           htmlInput: {
             "aria-label": "Project status"
           },
+          inputLabel: { shrink: true },
           select: {
             native: true
           }
@@ -446,7 +454,7 @@ function ProjectDetail({
       <Box className="pj-add-milestone"><Box className="pj-between"><Typography component="h2" variant="inherit"><Box component="span" className="pj-desktop">Add a milestone or extra point</Box><Box component="span" className="pj-mobile">Add extra point</Box></Typography><MuiButton variant="outlined" type="button" onClick={() => {
               setPoint(suggestedProjectSteps(item)[0]?.title ?? 'Document one edge case and its expected behavior');
               setHours('1');
-            }} size="small"><MuiIcon baseClassName="material-symbols-outlined" className="pj-icon" aria-hidden="true">{'auto_awesome'}</MuiIcon> Suggest</MuiButton></Box><Box className="pj-add-point"><TextField value={point} onChange={event => setPoint(event.target.value)} placeholder="Add milestone or edge case..." slotProps={{
+            }} size="small"><MuiIcon baseClassName="material-symbols-outlined" className="pj-icon" aria-hidden="true">{'auto_awesome'}</MuiIcon> Suggest</MuiButton></Box><Box className="pj-add-point" sx={{ "&&": { gridTemplateColumns: "minmax(0,1fr) minmax(0,1fr)", "& > :first-child": { gridColumn: "1 / -1" }, "@media(min-width:1151px)": { gridTemplateColumns: "minmax(0,1fr) 96px auto", "& > :first-child": { gridColumn: "auto" } } } }}><TextField value={point} onChange={event => setPoint(event.target.value)} placeholder="Add milestone or edge case..." slotProps={{
               htmlInput: {
                 "aria-label": "Milestone or extra point",
                 "maxLength": 240

@@ -106,6 +106,7 @@ export default function ReadingReels({
           htmlInput: {
             "aria-label": "Reel sources"
           },
+          inputLabel: { shrink: true },
           select: {
             native: true
           }
@@ -168,7 +169,12 @@ export default function ReadingReels({
               return <Typography key={index} component="p" variant="inherit" className={index === (blocks[0]?.type === 'paragraph' ? blocks.slice(1) : blocks).findIndex(item => item.type === 'paragraph') ? 'ar-lead' : undefined}>{content}</Typography>;
             })}</> : <Typography component="p" variant="inherit">{preview.loading ? 'Loading article…' : article.description || 'Open the original for the full article.'}</Typography>}
           {(preview.error || preview.data?.truncated || !preview.loading && !blocks.length) && <Typography component="p" variant="inherit" className="rr-notice">Showing the available excerpt. Continue on the original site for the full story.</Typography>}</Box>
-        <Box component="footer"><MuiButton type="button" disabled={pending} onClick={save}>{record.saved ? 'Saved to Vault' : 'Save to Vault'}</MuiButton><MuiButton type="button" onClick={() => setPracticeOpen(true)}>ϟ Practice (2 min)</MuiButton><MuiLink underline="none" href={user ? '/api/v1/articles/' + article.id + '/open' : article.url} target="_blank" rel="noopener noreferrer">Original ↗</MuiLink><MuiButton type="button" className="rr-next" disabled={pending} onClick={finish}>Mark read &amp; Next →</MuiButton></Box>
+        <Box component="footer" sx={{
+          "@media(max-width:800px)": {
+            "& .MuiButton-root": { flex: "1 1 110px", px: 0.5 },
+            "& .rr-next": { flexBasis: "100%" }
+          }
+        }}><MuiButton type="button" disabled={pending} onClick={save}>{record.saved ? 'Saved to Vault' : 'Save to Vault'}</MuiButton><MuiButton type="button" onClick={() => setPracticeOpen(true)}>ϟ Practice (2 min)</MuiButton><MuiLink underline="none" href={user ? '/api/v1/articles/' + article.id + '/open' : article.url} target="_blank" rel="noopener noreferrer">Original ↗</MuiLink><MuiButton type="button" variant="contained" className="rr-next" disabled={pending} onClick={finish}>Mark read &amp; Next →</MuiButton></Box>
         <ReaderPractice article={article} open={practiceOpen} onClose={() => setPracticeOpen(false)} />
       </Box>
       <Box component="aside" className="rr-queue"><Box component="section"><Typography component="h3" variant="inherit">Reading session <Typography component="small" variant="inherit">{Math.floor(seconds / 60)}m active</Typography></Typography><Typography component="p" variant="inherit">{completed.length} of {items.length} reels read this session. Keyboard: J / K to move, S to save.</Typography></Box><Box component="section"><Typography component="h3" variant="inherit">Up next in queue <Typography component="small" variant="inherit">{Math.max(0, items.length - current - 1)} left</Typography></Typography>{items.slice(current + 1, current + 4).map((item, offset) => <MuiButton type="button" key={item.id} onClick={() => move(offset + 1)} sx={{

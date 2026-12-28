@@ -16,6 +16,9 @@ const findings = [], visits = [];
 try {
   for (const width of (process.env.UI_AUDIT_WIDTHS || '1440,820,390,320').split(',').map(Number)) {
     const page = await browser.newPage({ viewport: { width, height: 1000 } });
+    if (process.env.UI_AUDIT_THEME === 'light') {
+      await page.addInitScript(() => localStorage.setItem('devgrowth-theme', 'light'));
+    }
     page.setDefaultTimeout(10000);
     const errors = [];
     page.on('pageerror', e => errors.push(e.message));
@@ -46,6 +49,10 @@ try {
       }
       await page.evaluate(() => document.fonts.ready);
       const issues = [];
+      const clipped = await page.locator('main button, main .MuiChip-label, main h1, main h2, header button')
+        .evaluateAll(nodes => nodes.filter(n => n.clientWidth && n.scrollWidth > n.clientWidth + 3)
+          .map(n => ({ text: n.innerText.slice(0, 70), excess: n.scrollWidth - n.clientWidth })));
+      if (clipped.length) issues.push({ type: 'clipped-content', elements: clipped });
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
       if (overflow > 0) issues.push({ type: 'overflow', pixels: overflow, elements: await page.locator('body *').evaluateAll(nodes => nodes.filter(n => { const r = n.getBoundingClientRect(); return r.width && r.right > innerWidth + 0.5 && getComputedStyle(n).position !== 'fixed' && !n.closest('.solution-editor'); }).slice(0, 12).map(n => ({ html: n.outerHTML.slice(0,180), right: n.getBoundingClientRect().right }))) });
       for (const role of ['button','link','textbox','combobox','checkbox','radio','slider']) {

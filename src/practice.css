@@ -7,7 +7,7 @@
 .quick-log form > .search-field { flex: 1; min-width: 180px; }
 .recent-patterns { color: var(--muted); margin-top: 14px; flex-wrap: wrap; gap: 8px; }
 .practice-revision-banner { display: flex; align-items: center; gap: 16px; border: 1px solid var(--accent-border); background: var(--accent-bg); border-radius: 10px; padding: 20px 24px; }
-.practice-revision-banner > div { flex: 1; }
+.practice-revision-banner > div { flex: 1 1 160px; }
 .practice-revision-banner p { color: var(--muted); font-size: 12px; margin-top: 5px; }
 .practice-plan-card, .suggested-drill, .drill-question { display: grid; gap: 18px; }
 .practice-plan-stats { display: flex; gap: 36px; padding: 12px 0; }
@@ -48,12 +48,12 @@
 .practice-overview-columns { display: grid; grid-template-columns: minmax(0,2.08fr) minmax(260px,1fr); gap: 24px; align-items: start; }
 .practice-overview-main { gap: 24px; }
 .practice-overview-sidebar { gap: 16px; }
-.plans-redesign.practice-redesign .quick-log { padding: 20px; background: #211e27; }
+.plans-redesign.practice-redesign .quick-log { padding: 20px; }
 .plans-redesign.practice-redesign .quick-log .section-title { margin-bottom: 12px; }
 .plans-redesign.practice-redesign .quick-log form { gap: 8px; }
 .plans-redesign.practice-redesign .quick-log .section-title h2 { display: flex; align-items: center; gap: 8px; }
 .practice-revision-banner { background: var(--panel); padding: 14px 20px; border-color: var(--border); }
-.practice-revision-banner .feature-icon { width: 36px; height: 36px; background: #513e7f; }
+.practice-revision-banner .feature-icon { width: 36px; height: 36px; background: var(--accent-bg); color: var(--accent); }
 .practice-revision-banner strong { font-size: 16px; font-weight: 600; }
 .practice-revision-banner p { margin-top: 0; }
 .plans-redesign.practice-redesign .practice-plan-card { padding: 20px; gap: 16px; }
@@ -73,7 +73,7 @@
 .practice-overview-sidebar .blind-spot { display: grid; gap: 5px; padding: 12px 0 0; border: 0; font-size: 12px; }
 .practice-overview-sidebar .blind-spot > div { width: 100%; }
 .practice-overview-sidebar .blind-spot small { font-family: 'Space Mono',monospace; font-size: 11px; color: var(--accent); }
-.feed-practice-card { display: grid; gap: 12px; background: #211e27 !important; }
+.feed-practice-card { display: grid; gap: 12px; }
 .feed-practice-card > small { color: var(--accent); font-size: 11px; }
 .feed-practice-card h2 { font-size: 16px; }
 .overview-log .pattern-log-row { padding: 16px; gap: 8px; }
@@ -90,7 +90,7 @@
   .plans-redesign.practice-redesign .quick-log .section-title > small { font-size: 0; }
   .plans-redesign.practice-redesign .quick-log .section-title > small::after { content: 'Auto-dedupe'; font: 11px 'Space Mono',monospace; color: var(--accent); }
   .plans-redesign.practice-redesign .quick-log .recent-patterns { display: none; }
-  .practice-revision-banner { padding: 14px; flex-wrap: nowrap; gap: 10px; }
+  .practice-revision-banner { padding: 14px; gap: 10px; }
   .practice-revision-banner strong { font-size: 13px; }
   .practice-plan-heading h2 { font-size: 16px; }
   .practice-plan-heading p { display: none; }
@@ -123,10 +123,10 @@
 .availability-capacity > div > span { font-size: 12px; }
 .availability-capacity hr { margin: 10px 0; }
 .availability-capacity h3 { font-size: 16px; }
-.availability-save { position: fixed; top: 14px; right: 32px; z-index: 12; }
-.layout:has(.reference-availability) .top-actions { visibility: hidden; }
+
+
 @media(max-width:800px) { .reference-availability { grid-template-columns: 1fr; } .reference-availability > aside { order: -1; } }
-@media(max-width:600px) { .availability-window-card { padding: 12px; } .availability-window-summary { gap: 8px; flex-wrap: wrap; } .availability-window-summary h3 { font-size: 14px; } .availability-save { position: sticky; bottom: 80px; top: auto; width: 100%; } }
+@media(max-width:600px) { .availability-window-card { padding: 12px; } .availability-window-summary { gap: 8px; flex-wrap: wrap; } .availability-window-summary h3 { font-size: 14px; }  }
 
 .plans-redesign.practice-redesign .page-heading { margin-bottom: 16px; }
 .plans-redesign.practice-redesign .practice-overview-sidebar .blind-spot { display: grid; width: 100%; }

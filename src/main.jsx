@@ -1,4 +1,4 @@
-import { AppBar, Breadcrumbs, Container, CssBaseline, DialogContent, Divider, InputAdornment, List, ListItem, ListItemIcon, ListItemText, ListSubheader, Menu, MenuItem, Stack, TextField, BottomNavigation, BottomNavigationAction, ListItemButton, DialogActions, DialogTitle, Avatar, Badge, Dialog, Popover, Snackbar, StyledEngineProvider, ThemeProvider, Alert, Box, IconButton, Button as MuiButton, Icon as MuiIcon, Link as MuiLink, Skeleton, Typography } from '@mui/material';
+import { useMediaQuery, AppBar, Breadcrumbs, Container, CssBaseline, DialogContent, Divider, InputAdornment, List, ListItem, ListItemIcon, ListItemText, ListSubheader, Menu, MenuItem, Stack, TextField, BottomNavigation, BottomNavigationAction, ListItemButton, DialogActions, DialogTitle, Avatar, Badge, Dialog, Popover, Snackbar, StyledEngineProvider, ThemeProvider, Alert, Box, IconButton, Button as MuiButton, Icon as MuiIcon, Link as MuiLink, Skeleton, Typography } from '@mui/material';
 import { StrictMode, Suspense, lazy, useCallback, useEffect, useEffectEvent, useMemo, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter, Link as RouterLink, Navigate, NavLink, Outlet, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
@@ -128,7 +128,11 @@ function App() {
   const [showSearch, setShowSearch] = useState(false);
   const [search, setSearch] = useState('');
   const [mobileDirectoryOpen, setMobileDirectoryOpen] = useState(false);
-  const [collapsed, setCollapsed] = useState(false);
+  const compactViewport = useMediaQuery('(min-width: 801px) and (max-width: 1050px)');
+  const [desktopCollapsed, setDesktopCollapsed] = useState(false);
+  const [compactCollapsed, setCompactCollapsed] = useState(true);
+  const collapsed = compactViewport ? compactCollapsed : desktopCollapsed;
+  const setCollapsed = compactViewport ? setCompactCollapsed : setDesktopCollapsed;
   const [notificationAnchor, setNotificationAnchor] = useState(null);
   const showNotifications = Boolean(notificationAnchor);
   const [accountAnchor, setAccountAnchor] = useState(null);
@@ -512,7 +516,7 @@ function App() {
           gridTemplateColumns: 'var(--nav-width) minmax(0, 1fr)',
           minHeight: '100dvh',
           ...(collapsed && {
-            '--nav-width': '71px'
+            '--nav-width': '72px'
           }),
           '@media (max-width: 800px)': {
             display: 'block'
@@ -560,6 +564,7 @@ function App() {
               gap: 1.5,
               px: 1,
               pb: 2.5,
+              justifyContent: collapsed ? 'center' : 'flex-start',
               color: 'text.primary',
               flexShrink: 0
             }}>
@@ -586,7 +591,7 @@ function App() {
               }}>{title}</ListSubheader>}>
             {items.map(([id, name, icon]) => <ListItem key={id} disablePadding>
               <ListItemButton component={NavLink} {...navigationEvents(id)} to={'/app/' + id} aria-label={name} title={name} selected={current?.[0] === id} sx={{
-                    minHeight: 36,
+                    minHeight: collapsed ? 44 : 38,
                     px: 1,
                     py: 0.75,
                     gap: 1.25,
@@ -594,7 +599,7 @@ function App() {
                     color: 'text.secondary'
                   }}>
                 <MuiIcon aria-hidden="true" sx={{
-                      fontSize: 17
+                      fontSize: collapsed ? 21 : 18
                     }}>{icon}</MuiIcon>{!collapsed && <ListItemText primary={name} slotProps={{
                       primary: {
                         sx: {
@@ -696,15 +701,21 @@ function App() {
                   minWidth: 44,
                   minHeight: 44,
                   color: 'text.secondary'
-                }} aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'} onClick={() => setCollapsed(value => !value)}><MuiIcon aria-hidden="true" sx={{
+                }} aria-expanded={!collapsed} aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'} onClick={() => setCollapsed(value => !value)}><MuiIcon aria-hidden="true" sx={{
                     fontSize: 18
                   }}>{'menu'}</MuiIcon></IconButton>
             <Breadcrumbs aria-label="Workspace location" separator={<MuiIcon aria-hidden="true" sx={{
                   fontSize: 14
                 }}>chevron_right</MuiIcon>} sx={{
-                  fontSize: 13
+                  fontSize: 13,
+                  minWidth: 0,
+                  '& ol': { flexWrap: 'nowrap' },
+                  '& li': { minWidth: 0 },
+                  '@media (max-width: 1050px)': {
+                    '& li:first-of-type, & .MuiBreadcrumbs-separator': { display: 'none' }
+                  }
                 }}>
-              <Typography className="breadcrumb-root" variant="inherit" color="text.secondary">Workspace</Typography><Typography variant="inherit" color="text.primary" sx={{
+              <Typography className="breadcrumb-root" variant="inherit" color="text.secondary">Workspace</Typography><Typography noWrap variant="inherit" color="text.primary" sx={{
                     fontWeight: 650
                   }}>{current?.[1] || 'Today'}</Typography>
             </Breadcrumbs>
@@ -747,7 +758,7 @@ function App() {
                   borderColor: 'divider',
                   color: 'text.secondary',
                   fontSize: 12,
-                  '@media (max-width: 800px)': {
+                  '@media (max-width: 1050px)': {
                     minWidth: 44,
                     minHeight: 44,
                     border: 0,
@@ -1000,11 +1011,9 @@ function App() {
                     color: 'primary.main'
                   }
                 },
-                '& .MuiBottomNavigationAction-label': {
-                  fontSize: 11,
-                  '&.Mui-selected': {
-                    fontSize: 11
-                  }
+                '& .MuiBottomNavigationAction-label, & .MuiBottomNavigationAction-label.Mui-selected': {
+                  fontSize: 'clamp(11px, 3vw, 12px)',
+                  lineHeight: 1.4
                 }
               }
             }} value={current?.[0] === 'reels' ? 'feed' : secondaryPage && !feedPage && current?.[0] !== 'roadmaps' ? 'more' : current?.[0]}>

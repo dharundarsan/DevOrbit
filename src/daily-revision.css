@@ -20,7 +20,7 @@
   border-radius: 0;
   display: flex;
   width: 100%;
-  gap: 24px;
+  gap: 0;
   padding: 0;
   margin-bottom: 24px;
 }
@@ -88,7 +88,7 @@
   .dr-side { grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); }
 }
 @media (max-width: 600px) {
-  .dr-page .dr-nav { gap: 8px; margin-bottom: 16px; }
+  .dr-page .dr-nav { gap: 0; margin-bottom: 16px; }
   .dr-page .dr-layout, .dr-main, .dr-side { gap: 14px; }
   .dr-reading { padding: 17px; font-size: 15px; }
   .dr-meta { gap: 8px; font-size: 12px; }

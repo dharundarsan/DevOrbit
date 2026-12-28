@@ -1,6 +1,6 @@
 .interview-setup { margin-bottom: 20px; border-color: var(--accent-border, var(--border)); }
 .interview-setup .section-title h2 { display: flex; align-items: center; gap: 9px; }
-.interview-fields { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.interview-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr)); gap: 16px; }
 .interview-fields > * { min-width: 0; }
 .interview-next { display: flex; align-items: center; gap: 24px; justify-content: space-between; }
 .interview-next > div { min-width: 0; }
