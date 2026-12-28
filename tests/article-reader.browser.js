@@ -66,10 +66,14 @@ try {
   await reader.getByRole('heading', { name: stories[1].title }).waitFor();
   await page.reload();
   await reader.getByRole('heading', { name: stories[1].title }).waitFor();
-  await page.evaluate(() => { document.documentElement.dataset.theme = 'light'; });
-  assert.equal(await page.locator('.sidebar .nav-label').first().evaluate(node => getComputedStyle(node).color), 'rgb(96, 86, 111)');
+  await page.evaluate(() => localStorage.setItem('devgrowth-theme', 'light'));
+  await page.reload();
+  await reader.getByRole('heading', { name: stories[1].title }).waitFor();
+  assert.equal(await page.getByRole('navigation', { name: 'Workspace pages' }).getByText('Daily preparation', { exact: true }).evaluate(node => getComputedStyle(node).color), 'rgb(96, 86, 111)');
   assert.equal(await page.locator('.article-reader').evaluate(node => getComputedStyle(node).backgroundColor), 'rgb(21, 18, 27)');
-  await page.evaluate(() => { document.documentElement.dataset.theme = 'dark'; });
+  await page.evaluate(() => localStorage.setItem('devgrowth-theme', 'dark'));
+  await page.reload();
+  await reader.getByRole('heading', { name: stories[1].title }).waitFor();
   for (const width of [390, 320, 820]) {
     await page.setViewportSize({ width, height: 884 });
     assert.equal(await page.evaluate(() => document.body.scrollWidth > innerWidth), false);

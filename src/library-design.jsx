@@ -102,13 +102,13 @@ export default function LibraryDesign(){
   if(tag==='a'&&!env.r&&attrs.href?.startsWith('#')){p.href='#';p.onClick=e=>{e.preventDefault();if(/library|back/.test(attrs.href))setParams({});else document.getElementById('composer')?.scrollIntoView();};}
   if(tag==='span'&&/^\d+ highlights synced to Vault$/.test(content)){if(!syncedHighlights.length)return null;inside=syncedHighlights.length+' highlights synced to Vault';}
   if(tag==='nav')return null;
-  const body = inside ?? children.map((child, index) => render(child, k + '-' + index, env));
+  const contentNodes = inside ?? children.map((child, index) => render(child, k + '-' + index, env));
   const { key, ...props } = p;
   if (tag === 'button') {
     const { 'aria-pressed': pressed, ...buttonProps } = props;
     return pressed == null
-      ? <MuiButton key={key} type={props.type || 'submit'} {...buttonProps}>{body}</MuiButton>
-      : <ToggleButton key={key} value="filter" selected={pressed} {...buttonProps}>{body}</ToggleButton>;
+      ? <MuiButton key={key} type={props.type || 'submit'} {...buttonProps}>{contentNodes}</MuiButton>
+      : <ToggleButton key={key} value="filter" selected={pressed} {...buttonProps}>{contentNodes}</ToggleButton>;
   }
   if (tag === 'textarea' || tag === 'input') {
     const { 'aria-label': label, maxLength, type, id, ...inputProps } = props;
@@ -118,15 +118,15 @@ export default function LibraryDesign(){
   }
   if (tag === 'select') {
     const { 'aria-label': label, id, ...selectProps } = props;
-    return <NativeSelect key={key} disableUnderline inputProps={{ id, 'aria-label': label }} {...selectProps}>{body}</NativeSelect>;
+    return <NativeSelect key={key} disableUnderline inputProps={{ id, 'aria-label': label }} {...selectProps}>{contentNodes}</NativeSelect>;
   }
-  if (tag === 'a') return <MuiLink key={key} underline="none" {...props}>{body}</MuiLink>;
-  if (tag === 'label') return <FormLabel key={key} component="label" {...props}>{body}</FormLabel>;
-  if (tag === 'article') return <Paper key={key} component="article" elevation={0} {...props}>{body}</Paper>;
-  if (props.className?.includes('material-symbols-outlined')) return <MuiIcon aria-hidden="true" key={key} {...props}>{body}</MuiIcon>;
-  if (/^h[1-6]$|^p$|^blockquote$/.test(tag)) return <Typography key={key} component={tag} variant="inherit" {...props}>{body}</Typography>;
-  if (tag === 'option') return <option key={key} {...props}>{body}</option>;
-  return <Box key={key} component={tag} {...props}>{body}</Box>;
+  if (tag === 'a') return <MuiLink key={key} underline="none" {...props}>{contentNodes}</MuiLink>;
+  if (tag === 'label') return <FormLabel key={key} component="label" {...props}>{contentNodes}</FormLabel>;
+  if (tag === 'article') return <Paper key={key} component="article" elevation={0} {...props}>{contentNodes}</Paper>;
+  if (props.className?.includes('material-symbols-outlined')) return <MuiIcon aria-hidden="true" key={key} {...props}>{contentNodes}</MuiIcon>;
+  if (/^h[1-6]$|^p$|^blockquote$/.test(tag)) return <Typography key={key} component={tag} variant="inherit" {...props}>{contentNodes}</Typography>;
+  if (tag === 'option') return <option key={key} {...props}>{contentNodes}</option>;
+  return <Box key={key} component={tag} {...props}>{contentNodes}</Box>;
  }
  if(adding===true)return <AddLibraryResource onClose={()=>setAdding(false)}/>;
  return <Box id="library-design" className="bg-dark-surface text-dark-on-surface font-body">{error ? <Alert severity="error" className="error">{error}</Alert> : null}{mobile&&render(tree.header,'header')}{render(tree.main,'main')}{adding&&<MuiDialog open disablePortal onClose={() => setAdding(false)} slotProps={{ paper: { "aria-label": "Reading progress", className: "lb-dialog" } }}><Box component="form" onSubmit={async e=>{e.preventDefault();const f=Object.fromEntries(new FormData(e.currentTarget));const result=await run({type:'resource',id:adding.id,item:{...adding,...f,chapters:f.chapters.split(',').map(c=>c.trim()).filter(Boolean)}});if(result)setAdding(false);}}><Typography component="h2" variant="inherit">Reading progress</Typography>{['title','author','type','url','bookmark','chapters'].map(field=><FormLabel component="label" key={field}>{field}<InputBase name={field} required={['title','type'].includes(field)} defaultValue={Array.isArray(adding[field])?adding[field].join(', '):adding[field]||''} /></FormLabel>)}<FormLabel component="label">Status<NativeSelect disableUnderline name="status" defaultValue={adding.status||'Not started'}>{['Not started','In progress','Completed'].map(s=><option key={s}>{s}</option>)}</NativeSelect></FormLabel><MuiButton type="button" onClick={()=>setAdding(false)}>Cancel</MuiButton>{error ? <Alert severity="error" className="error">{error}</Alert> : null}<MuiButton type="submit" disabled={pending}>Save resource</MuiButton></Box></MuiDialog>}</Box>;

@@ -341,7 +341,7 @@ try {
   assert.equal(await dayOne.getAttribute('aria-current'), 'date');
   await dayTwo.click();
   await visible(page.getByText('Progress opens on', { exact: false }));
-  assert.equal(await page.getByRole('button', { name: /^Complete / }).count(), 0);
+  assert.equal(await page.getByRole('checkbox', { name: /^Complete / }).count(), 0);
   await dayOne.click();
   await page.getByRole('link', { name: 'Log practice for Solve Two Sum' }).click();
   await visible(page.getByRole('heading', { name: 'Two Sum', exact: true }));
@@ -361,8 +361,8 @@ try {
   await visible(page.getByText('function sum(a, b) { return a + b + 1; }'));
   await page.goto(flexibleURL);
   await page.getByRole('button', { name: 'Schedule', exact: true }).click();
-  await visible(page.getByRole('button', { name: 'Reopen Solve Two Sum' }));
-  for (let n = 0; n < 3; n++) await page.getByRole('button', { name: /^Complete / }).first().click();
+  await visible(page.getByRole('checkbox', { name: 'Reopen Solve Two Sum' }));
+  for (let n = 0; n < 3; n++) await page.getByRole('checkbox', { name: /^Complete / }).first().click();
   await visible(page.getByText('Day complete', { exact: true }));
   assert.match(await dayOne.getAttribute('class'), /day-complete/);
   await visible(page.getByText('Day 1 of 30'));
@@ -384,7 +384,7 @@ try {
   await visible(dayOne);
   await visible(page.getByRole('heading', { name: 'Plan workspace' }));
   const dripURL = page.url();
-  await visible(page.getByRole('button', { name: /^Complete / }).first());
+  await visible(page.getByRole('checkbox', { name: /^Complete / }).first());
   await page.getByRole('link', { name: 'Today', exact: true }).click();
   await visible(page.getByText(/Day 1 of 30/));
   await visible(page.getByRole('link', { name: /21-Day DSA Pattern Sprint/ }));
@@ -394,11 +394,11 @@ try {
   await page.goto(flexibleURL);
   assert.equal(await dayTwo.getAttribute('aria-current'), 'date');
   await dayOne.click();
-  await visible(page.getByRole('button', { name: 'Reopen Solve Two Sum' }));
+  await visible(page.getByRole('checkbox', { name: 'Reopen Solve Two Sum' }));
   await page.goto(dripURL);
   await dayOne.click();
   await visible(page.getByText('Earlier days in Drip plans are read-only.'));
-  assert.equal(await page.getByRole('button', { name: /^Complete / }).count(), 0);
+  assert.equal(await page.getByRole('checkbox', { name: /^Complete / }).count(), 0);
   await page.getByRole('link', { name: 'All plans' }).click();
   await page.getByRole('button', { name: 'Drafts & import', exact: true }).click();
   const [templateDownload] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Download import template' }).click()]);
@@ -456,11 +456,11 @@ try {
   await mobile.goto(base + '/app/settings');
   await visible(mobile.getByRole('heading', { name: 'Practice connectors' }));
   const mobileAccount = mobile.getByRole('button', { name: 'Account menu' });
-  const mobileAppearance = mobile.locator('.account-theme');
+  const mobileAppearance = mobile.getByRole('menu', { name: 'Account menu', exact: true });
   await mobileAccount.tap();
-  await mobileAppearance.getByRole('button', { name: 'Switch to light mode' }).tap();
-  await visible(mobileAppearance.getByRole('button', { name: 'Switch to dark mode' }));
-  await mobileAccount.tap();
+  await mobileAppearance.getByRole('menuitem', { name: 'Switch to light mode' }).tap();
+  await visible(mobileAppearance.getByRole('menuitem', { name: 'Switch to dark mode' }));
+  await mobile.keyboard.press('Escape');
   assert.equal(await mobile.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
   const more = mobile.getByRole('button', { name: 'More', exact: true });
   const directory = mobile.getByRole('dialog', { name: 'More' });

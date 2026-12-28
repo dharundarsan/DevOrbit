@@ -44,11 +44,27 @@ async function fixture(width) {
 }
 
 try {
+  const startup = await fixture(1440);
+  await startup.page.route('**/api/v1/session', route => route.fulfill({ status: 503, json: { message: 'Fixture session unavailable' } }));
+  await startup.page.goto(origin);
+  await startup.page.getByRole('alert').getByText('Fixture session unavailable', { exact: true }).waitFor();
+  await startup.page.unroute('**/api/v1/session');
+  await startup.page.getByRole('button', { name: 'Retry', exact: true }).click();
+  await startup.page.getByRole('button', { name: 'Account menu', exact: true }).waitFor();
+  assert.deepEqual(startup.errors, []);
+  await startup.page.close();
   for (const width of [1440, 390]) {
     const { page, errors } = await fixture(width);
     for (const section of sections) {
       await page.goto(new URL('/app/' + section, origin).href);
-      await page.locator('#main-content .MuiTypography-root:visible').first().waitFor();
+      const main = page.locator('#main-content');
+      await main.getByLabel('Loading page').waitFor({ state: 'hidden' });
+      await main.locator('.MuiTypography-root:visible').first().waitFor();
+      const controls = main.locator('button, input, select, textarea');
+      const rawControls = await controls.evaluateAll(nodes => nodes
+        .filter(node => !node.closest('.MuiButtonBase-root, .MuiInputBase-root, .MuiSlider-root, .MuiSelect-root, .solution-editor'))
+        .map(node => node.outerHTML.slice(0, 130)));
+      assert.deepEqual(rawControls, [], section + ' contains an unconverted control');
       assert.equal(new URL(page.url()).pathname, '/app/' + section);
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0, section + ' at ' + width);
       assert.deepEqual(errors, [], 'Runtime errors on ' + section + ' at ' + width);
@@ -74,12 +90,107 @@ try {
       await search.waitFor({ state: 'hidden' });
       assert.equal(await trigger.evaluate(node => node === document.activeElement), true);
 
+      const bell = page.getByRole('button', { name: /^Notifications/ });
+      await bell.click();
+      const inbox = page.getByRole('dialog', { name: 'Notifications', exact: true });
+      await inbox.waitFor();
+      await page.keyboard.press('Escape');
+      await inbox.waitFor({ state: 'hidden' });
+      assert.equal(await bell.evaluate(node => node === document.activeElement), true);
+
+      const account = page.getByRole('button', { name: 'Account menu', exact: true });
+      await account.click();
+      const menu = page.getByRole('menu', { name: 'Account menu', exact: true });
+      await menu.getByRole('menuitem', { name: 'Sign in', exact: true }).waitFor();
+      await page.keyboard.press('Escape');
+      await menu.waitFor({ state: 'hidden' });
+      assert.equal(await account.evaluate(node => node === document.activeElement), true);
+
       await page.goto(new URL('/app/settings', origin).href);
       const connectors = page.getByRole('tab', { name: 'Connectors', exact: true });
       await connectors.focus();
       await page.keyboard.press('ArrowLeft');
       await page.getByRole('tab', { name: 'Preferences', selected: true }).waitFor();
     }
+
+    await page.goto(new URL('/app/today', origin).href);
+    const accountTrigger = page.getByRole('button', { name: 'Account menu', exact: true });
+    await accountTrigger.click();
+    const accountMenu = page.getByRole('menu', { name: 'Account menu', exact: true });
+    await accountMenu.getByRole('menuitem', { name: 'Settings', exact: true }).waitFor();
+    await page.keyboard.press('End');
+    assert.equal(await accountMenu.getByRole('menuitem', { name: 'Sign in', exact: true }).evaluate(node => node === document.activeElement), true);
+    await page.keyboard.press('ArrowUp');
+    const lightMode = accountMenu.getByRole('menuitem', { name: 'Switch to light mode', exact: true });
+    assert.equal(await lightMode.evaluate(node => node === document.activeElement), true);
+    await page.keyboard.press('Enter');
+    await accountMenu.getByRole('menuitem', { name: 'Switch to dark mode', exact: true }).waitFor();
+    assert.equal(await page.evaluate(() => localStorage.getItem('devgrowth-theme')), 'light');
+    await page.keyboard.press('Escape');
+    await accountMenu.waitFor({ state: 'hidden' });
+    assert.equal(await accountTrigger.evaluate(node => node === document.activeElement), true);
+    await page.reload();
+    await accountTrigger.waitFor();
+    assert.equal(await page.locator('html').getAttribute('data-theme'), 'light');
+    if (width === 1440) {
+      await page.getByRole('button', { name: 'Collapse sidebar', exact: true }).click();
+      await page.getByRole('button', { name: 'Expand sidebar', exact: true }).waitFor();
+      const navigation = page.getByRole('navigation', { name: 'Workspace pages', exact: true });
+      await navigation.getByRole('link', { name: 'Plans', exact: true }).click();
+      await page.waitForURL(url => url.pathname === '/app/plans');
+      await page.getByRole('button', { name: 'Expand sidebar', exact: true }).click();
+      await page.getByRole('button', { name: 'Collapse sidebar', exact: true }).waitFor();
+    }
+    await page.keyboard.press('Control+k');
+    const workspaceSearch = page.getByRole('dialog', { name: 'Search workspace', exact: true });
+    await workspaceSearch.getByRole('textbox', { name: 'Search workspace', exact: true }).fill('no page matches this');
+    await workspaceSearch.getByText('No pages match your search.', { exact: true }).waitFor();
+    await workspaceSearch.getByRole('textbox', { name: 'Search workspace', exact: true }).fill('Plans');
+    await workspaceSearch.getByRole('link', { name: 'Plans', exact: true }).click();
+    await page.waitForURL(url => url.pathname === '/app/plans');
+    await workspaceSearch.waitFor({ state: 'hidden' });
+
+    await page.goto(new URL('/app/plans?new=1', origin).href);
+    await page.getByRole('textbox', { name: 'Title', exact: true }).fill('Keep this unsaved draft');
+    const backToPlans = page.getByRole('button', { name: 'Back to plans', exact: true });
+    await backToPlans.click();
+    const confirmation = page.getByRole('dialog', { name: 'Leave without saving your changes?', exact: true });
+    const cancel = confirmation.getByRole('button', { name: 'Cancel', exact: true });
+    await cancel.waitFor();
+    assert.equal(await cancel.evaluate(node => node === document.activeElement), true);
+    await page.keyboard.press('Escape');
+    await confirmation.waitFor({ state: 'hidden' });
+    assert.equal(await page.getByRole('textbox', { name: 'Title', exact: true }).inputValue(), 'Keep this unsaved draft');
+    assert.equal(await backToPlans.evaluate(node => node === document.activeElement), true);
+    await backToPlans.click();
+    await confirmation.getByRole('button', { name: 'Confirm', exact: true }).click();
+    await confirmation.waitFor({ state: 'hidden' });
+    await page.waitForURL(url => url.pathname === '/app/plans' && !url.searchParams.has('new'));
+
+    await page.goto(new URL('/app/roadmaps', origin).href);
+    const views = page.getByRole('tablist', { name: 'Roadmap views' });
+    const dsa = views.getByRole('tab', { name: 'DSA patterns', exact: true });
+    await dsa.waitFor();
+    const graph = page.getByRole('button', { name: 'Graph', exact: true });
+    await page.getByRole('button', { name: 'MUI list', exact: true }).click();
+    const patternList = page.getByRole('list', { name: 'DSA patterns list' });
+    await patternList.getByRole('button', { name: /^Arrays & Hashing/ }).click();
+    await page.getByRole('heading', { name: 'Arrays & Hashing', exact: true }).waitFor();
+    await graph.click();
+    await patternList.waitFor({ state: 'hidden' });
+    assert.equal(await graph.getAttribute('aria-pressed'), 'true');
+    await dsa.focus();
+    await page.keyboard.press('ArrowRight');
+    await views.getByRole('tab', { name: 'Engineering paths', selected: true }).waitFor();
+    await page.getByRole('button', { name: width === 390 ? 'Syllabus' : 'View syllabus', exact: true }).first().waitFor();
+
+    await page.goto(new URL('/app/library', origin).href);
+    const resource = page.getByTestId('library-resource-curated-0');
+    await resource.getByRole('button', { name: 'Notes (0)', exact: true }).click();
+    await page.getByTestId('library-resource-context').waitFor();
+    const note = page.getByLabel(width === 1440 ? 'Quote or key takeaway' : 'Note text', { exact: true });
+    await note.fill('Verify the template input remains editable.');
+    assert.equal(await note.inputValue(), 'Verify the template input remains editable.');
 
     await page.goto(new URL('/app/reels', origin).href);
     const reader = page.getByRole('article', { name: 'Reel reader' });
@@ -105,7 +216,7 @@ try {
     assert.deepEqual(errors, []);
     await page.close();
   }
-  console.log('MUI guest routes, responsive navigation, dialog focus, settings keyboard tabs, and password controls passed.');
+  console.log('MUI routes, responsive bounds, startup retry, shell menus/search, theme persistence, confirmation focus, keyboard tabs, library notes, practice drafts and password controls passed.');
 } finally {
   await browser.close();
   await server.close();

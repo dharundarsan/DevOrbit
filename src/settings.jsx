@@ -4,7 +4,6 @@ import { Link as RouterLink, Navigate, useNavigate, useParams, useSearchParams }
 
 import { api, brandTagline, useApp, useRemote, useSubmit } from './ui.jsx';
 
-
 export { default as Settings } from './settings-design.jsx';
 
 const authCopy = {

@@ -34,10 +34,49 @@ function workspaceTheme(mode, colors) {
       background: { default: colors.background, paper: colors.panel },
       text: { primary: colors.text, secondary: colors.muted },
       divider: colors.border,
+      success: { main: light ? '#18674e' : '#75dfb4' },
+      info: { main: light ? '#28588c' : '#91bdff' },
+      warning: { main: light ? '#805114' : '#f1be7e' },
+      error: { main: light ? '#a02f4c' : '#f69cae' },
+      workspace: {
+        sidebar: light ? '#ffffff' : '#0f0d15',
+        subtle: light ? '#f0edf7' : '#20202c',
+        accentBackground: light ? '#ede5fa' : '#302441',
+        accentBorder: light ? '#d2bfea' : '#46355d',
+      },
     },
     shape: { borderRadius: 8 },
-    typography: { fontFamily, button: { textTransform: 'none' } },
+    typography: { fontFamily, fontSize: 14, body1: { fontSize: 14, lineHeight: 1.5 }, button: { textTransform: 'none' } },
     components: {
+      MuiCssBaseline: {
+        styleOverrides: {
+          ':root': {
+            colorScheme: mode, fontSize: 14,
+            '--bg': colors.background, '--sidebar': light ? '#fff' : '#0f0d15',
+            '--panel': colors.panel, '--panel2': light ? '#f0edf7' : '#20202c',
+            '--text': colors.text, '--muted': colors.muted, '--border': colors.border,
+            '--accent': colors.accent, '--accent-solid': light ? '#6337a9' : '#b59afa',
+            '--accent-bg': light ? '#ede5fa' : '#302441', '--accent-border': light ? '#d2bfea' : '#46355d',
+            '--accent-hover': light ? '#e6daf8' : '#352849',
+            '--green': light ? '#18674e' : '#75dfb4', '--blue': light ? '#28588c' : '#91bdff',
+            '--amber': light ? '#805114' : '#f1be7e', '--red': light ? '#a02f4c' : '#f69cae',
+            '--field': light ? '#fdfbff' : '#14131c', '--control-border': light ? '#91869f' : '#3d374a',
+            '--shadow': light ? '#29194326' : '#0006', '--nav-width': '240px',
+          },
+          body: { minWidth: 320 },
+          '@media (max-width: 1250px)': { ':root': { '--nav-width': '210px' } },
+        },
+      },
+      MuiDialog: {
+        styleOverrides: { paper: { border: `1px solid ${colors.border}`, borderRadius: 12, backgroundImage: 'none' } },
+      },
+      MuiPopover: {
+        styleOverrides: { paper: { border: `1px solid ${colors.border}`, borderRadius: 12, backgroundImage: 'none' } },
+      },
+      MuiListItemButton: {
+        styleOverrides: { root: { borderRadius: 7, '&.Mui-selected': { backgroundColor: light ? '#ede5fa' : '#302441', color: colors.accent } } },
+      },
+      MuiAlert: { styleOverrides: { message: { minWidth: 0 } } },
       MuiButton: {
         defaultProps: { disableElevation: true, size: 'small' },
         styleOverrides: {
@@ -79,7 +118,7 @@ function workspaceTheme(mode, colors) {
           },
           input: {
             font: 'inherit',
-            '&:not([type=hidden]):not(.MuiNativeSelect-select)': input,
+            '&:not([type=hidden]):not(.MuiNativeSelect-select):not(.MuiOutlinedInput-input):not(.MuiFilledInput-input):not(.MuiInput-input)': input,
             '&[type=file]': { width: '100%', fontSize: 12 },
             '&.MuiInputBase-inputMultiline': { minHeight: 88 },
             '.search-field &': { backgroundColor: 'transparent', paddingInline: 0, border: 0 },

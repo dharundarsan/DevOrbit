@@ -28,7 +28,15 @@ The root app uses React and React DOM 19.3.1, Vite 8.4.0 and Node 22. Material U
 | `src/feed.jsx` · `ReelSheet` | Direct `Dialog`, `DialogTitle`, `DialogContent` and `IconButton`. |
 | Web Lucide components and existing icon font spans | Material UI `Icon` with the repository’s bundled Material Symbols font. Roadmap SVG artwork uses `SvgIcon`. |
 
-## Routes and feature compositions
+The route inventory below records original names so callers can be compared with the pre-migration tree. In particular:
+
+- `src/plans.jsx` now renders the tasks directly with `List`, `ListItem` and `ToggleButton`. Plan summaries use `Card`, `Chip` and `LinearProgress`. The plan page owns task actions, scheduling and enrollment state.
+- `src/projects-design.jsx` maps the filtered project data directly to `Card` and milestone progress to `LinearProgress`.
+- `src/mentor-design.jsx` uses `List`, `ListItem`, `ListItemButton`, `IconButton`, `Paper` and `Dialog` for session management.
+- `src/feed.jsx` now maps ranked articles to `Card`, `Chip`, `Typography` and router-aware `Link` elements. The same route reads the Reels path and passes its query state to `src/reading-reels.jsx`. The former story preview, topic and inactive Reel layouts have been removed.
+- `src/library-design.jsx` and `src/roadmap-design.jsx` still interpret the shared templates. These screens now select Material UI controls directly, including `Tabs` and `Tab` for the roadmap views. The library composer keeps the note input value separate from the rendered template children.
+
+## Route inventory before migration
 
 | Route or feature | Definitions traced | Material UI components used for the feature |
 | --- | --- | --- |

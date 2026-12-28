@@ -1,4 +1,4 @@
-import { ToggleButton, Accordion, AccordionSummary, AccordionDetails, Dialog as MuiDialog, Alert, Box, Checkbox, FormControl, FormLabel, InputBase, LinearProgress, Button as MuiButton, Chip as MuiChip, Icon as MuiIcon, Link as MuiLink, NativeSelect, Paper, Typography } from '@mui/material';
+import { Card, ToggleButton, Accordion, AccordionSummary, AccordionDetails, Dialog as MuiDialog, Alert, Box, Checkbox, FormControl, FormLabel, InputBase, LinearProgress, Button as MuiButton, Chip as MuiChip, Icon as MuiIcon, Link as MuiLink, NativeSelect, Paper, Typography } from '@mui/material';
 import { useEffect, useRef, useState } from 'react';
 import { Link as RouterLink, useSearchParams } from 'react-router-dom';
 import { filterProjects, githubRepository, hoursLabel, popularStacks, projectDifficulties, projectFromTemplate, projectItem, projectProgress, projectStats, projectStatuses, projectTemplates, projectTracks, suggestedProjectSteps } from '../shared/projects.js';
@@ -7,30 +7,6 @@ import { useApp, useSubmit } from './ui.jsx';
 import './projects-design.css';
 
 const identity = () => crypto.randomUUID();
-
-function ProjectCard({ project, save, pending }) {
-  const progress = projectProgress(project);
-  const repo = githubRepository(project.url);
-  const backlog = project.status === 'Backlog';
-  const completed = project.status === 'Completed';
-  const remaining = project.milestones?.filter(item => !item.completed) ?? [];
-  const checked = project.milestones?.filter(item => item.completed) ?? [];
-  const steps = backlog ? project.milestones?.slice(0, 2) : progress.total >= 5 && checked.length ? [...checked.slice(-1), ...remaining.slice(0, 1)] : remaining.slice(0, 1);
-  return <Box component="article" className={`pj-project ${project.status === 'In progress' ? 'pj-active-project' : ''}`}>
-    <Box className="pj-between pj-card-meta"><Box className="pj-chips">{project.techStack?.length > 0 && <MuiChip size="small" className="pj-chip" label={<> {project.techStack.join(' · ')}</>} />}{project.track && <MuiChip size="small" className="pj-chip pj-track" label={<> {project.track}</>} />}</Box>
-      <Box component="span" className="pj-mono">{completed ? <MuiChip size="small" className="pj-chip pj-success" label={<> Shipped</>} /> : backlog ? `Est. ${hoursLabel(project.estimatedHours)}` : `${progress.completed} / ${progress.total} steps`}</Box></Box>
-    <Typography component="h3" variant="inherit"><MuiLink component={RouterLink} underline="none" to={'?project=' + project.id}>{project.title}</MuiLink></Typography><Typography component="p" variant="inherit">{project.goal || 'Add a goal to define what you want to build and learn.'}</Typography>
-    {!backlog && !completed && <LinearProgress variant="determinate" className="pj-progress" aria-label={(project).title + " milestones"} value={projectProgress(project).percent} />}
-    {progress.total > 0 ? <Box className="pj-next-milestones">
-      <Typography component="small" variant="inherit">{completed ? `${progress.completed} of ${progress.total} milestones checked` : backlog ? `Planned milestones (${progress.total})` : 'Next milestones'}</Typography>
-      {!completed && steps?.map(step => <Box className={`pj-preview-step ${step.completed ? 'pj-preview-done' : ''}`} key={step.id}><MuiIcon baseClassName="material-symbols-outlined" className="pj-icon" aria-hidden="true">{step.completed ? 'check_circle' : 'radio_button_unchecked'}</MuiIcon><Box component="span">{step.title}</Box></Box>)}
-      {!completed && !backlog && !steps?.length && <Typography component="small" variant="inherit">All milestones checked. Ready to ship?</Typography>}
-      {completed && <Box component="span" className="pj-mono pj-green">{progress.percent}%</Box>}
-    </Box> : <MuiLink component={RouterLink} underline="none" className="pj-next-milestones pj-empty-steps" to={'?project=' + project.id}>Add your first milestone <MuiIcon baseClassName="material-symbols-outlined" className="pj-icon" aria-hidden="true">{'arrow_forward'}</MuiIcon></MuiLink>}
-    <Box className="pj-repo-line"><MuiIcon baseClassName="material-symbols-outlined" className="pj-icon" aria-hidden="true">{repo ? 'code' : 'link_off'}</MuiIcon>{safeURL(project.url) ? <MuiLink underline="none" href={project.url} target="_blank" rel="noopener noreferrer">{repo || 'Project evidence'}</MuiLink> : <Box component="span">No repo linked yet</Box>}<Box component="span">{backlog ? project.difficulty : project.hoursLogged ? `${hoursLabel(project.hoursLogged)} logged` : ''}</Box></Box>
-    <Box component="footer" className="pj-between"><MuiChip size="small" className="pj-status-tag" label={<> {project.status}</>} />{completed ? <MuiLink component={RouterLink} underline="none" className="pj-button pj-small" to={'?project=' + project.id}>View project <MuiIcon baseClassName="material-symbols-outlined" className="pj-icon" aria-hidden="true">{'arrow_forward'}</MuiIcon></MuiLink> : <MuiButton variant="text" type="button" className="pj-button pj-primary pj-small" disabled={pending} onClick={() => save({ ...project, status: backlog ? 'In progress' : 'Completed' })}>{backlog ? 'Start building' : 'Mark completed'}</MuiButton>}</Box>
-  </Box>;
-}
 
 function TemplatePicker({ onChoose, onClose }) {
 
@@ -52,7 +28,29 @@ function ProjectBoard({ onNew, onSuggest }) {
   const stacks = [...new Set(state.projects.flatMap(item => item.techStack ?? []))].sort();
   const items = filterProjects(state.projects, { query, stack, track, status });
   const save = useSubmit(project => act({ type: 'project', id: project.id, item: projectItem(project) }));
-  const cards = list => list.map(project => <ProjectCard key={project.id} project={project} pending={pending || save.pending} save={save.submit} />);
+  const cards = list => list.map(project => {
+    const progress = projectProgress(project);
+    const repo = githubRepository(project.url);
+    const backlog = project.status === 'Backlog';
+    const completed = project.status === 'Completed';
+    const remaining = project.milestones?.filter(item => !item.completed) ?? [];
+    const checked = project.milestones?.filter(item => item.completed) ?? [];
+    const steps = backlog ? project.milestones?.slice(0, 2) : progress.total >= 5 && checked.length ? [...checked.slice(-1), ...remaining.slice(0, 1)] : remaining.slice(0, 1);
+    return <Card key={project.id} component="article" elevation={0} className={`pj-project ${project.status === 'In progress' ? 'pj-active-project' : ''}`}>
+      <Box className="pj-between pj-card-meta"><Box className="pj-chips">{project.techStack?.length > 0 && <MuiChip size="small" className="pj-chip" label={<> {project.techStack.join(' · ')}</>} />}{project.track && <MuiChip size="small" className="pj-chip pj-track" label={<> {project.track}</>} />}</Box>
+        <Box component="span" className="pj-mono">{completed ? <MuiChip size="small" className="pj-chip pj-success" label={<> Shipped</>} /> : backlog ? `Est. ${hoursLabel(project.estimatedHours)}` : `${progress.completed} / ${progress.total} steps`}</Box></Box>
+      <Typography component="h3" variant="inherit"><MuiLink component={RouterLink} underline="none" to={'?project=' + project.id}>{project.title}</MuiLink></Typography><Typography component="p" variant="inherit">{project.goal || 'Add a goal to define what you want to build and learn.'}</Typography>
+      {!backlog && !completed && <LinearProgress variant="determinate" className="pj-progress" aria-label={(project).title + " milestones"} value={progress.percent} />}
+      {progress.total > 0 ? <Box className="pj-next-milestones">
+        <Typography component="small" variant="inherit">{completed ? `${progress.completed} of ${progress.total} milestones checked` : backlog ? `Planned milestones (${progress.total})` : 'Next milestones'}</Typography>
+        {!completed && steps?.map(step => <Box className={`pj-preview-step ${step.completed ? 'pj-preview-done' : ''}`} key={step.id}><MuiIcon baseClassName="material-symbols-outlined" className="pj-icon" aria-hidden="true">{step.completed ? 'check_circle' : 'radio_button_unchecked'}</MuiIcon><Box component="span">{step.title}</Box></Box>)}
+        {!completed && !backlog && !steps?.length && <Typography component="small" variant="inherit">All milestones checked. Ready to ship?</Typography>}
+        {completed && <Box component="span" className="pj-mono pj-green">{progress.percent}%</Box>}
+      </Box> : <MuiLink component={RouterLink} underline="none" className="pj-next-milestones pj-empty-steps" to={'?project=' + project.id}>Add your first milestone <MuiIcon baseClassName="material-symbols-outlined" className="pj-icon" aria-hidden="true">{'arrow_forward'}</MuiIcon></MuiLink>}
+      <Box className="pj-repo-line"><MuiIcon baseClassName="material-symbols-outlined" className="pj-icon" aria-hidden="true">{repo ? 'code' : 'link_off'}</MuiIcon>{safeURL(project.url) ? <MuiLink underline="none" href={project.url} target="_blank" rel="noopener noreferrer">{repo || 'Project evidence'}</MuiLink> : <Box component="span">No repo linked yet</Box>}<Box component="span">{backlog ? project.difficulty : project.hoursLogged ? `${hoursLabel(project.hoursLogged)} logged` : ''}</Box></Box>
+      <Box component="footer" className="pj-between"><MuiChip size="small" className="pj-status-tag" label={<> {project.status}</>} />{completed ? <MuiLink component={RouterLink} underline="none" className="pj-button pj-small" to={'?project=' + project.id}>View project <MuiIcon baseClassName="material-symbols-outlined" className="pj-icon" aria-hidden="true">{'arrow_forward'}</MuiIcon></MuiLink> : <MuiButton variant="text" type="button" className="pj-button pj-primary pj-small" disabled={pending || save.pending} onClick={() => save.submit({ ...project, status: backlog ? 'In progress' : 'Completed' })}>{backlog ? 'Start building' : 'Mark completed'}</MuiButton>}</Box>
+    </Card>;
+  });
   return <>
     <Box component="header" className="pj-heading"><Box><Typography component="h1" variant="inherit">Build projects</Typography><Typography component="p" variant="inherit">Turn what you learn into shipped portfolio projects—track milestones, link GitHub repos, and update build status.</Typography></Box>
       <Box className="pj-actions"><MuiButton variant="text" type="button" className="pj-button pj-desktop" onClick={onSuggest}><MuiIcon baseClassName="material-symbols-outlined" className="pj-icon" aria-hidden="true">{'auto_awesome'}</MuiIcon> Suggest project</MuiButton><MuiButton variant="text" type="button" className="pj-button pj-primary" onClick={onNew}><MuiIcon baseClassName="material-symbols-outlined" className="pj-icon" aria-hidden="true">{'add'}</MuiIcon><Box component="span" className="pj-desktop">New project</Box><Box component="span" className="pj-mobile">New</Box></MuiButton></Box></Box>

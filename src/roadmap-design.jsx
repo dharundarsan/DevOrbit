@@ -1,4 +1,4 @@
-import { Alert, Accordion, AccordionSummary, AccordionDetails, Dialog as MuiDialog, Box, Checkbox, FormLabel, IconButton, InputBase, Button as MuiButton, Icon as MuiIcon, Link as MuiLink, NativeSelect, Paper, SvgIcon, ToggleButton, Typography } from '@mui/material';
+import { List, ListItem, ListItemButton, ListItemText, ToggleButtonGroup, Tabs, Tab, Alert, Accordion, AccordionSummary, AccordionDetails, Dialog as MuiDialog, Box, Checkbox, FormLabel, IconButton, InputBase, Button as MuiButton, Icon as MuiIcon, Link as MuiLink, NativeSelect, Paper, SvgIcon, ToggleButton, Typography } from '@mui/material';
 import React, { useEffect, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import templates from '../shared/roadmap-templates.json';
@@ -20,6 +20,7 @@ const alias={'Two Pointers':'Two Pointers','Arrays & Hashing':'Arrays & Hashing'
 export default function RoadmapDesign(){
  const {state,act,pending}=useApp();const navigate=useNavigate();const [params]=useSearchParams();
  const [mobile,setMobile]=useState(()=>window.innerWidth<=800);
+ const [patternDesign,setPatternDesign]=useState('graph');
  useEffect(()=>{const change=()=>setMobile(innerWidth<=800);window.addEventListener('resize',change);document.querySelector('.layout')?.classList.add('roadmap-design-page');return()=>{window.removeEventListener('resize',change);document.querySelector('.layout')?.classList.remove('roadmap-design-page');};},[]);
  const [tab,setTab]=useState(params.has('path')?'Engineering paths':'DSA patterns'),[group,setGroup]=useState('All paths'),[path,setPath]=useState(()=>engineeringPaths.find(item=>item.id===params.get('path'))??null),[module,setModule]=useState(0),[pattern,setPattern]=useState('Two Pointers');
  const [adding,setAdding]=useState(false),[target,setTarget]=useState(''),[pace,setPace]=useState(60),[selected,setSelected]=useState([]),[split,setSplit]=useState(false),[reviewed,setReviewed]=useState(false),[editing,setEditing]=useState(false),[error,setError]=useState('');
@@ -46,11 +47,32 @@ export default function RoadmapDesign(){
   }
   if(!node)return null;
   const {tag,attrs={},children=[]}=node;const content=text(node).trim();let props={key},body;
+  if (!env.graphContent && tag === 'div' && children.some(child => child?.tag === 'svg')) {
+   const desktopGraph = find(templates.learning_roadmaps_dsa_patterns, item => item.tag === 'div' && item.children?.some(child => child?.tag === 'svg'));
+   const patterns = desktopGraph.children.filter(child => child?.tag === 'button');
+   return <Box key={key}>
+    <ToggleButtonGroup exclusive value={patternDesign} aria-label="Pattern design" size="small"
+     onChange={(_, value) => { if (value !== null) setPatternDesign(value); }}
+     sx={{ mb: 2, p: 0.5, gap: 0.5, border: 1, borderColor: 'divider', bgcolor: 'background.paper',
+      '#roadmap-design & .MuiToggleButton-root': { px: 2, py: 1, border: 0, borderRadius: 1,
+       '&.Mui-selected': { bgcolor: 'action.selected', color: 'primary.main' } } }}>
+     <ToggleButton value="graph">Graph</ToggleButton><ToggleButton value="list">MUI list</ToggleButton>
+    </ToggleButtonGroup>
+    {patternDesign === 'graph' ? render(node, key + '-graph', { ...env, graphContent: true }) :
+     <List aria-label="DSA patterns list" disablePadding>{patterns.map(item => {
+      const label = text(item).trim(), name = alias[label] || label;
+      return <ListItem key={label} disablePadding><ListItemButton selected={pattern === name} aria-pressed={pattern === name} onClick={() => setPattern(name)}>
+       <ListItemText primary={label} secondary={roadmap.find(row => row[0] === name)?.[1]} />
+      </ListItemButton></ListItem>;
+     })}</List>}
+   </Box>;
+  }
   for(const [name,value]of Object.entries(attrs)){
    if(name.startsWith('on')||name==='style'||name==='checked')continue;
    const map={class:'className',for:'htmlFor',tabindex:'tabIndex',viewbox:'viewBox','stroke-width':'strokeWidth','stroke-linecap':'strokeLinecap','stroke-dasharray':'strokeDasharray','fill-rule':'fillRule','clip-rule':'clipRule'};
    props[map[name]||name]=value===null?true:value;
   }
+  if (patternDesign === 'list' && /DSA pattern.*tree/.test(attrs['aria-label'] || '')) props.className = props.className?.replace('dot-grid-stage', '');
   if(attrs.style)props.style=Object.fromEntries(attrs.style.split(';').filter(v=>v.includes(':')).map(v=>{const [k,...parts]=v.split(':');return[k.trim().replace(/-([a-z])/g,(_,c)=>c.toUpperCase()),parts.join(':').trim()];}));
   if(tag==='main')props.className+=' rd-main';
   if(attrs['aria-label']==='Engineering learning paths')body=ordered.filter(p=>group==='All paths'||p.group===group).map(p=>render(cardTemplate,p.id,{card:p}));
@@ -61,7 +83,19 @@ export default function RoadmapDesign(){
    if(tag==='span'&&attrs.class?.includes('text-label-sm')&&['Intermediate','Advanced','Popular'].includes(content))body=env.card.id==='systems'?'Advanced':env.card.id==='ai'?'Popular':'Intermediate';
    if(tag==='div'&&attrs.class?.includes('flex-wrap')&&attrs.class.includes('gap-1.5'))body=pathMeta(env.card).skills.map(skill=><Box component="span" key={skill} className="px-2 py-0.5 rounded bg-dark-surface-container font-label text-label-sm text-dark-on-surface-variant">{skill}</Box>);
   }
-  if(attrs.role==='tab'){props['aria-selected']=content===tab;props.onClick=()=>{setTab(content);setPath(null);};}
+  if (attrs.role === 'tablist') {
+    const tabs = children.filter(child => child.attrs?.role === 'tab');
+    return <Tabs key={key} className={props.className} aria-label={attrs['aria-label']}
+      value={tab} selectionFollowsFocus onChange={(_, value) => { setTab(value); setPath(null); }}
+      slotProps={{ indicator: { sx: { display: 'none' } } }}
+      sx={{ minHeight: 36, '& .MuiTabs-list': { gap: 0.5 } }}>
+      {tabs.map(child => {
+        const title = text(child).trim();
+        return <Tab key={title} value={title} label={title} className={child.attrs.class}
+          sx={{ minHeight: 36, minWidth: 0, flex: 1, px: 1.5, py: 0.75, textTransform: 'none', whiteSpace: 'nowrap' }} />;
+      })}
+    </Tabs>;
+  }
   if(tag==='button'&&['All paths (8)','All (8)','Core Systems','Product & AI','Infra & Quality','Infra'].includes(content)){const g=content.startsWith('All')?'All paths':content==='Infra'?'Infra & Quality':content;props.onClick=()=>setGroup(g);props['aria-pressed']=group===g;props.className=props.className.replace(/bg-dark-secondary-container|bg-dark-surface-container-low/g,group===g?'bg-dark-secondary-container':'bg-dark-surface-container-low');}
   if(tag==='button'&&env.card){if(/syllabus/i.test(content))props.onClick=()=>{setPath(env.card);setModule(0);};if(/add to plan/i.test(content))props.onClick=()=>openAdd(env.card);}
   if(tag==='button'&&!env.card&&/Add.*(plan|Plan)/.test(content))props.onClick=()=>path?openAdd(path):navigate('/app/plans');
@@ -111,7 +145,7 @@ export default function RoadmapDesign(){
   if (tag === 'a') return <MuiLink key={elementKey} underline="none" {...elementProps}>{contentNodes}</MuiLink>;
   if (tag === 'label') return <FormLabel key={elementKey} component="label" {...elementProps}>{contentNodes}</FormLabel>;
   if (tag === 'article') return <Paper key={elementKey} component="article" elevation={0} {...elementProps}>{contentNodes}</Paper>;
-  if (tag === 'svg') return <SvgIcon key={elementKey} {...elementProps}>{contentNodes}</SvgIcon>;
+  if (tag === 'svg') return <SvgIcon key={elementKey} {...elementProps} sx={{ fill: elementProps.fill || 'currentColor' }}>{contentNodes}</SvgIcon>;
   if (tag === 'path') return <path key={elementKey} {...elementProps} />;
   if (elementProps.className?.includes('material-symbols-outlined')) return <MuiIcon aria-hidden="true" key={elementKey} {...elementProps}>{contentNodes}</MuiIcon>;
   if (/^h[1-6]$|^p$|^strong$/.test(tag)) return <Typography key={elementKey} component={tag} variant="inherit" {...elementProps}>{contentNodes}</Typography>;

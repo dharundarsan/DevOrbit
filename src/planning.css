@@ -24,10 +24,6 @@
 .plan-day-editor fieldset { min-width: 0; padding: 14px; border: 1px solid var(--border); border-radius: 9px; }
 .plan-day-editor fieldset > .row { margin-bottom: 14px; }
 .plan-suggestion { display: grid; gap: 10px; padding-block: 18px; border-top: 1px solid var(--border); margin-top: 16px; }
-.plan-reminder { display: flex; align-items: flex-start; gap: 12px; padding: 15px; margin-bottom: 18px; border: 1px solid var(--accent-border); background: var(--accent-bg); border-radius: 12px; }
-.plan-reminder > div { flex: 1; min-width: 0; }
-.plan-reminder p { color: var(--muted); margin: 5px 0 12px; }
-.popover:has(.plan-reminder) { width: min(430px, calc(100vw - 32px)); }
 @media (max-width: 1050px) { .plans-home { grid-template-columns: 1fr; } }
 @media (max-width: 600px) {
   .plans-home > .grid { grid-template-columns: 1fr; }
@@ -37,5 +33,4 @@
   .session-block { gap: 8px; flex-wrap: wrap; }
   .session-block strong { font-size: 13px; }
   .session-window { flex-wrap: wrap; }
-  .plan-reminder .button { min-height: 44px; }
 }

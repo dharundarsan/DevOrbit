@@ -1,4 +1,4 @@
-import { Accordion, AccordionSummary, AccordionDetails, Popover, Alert, Box, FormControl, FormLabel, InputBase, LinearProgress, Button as MuiButton, Chip as MuiChip, Icon as MuiIcon, Link as MuiLink, NativeSelect, Paper, Skeleton, ToggleButton, ToggleButtonGroup, Typography } from '@mui/material';
+import { Checkbox, Card, List, ListItem, Accordion, AccordionSummary, AccordionDetails, Popover, Alert, Box, FormControl, FormLabel, InputBase, LinearProgress, Button as MuiButton, Chip as MuiChip, Icon as MuiIcon, Link as MuiLink, NativeSelect, Paper, Skeleton, ToggleButton, ToggleButtonGroup, Typography } from '@mui/material';
 import { useEffect, useRef, useState } from 'react';
 import { Link as RouterLink, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 
@@ -34,16 +34,6 @@ function usePlanClock() {
   return now;
 }
 
-function TaskRow({ title, label, minutes, checked, toggle, page, path, url, practice, Icon = "menu_book", disabled }) {
-  return <Box className="task-row">
-    {toggle ? <ToggleButton value="toggle" selected={Boolean(checked)} type="button" disabled={disabled} className={cls('check-button', checked && 'checked')} aria-label={(checked ? 'Reopen ' : 'Complete ') + title} onClick={toggle}>{checked && <MuiIcon aria-hidden="true" sx={{ fontSize: 14 }}>{'check'}</MuiIcon>}</ToggleButton> : <Box component="span" className={cls('mini-icon', checked && 'task-done')}>{checked ? <MuiIcon aria-hidden="true" sx={{ fontSize: 16 }}>{'check'}</MuiIcon> : <MuiIcon aria-hidden="true" sx={{ fontSize: 16 }}>{Icon}</MuiIcon>}</Box>}
-    <Box className="task-label"><Typography component="strong" variant="inherit">{title}</Typography>{label && <Typography component="small" variant="inherit">{label}{checked && !toggle ? ' · Completed' : ''}</Typography>}</Box>
-    <Box component="span" className="task-time">{minutes} min</Box>
-    <Box className="row task-links">{practice && <MuiButton variant="text" className="button text" component={RouterLink} to={'/app/coding?problem=' + practice}>Log practice<Box component="span" className="sr-only"> for {title}</Box></MuiButton>}
-      {safeURL(url) ? ((safeURL(url)) && <MuiButton variant="outlined" href={safeURL(url)} className="button icon-link" target="_blank" rel="noopener noreferrer">Open<Box component="span" className="sr-only"> {title}</Box><MuiIcon aria-hidden="true" sx={{ fontSize: 13 }}>{'open_in_new'}</MuiIcon></MuiButton>) : (path || page) && !practice ? <MuiLink component={RouterLink} underline="none" title={'Open ' + title} aria-label={'Open ' + title} className="icon-button" to={path || '/app/' + page}><MuiIcon aria-hidden="true" sx={{ fontSize: 17 }}>{'chevron_right'}</MuiIcon></MuiLink> : null}</Box>
-  </Box>;
-}
-
 export function Today() {
   const { state, user, accountName, simple, pending } = useApp();
   const now = usePlanClock();
@@ -58,6 +48,23 @@ export function Today() {
   const taskPanel = useRef(null);
   const focus = focusTasks.filter(([id]) => id !== 'review' || summary.due > 0);
   const remaining = focus.filter(([id]) => !checklist[id]);
+  const taskItems = day ? tasks.map((task, i) => {
+    const checked = entry.done[index + ':' + i];
+    return {
+      ...learningTask(entry.plan, index, task, entry.id),
+      id: i,
+      label: { Study: 'Concept', Practice: 'Problem', Review: 'Explanation & recall' }[task.kind] || task.kind,
+      checked,
+      practice: editable && planTaskProblem(task),
+      toggle: editable ? () => simple({
+        type: 'plan-task', id: entry.id, day: index, task: i,
+        taskId: taskIdentity(entry, index, i), completed: !checked,
+      }) : undefined,
+    };
+  }) : focus.map(([id, title, label, minutes, page]) => ({
+    id, title, label, minutes, page, checked: checklist[id],
+    toggle: () => simple({ type: 'focus', id, completed: !checklist[id] }),
+  }));
   const switcher = <Box className="home-controls">
     <ToggleButton value="toggle" className="button text" type="submit" selected={!entry} onClick={() => selectDay(entry ? { focus: true } : null)}>
       {entry ? 'Daily Focus' : 'Back to plan'}
@@ -99,10 +106,18 @@ export function Today() {
         <Typography component="p" variant="inherit" className="muted">{entry ? planDisplayTitle(entry.plan) : 'Read, practice and review at your own pace.'}</Typography>
         {entry && sessionFocus.catchUp && <Typography component="p" variant="inherit" className="catch-up-note"><Typography component="strong" variant="inherit">Catch-up first: Day {sessionFocus.day + 1} · {entry.plan.days[sessionFocus.day].topic}.</Typography> Your calendar is on Day {today + 1}. Sessions continue unfinished activities in order so you keep their prerequisites.</Typography>}
         {entry && <LearningFlow entry={entry} dayIndex={index} />}
-        <Box className="task-list">{day ? tasks.map((task, i) =>
-          <TaskRow key={i} {...learningTask(entry.plan, index, task, entry.id)} label={task.kind === 'Study' ? 'Concept' : task.kind === 'Practice' ? 'Problem' : task.kind === 'Review' ? 'Explanation & recall' : task.kind} checked={entry.done[index + ':' + i]} disabled={pending} practice={editable && planTaskProblem(task)}
-            toggle={editable ? () => simple({ type: 'plan-task', id: entry.id, day: index, task: i, taskId: taskIdentity(entry, index, i), completed: !entry.done[index + ':' + i] }) : undefined} />) :
-          focus.map(([id, title, label, minutes, page]) => <TaskRow key={id} {...{ title, label, minutes, page }} checked={checklist[id]} disabled={pending} toggle={() => simple({ type: 'focus', id, completed: !checklist[id] })} />)}</Box>
+        <List disablePadding className="task-list">{taskItems.map(row => {
+          const { title, label, minutes, checked, toggle, page, path, url, practice, icon = 'menu_book' } = row;
+          return <ListItem disablePadding key={row.id} className="task-row">
+            {toggle ? <Checkbox checked={Boolean(checked)} disabled={pending} onChange={toggle}
+              sx={{ p: { xs: 1, sm: 0 }, color: 'text.secondary', '&.Mui-checked': { color: 'var(--green)' } }}
+              slotProps={{ input: { 'aria-label': (checked ? 'Reopen ' : 'Complete ') + title } }} /> : <Box component="span" className={cls('mini-icon', checked && 'task-done')}>{checked ? <MuiIcon aria-hidden="true" sx={{ fontSize: 16 }}>{'check'}</MuiIcon> : <MuiIcon aria-hidden="true" sx={{ fontSize: 16 }}>{icon}</MuiIcon>}</Box>}
+            <Box className="task-label"><Typography component="strong" variant="inherit">{title}</Typography>{label && <Typography component="small" variant="inherit">{label}{checked && !toggle ? ' · Completed' : ''}</Typography>}</Box>
+            <Box component="span" className="task-time">{minutes} min</Box>
+            <Box className="row task-links">{practice && <MuiButton variant="text" className="button text" component={RouterLink} to={'/app/coding?problem=' + practice}>Log practice<Box component="span" className="sr-only"> for {title}</Box></MuiButton>}
+              {safeURL(url) ? (<MuiButton variant="outlined" href={safeURL(url)} className="button icon-link" target="_blank" rel="noopener noreferrer">Open<Box component="span" className="sr-only"> {title}</Box><MuiIcon aria-hidden="true" sx={{ fontSize: 13 }}>{'open_in_new'}</MuiIcon></MuiButton>) : (path || page) && !practice ? <MuiLink component={RouterLink} underline="none" title={'Open ' + title} aria-label={'Open ' + title} className="icon-button" to={path || '/app/' + page}><MuiIcon aria-hidden="true" sx={{ fontSize: 17 }}>{'chevron_right'}</MuiIcon></MuiLink> : null}</Box>
+          </ListItem>;
+        })}</List>
         {entry ? <Box className="stack">
           <MuiButton variant="contained" className="button primary" component={RouterLink} to={planPath('run', entry.id, index) + (editable && sessionDay ? '&view=Today' : '&view=Schedule')}>
             {editable && sessionDay && next >= 0 ? `Continue Day ${index + 1} session` : `View Day ${index + 1} schedule`} <MuiIcon aria-hidden="true" sx={{ fontSize: 16 }}>{'arrow_forward'}</MuiIcon></MuiButton>
@@ -128,20 +143,6 @@ export function Today() {
       </Paper>
     </Box>
   </>;
-}
-
-function PlanCard({ plan, entry, action }) {
-  const { state } = useApp();
-  const Icon = planIcon[plan.category] || "calendar_month";
-  const progress = entry && planProgress(entry);
-  const next = entry && plan.days.flatMap((day, d) => day.tasks.map((task, t) => ({ ...task, done: entry.done[d + ':' + t] }))).find(task => !task.done);
-  return <Paper component="section" elevation={0} className={"panel " + (cls('plan-card', entry && 'enrolled-card', entry?.id === state.activePlan && 'pinned-card'))}>
-    <Box className="track-card-heading"><Box component="span" className="feature-icon"><MuiIcon aria-hidden="true" sx={{ fontSize: 22 }}>{Icon}</MuiIcon></Box><Box><Typography component="h2" variant="inherit">{planDisplayTitle(plan)}</Typography><Box className="track-subtitle">{plan.category} · {plan.level}{entry && <Box component="span" className="desktop-label"> · {meanMinutes(plan)} min/day</Box>}</Box></Box>{entry && <MuiChip size="small" className="badge violet" label={<> {entry.id === state.activePlan ? 'Pinned' : entry.completedAt ? 'Completed' : 'Enrolled'}</>} />}{!entry && <Typography component="small" variant="inherit" className="track-category">{plan.category} · {plan.days.length} days</Typography>}</Box>
-    {planDurationNote(plan) && <Typography component="p" variant="inherit" className="plan-duration-note">{planDurationNote(plan)}</Typography>}
-    <Typography component="p" variant="inherit" className="track-description">{plan.desc || plan.goal}</Typography>
-    {entry && <Box className="track-progress"><Box className="between"><Typography component="small" variant="inherit">Calendar day {Math.max(1, Math.min(planSchedule(entry, state.preferences.timezone).currentDay + 1, plan.days.length))} of {plan.days.length} · {progress.completed} of {progress.total} tasks</Typography><Typography component="strong" variant="inherit">{progress.percent}%</Typography></Box><LinearProgress variant="determinate" className="progress" aria-label="Completion" value={progress.percent} /></Box>}
-    <Box className="card-footer"><Typography component="small" variant="inherit">{entry && next ? 'Next: ' + next.title : !entry ? meanMinutes(plan) + ' min/day' : plan.origin === 'community' ? plan.author : ''}</Typography>{action}</Box>
-  </Paper>;
 }
 
 function UpNext({ entry }) {
@@ -244,7 +245,7 @@ function PlanSchedule({ plan, entry, progress, initialDay, navigateDay, compact 
     choose(index);
     if (details.current.getBoundingClientRect().top > window.innerHeight - 100) details.current.scrollIntoView({ block: 'start' });
   };
-  return <Paper component="section" elevation={0} className={"panel " + (cls('plan-schedule', compact && 'compact-schedule'))}>
+  return <Paper component="section" elevation={0} className={cls('panel', 'plan-schedule', compact && 'compact-schedule')}>
     <Box className="section-title"><Typography component="h2" variant="inherit">{entry ? 'Plan workspace' : 'Preview schedule'}</Typography>{<Box className="row"><MuiChip size="small" className="badge violet" label={<> Day {dayIndex + 1} of {plan.days.length}</>} />{entry?.plan.mode === 'flexible' && <MuiButton variant="outlined" className="button" type="submit" disabled={plan.days.length >= 90} onClick={() => setAdding(value => !value)}><MuiIcon aria-hidden="true" sx={{ fontSize: 15 }}>{'add'}</MuiIcon> Add plan day</MuiButton>}</Box>}</Box>
     {adding && <PlanDayEditor entry={entry} day={plan.days.length} onClose={() => setAdding(false)} />}
     {entry && <Box className="schedule-progress"><LinearProgress variant="determinate" className="progress" aria-label="Completion" value={progress.percent} /><Typography component="small" variant="inherit" className="muted">{progress.completedDays} of {plan.days.length} days complete · {progress.completed} of {progress.total} tasks · {progress.percent}%</Typography></Box>}
@@ -268,13 +269,27 @@ function PlanSchedule({ plan, entry, progress, initialDay, navigateDay, compact 
       <Typography component="small" variant="inherit" className="plan-day-meta muted">{selectedStats.date && dateText(selectedStats.date) + ' · '}{selectedStats.minutes} min planned</Typography>
       {selectedStats.access === 'future' && <Typography component="p" variant="inherit" className="plan-access muted"><MuiIcon aria-hidden="true" sx={{ fontSize: 14 }}>{'lock'}</MuiIcon> Progress opens on {dateText(selectedStats.date)}.{entry?.plan.mode === 'flexible' && ' You can edit these activities now.'}</Typography>}
       {selectedStats.access === 'past' && <Typography component="p" variant="inherit" className="plan-access muted"><MuiIcon aria-hidden="true" sx={{ fontSize: 14 }}>{'lock'}</MuiIcon> Earlier days in Drip plans are read-only.</Typography>}
-      <Box className="task-list">{day.tasks.map((task, index) => {
+      <List disablePadding className="task-list">{day.tasks.map((task, index) => {
         const checked = entry?.done[dayIndex + ':' + index];
         const editable = selectedStats.access === 'editable';
-        const resource = learningTask(plan, dayIndex, task, entry?.id);
-        return <TaskRow key={index} {...resource} Icon={taskIcon[task.kind]} label={task.kind + (resource.source ? ' · ' + resource.source : '')} disabled={pending} checked={checked}
-          practice={editable && planTaskProblem(task)} toggle={editable ? () => simple({ type: 'plan-task', id: entry.id, day: dayIndex, task: index, taskId: taskIdentity(entry, dayIndex, index), completed: !checked }) : undefined} />;
-      })}</Box>
+        const { title, source, minutes, page, path, url } = learningTask(plan, dayIndex, task, entry?.id);
+        const label = task.kind + (source ? ' · ' + source : '');
+        const practice = editable && planTaskProblem(task);
+        const icon = taskIcon[task.kind] || 'menu_book';
+        const toggle = editable ? () => simple({
+          type: 'plan-task', id: entry.id, day: dayIndex, task: index,
+          taskId: taskIdentity(entry, dayIndex, index), completed: !checked,
+        }) : undefined;
+        return <ListItem disablePadding key={index} className="task-row">
+          {toggle ? <Checkbox checked={Boolean(checked)} disabled={pending} onChange={toggle}
+              sx={{ p: { xs: 1, sm: 0 }, color: 'text.secondary', '&.Mui-checked': { color: 'var(--green)' } }}
+              slotProps={{ input: { 'aria-label': (checked ? 'Reopen ' : 'Complete ') + title } }} /> : <Box component="span" className={cls('mini-icon', checked && 'task-done')}>{checked ? <MuiIcon aria-hidden="true" sx={{ fontSize: 16 }}>{'check'}</MuiIcon> : <MuiIcon aria-hidden="true" sx={{ fontSize: 16 }}>{icon}</MuiIcon>}</Box>}
+          <Box className="task-label"><Typography component="strong" variant="inherit">{title}</Typography>{label && <Typography component="small" variant="inherit">{label}{checked && !toggle ? ' · Completed' : ''}</Typography>}</Box>
+          <Box component="span" className="task-time">{minutes} min</Box>
+          <Box className="row task-links">{practice && <MuiButton variant="text" className="button text" component={RouterLink} to={'/app/coding?problem=' + practice}>Log practice<Box component="span" className="sr-only"> for {title}</Box></MuiButton>}
+            {safeURL(url) ? (<MuiButton variant="outlined" href={safeURL(url)} className="button icon-link" target="_blank" rel="noopener noreferrer">Open<Box component="span" className="sr-only"> {title}</Box><MuiIcon aria-hidden="true" sx={{ fontSize: 13 }}>{'open_in_new'}</MuiIcon></MuiButton>) : (path || page) && !practice ? <MuiLink component={RouterLink} underline="none" title={'Open ' + title} aria-label={'Open ' + title} className="icon-button" to={path || '/app/' + page}><MuiIcon aria-hidden="true" sx={{ fontSize: 17 }}>{'chevron_right'}</MuiIcon></MuiLink> : null}</Box>
+        </ListItem>;
+      })}</List>
       {editing && <PlanDayEditor key={dayIndex} entry={entry} day={dayIndex} onClose={() => setEditing(false)} />}
     </Box>
     {!compact && <Box className="between plan-pagination"><MuiButton variant="outlined" className="button" type="submit" disabled={dayIndex === 0} onClick={() => choose(dayIndex - 1)}><MuiIcon aria-hidden="true" sx={{ fontSize: 15 }}>{'arrow_back'}</MuiIcon> Previous day</MuiButton><MuiButton variant="outlined" className="button" type="submit" disabled={dayIndex === plan.days.length - 1} onClick={() => choose(dayIndex + 1)}>Next day <MuiIcon aria-hidden="true" sx={{ fontSize: 15 }}>{'arrow_forward'}</MuiIcon></MuiButton></Box>}
@@ -393,9 +408,21 @@ export function Plans() {
   const routine = routineFor(state);
   const window = routine.windows[0];
   const enroll = async plan => { try { const result = await act({ type: 'adopt', id: plan.id }, { publication: tab === 'Community' ? plan : undefined }); setParams({ run: result.id }); } catch (error) { notify(error.message); } };
+  const renderPlan = (plan, entry, action) => {
+    const icon = planIcon[plan.category] || "calendar_month";
+    const progress = entry && planProgress(entry);
+    const next = entry && plan.days.flatMap((day, d) => day.tasks.map((task, t) => ({ ...task, done: entry.done[d + ':' + t] }))).find(task => !task.done);
+    return <Card key={entry?.id ?? plan.id} component="section" elevation={0} className={cls('panel', 'plan-card', entry && 'enrolled-card', entry?.id === state.activePlan && 'pinned-card')}>
+      <Box className="track-card-heading"><Box component="span" className="feature-icon"><MuiIcon aria-hidden="true" sx={{ fontSize: 22 }}>{icon}</MuiIcon></Box><Box><Typography component="h2" variant="inherit">{planDisplayTitle(plan)}</Typography><Box className="track-subtitle">{plan.category} · {plan.level}{entry && <Box component="span" className="desktop-label"> · {meanMinutes(plan)} min/day</Box>}</Box></Box>{entry && <MuiChip size="small" className="badge violet" label={<> {entry.id === state.activePlan ? 'Pinned' : entry.completedAt ? 'Completed' : 'Enrolled'}</>} />}{!entry && <Typography component="small" variant="inherit" className="track-category">{plan.category} · {plan.days.length} days</Typography>}</Box>
+      {planDurationNote(plan) && <Typography component="p" variant="inherit" className="plan-duration-note">{planDurationNote(plan)}</Typography>}
+      <Typography component="p" variant="inherit" className="track-description">{plan.desc || plan.goal}</Typography>
+      {entry && <Box className="track-progress"><Box className="between"><Typography component="small" variant="inherit">Calendar day {Math.max(1, Math.min(planSchedule(entry, state.preferences.timezone).currentDay + 1, plan.days.length))} of {plan.days.length} · {progress.completed} of {progress.total} tasks</Typography><Typography component="strong" variant="inherit">{progress.percent}%</Typography></Box><LinearProgress variant="determinate" className="progress" aria-label="Completion" value={progress.percent} /></Box>}
+      <Box className="card-footer"><Typography component="small" variant="inherit">{entry && next ? 'Next: ' + next.title : !entry ? meanMinutes(plan) + ' min/day' : plan.origin === 'community' ? plan.author : ''}</Typography>{action}</Box>
+    </Card>;
+  };
   const catalogCard = (plan, compact = false) => {
     const enrolled = state.enrollments.find(entry => entry.plan.id === plan.id);
-    return <PlanCard key={plan.id} plan={plan} action={compact ? <MuiButton variant="text" className="button text" component={RouterLink} to={planPath('plan', plan.id)}>Preview plan</MuiButton> : enrolled ? <MuiButton variant="outlined" className="button" component={RouterLink} to={planPath('run', enrolled.id)}>Open workspace <MuiIcon aria-hidden="true" sx={{ fontSize: 15 }}>{'arrow_forward'}</MuiIcon></MuiButton> : <Box className="row"><MuiButton variant="outlined" className="button" component={RouterLink} to={tab === 'Community' ? '/plans/' + plan.id : planPath('plan', plan.id)}>Preview</MuiButton><MuiButton variant="contained" className="button primary" type="submit" onClick={() => enroll(plan)}>Enroll</MuiButton></Box>} />;
+    return renderPlan(plan, null, compact ? <MuiButton variant="text" className="button text" component={RouterLink} to={planPath('plan', plan.id)}>Preview plan</MuiButton> : enrolled ? <MuiButton variant="outlined" className="button" component={RouterLink} to={planPath('run', enrolled.id)}>Open workspace <MuiIcon aria-hidden="true" sx={{ fontSize: 15 }}>{'arrow_forward'}</MuiIcon></MuiButton> : <Box className="row"><MuiButton variant="outlined" className="button" component={RouterLink} to={tab === 'Community' ? '/plans/' + plan.id : planPath('plan', plan.id)}>Preview</MuiButton><MuiButton variant="contained" className="button primary" type="submit" onClick={() => enroll(plan)}>Enroll</MuiButton></Box>);
   };
   const importPanel = <Paper component="section" elevation={0} className="panel plan-import-panel"><Box component="span" className="feature-icon"><MuiIcon aria-hidden="true" sx={{ fontSize: 24 }}>{'upload_file'}</MuiIcon></Box><Box><Typography component="h2" variant="inherit">Import a DevOrbit plan</Typography><Typography component="p" variant="inherit">Choose a .json plan file. Preview every day and task before adding it to your plans.</Typography><Box component="form" className="row import-form" onSubmit={importForm.submit}><FormControl component="label" className="field"><Typography component="span" variant="inherit">{"Choose JSON file"}</Typography><InputBase type="file" name="plan" required slotProps={{ input: { "accept": ".json,application/json" } }} /></FormControl><MuiButton variant="outlined" className="button" type="submit" disabled={importForm.pending}>Preview import</MuiButton><MuiButton variant="text" className="button text" type="button" onClick={() => planExport(importExample, 'devorbit-plan-template.json')}><MuiIcon aria-hidden="true" sx={{ fontSize: 15 }}>{'download'}</MuiIcon> Download import template</MuiButton></Box>{importForm.error ? <Alert severity="error" className="error">{importForm.error}</Alert> : null}</Box></Paper>;
   return <Box className="plans-redesign">
@@ -413,13 +440,13 @@ export function Plans() {
     {community.error ? <Alert severity="error" className="error" action={community.refresh ? <MuiButton color="inherit" onClick={community.refresh}>Retry</MuiButton> : null}>{community.error}</Alert> : null}{myPublications.error ? <Alert severity="error" className="error" action={myPublications.refresh ? <MuiButton color="inherit" onClick={myPublications.refresh}>Retry</MuiButton> : null}>{myPublications.error}</Alert> : null}
     {tab === 'My plans' ? <>
       <MuiLink component={RouterLink} underline="none" className="plans-mobile-availability mobile-study-window" to="/app/plans?availability=1"><MuiIcon aria-hidden="true" sx={{ fontSize: 20 }}>{'schedule'}</MuiIcon><Box><Typography component="strong" variant="inherit">Study window: {window ? window.start : 'Flexible'}</Typography><Typography component="small" variant="inherit">{window?.minutes ?? state.preferences.dailyMinutes} min/day target{routine.quiet.enabled ? ' · Quiet hours ' + routine.quiet.start + '–' + routine.quiet.end : ''}</Typography></Box><MuiIcon aria-hidden="true" sx={{ fontSize: 18 }}>{'chevron_right'}</MuiIcon></MuiLink>
-      <Box component="section"><Box className="section-title"><Typography component="h2" variant="inherit">Active plans ({active.length})</Typography>{<Typography component="small" variant="inherit" className="muted">Pin a plan to prioritize its daily tasks in Today</Typography>}</Box><Box className="grid two active-plans-grid">{active.map(entry => <PlanCard key={entry.id} plan={entry.plan} entry={entry} action={<MuiButton variant="outlined" className="button" component={RouterLink} to={planPath('run', entry.id)}><Box component="span" className="sr-only">{entry.id === state.activePlan ? 'Resume' : 'Open'} </Box>Open workspace <MuiIcon aria-hidden="true" sx={{ fontSize: 15 }}>{'arrow_forward'}</MuiIcon></MuiButton>} />)}
+      <Box component="section"><Box className="section-title"><Typography component="h2" variant="inherit">Active plans ({active.length})</Typography>{<Typography component="small" variant="inherit" className="muted">Pin a plan to prioritize its daily tasks in Today</Typography>}</Box><Box className="grid two active-plans-grid">{active.map(entry => renderPlan(entry.plan, entry, <MuiButton variant="outlined" className="button" component={RouterLink} to={planPath('run', entry.id)}><Box component="span" className="sr-only">{entry.id === state.activePlan ? 'Resume' : 'Open'} </Box>Open workspace <MuiIcon aria-hidden="true" sx={{ fontSize: 15 }}>{'arrow_forward'}</MuiIcon></MuiButton>))}
       <Paper component="section" elevation={0} className="panel companion-track"><Box component="span" className="feature-icon"><MuiIcon aria-hidden="true" sx={{ fontSize: 24 }}>{'add'}</MuiIcon></Box><Typography component="h2" variant="inherit">{active.length ? 'Add a companion track' : 'Start your next chapter'}</Typography><Typography component="p" variant="inherit">Explore a new skill or build a custom schedule tailored to your next goal.</Typography><Box className="row"><MuiButton variant="outlined" className="button" type="submit" onClick={() => setParams({ tab: 'Discover plans' })}>Browse curated tracks</MuiButton><MuiButton variant="text" className="button text" type="submit" onClick={() => setParams({ new: '1' })}>Build custom plan</MuiButton></Box></Paper></Box></Box>
-      {completed.length > 0 && <Box component="section"><Box className="section-title"><Typography component="h2" variant="inherit">Completed plans ({completed.length})</Typography></Box><Box className="grid three">{completed.map(entry => <PlanCard key={entry.id} plan={entry.plan} entry={entry} action={<MuiButton variant="outlined" className="button" component={RouterLink} to={planPath('run', entry.id)}>Open workspace</MuiButton>} />)}</Box></Box>}
+      {completed.length > 0 && <Box component="section"><Box className="section-title"><Typography component="h2" variant="inherit">Completed plans ({completed.length})</Typography></Box><Box className="grid three">{completed.map(entry => renderPlan(entry.plan, entry, <MuiButton variant="outlined" className="button" component={RouterLink} to={planPath('run', entry.id)}>Open workspace</MuiButton>))}</Box></Box>}
       <Box component="section"><Box className="section-title"><Typography component="h2" variant="inherit"><Box component="span" className="desktop-label">Recommended curated tracks</Box><Box component="span" className="mobile-label">Recommended next</Box></Typography>{<MuiButton variant="text" className="button text" type="submit" onClick={() => setParams({ tab: 'Discover plans' })}>View all {curatedPlans.length} tracks <MuiIcon aria-hidden="true" sx={{ fontSize: 15 }}>{'arrow_forward'}</MuiIcon></MuiButton>}</Box><Box className="grid three recommended-tracks">{curatedPlans.filter(plan => ['System design', 'Databases', 'AI'].includes(plan.category) && !state.enrollments.some(entry => entry.plan.id === plan.id)).slice(0, 3).map(plan => catalogCard(plan, true))}</Box></Box>
       <Accordion className="plan-availability-details"><AccordionSummary expandIcon={<MuiIcon aria-hidden="true">{'expand_more'}</MuiIcon>}><MuiIcon aria-hidden="true" sx={{ fontSize: 16 }}>{'schedule'}</MuiIcon> Your learning availability</AccordionSummary><AccordionDetails sx={{ p: 0 }}><PlanningOverview /></AccordionDetails></Accordion>
     </> : tab === 'Created by me' ? <>
-      {importPanel}<Box component="section"><Box className="section-title"><Typography component="h2" variant="inherit">Private drafts ({drafts.length})</Typography>{<MuiButton variant="text" className="button text" type="submit" onClick={() => setParams({ new: '1' })}><MuiIcon aria-hidden="true" sx={{ fontSize: 15 }}>{'add'}</MuiIcon> New blank draft</MuiButton>}</Box><Typography component="p" variant="inherit" className="muted section-note">Only visible to you</Typography><Box className="grid three">{drafts.map(plan => <PlanCard key={plan.id} plan={plan} action={<Box className="row"><MuiButton variant="outlined" className="button" component={RouterLink} to={planPath('edit', plan.id)}>Continue editing</MuiButton><MuiButton variant="contained" className="button primary" component={RouterLink} to={planPath('plan', plan.id)}>Start plan</MuiButton><MuiButton variant="outlined" className="button" type="submit" aria-label={'Delete ' + plan.title} onClick={async () => await confirm('Delete this private draft?') && act({ type: 'draft-delete', id: plan.id }, { message: 'Draft deleted.' }).catch(error => notify(error.message))}><MuiIcon aria-hidden="true" sx={{ fontSize: 14 }}>{'delete_outline'}</MuiIcon></MuiButton></Box>} />)}{!drafts.length && <Paper component="section" elevation={0} className="panel span-all"><Box className="empty"><Box className="empty-icon"><MuiIcon aria-hidden="true" sx={{ fontSize: 22 }}>{"edit_note"}</MuiIcon></Box><Typography component="strong" variant="inherit">{"No private drafts"}</Typography><Typography component="p" variant="inherit">{"Create a blank draft or clone a curated track to get started."}</Typography></Box></Paper>}</Box></Box>
+      {importPanel}<Box component="section"><Box className="section-title"><Typography component="h2" variant="inherit">Private drafts ({drafts.length})</Typography>{<MuiButton variant="text" className="button text" type="submit" onClick={() => setParams({ new: '1' })}><MuiIcon aria-hidden="true" sx={{ fontSize: 15 }}>{'add'}</MuiIcon> New blank draft</MuiButton>}</Box><Typography component="p" variant="inherit" className="muted section-note">Only visible to you</Typography><Box className="grid three">{drafts.map(plan => renderPlan(plan, null, <Box className="row"><MuiButton variant="outlined" className="button" component={RouterLink} to={planPath('edit', plan.id)}>Continue editing</MuiButton><MuiButton variant="contained" className="button primary" component={RouterLink} to={planPath('plan', plan.id)}>Start plan</MuiButton><MuiButton variant="outlined" className="button" type="submit" aria-label={'Delete ' + plan.title} onClick={async () => await confirm('Delete this private draft?') && act({ type: 'draft-delete', id: plan.id }, { message: 'Draft deleted.' }).catch(error => notify(error.message))}><MuiIcon aria-hidden="true" sx={{ fontSize: 14 }}>{'delete_outline'}</MuiIcon></MuiButton></Box>))}{!drafts.length && <Paper component="section" elevation={0} className="panel span-all"><Box className="empty"><Box className="empty-icon"><MuiIcon aria-hidden="true" sx={{ fontSize: 22 }}>{"edit_note"}</MuiIcon></Box><Typography component="strong" variant="inherit">{"No private drafts"}</Typography><Typography component="p" variant="inherit">{"Create a blank draft or clone a curated track to get started."}</Typography></Box></Paper>}</Box></Box>
       <Paper component="section" elevation={0} className="panel clone-track"><MuiIcon aria-hidden="true" sx={{ fontSize: 24 }}>{'content_copy'}</MuiIcon><Box><Typography component="h3" variant="inherit">Clone a curated track as a draft</Typography><Typography component="p" variant="inherit">Start from an official DevOrbit track and adjust the tasks and daily minutes to fit your schedule.</Typography></Box><MuiButton variant="outlined" className="button" type="submit" onClick={() => setParams({ tab: 'Discover plans' })}>Browse tracks to clone <MuiIcon aria-hidden="true" sx={{ fontSize: 15 }}>{'arrow_forward'}</MuiIcon></MuiButton></Paper>
     </> : <><Box className="grid three">{filtered(list).map(plan => catalogCard(plan))}{!filtered(list).length && <Paper component="section" elevation={0} className="panel span-all"><Box className="empty"><Box className="empty-icon"><MuiIcon aria-hidden="true" sx={{ fontSize: 22 }}>{"calendar_month"}</MuiIcon></Box><Typography component="strong" variant="inherit">{community.loading ? 'Loading community plans…' : 'No plans found'}</Typography><Typography component="p" variant="inherit">{"Change your filters or create a plan that fits."}</Typography></Box></Paper>}</Box>{importPanel}<MuiButton variant="text" className="button text" type="submit" onClick={() => setParams({ tab: tab === 'Community' ? 'Discover plans' : 'Community' })}>{tab === 'Community' ? 'Browse curated tracks' : 'Explore community plans'} <MuiIcon aria-hidden="true" sx={{ fontSize: 15 }}>{'arrow_forward'}</MuiIcon></MuiButton></>}
     {tab === 'Created by me' && Boolean(myPublications.data?.length) && <Paper component="section" elevation={0} className="panel"><Box className="section-title"><Typography component="h2" variant="inherit">Your publications</Typography></Box>{myPublications.data.map(plan => <Box className="list-row" key={plan.id}><Box><Typography component="strong" variant="inherit">{plan.title}</Typography><Typography component="small" variant="inherit">{plan.visible ? 'Published' : 'Unpublished'}</Typography></Box>{plan.visible && <Box className="row"><MuiButton variant="outlined" className="button" component={RouterLink} to={'/plans/' + plan.id}>Open</MuiButton><MuiButton variant="outlined" className="button" type="submit" onClick={async () => { if (await confirm('Unpublish this plan?')) { try { await api('/publications/' + plan.id, { method: 'DELETE' }); myPublications.refresh(); } catch (error) { notify(error.message); } } }}>Unpublish</MuiButton></Box>}</Box>)}</Paper>}

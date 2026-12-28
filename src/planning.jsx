@@ -2,9 +2,8 @@ import { ToggleButton, Divider, Accordion, AccordionSummary, AccordionDetails, A
 import { Link as RouterLink } from 'react-router-dom';
 import { useEffect, useState } from 'react';
 
-import { useNavigate } from 'react-router-dom';
 import { kinds, planDayAccess, planSchedule, planTaskProblem } from '../shared/model.js';
-import { activeLearningWindow, buildPlanSession, durationLabel, learningReminder, planSessionFocus, planSuggestions, routineFor, routinePresets, routineSummary, sessionBlockDone, taskIdentity, windowEnd } from '../shared/planning.js';
+import { activeLearningWindow, buildPlanSession, durationLabel, planSessionFocus, planSuggestions, routineFor, routinePresets, routineSummary, sessionBlockDone, taskIdentity, windowEnd } from '../shared/planning.js';
 import { learningTask, planDisplayTitle } from '../shared/learning-flow.js';
 import { LearningFlow } from './interview-prep.jsx';
 import { useApp, useSubmit } from './ui.jsx';
@@ -143,13 +142,4 @@ export function usePlanningClock() {
   const [now, setNow] = useState(() => new Date());
   useEffect(() => { const update = () => setNow(new Date()); const timer = setInterval(update, 15000); window.addEventListener('focus', update); return () => { clearInterval(timer); window.removeEventListener('focus', update); }; }, []);
   return now;
-}
-
-export function PlanReminderCard() {
-  const { state, act } = useApp();
-  const navigate = useNavigate();
-  const reminder = learningReminder(state, usePlanningClock());
-  const submit = useSubmit(async action => act({ type: 'plan-reminder', windowKey: reminder.id, action }));
-  if (!reminder) return null;
-  return <Box component="section" className="plan-reminder" aria-label="Plan reminder"><MuiIcon aria-hidden="true" sx={{ fontSize: 20 }}>{'notifications'}</MuiIcon><Box><Typography component="strong" variant="inherit">{reminder.title}</Typography><Typography component="p" variant="inherit">{reminder.body}</Typography><Box className="row"><MuiButton variant="contained" className="button primary" type="submit" onClick={() => navigate(reminder.path + '&view=Today')}>Open plan session</MuiButton><MuiButton variant="outlined" className="button" type="submit" disabled={submit.pending} onClick={() => submit.submit('snooze')}>In 15 min</MuiButton><MuiButton variant="outlined" className="button" type="submit" disabled={submit.pending} onClick={() => submit.submit('skip')}>Skip today</MuiButton></Box>{submit.error ? <Alert severity="error" className="error">{submit.error}</Alert> : null}</Box></Box>;
 }

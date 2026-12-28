@@ -11,7 +11,10 @@ await mkdir('output/reels-redesign',{recursive:true});
 try{
  for(const isNative of process.env.WEB_ONLY ? [false] : [false,true]){
   const page=await browser.newPage({viewport:{width:isNative?390:1440,height:1000}});const errors=[];page.on('pageerror',e=>errors.push(e.message));
-  if(!isNative)await page.route('**/api/v1/session',route=>route.fulfill({json:{user:null}}));
+  if(!isNative){
+  await page.route('**/api/v1/session',route=>route.fulfill({json:{user:null}}));
+  await page.route('**/api/v1/config',route=>route.fulfill({json:{}}));
+ }
   await page.route('**/api/v1/articles?*',r=>r.fulfill({json:{items:stories,sources:[],cursor:null}}));
   await page.route('**/api/v1/articles/*/preview',r=>r.fulfill({json:{html:'<p>Full-frame diffusion models can blur small product labels during denoise passes.</p><h2>How the pipeline works</h2><p>Compute the tightest region around the mask, run inference on the crop alone, and draw back onto the untouched base layer.</p><pre><code class="language-ts">const roi = expandBounds(mask.bounds, 32);\nctx.drawImage(result, roi.x, roi.y);</code></pre><p>This approach reduces memory use while preserving the rest of the image.</p>'}}));
   if(isNative){await page.goto('http://127.0.0.1:'+native.address().port);await page.getByRole('button',{name:'Continue as guest',exact:true}).click();await page.getByText('Read the Tech Feed',{exact:true}).first().click();await page.getByRole('button',{name:'Reels',exact:true}).click();}
@@ -33,5 +36,5 @@ try{
   else{await page.getByRole('button',{name:'Reading controls',exact:true}).click();await page.getByRole('button',{name:'Large',exact:true}).click();await page.getByRole('button',{name:'Close',exact:true}).click();}
   assert.deepEqual(errors,[]);await page.close();
  }
- console.log('Desktop and native Reels rendering, code blocks, text controls, queue advancement and responsive bounds passed.');
+ console.log('Reels rendering, code blocks, text controls, queue advancement and responsive bounds passed.');
 }finally{await browser.close();await vite.close();await new Promise(r=>native.close(r));}

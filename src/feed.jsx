@@ -1,4 +1,4 @@
-import { DialogTitle, DialogContent, Accordion, AccordionSummary, AccordionDetails, Dialog, Alert, Box, FormLabel, IconButton, InputBase, LinearProgress, Button as MuiButton, Chip as MuiChip, Icon as MuiIcon, Link as MuiLink, NativeSelect, Paper, Skeleton, ToggleButton, ToggleButtonGroup, Typography } from '@mui/material';
+import { Card, DialogTitle, DialogContent, Accordion, AccordionSummary, AccordionDetails, Dialog, Alert, Box, FormLabel, IconButton, InputBase, LinearProgress, Button as MuiButton, Chip as MuiChip, Icon as MuiIcon, Link as MuiLink, NativeSelect, Paper, Skeleton, ToggleButton, ToggleButtonGroup, Typography } from '@mui/material';
 import ReadingReels from './reading-reels.jsx';
 import { Link as RouterLink, useLocation, useMatch } from 'react-router-dom';
 import ArticleReader from './article-reader.jsx';
@@ -144,24 +144,6 @@ function ArticleActions({ article, readTarget, readAfter, reel, mode, queue, onO
   </Box>;
 }
 
-function FeedArticle({ article, mode, rank, match, queue, onOpen }) {
-  return <Paper component="article" elevation={0} className="panel article-card">
-    <Box className="article-main">
-      <Box className="tf-line tf-meta"><Box className="tf-meta-left">
-        {mode === 'trending' && <MuiChip size="small" className="tf-badge rank" label={<> #{rank}</>} />}
-        <MuiChip size="small" className={cls('tf-badge', article.source === 'Hacker News' && 'hn', mode === 'read' && 'done', mode === 'for-you' && match && 'matched')}
-          label={mode === 'read' ? 'Read' : mode === 'for-you' && match ? 'Matched: ' + match : article.source} />
-        <Box component="span" className="tf-wide">{[(mode === 'read' || mode === 'for-you' && match) && article.source, article.author, mode === 'trending' ? (article.popularity ?? 0) + (article.source === 'Hacker News' ? ' points' : ' reactions') : mode !== 'for-you' && storyDate(article)].filter(Boolean).join(' • ')}</Box>
-        {mode === 'trending' && <Box component="span" className="tf-phone">{article.popularity ?? 0} {article.source === 'Hacker News' ? 'points' : 'reactions'}</Box>}
-      </Box><Typography component="code" variant="inherit">{!article.minutes && '~'}{readMinutes(article)} min<Box component="span" className="tf-wide"> read</Box></Typography></Box>
-      <Typography component="h2" variant="inherit"><MuiLink component={RouterLink} underline="none" id={'feed-article-' + article.id} className="article-toggle" to={'/app/feed/' + article.id} state={{ article, queue, fromFeed: true }} onClick={onOpen}>{article.title}</MuiLink></Typography>
-      {article.description && <Typography component="p" variant="inherit" className="article-teaser">{article.description}</Typography>}
-      <Typography component="p" variant="inherit" className="tf-phone tf-byline">{mode === 'read' ? [article.source, storyDate(article)].filter(Boolean).join(' • ') : mode === 'saved' ? [article.author, storyDate(article), article.topics?.[0]].filter(Boolean).join(' • ') : article.description || article.author || article.source}</Typography>
-      <ArticleActions article={article} mode={mode} queue={queue} onOpen={onOpen}/>
-    </Box>
-  </Paper>;
-}
-
 function HeapEvents({ events }) {
   return <Accordion className="panel"><AccordionSummary expandIcon={<MuiIcon aria-hidden="true">{'expand_more'}</MuiIcon>}><Typography component="strong" variant="inherit">Upcoming events from Heap Heap Hurray</Typography></AccordionSummary><AccordionDetails sx={{ p: 0 }}>
     {events.status === 'cached' && <Typography component="p" variant="inherit" className="muted">Showing events from the last successful refresh.</Typography>}
@@ -227,7 +209,8 @@ function Sprint({ end, stop }) {
   return <Box className="tf-summary">{seconds ? 'Reading sprint · ' + Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0') : 'Sprint complete'}<MuiButton type="submit" onClick={stop}>End sprint</MuiButton></Box>;
 }
 
-export function Feed({ reels = false }) {
+export function Feed() {
+  const reels = Boolean(useMatch('/app/reels/*'));
   const { state, user, notify, flushReelReactions, reelSavedRevision } = useApp();
   const [mode, setMode] = useState(reels ? 'trending' : 'latest');
   const [query, setQuery] = useState('');
@@ -292,9 +275,10 @@ export function Feed({ reels = false }) {
   if (reels) return <ReadingReels items={items} remote={remote} mode={mode} setMode={value => { setMode(value); reset(); }} source={source} setSource={value => { setSource(value); reset(); }} query={query} setQuery={value => { setQuery(value); setActiveQuery(value); reset(); }} more={data?.cursor ? () => reset(data.cursor) : null}/>;
   const summary = feedSummary(state, items);
   const ordered = rankFeed(items, mode === 'for-you' ? summary.interests : [], mode === 'for-you' ? preferred : []);
+  const queue = ordered.map(item => item.article);
   if (readerId && !reels) return <ArticleReader key={readerId} id={readerId}
     initialArticle={location.state?.article?.id === readerId ? location.state.article : items.find(article => article.id === readerId) || state.articles[readerId]?.story}
-    queue={location.state?.queue || ordered.map(item => item.article)}/>;
+    queue={location.state?.queue || queue}/>;
   const setTopic = value => { setQuery(value); setActiveQuery(value); reset(); };
   const lastSync = latest && new Date(latest);
   const count = mode === 'saved' ? summary.saved : summary.read;
@@ -321,8 +305,21 @@ export function Feed({ reels = false }) {
       {end && <Sprint key={end} end={end} stop={() => setEnd(null)} />}
       <Box className="tf-grid"><Box component="section" className="tf-list" aria-label="Engineering articles">
         {!personal && data.events && <Accordion><AccordionSummary expandIcon={<MuiIcon aria-hidden="true">{'expand_more'}</MuiIcon>}>Community events</AccordionSummary><AccordionDetails sx={{ p: 0 }}><HeapEvents events={data.events} /></AccordionDetails></Accordion>}
-        {ordered.length ? ordered.map(({ article, match }, i) => <FeedArticle key={article.id} article={article} mode={mode} match={match} rank={i + 1}
-          queue={ordered.map(item => item.article)} onOpen={() => { feedScroll.current = window.scrollY; }} />) : empty}
+        {ordered.length ? ordered.map(({ article, match }, i) => <Card key={article.id} component="article" elevation={0} className="panel article-card">
+    <Box className="article-main">
+      <Box className="tf-line tf-meta"><Box className="tf-meta-left">
+        {mode === 'trending' && <MuiChip size="small" className="tf-badge rank" label={'#' + (i + 1)} />}
+        <MuiChip size="small" className={cls('tf-badge', article.source === 'Hacker News' && 'hn', mode === 'read' && 'done', mode === 'for-you' && match && 'matched')}
+          label={mode === 'read' ? 'Read' : mode === 'for-you' && match ? 'Matched: ' + match : article.source} />
+        <Box component="span" className="tf-wide">{[(mode === 'read' || mode === 'for-you' && match) && article.source, article.author, mode === 'trending' ? (article.popularity ?? 0) + (article.source === 'Hacker News' ? ' points' : ' reactions') : mode !== 'for-you' && storyDate(article)].filter(Boolean).join(' • ')}</Box>
+        {mode === 'trending' && <Box component="span" className="tf-phone">{article.popularity ?? 0} {article.source === 'Hacker News' ? 'points' : 'reactions'}</Box>}
+      </Box><Typography component="code" variant="inherit">{!article.minutes && '~'}{readMinutes(article)} min<Box component="span" className="tf-wide"> read</Box></Typography></Box>
+      <Typography component="h2" variant="inherit"><MuiLink component={RouterLink} underline="none" id={'feed-article-' + article.id} className="article-toggle" to={'/app/feed/' + article.id} state={{ article, queue, fromFeed: true }} onClick={() => { feedScroll.current = window.scrollY; }}>{article.title}</MuiLink></Typography>
+      {article.description && <Typography component="p" variant="inherit" className="article-teaser">{article.description}</Typography>}
+      <Typography component="p" variant="inherit" className="tf-phone tf-byline">{mode === 'read' ? [article.source, storyDate(article)].filter(Boolean).join(' • ') : mode === 'saved' ? [article.author, storyDate(article), article.topics?.[0]].filter(Boolean).join(' • ') : article.description || article.author || article.source}</Typography>
+      <ArticleActions article={article} mode={mode} queue={queue} onOpen={() => { feedScroll.current = window.scrollY; }}/>
+    </Box>
+  </Card>) : empty}
         {pages}
       </Box>
       <FeedTools mode={mode} summary={summary} sources={data.sources ?? []} latest={latest} refresh={remote.refresh}
@@ -348,5 +345,3 @@ export function Feed({ reels = false }) {
     </Dialog>
   </Box>;
 }
-
-export function Reels() { return <Feed reels />; }

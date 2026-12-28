@@ -47,7 +47,7 @@ try {
   assert.equal(await page.getByLabel('Activity title', { exact: true }).first().isDisabled(), true);
   await page.getByLabel('Activity title', { exact: true }).nth(1).fill('Practise state updates');
   await page.getByRole('button', { name: 'Save day changes' }).click();
-  await visible(page.getByRole('button', { name: 'Complete Practise state updates' }));
+  await visible(page.getByRole('checkbox', { name: 'Complete Practise state updates' }));
   await page.getByRole('button', { name: /^Day 2,/ }).click();
   await page.waitForURL(url => url.searchParams.get('day') === '1');
   await page.getByRole('button', { name: 'Edit this day' }).click();
@@ -58,7 +58,7 @@ try {
   await page.getByRole('button', { name: 'Save day changes' }).click();
   await visible(page.getByRole('heading', { name: 'Custom future plan' }));
   await visible(page.getByText('Explore React Router', { exact: true }));
-  assert.equal(await page.getByRole('button', { name: /^Complete / }).count(), 0);
+  assert.equal(await page.getByRole('checkbox', { name: /^Complete / }).count(), 0);
   await page.reload();
   await visible(page.getByText('Build my own React dashboard', { exact: true }));
   await page.getByRole('button', { name: 'Add plan day' }).click();

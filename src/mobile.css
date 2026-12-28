@@ -2,47 +2,11 @@
   :root { --mobile-top: 62px; --mobile-nav: 68px; }
   html { scroll-padding-top: calc(var(--mobile-top) + env(safe-area-inset-top) + 12px); scroll-padding-bottom: calc(var(--mobile-nav) + env(safe-area-inset-bottom) + 12px); }
   body { -webkit-tap-highlight-color: transparent; }
-
-  .layout, .layout.rail-collapsed { display: block; }
-  .sidebar, .topbar .breadcrumb, .top-theme, .search-button span, .search-button kbd { display: none; }
-  .topbar { position: sticky; top: 0; z-index: 9; height: calc(var(--mobile-top) + env(safe-area-inset-top)); gap: 8px; padding: env(safe-area-inset-top) max(12px, env(safe-area-inset-right)) 0 max(16px, env(safe-area-inset-left)); background: var(--sidebar); }
-  .topbar .mobile-brand { display: flex; min-height: 44px; gap: 9px; padding: 0; }
   .mobile-brand .brand-mark { width: 32px; height: 32px; }
   .mobile-brand b { font-size: 20px; }
-  .top-actions { gap: 0; }
-  .topbar .top-actions :is(.icon-button, .search-button, .account-button) { justify-content: center; min-width: 44px; min-height: 44px; border-color: transparent; background: transparent; }
-  .top-actions .avatar { width: 32px; height: 32px; }
-  .top-actions .popover { width: min(275px, calc(100vw - 72px)); }
-  .top-actions .popover > :is(button, a) { min-height: 44px; }
-  .account-theme { display: flex; justify-content: space-between; align-items: center; color: var(--muted); padding-left: 8px; }
-
-  .bottom-nav { display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); position: fixed; inset: auto 0 0; z-index: 8; min-height: calc(var(--mobile-nav) + env(safe-area-inset-bottom)); background: var(--sidebar); border-top: 1px solid var(--border); padding: 5px max(6px, env(safe-area-inset-right)) calc(5px + env(safe-area-inset-bottom)) max(6px, env(safe-area-inset-left)); }
-  .bottom-nav > :is(a, button) { display: grid; justify-items: center; align-content: center; gap: 3px; min-height: 52px; padding: 0; border: 0; border-radius: 12px; background: transparent; color: var(--muted); font-size: 11px; font-weight: 630; }
-  .bottom-nav > :is(.active, .Mui-selected) { color: var(--accent); }
-  .bottom-nav .MuiBottomNavigationAction-label { font: inherit; }
-  .bottom-nav .tab-icon { display: grid; place-items: center; width: 48px; height: 29px; border-radius: 99px; }
-  .bottom-nav > :is(.active, .Mui-selected) .tab-icon { background: var(--accent-bg); }
-  .bottom-nav > :active, .directory-group a:active, .practice-cards a:active { background: var(--accent-bg); }
-
-
-
-  .directory-sheet { display: flex; flex-direction: column; max-height: min(88dvh, 720px); border: 1px solid var(--accent-border); border-bottom: 0; border-radius: 24px 24px 0 0; background: var(--panel); overflow: hidden; }
-  .directory-heading { display: flex; align-items: center; justify-content: space-between; padding: 14px max(14px, env(safe-area-inset-right)) 9px max(18px, env(safe-area-inset-left)); }
-  .directory-heading h2 { font-size: 26px; letter-spacing: -.045em; }
-  .directory-groups { min-height: 0; overflow: auto; overscroll-behavior: contain; padding: 0 max(16px, env(safe-area-inset-right)) calc(18px + env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left)); }
-  .directory-group h3 { color: var(--muted); font-size: 12px; margin: 9px 2px; }
-  .directory-group + .directory-group { margin-top: 18px; }
-  .directory-group > div { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 7px; }
-  .directory-group a { display: grid; grid-template-columns: auto minmax(0,1fr); align-items: center; gap: 8px; min-height: 60px; padding: 7px 9px; background: var(--bg); border: 1px solid var(--border); border-radius: 12px; font-size: 13px; font-weight: 640; }
-  .directory-group a[aria-current="page"] { border-color: var(--accent-border); color: var(--accent); }
-
-  .content { padding-bottom: calc(var(--mobile-nav) + 22px + env(safe-area-inset-bottom)); }
   .guest-mode { display: none; }
   .content:has(> .reel-layout) { padding-bottom: calc(var(--mobile-nav) + 14px + env(safe-area-inset-bottom)); }
   .icon-button { min-width: 44px; min-height: 44px; }
-
-
-  .search-dialog > a { min-height: 44px; }
 
   .reel-layout { grid-template: "filters filters" auto "story actions" max(437px, calc(100dvh - var(--mobile-top) - var(--mobile-nav) - 194px - env(safe-area-inset-top) - env(safe-area-inset-bottom))) / minmax(0,500px) auto; justify-content: center; gap: 9px; }
   .reel-sidebar { max-width: none; }
@@ -64,8 +28,6 @@
 }
 
 @media (max-width: 600px) {
-  .content { padding: 20px max(16px, env(safe-area-inset-right)) calc(var(--mobile-nav) + 22px + env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left)); }
-  .guest-banner { margin-bottom: 13px; }
   .page-heading { align-items: flex-start; flex-direction: column; gap: 13px; margin-bottom: 17px; }
   .page-heading > div:first-child { min-width: 0; }
   .page-heading h1 { font-size: clamp(29px, 8.55vw, 40px); margin: 5px 0 7px; line-height: 1.05; overflow-wrap: anywhere; }
@@ -89,10 +51,10 @@
 
   .task-row { gap: 6px; min-height: 56px; padding: 5px 0; }
   .task-row .button { min-height: 44px; font-size: 12px; }
-  .check-button { width: 44px; height: 44px; flex: 0 0 44px; position: relative; isolation: isolate; border: 0; background: none; }
-  .check-button::before { content: ""; position: absolute; z-index: -1; width: 22px; height: 22px; border: 1px solid var(--muted); background: var(--bg); border-radius: 7px; }
-  .task-row .check-button.checked { background: none; color: #14332a; }
-  .check-button.checked::before { background: #91dfbb; border-color: #91dfbb; }
+
+
+
+
   .task-links { display: grid; justify-items: end; gap: 0; }
   .task-links .icon-button { min-width: 35px; }
   .task-links .button { text-align: right; }
@@ -171,7 +133,6 @@
   .auth-form { align-items: start; padding: 18px 16px calc(22px + env(safe-area-inset-bottom)); }
   .auth-links { align-items: center; }
   .auth-links a { display: inline-flex; align-items: center; }
-  .public-shell { padding: calc(18px + env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) calc(22px + env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left)); }
 }
 
 @media (max-width: 380px) {
