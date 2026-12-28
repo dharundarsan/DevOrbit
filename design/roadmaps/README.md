@@ -2,11 +2,11 @@
 
 `reference/` contains the supplied ZIP's original HTML and screenshots. The application keeps its shared desktop sidebar; only the screen content is recreated.
 
-Web content uses React elements generated from `shared/roadmap-templates.json`, extracted from the original HTML. Event handlers in the exported HTML are discarded and replaced with application actions. No reference scripts are executed in the browser. The supplied SVG tree paths and local Material Symbols font are retained.
+Web content now composes Material UI directly in `src/roadmap-design.jsx`. Runtime HTML-template interpretation has been removed. The original graph geometry is retained as plain data in `shared/roadmap-graph.json` under the user's explicit graph exception, alongside an MUI list design with a toggle for comparison. The supplied SVG tree paths and local Material Symbols font are retained.
 
-`src/roadmap-utilities.css` is a compiled, scoped snapshot of the export's Tailwind configuration, with preflight disabled. Rem values are normalized to their original 16-pixel base so the existing application's 14-pixel root cannot change reference geometry. Utilities are restricted to `#roadmap-design`.
+The obsolete web utility and screen stylesheets have been removed. Web layout and controls use MUI props, palette tokens and `sx`.
 
-`scripts/extract-roadmap-design.py` regenerates the template and metadata JSON and creates a temporary Tailwind configuration. To regenerate utilities, run the extractor, compile with Tailwind CSS 3.4.17, and convert rem dimensions to px at 16px per rem. Do not include the original reference sidebar in the app.
+`scripts/extract-roadmap-design.py` remains a reference/native template extraction tool. Its template and Tailwind output are not web runtime dependencies. Do not reintroduce the reference sidebar or utility stylesheet into the web app.
 
 Native screens use the same template geometry, palette, font assets, path metadata, and original mobile SVG paths, implemented with native controls. They share the personal-plan action and schedule preview logic with web.
 

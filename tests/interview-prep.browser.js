@@ -71,13 +71,13 @@ try {
   assert(saved.enrollments[0].done['1:2'], 'Saving the linked explanation completes the original plan review task');
   assert.deepEqual(Object.fromEntries(Object.entries(saved.enrollments[0].done).filter(([key]) => key.startsWith('0:'))), state.enrollments[0].done);
   await page.goto(base + '/app/today');
-  await page.locator('.home-map').getByRole('button', { name: /Day 2\b/ }).click();
+  await page.getByLabel('Your learning path', { exact: true }).getByRole('tab', { name: /Day 2\b/ }).click();
   await page.locator('.home-tasks').getByRole('link', { name: 'Revision', exact: true }).click();
   await visible(page.getByRole('heading', { name: 'Valid Anagram', exact: true }));
 
   for (const path of ['backend', 'systems']) {
     await page.goto(base + '/app/roadmaps?path=' + path);
-    await visible(page.locator('.rd-context').filter({ hasText: path === 'backend' ? 'Backend engineering' : 'System design' }));
+    await visible(page.getByRole('tabpanel', { name: 'Engineering paths', exact: true }).getByRole('heading', { name: path === 'backend' ? 'Backend engineering' : 'System design', exact: true }));
   }
   await page.goto(base + '/app/today');
   await page.getByRole('button', { name: 'Edit interview goal' }).click();
@@ -134,6 +134,7 @@ try {
   assert.deepEqual(errors, []);
   console.log('Interview prep: catch-up, legacy resource, 26-day copy, persisted goal and budget, explanation → revision, role paths, mock, all drill modes and responsive layouts passed.');
 } catch (error) {
+  console.error(await page.locator('.MuiStepper-root').first().ariaSnapshot().catch(() => 'No stepper'));
   console.error(page.url(), (await page.locator('body').innerText()).slice(-2200), errors);
   await page.screenshot({ path: 'output/interview-prep/failure.png', fullPage: true });
   throw error;

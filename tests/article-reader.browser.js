@@ -70,7 +70,7 @@ try {
   await page.reload();
   await reader.getByRole('heading', { name: stories[1].title }).waitFor();
   assert.equal(await page.getByRole('navigation', { name: 'Workspace pages' }).getByText('Daily preparation', { exact: true }).evaluate(node => getComputedStyle(node).color), 'rgb(96, 86, 111)');
-  assert.equal(await page.locator('.article-reader').evaluate(node => getComputedStyle(node).backgroundColor), 'rgb(21, 18, 27)');
+  assert.equal(await page.locator('.article-reader').evaluate(node => getComputedStyle(node).backgroundColor), 'rgb(247, 246, 251)');
   await page.evaluate(() => localStorage.setItem('devgrowth-theme', 'dark'));
   await page.reload();
   await reader.getByRole('heading', { name: stories[1].title }).waitFor();

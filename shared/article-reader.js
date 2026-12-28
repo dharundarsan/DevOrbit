@@ -69,3 +69,13 @@ export function readerTakeaways(article, blocks) {
 export function readerPracticeNote(article, application, tradeoff) {
   return practiceNote(article, 'Application\n' + application.trim() + '\n\nTrade-off or edge case\n' + tradeoff.trim());
 }
+// Preserve nested inline marks as plain data for direct MUI composition in readers.
+export function articleTextRuns(runs = [], marks = {}) {
+  return (runs ?? []).flatMap(run => run.text !== undefined ? [{ ...marks, text: run.text }] : articleTextRuns(run.children, {
+    ...marks,
+    ...(run.type === 'strong' ? { bold: true } : {}),
+    ...(run.type === 'em' ? { italic: true } : {}),
+    ...(run.type === 'code' ? { code: true } : {}),
+    ...(run.url ? { url: run.url } : {}),
+  }));
+}

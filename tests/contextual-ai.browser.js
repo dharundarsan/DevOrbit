@@ -14,7 +14,7 @@ const vite=await createServer({server:{port:5187,host:'127.0.0.1'}});await vite.
 const native=express().use(express.static('mobile app/dist')).listen(0,'127.0.0.1');await new Promise(r=>native.once('listening',r));
 const browser=await chromium.launch();await mkdir('artifacts/contextual-ai',{recursive:true});
 try{
- for(const surface of ['desktop','mobile-web','native'])for(const pro of [false,true]){
+ for(const surface of (process.env.WEB_ONLY ? ['desktop','mobile-web'] : ['desktop','mobile-web','native']))for(const pro of [false,true]){
   const mobile=surface==='native',page=await browser.newPage({viewport:{width:surface==='desktop'?1440:390,height:900}});
   page.setDefaultTimeout(10000);const errors=[],calls=[];let release;let used=0;
   page.on('pageerror',e=>errors.push(e.message));
@@ -41,12 +41,25 @@ try{
    await page.getByText(paragraph,{exact:true}).click();
    await page.screenshot({path:'artifacts/contextual-ai/'+surface+'-'+(pro?'pro':'free')+'-selected.png',fullPage:true});
    await page.getByRole('button',{name:pro?(mobile?'Ask AI':'Ask DevOrbit AI'):'Ask AI · PRO',exact:true}).click();
+   if(!mobile){
+    await page.waitForFunction(()=>Boolean(document.activeElement?.closest('.ca-panel')));
+    const panel=page.getByRole('region',{name:'Ask AI on selection',exact:true});
+    await panel.getByRole('tab',{name:'✧ Ask AI',exact:true}).focus();
+    await page.keyboard.press('ArrowRight');
+    const takeaways=panel.getByRole('tab',{name:'Takeaways',selected:true,exact:true});
+    await takeaways.waitFor();
+    const target=await takeaways.getAttribute('aria-controls');
+    assert.equal(await page.locator('#'+target).getAttribute('role'),'tabpanel');
+    await page.keyboard.press('ArrowLeft');
+    await panel.getByRole('tab',{name:'✧ Ask AI',selected:true,exact:true}).waitFor();
+   }
    assert.equal(await page.getByText(/Upgrade|Subscribe|Start 7-day|₹100/).count(),0);
    if(!pro){
     await page.getByText('Unlock Contextual AI',{exact:true}).waitFor();
     assert.equal(calls.length,0);assert.equal(await page.getByLabel('Ask about the selected passage',{exact:true}).count(),0);
     await page.screenshot({path:'artifacts/contextual-ai/'+surface+'-free-locked.png',fullPage:true});
     await page.getByRole('button',{name:'Close AI panel',exact:true}).click();
+    if(!mobile)assert.equal(await page.getByRole('button',{name:'Ask AI',exact:true}).evaluate(node=>node===document.activeElement),true);
     if(mobile)await page.getByRole('button',{name:'Save highlight',exact:true}).click();
     else{
      await page.getByText(paragraph,{exact:true}).click();

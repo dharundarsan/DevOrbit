@@ -7,7 +7,7 @@ const vite=await createServer({server:{port:5187,host:'127.0.0.1'}});await vite.
 const native=express().use(express.static('mobile app/dist')).listen(0,'127.0.0.1');await new Promise(r=>native.once('listening',r));
 const browser=await chromium.launch();
 try{
- for(const surface of ['desktop','mobile-web','native']){
+ for(const surface of (process.env.WEB_ONLY ? ['desktop','mobile-web'] : ['desktop','mobile-web','native'])){
   const mobile=surface==='native',page=await browser.newPage({viewport:{width:surface==='desktop'?1280:390,height:884}});
   page.setDefaultTimeout(10000);const errors=[];page.on('pageerror',e=>errors.push(e.message));
   const key=mobile?'devorbit-mobile.workspace.v1':'devgrowth-guest-v1';

@@ -24,6 +24,7 @@ async function mockStories(view) {
 }
 
 async function checkFeed() {
+  console.log("Smoke: checkFeed");
   const view = await browser.newPage({ viewport: { width: 1440, height: 1080 } });
   try {
     await mockStories(view);
@@ -54,105 +55,51 @@ async function checkFeed() {
     await view.clock.fastForward(1700);
     await visible(view.getByRole('button', { name: 'Read', exact: true, pressed: true }));
 
-    // A fresh story gets its own viewing time and the state survives a reload.
+    // The current Reels route is the full-article reading queue.
     await view.goto(base + '/app/reels');
-    const viewer = view.getByRole('article', { name: 'Article viewer' });
-    const actions = view.getByRole('complementary', { name: 'Story actions' });
-    await visible(viewer.getByText(excerpt));
-    const stage = await viewer.boundingBox();
-    const filters = await view.getByRole('complementary', { name: 'Reel filters' }).boundingBox();
-    assert.ok(filters.x + filters.width < stage.x && (await actions.boundingBox()).x > stage.x + stage.width);
-    await visible(actions.getByRole('button', { name: 'Share article' }));
-    await view.clock.fastForward(5300);
-    await view.evaluate(() => {
-      Object.defineProperty(document, 'hidden', { value: true, configurable: true });
-      document.dispatchEvent(new Event('visibilitychange'));
-    });
-    await view.clock.fastForward(10000);
-    await visible(actions.getByRole('button', { name: 'Mark read' }));
-    await view.evaluate(() => {
-      delete document.hidden;
-      document.dispatchEvent(new Event('visibilitychange'));
-    });
-    await actions.getByRole('button', { name: 'Next story' }).click();
-    await visible(viewer.getByRole('heading', { name: stories[1].title }));
-    await visible(actions.getByRole('button', { name: 'Read', exact: true, pressed: true }));
-    await actions.getByRole('button', { name: 'Previous story' }).click();
-    await visible(viewer.getByText(excerpt));
-    await view.clock.fastForward(7300);
-    await visible(actions.getByRole('button', { name: 'Mark read' }));
-    await view.clock.fastForward(950);
-    await visible(actions.getByRole('button', { name: 'Read', exact: true, pressed: true }));
+    await visible(view.getByRole('heading', { name: stories[0].title, exact: true }));
+    await view.getByRole('button', { name: 'Mark read & Next →', exact: true }).click();
+    await visible(view.getByRole('heading', { name: stories[1].title, exact: true }));
     await view.reload();
-    await visible(actions.getByRole('button', { name: 'Read', exact: true, pressed: true }));
+    await visible(view.getByRole('heading', { name: stories[0].title, exact: true }));
+    assert.equal(await view.evaluate(id => JSON.parse(localStorage.getItem('devgrowth-guest-v1')).articles[id].read, stories[0].id), true);
   } finally { await view.close(); }
 }
 
-async function checkReelReactionBatch() {
+async function checkReadingQueuePersistence() {
+  console.log('Smoke: signed-in reading queue');
   const view = await browser.newPage({ viewport: { width: 1440, height: 1080 } });
   const owner = randomUUID();
-  const firstWrite = Promise.withResolvers();
   let workspace = newWorkspace();
-  let failNext = false;
-  const batches = [];
+  const actions = [];
   try {
     await mockStories(view);
     await view.route('**/api/v1/session', route => route.fulfill({ json: { user: { id: owner } } }));
     await view.route('**/api/v1/workspace', route => route.fulfill({ json: workspace }));
-    await view.route('**/api/v1/articles?*', route => {
-      const saved = new URL(route.request().url()).searchParams.get('mode') === 'saved';
-      return route.fulfill({ json: { items: saved ? stories.filter(story => workspace.articles[story.id]?.saved) : stories, sources: [], cursor: null } });
-    });
-    await view.route('**/api/v1/workspace/actions', async route => {
-      const action = route.request().postDataJSON();
-      if (action.type === 'article-reactions') {
-        batches.push(action);
-        if (batches.length === 1) await firstWrite.promise;
-        if (failNext) {
-          failNext = false;
-          return route.fulfill({ status: 503, json: { message: 'Temporary failure.' } });
-        }
-      }
-      const result = applyAction(workspace, action);
-      workspace = result.state;
+    await view.route('**/api/v1/workspace/actions', route => {
+      const action = route.request().postDataJSON(); actions.push(action);
+      const result = applyAction(workspace, action); workspace = result.state;
       return route.fulfill({ json: result });
     });
     await view.goto(base + '/app/reels');
-    const rail = view.getByRole('complementary', { name: 'Story actions' });
-    await rail.getByRole('button', { name: 'Like article' }).click();
-    await rail.getByRole('button', { name: 'Remove like', pressed: true }).click();
-    await rail.getByRole('button', { name: 'Save article' }).click();
-    await visible(rail.getByRole('button', { name: 'Remove bookmark', pressed: true }));
-    assert.equal(batches.length, 0);
-
-    const send = view.waitForRequest(request => request.url().endsWith('/workspace/actions') && request.postDataJSON()?.type === 'article-reactions');
-    await rail.getByRole('button', { name: 'Next story' }).click();
-    assert.deepEqual((await send).postDataJSON(), { type: 'article-reactions', owner, changes: [
-      { id: stories[0].id, value: 'liked', enabled: false }, { id: stories[0].id, value: 'saved', enabled: true },
-    ] });
-    await visible(view.getByRole('heading', { name: stories[1].title }));
-    await rail.getByRole('button', { name: 'Previous story' }).click();
-    await rail.getByRole('button', { name: 'Like article' }).click();
-    const secondWrite = view.waitForResponse(response => response.url().endsWith('/workspace/actions') && response.request().postDataJSON()?.changes?.[0].enabled === true);
-    firstWrite.resolve();
-    await view.getByRole('button', { name: 'Saved', exact: true }).click();
-    await secondWrite;
-    await visible(rail.getByRole('button', { name: 'Remove like', pressed: true }));
-    assert.equal(batches.length, 2);
-    assert.deepEqual(batches[1].changes, [{ id: stories[0].id, value: 'liked', enabled: true }]);
-
-    await rail.getByRole('button', { name: 'Remove like', pressed: true }).click();
-    failNext = true;
-    await view.getByRole('link', { name: 'Open feed', exact: true }).click();
-    await visible(view.getByText(/Reel changes are queued for retry/));
-    const retried = view.waitForResponse(response => response.url().endsWith('/workspace/actions') && response.ok());
+    await visible(view.getByRole('heading', { name: stories[0].title, exact: true }));
+    await view.getByRole('button', { name: 'Save to Vault', exact: true }).click();
+    await visible(view.getByRole('button', { name: 'Saved to Vault', exact: true }));
+    await view.getByRole('button', { name: 'Mark read & Next →', exact: true }).click();
+    await visible(view.getByRole('heading', { name: stories[1].title, exact: true }));
+    assert.equal(workspace.articles[stories[0].id].saved, true);
+    assert.equal(workspace.articles[stories[0].id].read, true);
+    assert.deepEqual(actions.filter(action => action.type === 'article').map(action => action.value), ['saved', 'read']);
     await view.reload();
-    await retried;
-    assert.equal(workspace.articles[stories[0].id].liked, false);
-  } finally { firstWrite.resolve(); await view.close(); }
+    await visible(view.getByRole('button', { name: 'Saved to Vault', exact: true }));
+    await view.getByRole('button', { name: 'Saved to Vault', exact: true }).click();
+    await visible(view.getByRole('button', { name: 'Save to Vault', exact: true }));
+    assert.equal(workspace.articles[stories[0].id].saved, false);
+  } finally { await view.close(); }
 }
 
 async function checkMentor() {
+  console.log("Smoke: checkMentor");
   const view = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
   try {
     await view.route('**/api/v1/config', route => route.fulfill({ json: { mentor: true } }));
@@ -196,6 +143,7 @@ async function checkMentor() {
 }
 
 async function checkGuestTransfer() {
+  console.log("Smoke: checkGuestTransfer");
   const view = await browser.newPage({ timezoneId: 'America/New_York' });
   try {
     const guest = applyAction(newWorkspace('America/New_York'), { type: 'note', item: { title: 'Guest learning note', body: 'Keep my progress.' } }).state;
@@ -250,6 +198,7 @@ async function checkGuestTransfer() {
 }
 
 async function checkPracticeSync() {
+  console.log("Smoke: checkPracticeSync");
   const view = await browser.newPage();
   const user = { id: randomUUID() };
   const handle = 'practice-learner';
@@ -293,6 +242,7 @@ async function checkPracticeSync() {
 try {
   await checkGuestTransfer();
   await checkPracticeSync();
+  console.log('Smoke: main workspace');
   await page.goto(base);
   await visible(page.getByRole('heading', { name: 'Your daily workspace' }));
   const root = page.locator('html');
@@ -448,13 +398,14 @@ try {
   await visible(page.getByRole('button', { name: 'Switch to light mode' }));
   assert.equal(errors.length, 0, errors.join('\n'));
   await checkFeed();
-  await checkReelReactionBatch();
+  await checkReadingQueuePersistence();
   await checkMentor();
 
   const mobile = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 1 });
   mobile.on('pageerror', error => errors.push(error.message));
   await mobile.goto(base + '/app/settings');
-  await visible(mobile.getByRole('heading', { name: 'Practice connectors' }));
+  await mobile.getByRole('tab', { name: 'Connectors', exact: true }).click();
+  await visible(mobile.getByRole('heading', { name: 'LeetCode', exact: true }));
   const mobileAccount = mobile.getByRole('button', { name: 'Account menu' });
   const mobileAppearance = mobile.getByRole('menu', { name: 'Account menu', exact: true });
   await mobileAccount.tap();
@@ -499,46 +450,26 @@ try {
   await visible(mobile.getByRole('heading', { name: 'Two Sum', exact: true }));
   await mockStories(mobile);
   await mobile.goto(base + '/app/reels');
-  const mobileViewer = mobile.getByRole('article', { name: 'Article viewer' });
-  const storyActions = mobile.getByRole('complementary', { name: 'Story actions' });
-  await visible(mobileViewer.getByRole('heading', { name: stories[0].title }));
-  const mobileReel = await mobileViewer.boundingBox();
-  const mobileActions = await storyActions.boundingBox();
-  const mobileNavigation = await mobileNav.boundingBox();
-  assert.equal(mobileReel.width, 390);
-  assert.ok(Math.abs(mobileReel.y + mobileReel.height - mobileNavigation.y) <= 1);
-  assert.ok(mobileActions.x > mobileReel.x + mobileReel.width / 2);
-  assert.ok(mobileActions.y + mobileActions.height <= mobileNavigation.y);
-  await mobileViewer.getByRole('button', { name: 'Read preview' }).tap();
-  const reelPreview = mobile.getByRole('dialog', { name: stories[0].title });
-  await visible(reelPreview.getByText(excerpt));
-  await visible(reelPreview.getByRole('link', { name: 'Open source' }));
-  await reelPreview.getByRole('button', { name: 'Close' }).tap();
-  await storyActions.getByRole('button', { name: 'Next story' }).tap();
-  await visible(mobileViewer.getByRole('heading', { name: stories[1].title }));
-  await storyActions.getByRole('button', { name: 'Save article' }).tap();
-  await visible(storyActions.getByRole('button', { name: 'Remove bookmark', pressed: true }));
-  await storyActions.getByRole('button', { name: 'More story actions' }).tap();
-  const reelOptions = mobile.getByRole('dialog', { name: 'Story actions' });
-  await visible(reelOptions.getByRole('link', { name: 'Source' }));
-  await reelOptions.getByRole('button', { name: 'Close' }).tap();
-  await mobile.getByRole('button', { name: 'Browse reels' }).tap();
-  const reelBrowse = mobile.getByRole('dialog', { name: 'Browse reels' });
-  await reelBrowse.getByRole('button', { name: 'Saved' }).tap();
-  await reelBrowse.getByRole('button', { name: 'Close' }).tap();
-  await visible(mobileViewer.getByRole('heading', { name: stories[1].title }));
-  await mobile.getByRole('button', { name: 'Browse reels' }).tap();
-  await reelBrowse.getByRole('button', { name: 'Trending' }).tap();
-  await reelBrowse.getByRole('button', { name: 'Close' }).tap();
-  await visible(mobileViewer.getByRole('heading', { name: stories[0].title }));
-  const touch = await mobile.context().newCDPSession(mobile);
-  await touch.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: 160, y: 370 }] });
-  await touch.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: 159, y: 250 }] });
-  await touch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
-  await visible(mobileViewer.getByRole('heading', { name: stories[1].title }));
-  await touch.detach();
+  await visible(mobile.getByRole('heading', { name: stories[0].title, exact: true }));
+  await mobile.getByRole('button', { name: 'Change text size', exact: true }).tap();
+  await mobile.getByRole('button', { name: /Practice \(2 min\)/ }).tap();
+  const practice = mobile.getByRole('dialog', { name: 'Practice this · 2 min', exact: true });
+  await practice.getByLabel('How would you apply this idea in a project?', { exact: true }).fill('Use stable keys for the reading queue.');
+  await practice.getByLabel('What trade-off or edge case would you test?', { exact: true }).fill('Test a queue with only one story.');
+  await practice.getByRole('button', { name: 'Save to Vault', exact: true }).tap();
+  await practice.waitFor({ state: 'hidden' });
+  await mobile.getByRole('button', { name: 'Mark read & Next →', exact: true }).tap();
+  await visible(mobile.getByRole('heading', { name: stories[1].title, exact: true }));
+  await mobile.getByRole('button', { name: 'Save to Vault', exact: true }).tap();
+  await visible(mobile.getByRole('button', { name: 'Saved to Vault', exact: true }));
+  await mobile.reload();
+  await visible(mobile.getByRole('heading', { name: stories[0].title, exact: true }));
+  const mobileState = await mobile.evaluate(() => JSON.parse(localStorage.getItem('devgrowth-guest-v1')));
+  assert.equal(mobileState.articles[stories[0].id].read, true);
+  assert.equal(mobileState.articles[stories[1].id].saved, true);
+  assert(mobileState.notes.some(note => note.body.includes('Use stable keys')));
   assert.equal(await mobile.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
   assert.equal(errors.length, 0, errors.join('\n'));
-  console.log('Browser check passed: guest transfer, themes, workspace flows, feed previews, timed reading, reel actions and mobile layouts.');
+  console.log('Browser check passed: guest transfer, themes, workspace flows, feed previews, timed reading, reading queue persistence and mobile layouts.');
 } catch (error) { console.error(await page.locator('main').innerText().catch(() => 'No main view')); console.error(errors); throw error; }
 finally { await browser.close(); }

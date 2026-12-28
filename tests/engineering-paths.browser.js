@@ -7,8 +7,9 @@ const vite=await createServer({server:{port:0,host:'127.0.0.1'}});await vite.lis
 const app=express();app.use(express.static('mobile app/dist'));const native=app.listen(0,'127.0.0.1');await new Promise(r=>native.once('listening',r));
 const browser=await chromium.launch();await mkdir('output/engineering-paths',{recursive:true});
 try{
- for(const mobile of [false,true]){
+ for(const mobile of (process.env.WEB_ONLY ? [false] : [false,true])){
   const page=await browser.newPage({viewport:{width:mobile?390:1280,height:mobile?884:1055}});page.setDefaultTimeout(15000);const errors=[];page.on('pageerror',e=>errors.push(e.message));
+  if(!mobile)await page.route('**/api/v1/**',route=>route.fulfill({json:route.request().url().endsWith('/session')?{user:null}:{}}));
   if(mobile){await page.goto('http://127.0.0.1:'+native.address().port);await page.getByRole('button',{name:'Continue as guest',exact:true}).click();await page.getByRole('tab',{name:'Learn',exact:true}).click();await page.getByRole('button',{name:/Learning Roadmaps/}).first().click();}
   else{await page.goto('http://127.0.0.1:'+vite.httpServer.address().port+'/app/roadmaps');}
   await page.getByRole(mobile?'button':'tab',{name:'DSA patterns',exact:true}).waitFor();

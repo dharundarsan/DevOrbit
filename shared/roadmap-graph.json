@@ -1,0 +1,355 @@
+{
+  "desktop": {
+    "viewBox": "0 0 640 640",
+    "height": 640,
+    "nodes": [
+      {
+        "label": "Arrays & Hashing",
+        "position": {
+          "left": "245px",
+          "top": "8px",
+          "width": "150px"
+        }
+      },
+      {
+        "label": "Two Pointers",
+        "position": {
+          "left": "170px",
+          "top": "104px",
+          "width": "140px"
+        }
+      },
+      {
+        "label": "Stack",
+        "position": {
+          "left": "355px",
+          "top": "104px",
+          "width": "110px"
+        }
+      },
+      {
+        "label": "Binary Search",
+        "position": {
+          "left": "75px",
+          "top": "204px",
+          "width": "130px"
+        }
+      },
+      {
+        "label": "Sliding Window",
+        "position": {
+          "left": "235px",
+          "top": "204px",
+          "width": "135px"
+        }
+      },
+      {
+        "label": "Linked List",
+        "position": {
+          "left": "410px",
+          "top": "204px",
+          "width": "120px"
+        }
+      },
+      {
+        "label": "Trees",
+        "position": {
+          "left": "245px",
+          "top": "304px",
+          "width": "110px"
+        }
+      },
+      {
+        "label": "Tries",
+        "position": {
+          "left": "120px",
+          "top": "404px",
+          "width": "100px"
+        }
+      },
+      {
+        "label": "Backtracking",
+        "position": {
+          "left": "370px",
+          "top": "404px",
+          "width": "120px"
+        }
+      },
+      {
+        "label": "Heap / Priority Q",
+        "position": {
+          "left": "185px",
+          "top": "464px",
+          "width": "150px"
+        }
+      },
+      {
+        "label": "Graphs",
+        "position": {
+          "left": "360px",
+          "top": "494px",
+          "width": "95px"
+        }
+      },
+      {
+        "label": "1-D DP",
+        "position": {
+          "left": "485px",
+          "top": "494px",
+          "width": "120px"
+        }
+      },
+      {
+        "label": "Intervals",
+        "position": {
+          "left": "45px",
+          "top": "564px",
+          "width": "100px"
+        }
+      },
+      {
+        "label": "Greedy",
+        "position": {
+          "left": "165px",
+          "top": "564px",
+          "width": "95px"
+        }
+      },
+      {
+        "label": "Adv. Graphs",
+        "position": {
+          "left": "275px",
+          "top": "564px",
+          "width": "125px"
+        }
+      },
+      {
+        "label": "2-D DP",
+        "position": {
+          "left": "415px",
+          "top": "564px",
+          "width": "95px"
+        }
+      },
+      {
+        "label": "Bitwise",
+        "position": {
+          "left": "525px",
+          "top": "564px",
+          "width": "100px"
+        }
+      }
+    ],
+    "paths": [
+      {
+        "d": "M320 44 C320 74, 240 74, 240 104",
+        "stroke": "#D0BCFF",
+        "stroke-width": "1.5",
+        "stroke-dasharray": "4 4"
+      },
+      {
+        "d": "M320 44 C320 74, 410 74, 410 104",
+        "stroke": "#494454",
+        "stroke-width": "1.5"
+      },
+      {
+        "d": "M240 144 C240 174, 140 174, 140 204",
+        "stroke": "#D0BCFF",
+        "stroke-width": "1.5",
+        "stroke-dasharray": "4 4"
+      },
+      {
+        "d": "M240 144 C240 174, 300 174, 300 204",
+        "stroke": "#494454",
+        "stroke-width": "1.5"
+      },
+      {
+        "d": "M240 144 C240 174, 470 174, 470 204",
+        "stroke": "#D0BCFF",
+        "stroke-width": "1.5",
+        "stroke-dasharray": "4 4"
+      },
+      {
+        "d": "M140 244 C140 274, 300 274, 300 304",
+        "stroke": "#D0BCFF",
+        "stroke-width": "1.5",
+        "stroke-dasharray": "4 4"
+      },
+      {
+        "d": "M470 244 C470 274, 300 274, 300 304",
+        "stroke": "#D0BCFF",
+        "stroke-width": "1.5",
+        "stroke-dasharray": "4 4"
+      },
+      {
+        "d": "M300 344 C300 374, 170 374, 170 404",
+        "stroke": "#494454",
+        "stroke-width": "1.5"
+      },
+      {
+        "d": "M300 344 C300 374, 290 390, 260 464",
+        "stroke": "#D0BCFF",
+        "stroke-width": "1.5",
+        "stroke-dasharray": "4 4"
+      },
+      {
+        "d": "M300 344 C300 374, 430 374, 430 404",
+        "stroke": "#D0BCFF",
+        "stroke-width": "1.5",
+        "stroke-dasharray": "4 4"
+      },
+      {
+        "d": "M430 444 C430 464, 405 474, 405 494",
+        "stroke": "#D0BCFF",
+        "stroke-width": "1.5",
+        "stroke-dasharray": "4 4"
+      },
+      {
+        "d": "M430 444 C430 464, 545 464, 545 494",
+        "stroke": "#494454",
+        "stroke-width": "1.5"
+      },
+      {
+        "d": "M260 504 C260 534, 95 534, 95 564",
+        "stroke": "#494454",
+        "stroke-width": "1.5"
+      },
+      {
+        "d": "M260 504 C260 534, 215 534, 215 564",
+        "stroke": "#494454",
+        "stroke-width": "1.5"
+      },
+      {
+        "d": "M260 504 C260 534, 335 534, 335 564",
+        "stroke": "#D0BCFF",
+        "stroke-width": "1.5",
+        "stroke-dasharray": "4 4"
+      },
+      {
+        "d": "M405 534 C405 548, 335 548, 335 564",
+        "stroke": "#D0BCFF",
+        "stroke-width": "1.5",
+        "stroke-dasharray": "4 4"
+      },
+      {
+        "d": "M405 534 C405 548, 465 548, 465 564",
+        "stroke": "#494454",
+        "stroke-width": "1.5"
+      },
+      {
+        "d": "M545 534 C545 548, 465 548, 465 564",
+        "stroke": "#494454",
+        "stroke-width": "1.5"
+      },
+      {
+        "d": "M545 534 C545 548, 575 548, 575 564",
+        "stroke": "#494454",
+        "stroke-width": "1.5"
+      }
+    ]
+  },
+  "mobile": {
+    "viewBox": "0 0 326 310",
+    "height": 310,
+    "nodes": [
+      {
+        "label": "Arrays & Hashing",
+        "position": {
+          "left": "93px",
+          "top": "4px",
+          "width": "140px"
+        }
+      },
+      {
+        "label": "Two Pointers",
+        "position": {
+          "left": "36px",
+          "top": "84px",
+          "width": "128px"
+        }
+      },
+      {
+        "label": "Stack",
+        "position": {
+          "left": "190px",
+          "top": "84px",
+          "width": "92px"
+        }
+      },
+      {
+        "label": "Binary Search",
+        "position": {
+          "left": "4px",
+          "top": "164px",
+          "width": "112px"
+        }
+      },
+      {
+        "label": "Sliding Win.",
+        "position": {
+          "left": "122px",
+          "top": "164px",
+          "width": "102px"
+        }
+      },
+      {
+        "label": "Linked List",
+        "position": {
+          "left": "230px",
+          "top": "164px",
+          "width": "92px"
+        }
+      },
+      {
+        "label": "Trees",
+        "position": {
+          "left": "113px",
+          "top": "248px",
+          "width": "100px"
+        }
+      }
+    ],
+    "paths": [
+      {
+        "d": "M163 40 C163 62, 100 62, 100 84",
+        "stroke": "#D0BCFF",
+        "stroke-width": "1.5",
+        "stroke-dasharray": "4 4"
+      },
+      {
+        "d": "M163 40 C163 62, 236 62, 236 84",
+        "stroke": "#494454",
+        "stroke-width": "1.5"
+      },
+      {
+        "d": "M100 120 C100 142, 60 142, 60 164",
+        "stroke": "#D0BCFF",
+        "stroke-width": "1.5",
+        "stroke-dasharray": "4 4"
+      },
+      {
+        "d": "M100 120 C100 142, 170 142, 170 164",
+        "stroke": "#494454",
+        "stroke-width": "1.5"
+      },
+      {
+        "d": "M100 120 C100 142, 270 142, 270 164",
+        "stroke": "#D0BCFF",
+        "stroke-width": "1.5",
+        "stroke-dasharray": "4 4"
+      },
+      {
+        "d": "M60 200 C60 224, 163 224, 163 248",
+        "stroke": "#D0BCFF",
+        "stroke-width": "1.5",
+        "stroke-dasharray": "4 4"
+      },
+      {
+        "d": "M270 200 C270 224, 163 224, 163 248",
+        "stroke": "#D0BCFF",
+        "stroke-width": "1.5",
+        "stroke-dasharray": "4 4"
+      }
+    ]
+  }
+}

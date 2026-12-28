@@ -17,7 +17,7 @@ const native = express().use(express.static('mobile app/dist')).listen(0,'127.0.
 await new Promise(resolve=>native.once('listening',resolve));
 const browser = await chromium.launch({headless:true});
 try {
-  for (const surface of ['desktop','mobile-web','native']) for (const placement of ['after','together']) {
+  for (const surface of (process.env.WEB_ONLY ? ['desktop','mobile-web'] : ['desktop','mobile-web','native'])) for (const placement of ['after','together']) {
     const mobile = surface === 'native';
     const page = await browser.newPage({viewport:{width:surface==='desktop'?1280:390,height:884},timezoneId:'UTC'});
     page.setDefaultTimeout(10000);
