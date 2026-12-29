@@ -1,0 +1,37 @@
+{
+  "v2-state-feedback": {
+    "role": "supporting",
+    "light": "screens/system/v2-state-feedback.light.html",
+    "dark": "screens/system/v2-state-feedback.dark.html"
+  },
+  "v2-state-offline": {
+    "role": "supporting",
+    "light": "screens/system/v2-state-offline.light.html",
+    "dark": "screens/system/v2-state-offline.dark.html"
+  },
+  "v2-state-permission": {
+    "role": "supporting",
+    "light": "screens/system/v2-state-permission.light.html",
+    "dark": "screens/system/v2-state-permission.dark.html"
+  },
+  "v2-state-server-error": {
+    "role": "supporting",
+    "light": "screens/system/v2-state-server-error.light.html",
+    "dark": "screens/system/v2-state-server-error.dark.html"
+  },
+  "v2-state-session-expired": {
+    "role": "supporting",
+    "light": "screens/system/v2-state-session-expired.light.html",
+    "dark": "screens/system/v2-state-session-expired.dark.html"
+  },
+  "v2-state-syncing": {
+    "role": "supporting",
+    "light": "screens/system/v2-state-syncing.light.html",
+    "dark": "screens/system/v2-state-syncing.dark.html"
+  },
+  "v2-state-unsaved": {
+    "role": "supporting",
+    "light": "screens/system/v2-state-unsaved.light.html",
+    "dark": "screens/system/v2-state-unsaved.dark.html"
+  }
+}

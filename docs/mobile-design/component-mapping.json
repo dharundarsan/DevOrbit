@@ -1,0 +1,55 @@
+{
+  "status": "Planning only. These are implementation candidates, not new dependencies or installed UI libraries.",
+  "tokens": "Use design-tokens.json v3 for new work. Treat CSS values as source measurements for React Native adaptation.",
+  "installed": {
+    "navigation": "@react-navigation/bottom-tabs and @react-navigation/native-stack",
+    "insets": "react-native-safe-area-context",
+    "icons": "lucide-react-native and existing bundled fonts",
+    "fonts": "expo-font",
+    "graph": "react-native-svg",
+    "persistence": "@react-native-async-storage/async-storage"
+  },
+  "nativeCandidates": {
+    "screen layouts": "View, ScrollView, SafeAreaView",
+    "long lists": "FlatList or SectionList",
+    "form inputs": "TextInput, Switch, KeyboardAvoidingView",
+    "touch actions": "Pressable with accessibilityRole and accessibilityState",
+    "dialog presentation": "Modal with explicit back handling",
+    "refresh and loading": "RefreshControl, ActivityIndicator",
+    "theme selection": "useColorScheme and existing preference storage"
+  },
+  "optionalPaperCandidates": {
+    "actions": [
+      "Button",
+      "IconButton"
+    ],
+    "fields": [
+      "TextInput",
+      "HelperText",
+      "Checkbox",
+      "RadioButton",
+      "Switch"
+    ],
+    "content": [
+      "Card",
+      "List.Item",
+      "Avatar.Text",
+      "Divider"
+    ],
+    "filtering": [
+      "Chip",
+      "SegmentedButtons",
+      "Searchbar"
+    ],
+    "feedback": [
+      "Dialog",
+      "Snackbar",
+      "ProgressBar"
+    ]
+  },
+  "reviewBeforeImplementation": [
+    "React Native Paper is not installed. Confirm the UI library choice and compatibility before adoption.",
+    "Check keyboard, accessibility and gesture support for sheets. Evaluate code editing and roadmap interactions separately.",
+    "Map the source Material Symbols names to supported glyphs. Do not use web HTML as native UI."
+  ]
+}

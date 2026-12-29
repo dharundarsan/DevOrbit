@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bv3 — Batch 2 — Plans — My Plans — Dark</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" src="../../tailwind.config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&family=Geist:wght@400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+  </style>
+</head>
+<body class="bg-dark-surface text-dark-on-surface font-body antialiased">
+  <div class="min-h-screen flex flex-col bg-dark-surface pb-24">
+    <!-- Top App Bar with Learning Availability & Create New Plan -->
+    <header class="sticky top-0 z-20 px-4 pt-3 pb-3 bg-dark-surface/95 backdrop-blur border-b border-dark-outline-variant flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-8 h-8 rounded bg-dark-primary text-dark-on-primary flex items-center justify-center shrink-0">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">orbit</span>
+        </div>
+        <h1 class="font-headline text-headline-md text-dark-on-surface truncate" data-design-text-token="headline-md">Plans</h1>
+      </div>
+
+      <div class="flex items-center gap-1.5 shrink-0">
+        <a href="#availability" aria-label="Learning availability" class="w-11 h-11 rounded-full bg-dark-surface-container-low border border-dark-outline-variant text-dark-on-surface-variant flex items-center justify-center">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">schedule</span>
+        </a>
+        <a href="#create-plan" class="min-h-11 px-3.5 rounded-full bg-dark-primary text-dark-on-primary font-label text-label-md inline-flex items-center gap-1" data-design-text-token="label-md">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">add</span>
+          <span>Create</span>
+        </a>
+      </div>
+    </header>
+
+    <main class="flex-1 px-4 py-4 flex flex-col gap-5">
+      <!-- 3 Primary Views: My plans | Discover | Drafts -->
+      <div role="tablist" aria-label="Plans views" class="p-1 rounded-full bg-dark-surface-container-low border border-dark-outline-variant grid grid-cols-3 gap-1">
+        <button type="button" role="tab" aria-selected="true" class="min-h-11 rounded-full bg-dark-surface-container-lowest text-dark-on-surface font-label text-label-md" data-design-text-token="label-md">My plans</button>
+        <button type="button" role="tab" aria-selected="false" class="min-h-11 rounded-full text-dark-on-surface-variant font-label text-label-md" data-design-text-token="label-md">Discover</button>
+        <button type="button" role="tab" aria-selected="false" class="min-h-11 rounded-full text-dark-on-surface-variant font-label text-label-md" data-design-text-token="label-md">Drafts</button>
+      </div>
+
+      <!-- Pinned Plan Catch-Up Card -->
+      <section aria-labelledby="pinned-plan-heading" class="p-4 rounded-lg bg-dark-surface-container-lowest border-2 border-dark-primary flex flex-col gap-3">
+        <div class="flex items-center justify-between gap-2">
+          <span class="px-2.5 py-0.5 rounded-full bg-dark-secondary-container text-dark-on-secondary-container font-label text-label-sm" data-design-text-token="label-sm">Pinned · Catch-up</span>
+          <span class="font-mono text-mono-sm text-dark-primary tabular-nums" data-design-text-token="mono-sm">13% · 9/70 tasks</span>
+        </div>
+
+        <div class="flex flex-col gap-1">
+          <h2 id="pinned-plan-heading" class="font-headline text-headline-md text-dark-on-surface" data-design-text-token="headline-md">21-Day DSA Pattern Sprint</h2>
+          <p class="font-title text-title-md text-dark-primary" data-design-text-token="title-md">Next incomplete: Day 2 — Hash map counting</p>
+          <span class="font-mono text-mono-sm text-dark-on-surface-variant" data-design-text-token="mono-sm">Next window: Tonight 19:00–20:00 · 60 min/day</span>
+        </div>
+
+        <!-- Distinct Actions: Start learning session vs View schedule / Open workspace -->
+        <div class="flex flex-col gap-2 pt-1">
+          <a href="#start-session" class="w-full min-h-11 rounded-md bg-dark-primary text-dark-on-primary font-label text-label-lg inline-flex items-center justify-center gap-2" data-design-text-token="label-lg">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">play_arrow</span>
+            <span>Start learning session</span>
+          </a>
+          <div class="grid grid-cols-2 gap-2">
+            <a href="#view-schedule" class="min-h-11 px-3 rounded-md bg-dark-surface-container-low border border-dark-outline-variant text-dark-on-surface font-label text-label-md inline-flex items-center justify-center" data-design-text-token="label-md">View schedule</a>
+            <a href="#open-workspace" class="min-h-11 px-3 rounded-md bg-dark-surface-container-low border border-dark-outline-variant text-dark-on-surface font-label text-label-md inline-flex items-center justify-center" data-design-text-token="label-md">Open workspace</a>
+          </div>
+        </div>
+      </section>
+
+      <!-- Active Plans List -->
+      <section aria-labelledby="active-plans-heading" class="flex flex-col gap-2.5">
+        <div class="flex items-center justify-between">
+          <h3 id="active-plans-heading" class="font-title text-title-md text-dark-on-surface" data-design-text-token="title-md">Active plans (2)</h3>
+          <span class="font-mono text-mono-sm text-dark-on-surface-variant tabular-nums" data-design-text-token="mono-sm">Cal Day 15</span>
+        </div>
+
+        <article class="p-4 rounded-lg bg-dark-surface-container-lowest border border-dark-outline-variant flex flex-col gap-3">
+          <div class="flex items-start justify-between gap-2">
+            <div class="flex flex-col gap-0.5 min-w-0">
+              <span class="font-title text-title-md text-dark-on-surface truncate" data-design-text-token="title-md">28-Day Backend Engineering Lab</span>
+              <span class="font-mono text-mono-sm text-dark-on-surface-variant tabular-nums" data-design-text-token="mono-sm">Day 6 of 28 · Cal Day 8 · 21% done</span>
+            </div>
+            <span class="px-2 py-0.5 rounded bg-dark-surface-container-low font-mono text-mono-sm text-dark-on-surface-variant shrink-0" data-design-text-token="mono-sm">60m/d</span>
+          </div>
+          <div class="w-full h-1.5 rounded-full bg-dark-surface-container-high overflow-hidden">
+            <div class="h-full w-[21%] rounded-full bg-dark-primary"></div>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <a href="#resume-backend" class="min-h-11 px-3 rounded-md bg-dark-secondary-container text-dark-on-secondary-container font-label text-label-md inline-flex items-center justify-center gap-1" data-design-text-token="label-md">
+              <span class="material-symbols-outlined text-body-lg" aria-hidden="true">play_arrow</span>
+              <span>Resume</span>
+            </a>
+            <a href="#workspace-backend" class="min-h-11 px-3 rounded-md bg-dark-surface-container-low border border-dark-outline-variant text-dark-on-surface font-label text-label-md inline-flex items-center justify-center" data-design-text-token="label-md">Open workspace</a>
+          </div>
+        </article>
+      </section>
+
+      <!-- Recommended Next Plans -->
+      <section aria-labelledby="rec-next-heading" class="flex flex-col gap-2.5">
+        <div class="flex items-center justify-between">
+          <h3 id="rec-next-heading" class="font-title text-title-md text-dark-on-surface" data-design-text-token="title-md">Recommended next</h3>
+          <a href="#discover" class="min-h-11 inline-flex items-center font-label text-label-md text-dark-primary" data-design-text-token="label-md">Browse all</a>
+        </div>
+
+        <div class="flex gap-3 overflow-x-auto pb-1 snap-x">
+          <a href="#sys-design-lab" class="w-60 shrink-0 snap-start p-3.5 rounded-lg bg-dark-surface-container-lowest border border-dark-outline-variant flex flex-col gap-1.5">
+            <span class="font-mono text-mono-sm text-dark-primary" data-design-text-token="mono-sm">System design · 28 days</span>
+            <span class="font-title text-title-md text-dark-on-surface truncate" data-design-text-token="title-md">28-Day System Design Lab</span>
+            <span class="font-mono text-mono-sm text-dark-on-surface-variant" data-design-text-token="mono-sm">60 min/day</span>
+          </a>
+          <a href="#sql-perf" class="w-60 shrink-0 snap-start p-3.5 rounded-lg bg-dark-surface-container-lowest border border-dark-outline-variant flex flex-col gap-1.5">
+            <span class="font-mono text-mono-sm text-dark-primary" data-design-text-token="mono-sm">Databases · 14 days</span>
+            <span class="font-title text-title-md text-dark-on-surface truncate" data-design-text-token="title-md">14-Day SQL Performance</span>
+            <span class="font-mono text-mono-sm text-dark-on-surface-variant" data-design-text-token="mono-sm">60 min/day</span>
+          </a>
+        </div>
+      </section>
+    </main>
+
+    <!-- Primary Bottom Navigation -->
+    <nav aria-label="Bottom navigation" class="fixed bottom-0 inset-x-0 z-30 bg-dark-surface-container-lowest border-t border-dark-outline-variant px-2 pt-2 pb-4 grid grid-cols-5">
+      <a href="#today" class="flex flex-col items-center gap-0.5 text-dark-on-surface-variant py-1">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">home</span>
+        <span class="font-label text-label-sm" data-design-text-token="label-sm">Today</span>
+      </a>
+      <a href="#plans" aria-current="page" class="flex flex-col items-center gap-0.5 text-dark-primary py-1">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true" style="font-variation-settings: 'FILL' 1;">calendar_month</span>
+        <span class="font-label text-label-sm" data-design-text-token="label-sm">Plans</span>
+      </a>
+      <a href="#practice" class="flex flex-col items-center gap-0.5 text-dark-on-surface-variant py-1">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">code</span>
+        <span class="font-label text-label-sm" data-design-text-token="label-sm">Practice</span>
+      </a>
+      <a href="#reels" class="flex flex-col items-center gap-0.5 text-dark-on-surface-variant py-1">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">movie</span>
+        <span class="font-label text-label-sm" data-design-text-token="label-sm">Reels</span>
+      </a>
+      <a href="#more" class="flex flex-col items-center gap-0.5 text-dark-on-surface-variant py-1">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">more_horiz</span>
+        <span class="font-label text-label-sm" data-design-text-token="label-sm">More</span>
+      </a>
+    </nav>
+  </div>
+</body>
+</html>

@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Direction B v2 — Plans — Community Plans — Dark</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" src="../../design-systems/devorbit-mobile/tailwind.config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+  </style>
+</head>
+<body class="bg-dark-background text-dark-text-primary font-body antialiased">
+  <div class="min-h-screen flex flex-col bg-dark-background pb-10">
+    <header class="sticky top-0 z-20 bg-dark-background/95 backdrop-blur px-4 pt-4 pb-3 flex flex-col gap-3 border-b border-dark-outline/60">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2 min-w-0">
+          <a href="#discover" aria-label="Back" class="w-11 h-11 rounded-full bg-dark-surface border border-dark-outline flex items-center justify-center text-dark-text-primary shrink-0">
+            <span class="material-symbols-outlined text-section" aria-hidden="true">arrow_back</span>
+          </a>
+          <h1 class="font-headline text-section text-dark-text-primary truncate" data-design-text-token="section">Community plans</h1>
+        </div>
+        <a href="#publish" class="min-h-11 px-3 rounded-full bg-dark-primary-soft text-dark-primary font-label text-label inline-flex items-center gap-1 shrink-0" data-design-text-token="label">
+          <span class="material-symbols-outlined text-card-title" aria-hidden="true">publish</span>
+          <span>Publish</span>
+        </a>
+      </div>
+
+      <div class="relative">
+        <span class="material-symbols-outlined text-section text-dark-text-secondary absolute left-3.5 top-1/2 -translate-y-1/2" aria-hidden="true">search</span>
+        <input type="search" aria-label="Search community plans" placeholder="Search by topic or author..." class="w-full min-h-11 pl-10 pr-3 rounded-full bg-dark-surface border border-dark-outline text-body text-dark-text-primary focus:border-dark-primary focus:ring-dark-primary" />
+      </div>
+
+      <div class="flex gap-2 overflow-x-auto pb-0.5">
+        <button type="button" class="min-h-9 px-3.5 rounded-full bg-dark-primary text-dark-on-primary font-label text-label shrink-0" data-design-text-token="label">Trending</button>
+        <button type="button" class="min-h-9 px-3.5 rounded-full bg-dark-surface border border-dark-outline text-dark-text-primary font-label text-label shrink-0" data-design-text-token="label">Top rated</button>
+        <button type="button" class="min-h-9 px-3.5 rounded-full bg-dark-surface border border-dark-outline text-dark-text-primary font-label text-label shrink-0" data-design-text-token="label">Newest</button>
+      </div>
+    </header>
+
+    <main class="flex-1 px-4 py-4 flex flex-col gap-3">
+      <!-- Plan 1 -->
+      <article class="p-4 rounded-xl bg-dark-surface border border-dark-outline flex flex-col gap-3">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="w-7 h-7 rounded-full bg-dark-primary-soft text-dark-primary font-label text-label flex items-center justify-center shrink-0">M</span>
+            <span class="font-body text-label font-normal text-dark-text-secondary truncate" data-design-text-token="secondary">Maya Patel · @maya_rn</span>
+          </div>
+          <span class="font-mono text-mono-sm text-dark-text-secondary tabular-nums shrink-0" data-design-text-token="mono-sm">1.8k started</span>
+        </div>
+        <div class="flex flex-col gap-1">
+          <h2 class="font-title text-card-title text-dark-text-primary" data-design-text-token="card-title">React Native Fundamentals</h2>
+          <p class="font-body text-label font-normal text-dark-text-secondary text-pretty" data-design-text-token="secondary">Navigation, animations, offline storage, and Expo Router patterns in 14 days.</p>
+        </div>
+        <div class="flex items-center justify-between gap-2 pt-1">
+          <span class="font-mono text-mono-sm text-dark-text-secondary tabular-nums" data-design-text-token="mono-sm">14 days · 30m/day</span>
+          <a href="#start-plan" class="min-h-11 px-4 rounded-full bg-dark-primary text-dark-on-primary font-label text-label inline-flex items-center" data-design-text-token="label">Start plan</a>
+        </div>
+      </article>
+
+      <!-- Plan 2 -->
+      <article class="p-4 rounded-xl bg-dark-surface border border-dark-outline flex flex-col gap-3">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="w-7 h-7 rounded-full bg-dark-info-soft text-dark-text-primary font-label text-label flex items-center justify-center shrink-0">A</span>
+            <span class="font-body text-label font-normal text-dark-text-secondary truncate" data-design-text-token="secondary">Arjun Rao · @arjun_algo</span>
+          </div>
+          <span class="font-mono text-mono-sm text-dark-text-secondary tabular-nums shrink-0" data-design-text-token="mono-sm">2.4k started</span>
+        </div>
+        <div class="flex flex-col gap-1">
+          <h2 class="font-title text-card-title text-dark-text-primary" data-design-text-token="card-title">Mastering Data Structures</h2>
+          <p class="font-body text-label font-normal text-dark-text-secondary text-pretty" data-design-text-token="secondary">21-day guided track on trees, heaps, tries, and graph traversal patterns.</p>
+        </div>
+        <div class="flex items-center justify-between gap-2 pt-1">
+          <span class="font-mono text-mono-sm text-dark-text-secondary tabular-nums" data-design-text-token="mono-sm">21 days · 40m/day</span>
+          <a href="#start-plan" class="min-h-11 px-4 rounded-full bg-dark-surface-elevated text-dark-text-primary font-label text-label inline-flex items-center" data-design-text-token="label">View &amp; start</a>
+        </div>
+      </article>
+
+      <!-- Plan 3 -->
+      <article class="p-4 rounded-xl bg-dark-surface border border-dark-outline flex flex-col gap-3">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="w-7 h-7 rounded-full bg-dark-success-soft text-dark-success font-label text-label flex items-center justify-center shrink-0">E</span>
+            <span class="font-body text-label font-normal text-dark-text-secondary truncate" data-design-text-token="secondary">Elena Kim · @elena_sys</span>
+          </div>
+          <span class="font-mono text-mono-sm text-dark-text-secondary tabular-nums shrink-0" data-design-text-token="mono-sm">940 started</span>
+        </div>
+        <div class="flex flex-col gap-1">
+          <h2 class="font-title text-card-title text-dark-text-primary" data-design-text-token="card-title">Backend Engineering Fundamentals</h2>
+          <p class="font-body text-label font-normal text-dark-text-secondary text-pretty" data-design-text-token="secondary">Database indexing, caching, and resilient API design with Go and Postgres.</p>
+        </div>
+        <div class="flex items-center justify-between gap-2 pt-1">
+          <span class="font-mono text-mono-sm text-dark-text-secondary tabular-nums" data-design-text-token="mono-sm">21 days · 30m/day</span>
+          <a href="#start-plan" class="min-h-11 px-4 rounded-full bg-dark-surface-elevated text-dark-text-primary font-label text-label inline-flex items-center" data-design-text-token="label">View &amp; start</a>
+        </div>
+      </article>
+    </main>
+  </div>
+</body>
+</html>

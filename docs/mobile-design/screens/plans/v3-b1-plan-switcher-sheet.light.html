@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bv3 — Batch 1 — Plans — Active Plan Switcher Sheet — Light</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" src="../../tailwind.config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&family=Geist:wght@400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-screen flex flex-col justify-end bg-light-on-surface/40">
+    <!-- Active Plan Switcher Bottom Sheet -->
+    <div role="dialog" aria-modal="true" aria-labelledby="switcher-title" class="w-full rounded-t-lg bg-light-surface border-t border-light-outline-variant px-4 pt-3 pb-8 flex flex-col gap-4">
+      <div class="w-10 h-1 rounded-full bg-light-outline-variant mx-auto" aria-hidden="true"></div>
+
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex flex-col">
+          <h1 id="switcher-title" class="font-headline text-headline-md text-light-on-surface" data-design-text-token="headline-md">Switch active plan</h1>
+          <span class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Your pinned plan drives Today recommendations.</span>
+        </div>
+        <button type="button" aria-label="Close plan switcher" class="w-11 h-11 rounded-full bg-light-surface-container-low border border-light-outline-variant text-light-on-surface-variant flex items-center justify-center">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">close</span>
+        </button>
+      </div>
+
+      <!-- Available Learning Plans -->
+      <div class="flex flex-col gap-2.5">
+        <!-- Pinned Plan -->
+        <button type="button" aria-pressed="true" class="p-4 rounded-lg bg-light-secondary-container border-2 border-light-primary flex flex-col gap-2 text-left">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="px-2 py-0.5 rounded bg-light-primary text-light-on-primary font-label text-label-sm shrink-0" data-design-text-token="label-sm">Pinned</span>
+              <span class="font-title text-title-md text-light-on-secondary-container truncate" data-design-text-token="title-md">DSA Pattern Sprint</span>
+            </div>
+            <span class="material-symbols-outlined text-title-md text-light-primary shrink-0" aria-hidden="true">check_circle</span>
+          </div>
+          <div class="flex items-center justify-between gap-2 font-mono text-mono-sm text-light-on-secondary-container tabular-nums">
+            <span data-design-text-token="mono-sm">26 scheduled days · Day 2</span>
+            <span data-design-text-token="mono-sm">13% complete</span>
+          </div>
+          <div class="w-full h-1.5 rounded-full bg-light-surface-container-lowest overflow-hidden">
+            <div class="h-full w-[13%] rounded-full bg-light-primary"></div>
+          </div>
+        </button>
+
+        <!-- Plan 2 -->
+        <button type="button" class="p-4 rounded-lg bg-light-surface-container-lowest border border-light-outline-variant flex flex-col gap-2 text-left">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-title text-title-md text-light-on-surface truncate" data-design-text-token="title-md">28-Day Backend Engineering Lab</span>
+            <span class="font-label text-label-md text-light-primary shrink-0" data-design-text-token="label-md">Switch</span>
+          </div>
+          <div class="flex items-center justify-between gap-2 font-mono text-mono-sm text-light-on-surface-variant tabular-nums">
+            <span data-design-text-token="mono-sm">28 days · Day 6</span>
+            <span data-design-text-token="mono-sm">21% complete</span>
+          </div>
+          <div class="w-full h-1.5 rounded-full bg-light-surface-container-high overflow-hidden">
+            <div class="h-full w-[21%] rounded-full bg-light-primary"></div>
+          </div>
+        </button>
+
+        <!-- Plan 3 -->
+        <button type="button" class="p-4 rounded-lg bg-light-surface-container-lowest border border-light-outline-variant flex flex-col gap-2 text-left">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-title text-title-md text-light-on-surface truncate" data-design-text-token="title-md">30-Day Developer Edge</span>
+            <span class="font-label text-label-md text-light-primary shrink-0" data-design-text-token="label-md">Switch</span>
+          </div>
+          <div class="flex items-center justify-between gap-2 font-mono text-mono-sm text-light-on-surface-variant tabular-nums">
+            <span data-design-text-token="mono-sm">30 days · Day 1</span>
+            <span data-design-text-token="mono-sm">0% complete</span>
+          </div>
+          <div class="w-full h-1.5 rounded-full bg-light-surface-container-high overflow-hidden">
+            <div class="h-full w-[0%] rounded-full bg-light-primary"></div>
+          </div>
+        </button>
+      </div>
+
+      <!-- Footer Actions -->
+      <div class="grid grid-cols-2 gap-2.5 pt-1">
+        <a href="#manage-plans" class="min-h-11 px-3 rounded-md bg-light-surface-container-low border border-light-outline-variant text-light-on-surface font-label text-label-md inline-flex items-center justify-center text-center" data-design-text-token="label-md">Manage plans</a>
+        <a href="#explore-plans" class="min-h-11 px-3 rounded-md bg-light-primary text-light-on-primary font-label text-label-md inline-flex items-center justify-center text-center" data-design-text-token="label-md">Explore plans</a>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

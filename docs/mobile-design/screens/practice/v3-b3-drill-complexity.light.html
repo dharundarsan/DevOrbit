@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bv3 — Batch 3 — Practice — Complexity Drill — Light</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" src="../../tailwind.config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&family=Geist:wght@400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-screen flex flex-col bg-light-surface pb-24">
+    <header class="sticky top-0 z-20 px-4 pt-3 pb-3 bg-light-surface/95 backdrop-blur border-b border-light-outline-variant flex items-center justify-between gap-2">
+      <a href="#quick-drills" aria-label="Back to Quick drills" class="w-11 h-11 rounded-full bg-light-surface-container-low border border-light-outline-variant text-light-on-surface flex items-center justify-center shrink-0">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">close</span>
+      </a>
+      <div class="flex flex-col items-center">
+        <h1 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Complexity drill</h1>
+        <span class="font-mono text-mono-sm text-light-primary" data-design-text-token="mono-sm">Drill 2 of 3 · ~3 min</span>
+      </div>
+      <div class="w-11 h-11 shrink-0" aria-hidden="true"></div>
+    </header>
+
+    <main class="flex-1 px-4 py-4 flex flex-col gap-4">
+      <!-- Code Snippet -->
+      <section class="p-4 rounded-lg bg-light-surface-container-lowest border border-light-outline-variant flex flex-col gap-2">
+        <span class="font-mono text-mono-sm text-light-primary" data-design-text-token="mono-sm">K-way merge with min-heap</span>
+        <pre class="p-3 rounded-md bg-light-surface-container-low font-mono text-mono-sm text-light-on-surface overflow-x-auto">heap = [(lst[0], i, 0) for i, lst in enumerate(lists) if lst]
+heapq.heapify(heap)
+while heap:
+    val, r, c = heapq.heappop(heap)
+    out.append(val)
+    if c + 1 &lt; len(lists[r]):
+        heapq.heappush(heap, (lists[r][c+1], r, c+1))</pre>
+      </section>
+
+      <!-- Time Complexity Options -->
+      <section class="flex flex-col gap-2">
+        <span class="font-label text-label-sm text-light-on-surface-variant uppercase tracking-wider" data-design-text-token="label-sm">Time complexity (N total items, k lists)</span>
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" class="min-h-11 px-3 rounded-md bg-light-surface-container-lowest border border-light-outline-variant font-mono text-mono-sm text-light-on-surface" data-design-text-token="mono-sm">O(N log N)</button>
+          <button type="button" aria-pressed="true" class="min-h-11 px-3 rounded-md bg-success-container border-2 border-success font-mono text-mono-sm text-on-success-container" data-design-text-token="mono-sm">O(N log k)</button>
+          <button type="button" class="min-h-11 px-3 rounded-md bg-light-surface-container-lowest border border-light-outline-variant font-mono text-mono-sm text-light-on-surface" data-design-text-token="mono-sm">O(N · k)</button>
+          <button type="button" class="min-h-11 px-3 rounded-md bg-light-surface-container-lowest border border-light-outline-variant font-mono text-mono-sm text-light-on-surface" data-design-text-token="mono-sm">O(k log N)</button>
+        </div>
+      </section>
+
+      <!-- Space Complexity Options -->
+      <section class="flex flex-col gap-2">
+        <span class="font-label text-label-sm text-light-on-surface-variant uppercase tracking-wider" data-design-text-token="label-sm">Auxiliary space (excluding output)</span>
+        <div class="grid grid-cols-3 gap-2">
+          <button type="button" class="min-h-11 px-3 rounded-md bg-light-surface-container-lowest border border-light-outline-variant font-mono text-mono-sm text-light-on-surface" data-design-text-token="mono-sm">O(1)</button>
+          <button type="button" aria-pressed="true" class="min-h-11 px-3 rounded-md bg-light-secondary-container border-2 border-light-primary font-mono text-mono-sm text-light-on-secondary-container" data-design-text-token="mono-sm">O(k)</button>
+          <button type="button" class="min-h-11 px-3 rounded-md bg-light-surface-container-lowest border border-light-outline-variant font-mono text-mono-sm text-light-on-surface" data-design-text-token="mono-sm">O(N)</button>
+        </div>
+      </section>
+
+      <!-- Explanation -->
+      <section class="p-4 rounded-lg bg-light-surface-container-low border border-light-outline-variant flex flex-col gap-1.5">
+        <span class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Explanation</span>
+        <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">The heap holds at most 1 head element per list (size k). Each of the N items is pushed and popped once, costing O(log k) per operation.</p>
+      </section>
+    </main>
+
+    <div class="fixed bottom-0 inset-x-0 z-20 p-4 bg-light-surface-container-lowest border-t border-light-outline-variant">
+      <a href="#drill-bug-spot" class="w-full min-h-11 rounded-md bg-light-primary text-light-on-primary font-label text-label-lg inline-flex items-center justify-center gap-2" data-design-text-token="label-lg">
+        <span>Next drill</span>
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_forward</span>
+      </a>
+    </div>
+  </div>
+</body>
+</html>

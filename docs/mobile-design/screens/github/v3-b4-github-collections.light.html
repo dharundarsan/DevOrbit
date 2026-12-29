@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bv3 — Batch 4 — GitHub — Saved Collections — Light</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" src="../../tailwind.config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&family=Geist:wght@400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-screen flex flex-col bg-light-surface pb-10">
+    <header class="sticky top-0 z-20 px-4 pt-3 pb-3 bg-light-surface/95 backdrop-blur border-b border-light-outline-variant flex items-center justify-between gap-2">
+      <a href="#more" aria-label="Back to More" class="w-11 h-11 rounded-full bg-light-surface-container-low border border-light-outline-variant text-light-on-surface flex items-center justify-center shrink-0">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_back</span>
+      </a>
+      <h1 class="font-headline text-headline-md text-light-on-surface" data-design-text-token="headline-md">GitHub Explore</h1>
+      <button type="button" class="min-h-11 px-3 rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-md inline-flex items-center gap-1" data-design-text-token="label-md">
+        <span class="material-symbols-outlined text-body-lg" aria-hidden="true">create_new_folder</span>
+        <span>New</span>
+      </button>
+    </header>
+
+    <main class="flex-1 px-4 py-4 flex flex-col gap-4">
+      <div role="tablist" aria-label="GitHub Explore views" class="p-1 rounded-full bg-light-surface-container-low border border-light-outline-variant grid grid-cols-2 gap-1">
+        <a href="#discover" role="tab" aria-selected="false" class="min-h-11 rounded-full text-light-on-surface-variant font-label text-label-md inline-flex items-center justify-center" data-design-text-token="label-md">Discover</a>
+        <button type="button" role="tab" aria-selected="true" class="min-h-11 rounded-full bg-light-surface-container-lowest text-light-on-surface font-label text-label-md" data-design-text-token="label-md">Saved &amp; Collections</button>
+      </div>
+
+      <!-- Collections -->
+      <section class="flex flex-col gap-2.5">
+        <h2 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Collections (2)</h2>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div class="p-3.5 rounded-lg bg-light-surface-container-lowest border-2 border-light-primary flex flex-col gap-1">
+            <span class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Async Rust</span>
+            <span class="font-mono text-mono-sm text-light-primary" data-design-text-token="mono-sm">4 repos</span>
+          </div>
+          <div class="p-3.5 rounded-lg bg-light-surface-container-lowest border border-light-outline-variant flex flex-col gap-1">
+            <span class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Storage Engines</span>
+            <span class="font-mono text-mono-sm text-light-on-surface-variant" data-design-text-token="mono-sm">3 repos</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Saved Repositories in Collection -->
+      <section class="flex flex-col gap-2.5">
+        <h2 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">In "Async Rust"</h2>
+        <div class="p-3.5 rounded-lg bg-light-surface-container-lowest border border-light-outline-variant flex items-center justify-between gap-2">
+          <div class="flex flex-col min-w-0">
+            <span class="font-title text-title-md text-light-primary truncate" data-design-text-token="title-md">cloudflare/pingora</span>
+            <span class="font-mono text-mono-sm text-light-on-surface-variant" data-design-text-token="mono-sm">23.4k stars · Rust</span>
+          </div>
+          <button type="button" aria-label="Remove from collection" class="w-11 h-11 rounded-full text-light-error flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-body-lg" aria-hidden="true">bookmark_remove</span>
+          </button>
+        </div>
+      </section>
+    </main>
+  </div>
+</body>
+</html>

@@ -1,30 +1,118 @@
-import React,{useEffect,useRef,useState} from 'react';
-import {View,Text,TextInput,Pressable} from 'react-native';
-import {Page,Sheet} from './ui';
-import {useWorkspace,useRemote} from './state';
-import {apiConfigured} from './api';
-import {blankResource,resourceFormats,readingStatuses,resourceDraftItem,savedResourceImports} from '../../shared/learning-library.js';
-const c={bg:'#15121b',card:'#1d1a23',input:'#211e27',border:'#494454',text:'#e7e0ed',muted:'#cbc3d7',primary:'#d0bcff'};
-const s={card:{padding:16,borderRadius:12,borderWidth:1,borderColor:c.border,backgroundColor:c.card,gap:16},text:{fontFamily:'Geist',fontSize:12,lineHeight:18,color:c.muted},input:{borderWidth:1,borderColor:c.border,borderRadius:8,backgroundColor:c.input,paddingHorizontal:12,paddingVertical:10,fontFamily:'Geist',fontSize:14,color:c.text,minHeight:40},row:{flexDirection:'row',gap:12,alignItems:'center'},heading:{fontFamily:'SpaceGrotesk',fontSize:16,color:c.text},button:{borderWidth:1,borderColor:c.border,borderRadius:8,padding:9,alignItems:'center',justifyContent:'center',backgroundColor:c.input}};
-export default function LibraryAdd({navigation,onClose}){
- const {state,user,act,pending,api}=useWorkspace(),[form,setForm]=useState(blankResource),[error,setError]=useState(''),[fetching,setFetching]=useState(false),[saving,setSaving]=useState(false),[statusOpen,setStatusOpen]=useState(false),controller=useRef(null);
- const remote=useRemote('/library/imports',{enabled:!!user}),items=user?(remote.data?.items??[]):savedResourceImports(state);
- useEffect(()=>()=>controller.current?.abort(),[]);
- const change=(key,value)=>{if(key==='url'){controller.current?.abort();setFetching(false);}setForm(f=>({...f,[key]:value}));};
- const save=async()=>{if(pending||saving)return;setSaving(true);setError('');try{await act({type:'resource',item:resourceDraftItem(form)});onClose();}catch(e){setError(e.message);}finally{setSaving(false);}};
- const fetchDetails=async()=>{
-  if(!apiConfigured){setError('Connect to the DevOrbit API to fetch details, or enter them yourself.');return;}
-  controller.current?.abort();const next=new AbortController();controller.current=next;const before={...form};setFetching(true);setError('');
-  try{const data=await api('/library/metadata?url='+encodeURIComponent(form.url),{signal:next.signal});if(!next.signal.aborted)setForm(f=>({...f,...Object.fromEntries(Object.entries(data).filter(([k,v])=>['title','author','type'].includes(k)&&v&&f[k]===before[k]))}));}catch(e){if(!next.signal.aborted)setError(e.message);}finally{if(controller.current===next)setFetching(false);}
- };
- const button=(label,press,primary=false,disabled=false)=><Pressable accessibilityRole="button" accessibilityLabel={label} disabled={disabled} onPress={press} style={[s.button,primary&&{backgroundColor:c.primary,borderColor:c.primary},disabled&&{opacity:.5}]}><Text style={[s.text,{color:primary?'#381e72':c.text,fontWeight:'600'}]}>{label}</Text></Pressable>;
- const field=(name,label,placeholder,maxLength=150)=><View style={{gap:6,flex:1}}><Text style={s.text}>{label}</Text><TextInput accessibilityLabel={label} value={form[name]} onChangeText={v=>change(name,v)} placeholder={placeholder} placeholderTextColor="#958d9e" maxLength={maxLength} style={s.input}/></View>;
- return <Page design surface={c.bg} navigation={{...navigation,canGoBack:()=>true,goBack:onClose}} title="Add resource" titleStyle={{fontFamily:'SpaceGrotesk',fontSize:22}} trailing={button('Save',save,true,saving||pending)} dock={<View style={{padding:16,backgroundColor:c.bg,borderTopWidth:1,borderColor:c.border}}>{button(saving?'Adding…':'+ Add to Learning Library',save,true,saving||pending)}</View>}>
-  <Text style={s.text}>Format</Text><View accessibilityLabel="Resource format" style={{flexDirection:'row',gap:8}}>{resourceFormats.map((format,i)=><Pressable key={format} accessibilityRole="button" accessibilityLabel={format} accessibilityState={{selected:form.type===format}} onPress={()=>change('type',format)} style={[s.button,{paddingHorizontal:12,paddingVertical:4,borderRadius:99},form.type===format&&{backgroundColor:'#513e7f',borderColor:c.primary}]}><Text style={[s.text,{color:c.text}]}>{['Book','Docs','Paper','Video'][i]}</Text></Pressable>)}</View>
-  <View style={{gap:8}}><Text style={s.text}>Paste link to auto-fill (optional)</Text><View style={s.row}><TextInput accessibilityLabel="Resource URL" value={form.url} onChangeText={v=>change('url',v)} placeholder="https://..." placeholderTextColor="#958d9e" keyboardType="url" autoCapitalize="none" maxLength={1000} style={[s.input,{flex:1}]}/>{button(fetching?'Fetching…':'Fetch',fetchDetails,false,fetching||!form.url.trim())}</View></View>
-  <View style={s.card}>{field('title','Title','e.g. Designing Data-Intensive Applications')}{field('author','Author or source','e.g. Martin Kleppmann')}<View style={[s.row,{alignItems:'flex-start'}]}><View style={{flex:1}}><View style={{gap:6}}><Text style={s.text}>Status</Text><Pressable accessibilityRole="button" accessibilityLabel="Reading status" style={[s.input,s.row,{justifyContent:'space-between',paddingHorizontal:10}]} onPress={()=>setStatusOpen(true)}><Text numberOfLines={1} style={[s.text,{color:c.text}]}>{form.status==='Not started'?'Queued':form.status==='In progress'?'Reading':'Completed'}</Text><Text style={s.text}>⌄</Text></Pressable></View></View>{field('length','Length','e.g. 14 chapters',100)}</View>{field('tags','Topic tags','e.g. system-design, storage',1200)}</View>
-  {error&&<Text accessibilityRole="alert" style={[s.text,{color:'#ffb4ab'}]}>{error}</Text>}
-  <View style={s.card}><View style={[s.row,{justifyContent:'space-between'}]}><Text style={s.heading}>Import from saved</Text></View>{remote.loading&&<Text style={s.text}>Loading saved items…</Text>}{remote.error&&<><Text accessibilityRole="alert" style={s.text}>{remote.error}</Text>{button('Retry',remote.refresh)}</>}{!remote.loading&&!remote.error&&!items.length&&<Text style={s.text}>Your saved Feed articles and GitHub repositories will appear here.</Text>}{items.map(item=><Pressable accessibilityRole="button" accessibilityLabel={'Import '+item.title} key={item.id} style={[s.button,s.row,{justifyContent:'space-between',padding:12}]} onPress={()=>{controller.current?.abort();setFetching(false);setForm({...blankResource(),title:item.title,author:item.author,url:item.url,type:item.type});setError('');}}><View style={{flex:1,gap:3}}><Text style={[s.text,{color:c.text}]}>{item.title}</Text><Text style={s.text}>{item.source} · {item.author}</Text></View><Text style={[s.text,{color:c.primary,fontSize:20}]}>⊕</Text></Pressable>)}</View>
- {statusOpen&&<Sheet title="Reading status" onClose={()=>setStatusOpen(false)}>{Object.entries(readingStatuses).map(([value,label])=><View key={value}>{button(label,()=>{change('status',value);setStatusOpen(false);})}</View>)}</Sheet>}
- </Page>;
+import React, { useEffect, useRef, useState } from 'react';
+import { View } from 'react-native';
+import { DesignPage, Field, Select, Notice, Confirm, Row, useAction } from './ui';
+import { Action, Copy, Surface, layout as s } from './native-design';
+import { useWorkspace, useRemote } from './state';
+import { apiConfigured, openLink } from './api';
+import { safeURL } from '../../shared/model.js';
+import { blankResource, resourceFormats, readingStatuses, resourceDraftItem, savedResourceImports, libraryResources } from '../../shared/learning-library.js';
+
+export default function LibraryAdd({ navigation, route }) {
+  const { state, user, act, pending, api } = useWorkspace();
+  const id = route.params?.id;
+  const resource = libraryResources(state).find(item => item.id === id);
+  const repo = route.params?.repository;
+  const [form, setForm] = useState(() => ({
+    ...blankResource(), ...(repo && !id ? { title: repo.split('/')[1], author: repo.split('/')[0],
+      type: 'Documentation', url: 'https://github.com/' + repo } : {}), ...resource, tags: resource?.tags?.join(', ') || '', chapters: resource?.chapters?.join(', ') || '',
+  }));
+  const [fetching, setFetching] = useState(false);
+  const controller = useRef(null);
+  const action = useAction();
+  const { setError } = action;
+  const remote = useRemote('/library/imports', { enabled: !!user && !id });
+  const items = user ? remote.data?.items ?? [] : savedResourceImports(state);
+  useEffect(() => () => controller.current?.abort(), []);
+  const change = (key, value) => {
+    if (key === 'url') {
+      controller.current?.abort();
+      setFetching(false);
+    }
+    setForm(current => ({ ...current, [key]: value }));
+  };
+  const save = () => action.run(async () => {
+    if (!form.title.trim()) throw new Error('Enter a resource title.');
+    if (form.url && !safeURL(form.url.trim())) throw new Error('Enter a valid HTTP or HTTPS link.');
+    const bookmark = form.bookmark.trim();
+    if (bookmark.endsWith('%') && !/^(100|[0-9]{1,2})%$/.test(bookmark)) throw new Error('Enter progress from 0% to 100%.');
+    const item = { ...resourceDraftItem(form), bookmark, minutes: resource?.minutes ?? 0,
+      chapters: resource?.chapters?.join(', ') === form.chapters ? resource.chapters : form.chapters.split(',').map(value => value.trim()).filter(Boolean) };
+    await act({ type: 'resource', id, item });
+    navigation.goBack();
+  });
+  const fetchDetails = async () => {
+    if (!apiConfigured) return setError('Connect to the DevOrbit API to fetch details, or enter them yourself.');
+    if (!safeURL(form.url.trim())) return setError('Enter a valid HTTP or HTTPS link.');
+    controller.current?.abort();
+    const next = new AbortController();
+    controller.current = next;
+    setFetching(true);
+    setError('');
+    try {
+      const data = await api('/library/metadata?url=' + encodeURIComponent(form.url.trim()), { signal: next.signal });
+      if (!next.signal.aborted) setForm(current => {
+        const updates = Object.entries(data).filter(([key, value]) =>
+          ['title', 'author', 'type'].includes(key) && value && current[key] === form[key]);
+        return { ...current, ...Object.fromEntries(updates) };
+      });
+    } catch (error) {
+      if (!next.signal.aborted) setError(error.message);
+    } finally {
+      if (controller.current === next) setFetching(false);
+    }
+  };
+
+  const field = (key, label, maxLength = 150, props) => <Field label={label} value={form[key] ?? ''}
+    onChangeText={value => change(key, value)} maxLength={maxLength} {...props} />;
+  return <DesignPage title={id ? 'Edit resource' : 'Add resource'} navigation={navigation} contentStyle={s.page}
+    dock={<View style={s.stack}>
+      {action.error && <Notice error>{action.error}</Notice>}
+      <View style={s.wrap}>
+        <Action disabled={action.busy} onPress={() => navigation.goBack()}>Cancel</Action>
+        <Action primary style={{ flexGrow: 1 }} disabled={pending || action.busy || fetching} onPress={save}
+          accessibilityLabel={id ? 'Save resource' : '+ Add to Learning Library'}>Save resource</Action>
+      </View>
+    </View>}>
+    <View style={s.stack}>
+      <Copy kind="label">Format</Copy>
+      <View style={s.wrap}>{resourceFormats.map((format, index) => <Action key={format} compact
+        accessibilityLabel={format} accessibilityState={{ selected: form.type === format }}
+        primary={form.type === format} onPress={() => change('type', format)}>
+        {['Book', 'Docs', 'Paper', 'Course'][index]}
+      </Action>)}</View>
+      {!resourceFormats.includes(form.type) && <Copy>Current format · {form.type}</Copy>}
+    </View>
+    <Surface>
+      {field('title', 'Title')}
+      {field('author', 'Author or source')}
+      {field('url', 'Resource URL', 1000, { keyboardType: 'url', placeholder: 'https://' })}
+      <View style={s.row}>
+        <Copy kind="small" tone="secondary" style={s.grow}>Include https:// to fetch details or open the original.</Copy>
+        <Action compact disabled={fetching || !form.url.trim()} onPress={fetchDetails}>{fetching ? 'Fetching…' : 'Fetch'}</Action>
+      </View>
+      <Select label="Reading status" items={Object.keys(readingStatuses)} value={form.status}
+        format={key => readingStatuses[key]} onChange={value => change('status', value)} />
+      {field('bookmark', 'Progress or bookmark', 150, { placeholder: '64% or Chapter 8' })}
+      {field('length', 'Length', 100, { placeholder: '14 chapters' })}
+      {field('tags', 'Topic tags', 1200, { placeholder: 'Storage, replication' })}
+      {field('chapters', 'Chapters', 15200, { placeholder: 'Separate chapters with commas' })}
+      {id && field('notes', 'Notes', 3000, { multiline: true })}
+      {id && !!form.url && <Action icon="external" onPress={() => action.run(() => openLink(form.url))}>Open link</Action>}
+    </Surface>
+    {id && !id.startsWith('curated-') && <Confirm title="Delete resource" message="Remove this resource, its chapter entries and their synced Vault notes and revision cards?"
+      onConfirm={async () => { await act({ type: 'resource-delete', id }); navigation.goBack(); }} />}
+    {!id && <Surface>
+      <Copy kind="title">Import from saved</Copy>
+      {remote.loading && <Copy>Loading saved items…</Copy>}
+      {!!remote.error && <><Notice error>{remote.error}</Notice><Action onPress={remote.refresh}>Retry</Action></>}
+      {!remote.loading && !remote.error && !items.length && <Copy tone="secondary">Your saved Feed articles and GitHub repositories will appear here.</Copy>}
+      {items.map(item => <Row key={item.id} title={'Import ' + item.title} description={[item.source, item.author].filter(Boolean).join(' · ')}
+        onPress={() => {
+          controller.current?.abort();
+          setFetching(false);
+          setForm({ ...blankResource(), chapters: '', title: item.title, author: item.author || '', url: item.url, type: item.type });
+          setError('');
+        }} />)}
+    </Surface>}
+  </DesignPage>;
 }

@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bv3 — Batch 2 — Plans — Create Stage 2 Schedule Builder — Light</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" src="../../tailwind.config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&family=Geist:wght@400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-screen flex flex-col bg-light-surface pb-24">
+    <header class="sticky top-0 z-20 px-4 pt-3 pb-3 bg-light-surface/95 backdrop-blur border-b border-light-outline-variant flex items-center justify-between gap-2">
+      <a href="#stage-1" aria-label="Back to Plan basics" class="w-11 h-11 rounded-full bg-light-surface-container-low border border-light-outline-variant text-light-on-surface flex items-center justify-center shrink-0">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_back</span>
+      </a>
+      <div class="flex flex-col items-center">
+        <h1 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Daily schedule</h1>
+        <span class="font-mono text-mono-sm text-light-primary" data-design-text-token="mono-sm">Stage 2 of 3 · 14 days</span>
+      </div>
+      <button type="button" class="min-h-11 px-3 rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-md inline-flex items-center gap-1" data-design-text-token="label-md">
+        <span class="material-symbols-outlined text-body-lg" aria-hidden="true">add</span>
+        <span>Day</span>
+      </button>
+    </header>
+
+    <main class="flex-1 px-4 py-4 flex flex-col gap-4">
+      <div class="grid grid-cols-3 gap-2">
+        <div class="h-1.5 rounded-full bg-light-primary"></div>
+        <div class="h-1.5 rounded-full bg-light-primary"></div>
+        <div class="h-1.5 rounded-full bg-light-surface-container-high"></div>
+      </div>
+
+      <!-- Collapsed Day 1 -->
+      <div class="p-3.5 rounded-lg bg-light-surface-container-lowest border border-light-outline-variant flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <span class="material-symbols-outlined text-title-md text-light-outline" aria-hidden="true">drag_indicator</span>
+          <div class="flex flex-col min-w-0">
+            <span class="font-mono text-mono-sm text-light-on-surface-variant" data-design-text-token="mono-sm">Day 1 · 60 min · 3 tasks</span>
+            <span class="font-title text-title-md text-light-on-surface truncate" data-design-text-token="title-md">Replication &amp; leader election</span>
+          </div>
+        </div>
+        <button type="button" aria-label="Expand Day 1" class="w-11 h-11 rounded-full text-light-on-surface-variant flex items-center justify-center">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">expand_more</span>
+        </button>
+      </div>
+
+      <!-- Focused Expanded Day 2 Editor -->
+      <section aria-label="Day 2 editor" class="p-4 rounded-lg bg-light-surface-container-lowest border-2 border-light-primary flex flex-col gap-3">
+        <div class="flex items-center justify-between gap-2">
+          <span class="font-mono text-mono-sm text-light-primary" data-design-text-token="mono-sm">Day 2 · 60 min total</span>
+          <div class="flex items-center gap-1">
+            <button type="button" aria-label="Duplicate Day 2" class="w-11 h-11 rounded-full text-light-on-surface-variant flex items-center justify-center">
+              <span class="material-symbols-outlined text-body-lg" aria-hidden="true">content_copy</span>
+            </button>
+            <button type="button" aria-label="Remove Day 2" class="w-11 h-11 rounded-full text-light-error flex items-center justify-center">
+              <span class="material-symbols-outlined text-body-lg" aria-hidden="true">delete</span>
+            </button>
+          </div>
+        </div>
+
+        <label class="flex flex-col gap-1">
+          <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Day topic</span>
+          <input type="text" value="Partitioning &amp; consistent hashing" class="w-full min-h-11 px-3 rounded bg-light-surface-container-low border border-light-outline-variant font-title text-title-md text-light-on-surface focus:border-light-primary focus:ring-light-primary">
+        </label>
+
+        <div class="divide-y divide-light-outline-variant border-t border-light-outline-variant">
+          <a href="#edit-task-1" class="py-2.5 flex items-center justify-between gap-2">
+            <div class="flex flex-col min-w-0">
+              <span class="font-mono text-mono-sm text-light-primary" data-design-text-token="mono-sm">Read · 20 min</span>
+              <span class="font-body text-body-md text-light-on-surface truncate" data-design-text-token="body-md">DDIA Ch. 6 Partitioning</span>
+            </div>
+            <span class="material-symbols-outlined text-title-md text-light-on-surface-variant" aria-hidden="true">chevron_right</span>
+          </a>
+          <a href="#edit-task-2" class="py-2.5 flex items-center justify-between gap-2">
+            <div class="flex flex-col min-w-0">
+              <span class="font-mono text-mono-sm text-light-primary" data-design-text-token="mono-sm">Build · 40 min</span>
+              <span class="font-body text-body-md text-light-on-surface truncate" data-design-text-token="body-md">Implement consistent hash ring</span>
+            </div>
+            <span class="material-symbols-outlined text-title-md text-light-on-surface-variant" aria-hidden="true">chevron_right</span>
+          </a>
+        </div>
+
+        <a href="#add-task" class="w-full min-h-11 rounded-md bg-light-surface-container-low border border-light-outline-variant text-light-primary font-label text-label-md inline-flex items-center justify-center gap-1.5" data-design-text-token="label-md">
+          <span class="material-symbols-outlined text-body-lg" aria-hidden="true">add</span>
+          <span>Add task to Day 2</span>
+        </a>
+      </section>
+    </main>
+
+    <div class="fixed bottom-0 inset-x-0 z-20 p-4 bg-light-surface-container-lowest border-t border-light-outline-variant grid grid-cols-2 gap-2.5">
+      <a href="#stage-1" class="min-h-11 rounded-md bg-light-surface-container-low border border-light-outline-variant text-light-on-surface font-label text-label-md inline-flex items-center justify-center" data-design-text-token="label-md">Back</a>
+      <a href="#stage-3" class="min-h-11 rounded-md bg-light-primary text-light-on-primary font-label text-label-md inline-flex items-center justify-center gap-1" data-design-text-token="label-md">
+        <span>Pace &amp; save</span>
+        <span class="material-symbols-outlined text-body-lg" aria-hidden="true">arrow_forward</span>
+      </a>
+    </div>
+  </div>
+</body>
+</html>

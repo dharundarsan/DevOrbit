@@ -1,0 +1,17 @@
+{
+  "v3-b5-profile-edit": {
+    "role": "primary",
+    "light": "screens/profile/v3-b5-profile-edit.light.html",
+    "dark": "screens/profile/v3-b5-profile-edit.dark.html"
+  },
+  "v3-b5-profile-public": {
+    "role": "primary",
+    "light": "screens/profile/v3-b5-profile-public.light.html",
+    "dark": "screens/profile/v3-b5-profile-public.dark.html"
+  },
+  "v2-settings-privacy": {
+    "role": "supporting",
+    "light": "screens/profile/v2-settings-privacy.light.html",
+    "dark": "screens/profile/v2-settings-privacy.dark.html"
+  }
+}

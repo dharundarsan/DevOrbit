@@ -1,13 +1,14 @@
 import React, { useEffect, useState } from 'react';
 import SettingsDesign from './SettingsDesign';
 import { Platform, StyleSheet, View } from 'react-native';
+import { Action, Copy, Surface, layout as s, useWorkspaceClock } from './native-design';
 import { handleSchema, summarize, validate } from '../../shared/model.js';
 import { auth, authBrowser, authRedirect, fromAuth, openLink } from './api';
 import { HeaderTools } from './learning';
 import { useWorkspace } from './state';
 import { disableRevisionPush } from './revision-push';
-import { palettes, useTheme } from './theme';
-import { Actions, Avatar, Body, Brand, Button, Card, Empty, Field, Hero, Icon, IconButton, Metrics, Muted, Notice, OrbitArt, Page, Pill, Row, Section, Select, Sheet, ThemeSwitch, Title, useAction } from './ui';
+import { stitchPalettes, useTheme } from './theme';
+import { DesignPage, Actions, Avatar, Body, Brand, Button, Card, Empty, Field, Hero, Icon, IconButton, Notice, OrbitArt, Page, Row, Section, ThemeSwitch, Title, useAction } from './ui';
 
 const budgets = [30, 60, 90, 120];
 const displayBudget = value => `${value} minutes`;
@@ -181,25 +182,41 @@ export function GuestTransferScreen({ navigation, route }) {
 
 export function ProfileScreen({ navigation }) {
   const { user, state } = useWorkspace();
-  const name = user?.profile?.displayName || user?.suggestion?.displayName || 'Guest learner';
-  const stats = summarize(state);
-  return <Page main trailing={<HeaderTools navigation={navigation} />}>
-    <View style={local.profile}><Avatar name={name} large /><View style={{ flex: 1 }}><Title compact subtitle={user?.profile?.handle ? `@${user.profile.handle}` : user?.email || 'On this device'}>{name}</Title></View></View>
-    <Metrics items={[[`${stats.streak} days`,'Streak'],[stats.solved,'Problems solved'],[stats.due,'Cards due']]} />
-    {!user && <Hero label="Account" title="Keep learning across devices" icon="profile" description="Sign in to sync progress or connect with developers.">
-      <Button onPress={() => navigation.navigate('SignIn')}>Sign in</Button></Hero>}
-    <Section title="Your workspace">
+  const name = user?.profile?.displayName || user?.suggestion?.displayName || (user ? 'Learner' : 'Guest learner');
+  const now = useWorkspaceClock();
+  const stats = summarize(state, now);
+  return <DesignPage main title="Profile" contentStyle={[s.page, { gap: 16 }]} trailing={<HeaderTools navigation={navigation} />}>
+    <Surface>
+      <View style={s.row}>
+        <Avatar name={name} large />
+        <View style={s.grow}>
+          <Copy heading kind="headline">{name}</Copy>
+          <Copy kind="mono" tone="accent">{user?.profile ? '@' + user.profile.handle : user?.email || 'On this device'}</Copy>
+          {!!user?.profile && <Copy tone="secondary" kind="small">{user.profile.visibility === 'public'
+            ? user.profile.ranked ? 'Public · Rankings enabled' : 'Public · Rankings hidden' : 'Private · Rankings hidden'}</Copy>}
+        </View>
+      </View>
+      <View style={s.row}>
+        {[[stats.streak, 'Day streak'], [stats.solved, 'Problems solved'], [stats.due, 'Cards due']].map(([value, label]) =>
+          <View key={label} style={[s.grow, { alignItems: 'center' }]}>
+            <Copy kind="headline">{value}</Copy><Copy kind="small" tone="secondary" style={{ textAlign: 'center' }}>{label}</Copy>
+          </View>)}
+      </View>
+      {user ? <Action primary onPress={() => navigation.navigate('EditProfile')}>{user.profile ? 'Edit profile' : 'Set up profile'}</Action> : <>
+        <Copy tone="secondary">Sign in to sync progress across devices and connect with developers.</Copy>
+        <Action primary onPress={() => navigation.navigate('SignIn')}>Sign in</Action>
+      </>}
+    </Surface>
+    <Copy heading kind="title">Your workspace</Copy>
+    <View style={s.stack}>
       <Row icon="chart" title="Growth Analytics" description="Streaks and time logged" onPress={() => navigation.navigate('Analytics')} />
       <Row icon="work" title="Build Projects" description="Goals, progress, and evidence" onPress={() => navigation.navigate('Projects')} />
       <Row icon="people" title="Friends and community" onPress={() => navigation.navigate('Community')} />
       <Row icon="battle" title="Battle Arena" onPress={() => navigation.navigate('Arena')} />
       <Row icon="trophy" title="Leaderboard" onPress={() => navigation.navigate('Leaderboard')} />
-    </Section>
-    <Section title="Account">
-      {user && <Row icon="profile" title={user.profile ? 'Edit profile' : 'Set up profile'} onPress={() => navigation.navigate('EditProfile')} />}
       <Row icon="settings" title="Settings" onPress={() => navigation.navigate('Settings')} />
-    </Section>
-  </Page>;
+    </View>
+  </DesignPage>;
 }
 
 export function EditProfileScreen({ navigation }) {
@@ -208,47 +225,78 @@ export function EditProfileScreen({ navigation }) {
   const [form, setForm] = useState({ displayName: profile?.displayName ?? '', handle: profile?.handle ?? '', role: profile?.role ?? '',
     bio: profile?.bio ?? '', stack: profile?.stack ?? '', visibility: profile?.visibility ?? 'private', ranked: profile?.ranked ?? false });
   const action = useAction();
-  const update = (key, value) => setForm(previous => ({ ...previous, [key]: value }));
-  return <Page navigation={navigation} title="Edit profile" dock={user && <Button busy={action.busy} icon="check" onPress={() => action.run(async () => {
-    await api('/profile', { method: 'PUT', data: form }); await refreshAccount(); navigation.goBack();
-  })}>Save profile</Button>}>
-    <Title subtitle="Choose what other developers can see.">Edit profile</Title>
-    {!user ? <Button onPress={() => navigation.navigate('SignIn')}>Sign in</Button> : <>
-      {[['displayName','Display name',80],['handle','Handle',30],['role','Role',80],['stack','Stack',180],['bio','Bio',400]].map(([key,label,maxLength]) =>
-        <Field key={key} label={label} maxLength={maxLength} value={form[key]} multiline={key === 'bio'} onChangeText={value => update(key,value)} />)}
-      <Select label="Profile visibility" value={form.visibility} items={['public','private']} format={item => item === 'public' ? 'Public' : 'Private'} onChange={value => update('visibility', value)} />
-      <Row title="Include my public profile in rankings" trailing={<ThemeSwitch accessibilityLabel="Include profile in rankings" value={form.ranked} onValueChange={value => update('ranked', value)} />} />
-      {form.visibility === 'public' && user.profile && <Button variant="secondary" icon="profile" onPress={() => navigation.navigate('PublicProfile', { handle: user.profile.handle })}>View public profile</Button>}
-      {action.error && <Notice error>{action.error}</Notice>}
+  const update = (key, value) => { action.setError(''); setForm(previous => ({ ...previous, [key]: value })); };
+  const visible = form.visibility === 'public';
+  const save = () => action.run(async () => {
+    const displayName = form.displayName.trim();
+    if (displayName.length < 2) throw new Error('Enter at least two characters for your display name.');
+    const handle = validate(handleSchema, form.handle);
+    await api('/profile', { method: 'PUT', data: { ...form, displayName, handle, ranked: visible && form.ranked } });
+    await refreshAccount();
+    navigation.goBack();
+  });
+  return <DesignPage navigation={navigation} title="Your profile" contentStyle={[s.page, { gap: 16 }]}
+    trailing={visible && user?.profile?.visibility === 'public' && <Action compact onPress={() =>
+      navigation.navigate('PublicProfile', { handle: user.profile.handle })}>View public</Action>}
+    dock={user && <View style={s.stack}>
+      {!!action.error && <Notice error>{action.error}</Notice>}
+      <Action primary disabled={action.busy} icon="check" onPress={save}>Save profile</Action>
+    </View>}>
+    {!user ? <Action primary onPress={() => navigation.navigate('SignIn')}>Sign in</Action> : <>
+      <Surface>
+        {[['displayName','Display name',80],['handle','Handle',30],['role','Role',80],['stack','Technology stack',180],['bio','Biography',400]].map(([key,label,maxLength]) =>
+          <Field key={key} label={label} maxLength={maxLength} value={form[key]} editable={!action.busy}
+            multiline={key === 'bio'} autoCorrect={key !== 'handle'} onChangeText={value => update(key,value)} />)}
+      </Surface>
+      <Surface>
+        <Copy heading kind="title">Profile privacy</Copy>
+        <View style={s.row}>
+          {['private', 'public'].map(option => <Action key={option} compact style={s.grow}
+            primary={form.visibility === option} aria-pressed={form.visibility === option}
+            accessibilityState={{ selected: form.visibility === option }} disabled={action.busy}
+            onPress={() => {
+              update('visibility', option);
+              if (option === 'private') update('ranked', false);
+            }}>{option === 'public' ? 'Public & discoverable' : 'Private'}</Action>)}
+        </View>
+        <View style={s.row}>
+          <View style={s.grow}>
+            <Copy kind="action">Participate in rankings</Copy>
+            <Copy kind="small" tone="secondary">{visible ? 'Show my XP on Leaderboard' : 'Private profiles are hidden from search and rankings.'}</Copy>
+          </View>
+          <ThemeSwitch accessibilityLabel="Include profile in rankings" disabled={!visible || action.busy}
+            value={visible && form.ranked} onValueChange={value => update('ranked', value)} />
+        </View>
+      </Surface>
     </>}
-  </Page>;
+  </DesignPage>;
 }
 
-export function SettingsScreen({ navigation }) {
-  return <SettingsDesign navigation={navigation} />;
+export function SettingsScreen({ navigation, route }) {
+  return <SettingsDesign navigation={navigation} initialTab={route.params?.section} />;
 }
-
-const appearance = [['system', 'Match system', 'phone'], ['light', 'Light', 'sun'], ['dark', 'Dark', 'moon']];
 
 export function AppearanceScreen({ navigation }) {
   const { preference, systemMode, savePreference } = useTheme();
   const [choice, setChoice] = useState(preference);
   const action = useAction();
-  const preview = palettes[choice === 'system' ? systemMode : choice];
-  return <Page navigation={navigation} title="Settings" dock={<Button busy={action.busy} onPress={() => action.run(async () => {
-    await savePreference(choice); navigation.goBack();
-  })}>Use this appearance</Button>}>
-    <Title subtitle="Choose how DevOrbit looks on this device.">Appearance</Title>
-    <View style={[local.appearancePreview, { backgroundColor: preview.bg, borderColor: preview.edge }]}>
-      <View style={[local.previewTile, { backgroundColor: preview.accentSoft }]}><Icon name="orbit" size={26} tint={preview.accent} /></View>
-      <View style={{ flex: 1 }}><Body style={{ color: preview.text, fontWeight: '700' }}>DevOrbit</Body><Muted style={{ color: preview.secondary }}>Purple accents in every theme</Muted></View>
-      <View style={[local.previewSwatch, { backgroundColor: preview.accent }]} />
-    </View>
-    {appearance.map(([value, title, icon]) => <Row key={value} title={title} icon={icon} selected={choice === value}
-      description={value === 'system' ? 'Follow your device appearance' : undefined} trailing={<Icon name={choice === value ? 'done' : 'circle'} />}
-      onPress={() => setChoice(value)} />)}
-    {action.error && <Notice error>{action.error}</Notice>}
-  </Page>;
+  const preview = stitchPalettes[choice === 'system' ? systemMode : choice];
+  return <DesignPage navigation={navigation} title="Appearance" contentStyle={s.page}
+    dock={<Action primary disabled={action.busy} onPress={event => {
+      const { pageX, pageY } = event.nativeEvent;
+      action.run(async () => { await savePreference(choice, { pageX, pageY }); navigation.goBack(); });
+    }}>Use this appearance</Action>}>
+    <Copy tone="secondary">Choose how DevOrbit looks on this device.</Copy>
+    <Surface style={[s.row, { backgroundColor: preview.bg, borderColor: preview.edge }]}>
+      <Icon name="orbit" size={32} tint={preview.accent} />
+      <Copy kind="title" style={{ color: preview.text }}>DevOrbit</Copy>
+    </Surface>
+    {['light', 'dark', 'system'].map(value => <Action key={value} primary={choice === value}
+      aria-pressed={choice === value} accessibilityState={{ selected: choice === value }} onPress={() => setChoice(value)}>
+      {value === 'system' ? 'Match system' : value === 'light' ? 'Light' : 'Dark'}
+    </Action>)}
+    {!!action.error && <Notice error>{action.error}</Notice>}
+  </DesignPage>;
 }
 
 export function PreferencesScreen({ navigation }) {
@@ -270,8 +318,4 @@ export function AboutScreen({ navigation }) {
 
 const local = StyleSheet.create({
   welcomeArt: { height: 246, alignItems: 'center', justifyContent: 'center', borderRadius: 29, borderWidth: 1, overflow: 'hidden' },
-  appearancePreview: { flexDirection: 'row', alignItems: 'center', gap: 14, padding: 16, minHeight: 88, borderWidth: 1, borderRadius: 18 },
-  previewTile: { alignItems: 'center', justifyContent: 'center', width: 48, height: 48, borderRadius: 14 },
-  previewSwatch: { width: 22, height: 22, borderRadius: 11 },
-  profile: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 8 },
 });

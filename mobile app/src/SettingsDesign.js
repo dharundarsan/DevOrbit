@@ -1,90 +1,261 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
-import { appVersion, checkoutPreviewNotice, creditPacks, planFeatures, settingsMobileFeatures, settingsMobileMission, settingsMobileVision, settingsSections, workspaceFeatures } from '../../shared/settings.js';
+import React, { useState } from 'react';
+import { View } from 'react-native';
+import { useIsFocused } from '@react-navigation/native';
+import appConfig from '../app.json';
+import { checkoutPreviewNotice, creditPacks, planFeatures, settingsMobileFeatures, settingsMobileMission, settingsMobileVision, workspaceFeatures } from '../../shared/settings.js';
+import { durationLabel, routineSummary } from '../../shared/planning.js';
 import { useRemote, useWorkspace } from './state';
 import { auth, fromAuth, openLink } from './api';
 import { exportJSON } from './files';
 import { disableRevisionPush } from './revision-push';
-import { Notice, Page, Sheet, useAction } from './ui';
+import { DigestSheet } from './revision';
+import { useTheme } from './theme';
+import { DesignPage, Field, Icon, Notice, Progress, Row, Select, Sheet, ThemeSwitch, useAction } from './ui';
+import { Action, Badge, Copy, Surface, Tap, layout as s } from './native-design';
 
-const C = { bg: '#15121b', card: '#1d1a23', field: '#211e27', edge: '#494454', text: '#e7e0ed', muted: '#cbc3d7', primary: '#d0bcff', green: '#61e89a' };
-const Symbol = ({ name, size = 16, color = C.primary }) => <Text accessible={false} aria-hidden={true} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={{ fontFamily: 'MaterialSymbols', fontSize: size, lineHeight: size + 2, color }}>{name}</Text>;
-const Copy = ({ children, style, heading, mono, ...props }) => <Text {...props} accessibilityRole={heading ? 'header' : undefined} style={[s.copy, heading && s.heading, mono && s.mono, style]}>{children}</Text>;
-const Card = ({ children, style }) => <View style={[s.card, style]}>{children}</View>;
-function Button({ children, onPress, primary, danger, disabled, style, selected, icon, textColor }) { return <Pressable accessibilityRole="button" accessibilityState={{ disabled: !!disabled, ...(selected !== undefined ? { selected } : {}) }} disabled={disabled} onPress={onPress} style={({ pressed }) => [s.button, primary && s.primary, danger && s.danger, selected && s.selected, disabled && { opacity: .5 }, pressed && { opacity: .75 }, style]}>{icon && <Symbol name={icon} color={primary ? '#21005d' : C.text} size={14} />}<Copy style={[s.buttonText, primary && { color: '#21005d' }, textColor && { color: textColor }]}>{children}</Copy></Pressable>; }
-function Field({ label, value, onChangeText, placeholder, ...props }) { return <View style={s.field}><Copy style={s.label}>{label}</Copy><TextInput accessibilityLabel={label} value={value} onChangeText={onChangeText} placeholder={placeholder} placeholderTextColor="#958ea0" style={s.input} keyboardAppearance="dark" {...props} /></View>; }
-const Badge = ({ children, connected }) => <View style={[s.badge, connected && { backgroundColor: '#00522e', borderColor: '#00522e' }]}><Copy style={[s.badgeText, connected && { color: '#b4f1c9' }]}>{children}</Copy></View>;
+const version = appConfig.expo.version;
+const sections = [
+  ['Account', 'profile', 'Email, guest transfer, data & sign-out', 'AccountData'],
+  ['Preferences', 'settings', 'Appearance, schedule, notifications', 'Preferences'],
+  ['Connectors', 'repo', 'GitHub, LeetCode & practice sync', 'Connections'],
+  ['About DevOrbit', 'orbit', 'Version ' + version + ' · Support & legal', 'About'],
+];
+
+function Home({ navigation, access }) {
+  const { user } = useWorkspace();
+  const { data } = access;
+  const balance = !user ? 'Sign in to view your balance' : access.error ? 'Balance unavailable' : !data ? 'Checking plan…'
+    : !data.pro ? 'Free · 0 contextual credits' : data.storageReady === false ? 'Pro · Balance unavailable'
+    : 'Pro · ' + data.credits.remaining + ' / ' + data.credits.total + ' credits left';
+  return <>
+    <Tap style={{ alignItems: 'stretch' }} onPress={() => navigation.push('Settings', { section: 'Plan & AI Credits' })}>
+      <Surface featured style={s.row}>
+        <Icon name="star" /><View style={s.grow}>
+          <Copy kind="title">Plan & AI Credits</Copy>
+          <Copy kind="mono" tone="accent">{balance}</Copy>
+        </View><Icon name="next" />
+      </Surface>
+    </Tap>
+    <Surface style={{ gap: 4 }}>
+      {sections.map(([name, icon, detail, screen]) => <Tap key={name} accessibilityLabel={name}
+        onPress={() => navigation.navigate(screen)} style={[s.row, { paddingVertical: 14 }]}>
+        <Icon name={icon} />
+        <View style={s.grow}><Copy kind="title">{name}</Copy><Copy kind="small" tone="secondary">{detail}</Copy></View>
+        <Icon name="next" />
+      </Tap>)}
+    </Surface>
+    {user && <Action icon="lock" onPress={() => navigation.navigate('EditProfile')}>Profile privacy</Action>}
+  </>;
+}
+
+function Preferences({ navigation }) {
+  const { user, state, act } = useWorkspace();
+  const { preference, savePreference, reduceMotion, systemReduced, saveMotion } = useTheme();
+  const [form, setForm] = useState(state.preferences);
+  const [saved, setSaved] = useState(false);
+  const [reminder, setReminder] = useState(false);
+  const action = useAction();
+  const update = (key, value) => { setSaved(false); setForm(prev => ({ ...prev, [key]: value })); };
+  const zones = [...new Set([form.timezone, 'UTC', ...(Intl.supportedValuesOf?.('timeZone') ?? ['Asia/Kolkata', 'America/New_York', 'Europe/London'])])];
+  const digest = state.revision?.digest;
+  const schedule = routineSummary(state).minutes;
+  return <>
+    <Surface>
+      <Copy heading kind="title">Appearance</Copy>
+      <View style={s.row}>{['light', 'dark', 'system'].map(value =>
+        <Action compact style={s.grow} key={value} primary={preference === value} disabled={action.busy}
+          accessibilityState={{ selected: preference === value }} aria-pressed={preference === value}
+          onPress={({ nativeEvent }) => action.run(() => savePreference(value, nativeEvent))}>
+          {value[0].toUpperCase() + value.slice(1)}
+        </Action>)}</View>
+      <View style={s.row}>
+        <View style={s.grow}><Copy kind="action">Reduce motion</Copy>
+          <Copy kind="small" tone="secondary">{systemReduced ? 'Your device requests reduced motion.' : reduceMotion ? 'Instant theme transitions' : 'Theme colors spread from your tap.'}</Copy>
+        </View>
+        <ThemeSwitch accessibilityLabel="Reduce motion" disabled={systemReduced || action.busy}
+          value={reduceMotion || systemReduced} onValueChange={value => action.run(() => saveMotion(value))} />
+      </View>
+    </Surface>
+    <Row icon="plan" title="Learning schedule" description={(schedule ? durationLabel(schedule) + '/week' : 'Flexible') + ' · ' + state.preferences.timezone}
+      onPress={() => navigation.navigate('PlanAvailability')} />
+    <Row icon="bell" title="Revision reminders" description={!user ? 'Sign in to manage reminders' : digest?.enabled ? 'Daily at ' + digest.time : 'Off'}
+      onPress={() => user ? setReminder(true) : navigation.navigate('SignIn')} />
+    {reminder && <DigestSheet onClose={() => setReminder(false)} />}
+    <Surface>
+      <Field label="Default session minutes" keyboardType="number-pad" value={String(form.dailyMinutes)} onChangeText={value => update('dailyMinutes', value)} />
+      <Select label="Timezone" items={zones} value={form.timezone} onChange={value => update('timezone', value)} />
+      <Select label="Experience level" items={['', 'Beginner', 'Intermediate', 'Advanced']} format={value => value || 'Select experience'}
+        value={form.experience} onChange={value => update('experience', value)} />
+      <Field label="Primary learning goals" value={form.goals} onChangeText={value => update('goals', value)} maxLength={250} />
+      <Field label="Languages and tools" value={form.stack} onChangeText={value => update('stack', value)} maxLength={250} />
+      <Action primary disabled={action.busy} onPress={() => action.run(async () => {
+        const { timezone, experience, goals, stack } = form;
+        const minutes = Number(form.dailyMinutes);
+        if (!Number.isInteger(minutes) || minutes < 5 || minutes > 1440) throw new Error('Enter a whole number from 5 to 1,440 minutes.');
+        await act({ type: 'preferences', values: { timezone, experience, goals, stack, dailyMinutes: minutes } });
+        setSaved(true);
+      })}>Save preferences</Action>
+      {saved && <Copy accessibilityLiveRegion="polite">Learning preferences saved.</Copy>}
+    </Surface>
+    {!!action.error && <Notice error>{action.error}</Notice>}
+  </>;
+}
+
+function Account({ navigation }) {
+  const { user, transfer, state, config, api, refreshAccount } = useWorkspace();
+  const [panel, setPanel] = useState('');
+  const [confirmation, setConfirmation] = useState('');
+  const action = useAction();
+  const close = () => { if (!action.busy) { setPanel(''); setConfirmation(''); action.setError(''); } };
+  const signOut = async () => {
+    fromAuth(await auth.signOut({ scope: 'local' }));
+    await refreshAccount();
+    navigation.getParent('AppStack')?.reset({ routes: [{ name: 'Workspace' }] });
+  };
+  return <>
+    <Surface>
+      <Copy kind="label" tone="secondary">{user ? 'Signed in as' : 'On this device'}</Copy>
+      <Copy heading kind="title">{user?.email || 'Guest learner'}</Copy>
+      {!!user?.profile && <Copy tone="accent">{user.profile.displayName} · @{user.profile.handle}</Copy>}
+      <Action primary onPress={() => navigation.navigate(user ? 'EditProfile' : 'SignIn')}>
+        {user?.profile ? 'Edit profile' : user ? 'Set up profile' : 'Sign in'}
+      </Action>
+    </Surface>
+    <Row title="Review guest progress" icon="copy" description={transfer ? 'Review records ready to copy' : 'Learning saved on this device'}
+      onPress={() => navigation.navigate('GuestTransfer')} />
+    <Action icon="download" disabled={action.busy} onPress={() => action.run(() => exportJSON('devorbit-workspace.json', state))}>Export account data (JSON)</Action>
+    <Action onPress={() => navigation.navigate('Appearance')}>Appearance</Action>
+    {user && <>
+      <Action onPress={() => navigation.navigate('EditProfile')}>Profile privacy</Action>
+      <Action onPress={() => navigation.navigate('Community', { view: 'Blocked' })}>Blocked accounts</Action>
+      <Action icon="logOut" onPress={() => setPanel('signout')}>Sign out</Action>
+      <Surface>
+        <Copy heading kind="title" tone="danger">Delete account</Copy>
+        <Copy>{config.accountDeletion ? 'Permanently remove your account and saved learning data.' : 'Account deletion is unavailable in this workspace.'}</Copy>
+        <Action disabled={!config.accountDeletion} onPress={() => setPanel('delete')}>Delete account</Action>
+      </Surface>
+    </>}
+    {!panel && !!action.error && <Notice error>{action.error}</Notice>}
+    {panel === 'signout' && <Sheet title="Sign out of DevOrbit?" onClose={close}>
+      <Copy>You can sign back in to access your account on this device.</Copy>
+      <Action primary disabled={action.busy} onPress={() => action.run(async () => {
+        await disableRevisionPush(api, user.id).catch(() => {});
+        await signOut();
+      })}>Confirm sign out</Action>
+      <Action disabled={action.busy} onPress={close}>Cancel</Action>
+      {!!action.error && <Notice error>{action.error}</Notice>}
+    </Sheet>}
+    {panel === 'delete' && <Sheet title="Delete account" onClose={close}>
+      <Copy tone="danger">This permanently removes your identity, workspace, publications and community records. This cannot be undone.</Copy>
+      <Field label="Type DELETE to confirm" value={confirmation} onChangeText={setConfirmation} maxLength={6} autoCapitalize="characters" />
+      <Action disabled={confirmation !== 'DELETE' || action.busy} onPress={() => action.run(async () => {
+        await api('/account', { method: 'DELETE', data: { confirmation } });
+        await signOut();
+      })}>Permanently delete account</Action>
+      <Action disabled={action.busy} onPress={close}>Keep account</Action>
+      {!!action.error && <Notice error>{action.error}</Notice>}
+    </Sheet>}
+  </>;
+}
 
 function Connector({ provider, navigation }) {
   const { state, act, user } = useWorkspace();
   const current = state.connectors[provider];
   const github = provider === 'github';
-  const savedValue = (github ? current?.handle : current?.url) || '';
-  const [value, setValue] = useState(savedValue);
-  const action = useAction();
-  const [status, setStatus] = useState('');
-  const changed = value.trim() !== savedValue;
-  return <Card><View style={s.connectorHead}><View style={s.tile}><Symbol name={github ? 'deployed_code' : 'code'} size={20} /></View><View style={s.grow}><Copy heading>{github ? 'GitHub' : 'LeetCode'}</Copy><Copy style={s.small}>{github ? 'Save repos & study collections' : 'Sync solved DSA problems & daily streak'}</Copy></View><Badge connected={!!current}>{current ? 'Connected' : 'Not linked'}</Badge></View>
-    <Field label={github ? 'GitHub handle' : 'Profile URL'} value={value} onChangeText={setValue} autoCapitalize="none" autoCorrect={false} maxLength={1000} placeholder={github ? '@your-handle' : 'https://leetcode.com/u/username/'} />
-    <Copy mono>{github ? `${state.repoCollections?.length ?? 0} saved collections · ${state.repos.length} saved repos` : current?.lastSync?.at ? `Last synced ${new Date(current.lastSync.at).toLocaleDateString()} · ${current.progressTotals?.solved ?? 0} solved` : current ? 'Profile linked · Ready to sync in Practice' : 'Connect your profile to get started'}</Copy>
-    <View style={s.divider} /><View style={s.between}><View style={s.row}>{!current || changed ? <Button disabled={!value.trim() || action.busy} onPress={() => action.run(async () => { const result = await act({ type: 'connector', provider, value: value.trim() }); setValue((github ? result.state.connectors[provider]?.handle : result.state.connectors[provider]?.url) || ''); setStatus('Profile saved.'); })}>{action.busy ? 'Saving…' : current ? 'Save profile' : 'Connect profile'}</Button> : <Button disabled={action.busy} onPress={() => github ? navigation.navigate('GitHub') : user ? action.run(async () => { await act({ type: 'leetcode-sync' }); setStatus('LeetCode progress synced.'); }) : navigation.navigate('SignIn')}>{github ? 'Saved repos' : user ? 'Sync now' : 'Sign in to sync'}</Button>}<Button onPress={() => action.run(() => openLink(current?.url || (github ? 'https://github.com/' : 'https://leetcode.com/')))}>{github ? 'Open' : 'View'}</Button></View>{current && <Button textColor="#ffb4ab" style={s.quietDanger} disabled={action.busy} onPress={() => action.run(async () => { await act({ type: 'connector', provider, value: '' }); setValue(''); setStatus('Profile disconnected.'); })}>Disconnect</Button>}</View>{status ? <Copy style={s.small} accessibilityLiveRegion="polite">{status}</Copy> : null}{action.error && <Notice error>{action.error}</Notice>}</Card>;
-}
-
-function Preferences({ navigation }) {
-  const { state, act } = useWorkspace();
-  const [form, setForm] = useState(state.preferences);
-  const [picker, setPicker] = useState('');
-  const [saved, setSaved] = useState(false);
-  const action = useAction();
-  const update = (key, value) => { setSaved(false); setForm(previous => ({ ...previous, [key]: value })); };
-  const zones = [...new Set([form.timezone, 'UTC', ...(Intl.supportedValuesOf?.('timeZone') ?? ['Asia/Kolkata', 'America/New_York', 'Europe/London'])])];
-  return <><Card style={s.availability}><View style={s.tile}><Symbol name="schedule" size={20} /></View><View style={s.grow}><Copy heading>Learning availability</Copy><Copy style={s.small}>Weekly hours & blackout days</Copy></View><Button onPress={() => navigation.navigate('PlanAvailability')}>Edit</Button></Card><Card>
-    <Field label="Default session minutes" value={String(form.dailyMinutes)} keyboardType="number-pad" onChangeText={value => update('dailyMinutes', value)} />
-    {[['timezone', 'Timezone', form.timezone === 'UTC' ? 'UTC (Coordinated Universal Time)' : form.timezone], ['experience', 'Experience level', form.experience || 'Select experience']].map(([key, label, value]) => <View key={key} style={s.field}><Copy style={s.label}>{label}</Copy><Pressable accessibilityRole="button" accessibilityLabel={label + ': ' + value} onPress={() => setPicker(key)} style={[s.input, s.between]}><Copy style={s.inputText}>{value}</Copy><Symbol name="expand_more" color="#958ea0" /></Pressable></View>)}
-    <Field label="Primary learning goals" value={form.goals} onChangeText={value => update('goals', value)} maxLength={250} placeholder="System design, Distributed systems" /><Field label="Languages and tools" value={form.stack} onChangeText={value => update('stack', value)} maxLength={250} placeholder="React, C#, TypeScript, PostgreSQL" />
-    <Button primary disabled={action.busy} onPress={() => action.run(async () => { await act({ type: 'preferences', values: { ...form, dailyMinutes: Number(form.dailyMinutes) } }); setSaved(true); })}>{action.busy ? 'Saving…' : 'Save preferences'}</Button>{saved && <Copy accessibilityLiveRegion="polite" style={s.small}>Learning preferences saved.</Copy>}{action.error && <Notice error>{action.error}</Notice>}
-    {picker && <Sheet title={picker === 'timezone' ? 'Timezone' : 'Experience level'} onClose={() => setPicker('')}><ScrollView style={{ maxHeight: 360 }}>{(picker === 'timezone' ? zones : ['Beginner', 'Intermediate', 'Advanced']).map(value => <Button key={value} selected={form[picker] === value} style={{ marginBottom: 8 }} onPress={() => { update(picker, value); setPicker(''); }}>{value.replaceAll('_', ' ')}</Button>)}</ScrollView></Sheet>}
-  </Card></>;
-}
-
-function Account({ navigation }) {
-  const { user, state, config, api, refreshAccount } = useWorkspace();
-  const profile = user?.profile || user?.suggestion || {};
-  const name = profile.displayName || (user ? user.email?.split('@')[0] || 'Learner' : 'Guest learner');
-  const [displayName, setDisplayName] = useState(name);
-  const [deleting, setDeleting] = useState(false);
-  const [confirmation, setConfirmation] = useState('');
+  const saved = (github ? current?.handle : current?.url) || '';
+  const [value, setValue] = useState(saved);
   const [status, setStatus] = useState('');
   const action = useAction();
-  return <><Card><View style={s.row}><View style={s.avatar}><Copy mono style={{ color: C.primary, fontSize: 16 }}>{name.split(/\s+/).slice(0, 2).map(word => word[0]).join('').toUpperCase()}</Copy></View><View style={s.grow}><Copy heading>{name}</Copy><Copy style={s.small}>{user?.email || 'Your personal workspace on this device'}</Copy></View></View><Field label="Display name" value={displayName} onChangeText={setDisplayName} maxLength={80} editable={!!user?.profile} /><Field label="Email address" value={user?.email || 'Sign in to add your email'} editable={false} /><Button primary disabled={action.busy || (!!user?.profile && displayName.trim().length < 2)} onPress={() => user?.profile ? action.run(async () => { await api('/profile', { method: 'PUT', data: { ...profile, displayName } }); await refreshAccount(); setStatus('Profile saved.'); }) : navigation.navigate(user ? 'EditProfile' : 'SignIn')}>{user?.profile ? 'Save profile' : user ? 'Set up profile' : 'Sign in'}</Button></Card>
-    <Card><Copy heading>Export learning data</Copy><Copy style={s.small}>Download your plans, Knowledge Vault notes, highlights, and Smart Revision decks as JSON.</Copy><Button icon="download" onPress={() => action.run(() => exportJSON('devorbit-workspace.json', state))}>Export data</Button></Card>
-    <Card style={{ borderColor: '#805b5a' }}><Copy heading style={{ color: '#ffb4ab' }}>Delete account</Copy><Copy style={s.small}>Permanently remove your account and all saved learning data. This cannot be undone.</Copy><Button danger disabled={!user || !config.accountDeletion} onPress={() => setDeleting(true)}>Delete account</Button>{!user && <Copy style={s.small}>Sign in to manage your account.</Copy>}{user && !config.accountDeletion && <Copy style={s.small}>Account deletion is unavailable in this workspace.</Copy>}</Card>
-    <View style={s.rowWrap}><Button onPress={() => navigation.navigate('Appearance')}>Appearance</Button><Button onPress={() => navigation.navigate('EditProfile')}>Profile privacy</Button><Button onPress={() => navigation.navigate('GuestTransfer')}>Review guest progress</Button>{user && <><Button onPress={() => navigation.navigate('Community', { view: 'Blocked' })}>Blocked accounts</Button><Button disabled={action.busy} onPress={() => action.run(async () => { await disableRevisionPush(api, user.id).catch(() => {}); fromAuth(await auth.signOut({ scope: 'local' })); await refreshAccount(); navigation.getParent('AppStack')?.reset({ routes: [{ name: 'Workspace' }] }); })}>Sign out</Button></>}</View>
-    {status ? <Copy accessibilityLiveRegion="polite">{status}</Copy> : null}{action.error && <Notice error>{action.error}</Notice>}
-    {deleting && <Sheet title="Delete account" onClose={() => { if (!action.busy) setDeleting(false); }}><Copy>This permanently removes your identity, workspace, publications, and community records.</Copy><Field label="Type DELETE to confirm" value={confirmation} onChangeText={setConfirmation} maxLength={6} /><Button danger disabled={confirmation !== 'DELETE' || action.busy} onPress={() => action.run(async () => { await api('/account', { method: 'DELETE', data: { confirmation } }); fromAuth(await auth.signOut({ scope: 'local' })); await refreshAccount(); navigation.getParent('AppStack')?.reset({ routes: [{ name: 'Workspace' }] }); })}>Permanently delete account</Button>{action.error && <Notice error>{action.error}</Notice>}</Sheet>}
-  </>;
+  const connect = input => action.run(async () => {
+    const result = await act({ type: 'connector', provider, value: input });
+    const linked = result.state.connectors[provider];
+    setValue((github ? linked?.handle : linked?.url) || '');
+    setStatus(linked ? 'Profile saved.' : 'Profile disconnected.');
+  });
+  return <Surface>
+    <View style={s.row}>
+      <Icon name={github ? 'repo' : 'practice'} />
+      <Copy heading kind="title" style={s.grow}>{github ? 'GitHub' : 'LeetCode'}</Copy>
+      <Badge>{current ? 'Connected' : 'Not linked'}</Badge>
+    </View>
+    <Field label={github ? 'GitHub handle' : 'Profile URL'} value={value} autoCorrect={false} maxLength={1000}
+      placeholder={github ? '@your-handle' : 'https://leetcode.com/u/username/'}
+      onChangeText={input => { setValue(input); setStatus(''); }} />
+    <Copy kind="small" tone="secondary">{github ? (state.repoCollections?.length ?? 0) + ' saved collections · ' + state.repos.length + ' saved repos'
+      : current?.lastSync?.at ? 'Last synced ' + new Date(current.lastSync.at).toLocaleDateString() + ' · ' + (current.progressTotals?.solved ?? 0) + ' solved'
+      : current ? 'Profile linked · Ready to sync in Practice' : 'Connect your profile to get started'}</Copy>
+    <View style={s.wrap}>
+      {!current || value.trim() !== saved ? <Action compact primary disabled={action.busy || !value.trim()} onPress={() => connect(value.trim())}>
+        {current ? 'Save profile' : 'Connect profile'}</Action> :
+        <Action compact primary disabled={action.busy} onPress={() => github ? navigation.navigate('GitHub') : !user ? navigation.navigate('SignIn')
+          : action.run(async () => { await act({ type: 'leetcode-sync' }); setStatus('LeetCode progress synced.'); })}>
+          {github ? 'Saved repos' : user ? 'Sync now' : 'Sign in to sync'}</Action>}
+      <Action compact onPress={() => action.run(() => openLink(current?.url || (github ? 'https://github.com/' : 'https://leetcode.com/')))}>{github ? 'Open' : 'View'}</Action>
+      {!!current && <Action compact disabled={action.busy} onPress={() => connect('')}>Disconnect</Action>}
+    </View>
+    {!!status && <Copy accessibilityLiveRegion="polite">{status}</Copy>}
+    {!!action.error && <Notice error>{action.error}</Notice>}
+  </Surface>;
 }
 
-function Plans({ cycle, setCycle, checkout }) {
+function Plans({ access, navigation }) {
   const { user } = useWorkspace();
-  const remote = useRemote(user ? '/article-ai/access' : null);
-  const credits = remote.data?.credits || { remaining: 0, used: 0, total: 0 };
-  const [notice, setNotice] = useState('');
-  return <><Card><View style={s.between}><Copy heading>{credits.remaining} AI credits left</Copy><Copy mono>{credits.used} / {credits.total} used</Copy></View><View style={s.track}><View style={{ backgroundColor: C.primary, height: 8, width: `${Math.min(100, credits.total ? 100 * credits.remaining / credits.total : 0)}%` }} /></View><Copy style={s.small}>Contextual AI in Article Reader requires Pro. 1 credit = 1 AI response.</Copy><View style={s.row}><Button style={s.grow} disabled={remote.loading} onPress={() => user ? remote.refresh() : setNotice('Sign in to view your account credits.')}>{remote.loading ? 'Refreshing…' : 'Refresh credits'}</Button><Button style={s.grow} primary onPress={() => remote.data?.pro ? setNotice('Pro access is active. Contact your workspace administrator for billing changes.') : checkout()}>{remote.data?.pro ? 'Pro account' : 'Subscribe to Pro'}</Button></View>{notice ? <Copy style={s.small}>{notice}</Copy> : null}{remote.error && <Notice error>{remote.error}</Notice>}</Card>
-    <View style={s.between}><Copy heading>Choose your plan</Copy><View style={s.cycle}>{['Monthly', 'Annual'].map(value => <Button key={value} selected={value === cycle} onPress={() => setCycle(value)} style={{ borderWidth: 0, minHeight: 30, paddingHorizontal: 8 }}>{value === 'Annual' ? 'Annual -33%' : value}</Button>)}</View></View>
-    <Card style={{ borderColor: '#877398', gap: 10 }}><View style={s.between}><Copy heading style={s.large}>DevOrbit Pro</Copy><Badge>Recommended</Badge></View><Copy style={s.price}>${cycle === 'Annual' ? 8 : 12}<Copy style={s.small}> / month{cycle === 'Annual' ? ' · billed $96/yr' : ' · billed monthly'}</Copy></Copy><View style={s.divider} />{planFeatures.pro.slice(0, 3).map((feature, index) => <View key={feature} style={s.row}><Symbol name={index ? 'check_circle' : 'auto_awesome'} color={index ? C.green : C.primary} /><Copy style={[s.small, s.grow]}>{feature}</Copy></View>)}<Button primary icon="workspace_premium" onPress={() => remote.data?.pro ? setNotice('Pro access is active. Contact your workspace administrator for billing changes.') : checkout()}>{remote.data?.pro ? 'Manage Pro plan' : 'Start 7-day free trial'}</Button></Card>
-    <Card><View style={s.between}><Copy heading>Free · $0/mo</Copy><Badge>{remote.data?.pro ? 'Free plan' : 'Active'}</Badge></View><Copy style={s.small}>Unlimited Learning Plans, Roadmaps, Library, Tech Feed, and LeetCode & GitHub profile links. 0 AI credits.</Copy></Card>
-    <Card><View style={s.between}><Copy heading>Extra AI credits</Copy><Copy mono>Pro only</Copy></View><ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>{creditPacks.map(([count, price]) => <View style={s.pack} key={count}><Copy>+{count} credits</Copy><Copy mono>${price} one-time</Copy><Button onPress={() => checkout(count)}>Add pack</Button></View>)}</ScrollView></Card>
-  </>;
-}
-
-function Checkout({ cycle, setCycle, pack, back }) {
-  const { user } = useWorkspace();
+  const { data, refresh, loading, error } = access;
+  const credits = data?.credits;
+  const [cycle, setCycle] = useState('Annual');
+  const [checkout, setCheckout] = useState(null);
   const [method, setMethod] = useState('Card');
   const [notice, setNotice] = useState('');
-  return <><Card style={{ borderColor: '#706184' }}><View style={s.between}><View><Copy heading>{pack ? `+${pack} AI credits` : `DevOrbit Pro (${cycle})`}</Copy><Copy style={s.small}>{pack ? 'One-time credit pack' : '300 AI credits / month included'}</Copy></View><Copy style={{ ...s.large, color: C.text }}>${pack ? creditPacks.find(([count]) => count === pack)?.[1] + '.00' : '0.00'}</Copy></View><View style={s.divider} /><Copy style={s.small}>{pack ? 'Requires an active Pro subscription.' : `7-day free trial · then $${cycle === 'Annual' ? '96.00/yr' : '12.00/mo'}`}</Copy><Copy style={s.small}>Checkout preview · Payments are not configured.</Copy></Card>
-    <Card><Copy heading>1. Billing cycle</Copy><View style={s.row}>{['Annual', 'Monthly'].map(value => <Button key={value} style={[s.grow, { minHeight: 60 }, value === cycle && { backgroundColor: C.field, borderColor: C.primary, borderWidth: 2 }]} selected={value === cycle} onPress={() => setCycle(value)}>{value}{'\n'}{value === 'Annual' ? '$8/mo ($96/yr)' : '$12/mo'}</Button>)}</View></Card>
-    <Card><View style={s.between}><Copy heading>2. Payment method</Copy><View style={s.row}>{['Card', 'UPI'].map(value => <Button key={value} selected={value === method} onPress={() => setMethod(value)} style={{ minHeight: 28, paddingHorizontal: 8 }}>{value}</Button>)}</View></View><Field label="Billing email" value={user?.email || ''} editable={false} placeholder="you@example.com" />{method === 'Card' ? <><Field label="Card number" editable={false} placeholder="4242 •••• •••• 4242" /><View style={s.row}><View style={s.grow}><Field label="Expiry" editable={false} placeholder="MM / YY" /></View><View style={s.grow}><Field label="CVC" editable={false} placeholder="123" /></View></View></> : <Field label="UPI ID" editable={false} placeholder="yourname@bank" />}<Copy style={s.small}>Payment fields are disabled in this preview.</Copy><Button primary icon="auto_awesome" onPress={() => setNotice(checkoutPreviewNotice)}>{pack ? 'Add credit pack' : 'Start 7-day free trial'}</Button><Copy style={[s.small, { textAlign: 'center' }]}>Cancel anytime from Settings</Copy>{notice && <Copy accessibilityLiveRegion="polite" style={{ color: C.primary }}>{notice}</Copy>}</Card>
+  const annual = cycle === 'Annual';
+  const billing = <View style={s.row}>{['Monthly', 'Annual'].map(option =>
+    <Action key={option} style={s.grow} compact primary={cycle === option} aria-pressed={cycle === option}
+      onPress={() => setCycle(option)}>{option === 'Annual' ? 'Annual · Save 33%' : option}</Action>)}</View>;
+  const open = pack => { setCheckout(pack); setNotice(''); };
+  return <>
+    <Surface featured>
+      <Copy heading kind="title">{data ? data.pro ? 'DevOrbit Pro' : 'Free plan' : user ? 'Account credits' : 'Guest learner'}</Copy>
+      {credits && (!data.pro || data.storageReady !== false) ? <>
+        <View style={s.row}>
+          {[[credits.remaining, 'Remaining'], [credits.used, 'Used'], [credits.total, 'Allowance']].map(([amount, label]) =>
+            <View key={label} style={s.grow}><Copy kind="headline">{amount}</Copy><Copy kind="small">{label}</Copy></View>)}
+        </View>
+        <Progress value={credits.total ? credits.remaining * 100 / credits.total : 0} label="Remaining credits" />
+        {data.pro && !!credits.resetAt && <Copy>Resets {new Date(credits.resetAt).toLocaleDateString()}</Copy>}
+      </> : <Copy>{!user ? 'Sign in to view your account credits.' : loading ? 'Checking credits…' : 'Balance unavailable'}</Copy>}
+      <Copy kind="small" tone="secondary">Monthly contextual credits for Article Reader and Smart Revision. Standard Mentor chats have separate limits.</Copy>
+      {user ? <Action disabled={loading} onPress={refresh}>Refresh credits</Action> : <Action onPress={() => navigation.navigate('SignIn')}>Sign in</Action>}
+      {!!error && <Notice error>{error}</Notice>}
+    </Surface>
+    <Copy heading kind="title">Manage billing</Copy>
+    {billing}
+    <Surface>
+      <Copy kind="title">Free · $0/month</Copy>
+      {planFeatures.free.map(text => <Copy key={text}>{text}</Copy>)}
+      <Copy>0 contextual AI credits</Copy>
+    </Surface>
+    <Surface>
+      <View style={s.row}><Copy kind="title">DevOrbit Pro</Copy>{data?.pro && <Badge>Active</Badge>}</View>
+      <Copy kind="action" tone="accent">{annual ? '$8/month · billed $96/year' : '$12/month · billed monthly'}</Copy>
+      {planFeatures.pro.map((text, i) => <Copy key={text}>{i === 0 && data?.pro && data.storageReady !== false ? credits.total + ' AI credits per month' : text}</Copy>)}
+      {data?.pro ? <Copy>Contact your workspace administrator for billing changes.</Copy> :
+        <Action primary onPress={() => open(0)}>Start 7-day free trial</Action>}
+      <Copy kind="small" tone="secondary">{checkoutPreviewNotice}</Copy>
+    </Surface>
+    <Surface>
+      <Copy heading kind="title">Extra AI credits · Pro only</Copy>
+      {creditPacks.map(([count, price]) => <Action key={count} onPress={() => open(count)}>{'+' + count + ' credits · $' + price + ' one-time'}</Action>)}
+    </Surface>
+    {checkout !== null && <Sheet title="Checkout preview" onClose={() => setCheckout(null)}>
+      {checkout ? <Copy>{'+' + checkout + ' AI credits · $' + creditPacks.find(([count]) => count === checkout)[1] + ' · Requires Pro'}</Copy> :
+        <><Copy>7 days free, then {annual ? '$96/year' : '$12/month'}</Copy>{billing}</>}
+      <Copy>Payment fields are disabled in this preview.</Copy>
+      <View style={s.row}>{['Card', 'UPI'].map(value => <Action key={value} style={s.grow} primary={method === value}
+        onPress={() => setMethod(value)}>{value}</Action>)}</View>
+      <Field label="Billing email" editable={false} value={user?.email || ''} />
+      {(method === 'Card' ? ['Card number', 'Expiry', 'CVC'] : ['UPI ID']).map(label => <Field key={label} label={label} editable={false} />)}
+      <Action primary onPress={() => setNotice(checkoutPreviewNotice)}>{checkout ? 'Add credit pack' : 'Start 7-day free trial'}</Action>
+      {!!notice && <Copy accessibilityLiveRegion="polite">{notice}</Copy>}
+    </Sheet>}
   </>;
 }
 
@@ -92,30 +263,53 @@ function About({ navigation }) {
   const [dialog, setDialog] = useState('');
   const [feedback, setFeedback] = useState('');
   const action = useAction();
-  return <><Card style={{ borderColor: '#706184' }}><Copy heading style={s.large}>Your entire{ '\n' }developer universe.</Copy><Copy style={s.small}>Stop scattering your growth across tabs and playlists. DevOrbit unites your study plans, roadmaps, coding streaks, technical reading, and contextual AI into one calm workspace.</Copy><View style={s.row}><Button style={s.grow} onPress={() => setDialog('Release notes')}>Release notes</Button><Button style={s.grow} primary onPress={() => setDialog('Send feedback')}>Send feedback</Button></View></Card>
-    {[['rocket_launch', 'Our mission', settingsMobileMission], ['explore', 'Our vision', settingsMobileVision]].map(([icon, title, text]) => <Card key={title}><View style={s.row}><Symbol name={icon} /><Copy heading>{title}</Copy></View><Copy style={s.small}>{text}</Copy></Card>)}
-    <Card><Copy heading>What powers your workspace</Copy>{workspaceFeatures.map(([icon, title, copy, path, screen], index) => <Pressable key={title} style={s.row} accessibilityRole="button" onPress={() => navigation.navigate(screen)}><Symbol name={icon} /><Copy style={[s.small, s.grow]}>{settingsMobileFeatures[index]}</Copy></Pressable>)}</Card><Copy mono>DevOrbit v{appVersion} · Built for focused engineers</Copy>
-    {dialog && <Sheet title={dialog} onClose={() => setDialog('')}>{dialog === 'Send feedback' ? <><Copy>Write your feedback and export it to share with your workspace administrator.</Copy><Field label="Your feedback" value={feedback} onChangeText={setFeedback} multiline maxLength={3000} /><Button primary disabled={!feedback.trim() || action.busy} onPress={() => action.run(() => exportJSON('devorbit-feedback.json', { version: appVersion, feedback }))}>Export feedback</Button>{action.error && <Notice error>{action.error}</Notice>}</> : <><Copy>DevOrbit v{appVersion}</Copy><Copy>Dedicated settings for your plan, account, preferences, and connectors.</Copy><Copy>Contextual article explanations, credit tracking, learning plans, and spaced revision.</Copy></>}</Sheet>}
+  const info = {
+    'Privacy Policy': 'Guest progress stays on this device. Account progress syncs with your workspace. Contact your workspace administrator for the full privacy policy.',
+    'Terms of Service': 'Contact your workspace administrator for the terms that apply to your account.',
+    'Release notes': 'DevOrbit v' + version + ' includes learning plans, spaced revision, contextual article explanations and credit tracking.',
+    'Help & Support': 'For account or billing support, contact your workspace administrator. You can export feedback to share with them.',
+  };
+  return <>
+    <Surface>
+      <Icon name="orbit" size={36} />
+      <Copy heading kind="headline">DevOrbit</Copy>
+      <Copy kind="mono" tone="accent">Version {version}</Copy>
+      <Copy>Study plans, coding practice, technical reading and spaced revision in one workspace.</Copy>
+    </Surface>
+    {Object.keys(info).map(title => <Action key={title} onPress={() => setDialog(title)}>{title}</Action>)}
+    <Action primary onPress={() => setDialog('Send feedback')}>Send feedback</Action>
+    <Surface>
+      <Copy heading kind="title">Our mission</Copy><Copy>{settingsMobileMission}</Copy>
+      <Copy heading kind="title">Our vision</Copy><Copy>{settingsMobileVision}</Copy>
+    </Surface>
+    <Copy heading kind="title">What powers your workspace</Copy>
+    {workspaceFeatures.map(([, title, , , screen], i) => <Row key={title} title={settingsMobileFeatures[i]} onPress={() => navigation.navigate(screen)} />)}
+    {!!dialog && <Sheet title={dialog} onClose={() => setDialog('')}>
+      {dialog === 'Send feedback' ? <>
+        <Field label="Your feedback" value={feedback} onChangeText={setFeedback} multiline maxLength={3000} />
+        <Action primary disabled={!feedback.trim() || action.busy} onPress={() => action.run(() => exportJSON('devorbit-feedback.json', { version, feedback }))}>Export feedback</Action>
+        {!!action.error && <Notice error>{action.error}</Notice>}
+      </> : <Copy>{info[dialog]}</Copy>}
+    </Sheet>}
   </>;
 }
 
-export default function SettingsDesign({ navigation, initialTab = 'Plan & AI Credits' }) {
-  const [tab, setTab] = useState(initialTab);
-  const [checkout, setCheckout] = useState(false);
-  const [pack, setPack] = useState(null);
-  const [cycle, setCycle] = useState('Annual');
-  const tabs = useRef(null), scroll = useRef(null), positions = useRef({});
-  useEffect(() => { tabs.current?.scrollTo({ x: Math.max(0, (positions.current[tab] || 0) - 16), animated: true }); scroll.current?.scrollTo({ y: 0, animated: false }); }, [tab, checkout]);
-  const openCheckout = count => { setPack(typeof count === 'number' ? count : null); setCheckout(true); };
-  return <Page navigation={checkout ? { ...navigation, goBack: () => setCheckout(false) } : navigation} title={checkout ? 'Subscribe to Pro' : 'Settings'} scroll={false}><ScrollView ref={scroll} showsVerticalScrollIndicator={false} style={{ backgroundColor: C.bg }} contentContainerStyle={s.content} keyboardShouldPersistTaps="handled">{checkout ? <Checkout cycle={cycle} setCycle={setCycle} pack={pack} back={() => setCheckout(false)} /> : <><ScrollView ref={tabs} onContentSizeChange={() => tabs.current?.scrollTo({ x: Math.max(0, (positions.current[tab] || 0) - 16), animated: false })} horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.tabs} style={{ flexGrow: 0 }}>{settingsSections.map(([name]) => <Pressable key={name} onLayout={event => { positions.current[name] = event.nativeEvent.layout.x; }} accessibilityRole="tab" accessibilityState={{ selected: tab === name }} onPress={() => setTab(name)} style={[s.tab, tab === name && s.selected]}><Copy style={[s.tabText, tab === name && { color: C.primary }]}>{name}</Copy></Pressable>)}</ScrollView>{tab === 'Connectors' ? <><Connector provider="leetcode" navigation={navigation} /><Connector provider="github" navigation={navigation} /></> : tab === 'Preferences' ? <Preferences navigation={navigation} /> : tab === 'Account' ? <Account navigation={navigation} /> : tab === 'About' ? <About navigation={navigation} /> : <Plans cycle={cycle} setCycle={setCycle} checkout={openCheckout} />}</>}</ScrollView></Page>;
+export default function SettingsDesign({ navigation, initialTab = 'Settings' }) {
+  const { user } = useWorkspace();
+  const focused = useIsFocused();
+  const plan = initialTab === 'Plan & AI Credits';
+  const access = useRemote(user && (plan || initialTab === 'Settings') ? '/article-ai/access' : null, { enabled: focused });
+  return <DesignPage title={initialTab === 'About' ? 'About DevOrbit' : initialTab} navigation={navigation}
+    contentStyle={[s.page, { gap: 16 }]}>
+    {initialTab === 'Settings' && <Home navigation={navigation} access={access} />}
+    {initialTab === 'Account' && <Account navigation={navigation} />}
+    {initialTab === 'Preferences' && <Preferences navigation={navigation} />}
+    {initialTab === 'Connectors' && <>
+      <Connector provider="github" navigation={navigation} />
+      <Connector provider="leetcode" navigation={navigation} />
+      <Action onPress={() => navigation.navigate('PracticeSync')}>Practice sync</Action>
+    </>}
+    {initialTab === 'About' && <About navigation={navigation} />}
+    {plan && <Plans access={access} navigation={navigation} />}
+  </DesignPage>;
 }
-
-const s = StyleSheet.create({
-  content: { padding: 16, gap: 16, paddingBottom: 32, flexGrow: 1 },
-  copy: { fontFamily: 'Geist', fontSize: 14, lineHeight: 20, color: C.text }, heading: { fontFamily: 'SpaceGrotesk', fontSize: 16, lineHeight: 24 }, small: { fontSize: 12, lineHeight: 16, color: C.muted }, mono: { fontFamily: 'SpaceMono', fontSize: 11, lineHeight: 16, color: C.muted }, large: { fontFamily: 'SpaceGrotesk', fontSize: 22, lineHeight: 28 },
-  card: { backgroundColor: C.card, borderWidth: 1, borderColor: C.edge, borderRadius: 12, padding: 16, gap: 12 }, row: { flexDirection: 'row', alignItems: 'center', gap: 8 }, between: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 }, rowWrap: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 8 }, grow: { flex: 1, minWidth: 0 },
-  button: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, minHeight: 34, borderWidth: 1, borderColor: C.edge, backgroundColor: C.field, borderRadius: 8, paddingHorizontal: 12, paddingVertical: 6 }, buttonText: { fontSize: 11, lineHeight: 16, fontFamily: 'GeistMedium', textAlign: 'center' }, primary: { backgroundColor: C.primary, borderColor: C.primary }, danger: { backgroundColor: '#b00013', borderColor: '#b00013' }, quietDanger: { backgroundColor: 'transparent', borderColor: 'transparent', paddingHorizontal: 6 }, selected: { backgroundColor: '#513e7f', borderColor: '#706184' },
-  tabs: { gap: 8, paddingBottom: 4 }, tab: { borderWidth: 1, borderColor: C.edge, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 5, justifyContent: 'center' }, tabText: { fontSize: 11, lineHeight: 16, letterSpacing: .2, color: C.muted },
-  tile: { width: 36, height: 36, borderRadius: 8, backgroundColor: '#513e7f', alignItems: 'center', justifyContent: 'center' }, connectorHead: { flexDirection: 'row', alignItems: 'center', gap: 10 }, badge: { borderWidth: 1, borderColor: C.edge, borderRadius: 999, paddingVertical: 2, paddingHorizontal: 8, alignSelf: 'flex-start' }, badgeText: { fontSize: 10, lineHeight: 14, color: C.muted, letterSpacing: .3 },
-  field: { gap: 6 }, label: { fontFamily: 'GeistMedium', fontSize: 12, lineHeight: 16 }, input: { borderWidth: 1, borderColor: C.edge, borderRadius: 8, minHeight: 34, paddingHorizontal: 12, paddingVertical: 7, fontFamily: 'Geist', fontSize: 12, lineHeight: 18, color: C.text, backgroundColor: C.field }, inputText: { fontSize: 12, lineHeight: 18, flexShrink: 1 }, divider: { height: 1, backgroundColor: C.edge }, availability: { flexDirection: 'row', alignItems: 'center', gap: 12 }, avatar: { width: 44, height: 44, borderRadius: 22, backgroundColor: '#513e7f', alignItems: 'center', justifyContent: 'center' }, track: { height: 8, backgroundColor: '#302b36', borderRadius: 999, overflow: 'hidden' }, cycle: { flexDirection: 'row', alignItems: 'center', borderWidth: 1, borderColor: C.edge, borderRadius: 8, padding: 3 }, price: { fontFamily: 'SpaceGroteskBold', fontSize: 28, lineHeight: 36 }, pack: { width: 158, gap: 8, padding: 12, borderRadius: 8, borderWidth: 1, borderColor: C.edge, backgroundColor: C.field },
-});

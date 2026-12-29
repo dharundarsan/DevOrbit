@@ -1,0 +1,37 @@
+{
+  "v3-b4-projects-details": {
+    "role": "primary",
+    "light": "screens/projects/v3-b4-projects-details.light.html",
+    "dark": "screens/projects/v3-b4-projects-details.dark.html"
+  },
+  "v3-b4-projects-form": {
+    "role": "primary",
+    "light": "screens/projects/v3-b4-projects-form.light.html",
+    "dark": "screens/projects/v3-b4-projects-form.dark.html"
+  },
+  "v3-b4-projects-home": {
+    "role": "primary",
+    "light": "screens/projects/v3-b4-projects-home.light.html",
+    "dark": "screens/projects/v3-b4-projects-home.dark.html"
+  },
+  "v2-projects-complete": {
+    "role": "supporting",
+    "light": "screens/projects/v2-projects-complete.light.html",
+    "dark": "screens/projects/v2-projects-complete.dark.html"
+  },
+  "v2-projects-edit": {
+    "role": "supporting",
+    "light": "screens/projects/v2-projects-edit.light.html",
+    "dark": "screens/projects/v2-projects-edit.dark.html"
+  },
+  "v2-projects-milestones": {
+    "role": "supporting",
+    "light": "screens/projects/v2-projects-milestones.light.html",
+    "dark": "screens/projects/v2-projects-milestones.dark.html"
+  },
+  "v2-projects-task": {
+    "role": "supporting",
+    "light": "screens/projects/v2-projects-task.light.html",
+    "dark": "screens/projects/v2-projects-task.dark.html"
+  }
+}

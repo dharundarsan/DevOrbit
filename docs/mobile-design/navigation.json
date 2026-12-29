@@ -1,0 +1,164 @@
+{
+  "source": "mobile app/src/App.js",
+  "currentTabs": [
+    "Today",
+    "Learn",
+    "Practice",
+    "Review",
+    "Profile"
+  ],
+  "targetTabs": [
+    "Today",
+    "Plans",
+    "Practice",
+    "Reels",
+    "More"
+  ],
+  "targetMore": {
+    "quickAccess": [
+      "feed",
+      "revision",
+      "community",
+      "settings"
+    ],
+    "learnAndBuild": [
+      "roadmaps",
+      "library",
+      "projects",
+      "vault",
+      "mentor"
+    ],
+    "discover": [
+      "github"
+    ],
+    "community": [
+      "arena",
+      "leaderboard"
+    ],
+    "progressAndSettings": [
+      "analytics",
+      "profile",
+      "intelligence"
+    ]
+  },
+  "existingRoutesByFeature": {
+    "today": [
+      "Today"
+    ],
+    "plans": [
+      "Plans",
+      "PlanDetails",
+      "PlanAvailability",
+      "PlanEditDay",
+      "PlanSession",
+      "PlanEditor",
+      "PlanImport",
+      "PlanReader",
+      "Publish"
+    ],
+    "practice": [
+      "Practice",
+      "PracticeTracker",
+      "Problem",
+      "AttemptHistory",
+      "Solutions",
+      "SolutionEdit",
+      "PracticeSync"
+    ],
+    "revision": [
+      "Review",
+      "SmartRevisionSession",
+      "ReviewSession",
+      "ReviewHistory",
+      "Flashcards",
+      "Flashcard"
+    ],
+    "feed": [
+      "Feed",
+      "Article",
+      "ReadingShelf"
+    ],
+    "reels": [
+      "Reels"
+    ],
+    "navigation": [
+      "Workspace",
+      "Learn"
+    ],
+    "auth": [
+      "Welcome",
+      "Goal",
+      "SignIn",
+      "Register",
+      "Verify",
+      "Recovery",
+      "ResetPassword",
+      "GuestTransfer"
+    ],
+    "settings": [
+      "Settings",
+      "Appearance",
+      "Preferences",
+      "Connections",
+      "AccountData",
+      "About"
+    ],
+    "library": [
+      "Library",
+      "Resource"
+    ],
+    "vault": [
+      "Vault",
+      "Note",
+      "NoteDetails"
+    ],
+    "roadmaps": [
+      "Roadmaps"
+    ],
+    "projects": [
+      "Projects",
+      "Project",
+      "ProjectEdit"
+    ],
+    "mentor": [
+      "Mentor",
+      "MentorAnswer"
+    ],
+    "analytics": [
+      "Analytics"
+    ],
+    "github": [
+      "GitHub"
+    ],
+    "community": [
+      "Community",
+      "PublicProfile",
+      "Report",
+      "Events"
+    ],
+    "arena": [
+      "Arena",
+      "Battle"
+    ],
+    "leaderboard": [
+      "Leaderboard"
+    ],
+    "search": [
+      "Search"
+    ],
+    "notifications": [
+      "Notifications"
+    ],
+    "profile": [
+      "Profile",
+      "EditProfile"
+    ],
+    "intelligence": [],
+    "system": []
+  },
+  "gaps": [
+    "More sheet and Orbit Intelligence have no matching standalone route in the inspected native navigator.",
+    "Plans and Reels currently live in nested stacks. Preserve existing deep links when promoting them to tabs.",
+    "Shared system and feedback states belong to their owning flows."
+  ]
+}

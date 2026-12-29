@@ -1,0 +1,17 @@
+{
+  "v2-notifications-empty": {
+    "role": "supporting",
+    "light": "screens/notifications/v2-notifications-empty.light.html",
+    "dark": "screens/notifications/v2-notifications-empty.dark.html"
+  },
+  "v2-notifications-list": {
+    "role": "supporting",
+    "light": "screens/notifications/v2-notifications-list.light.html",
+    "dark": "screens/notifications/v2-notifications-list.dark.html"
+  },
+  "v2-notifications-states": {
+    "role": "supporting",
+    "light": "screens/notifications/v2-notifications-states.light.html",
+    "dark": "screens/notifications/v2-notifications-states.dark.html"
+  }
+}

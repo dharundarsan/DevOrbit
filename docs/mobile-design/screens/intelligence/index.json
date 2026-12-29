@@ -1,0 +1,52 @@
+{
+  "v3-b5-intel-command": {
+    "role": "primary",
+    "light": "screens/intelligence/v3-b5-intel-command.light.html",
+    "dark": "screens/intelligence/v3-b5-intel-command.dark.html"
+  },
+  "v3-b5-intel-decision-lab": {
+    "role": "reference-only",
+    "light": "screens/intelligence/v3-b5-intel-decision-lab.light.html",
+    "dark": "screens/intelligence/v3-b5-intel-decision-lab.dark.html"
+  },
+  "v3-b5-intel-home": {
+    "role": "primary",
+    "light": "screens/intelligence/v3-b5-intel-home.light.html",
+    "dark": "screens/intelligence/v3-b5-intel-home.dark.html"
+  },
+  "v3-c-intel-fallback": {
+    "role": "primary",
+    "light": "screens/intelligence/v3-c-intel-fallback.light.html",
+    "dark": "screens/intelligence/v3-c-intel-fallback.dark.html"
+  },
+  "v3-c-intel-live-consent": {
+    "role": "primary",
+    "light": "screens/intelligence/v3-c-intel-live-consent.light.html",
+    "dark": "screens/intelligence/v3-c-intel-live-consent.dark.html"
+  },
+  "v3-c-intel-live-rec": {
+    "role": "primary",
+    "light": "screens/intelligence/v3-c-intel-live-rec.light.html",
+    "dark": "screens/intelligence/v3-c-intel-live-rec.dark.html"
+  },
+  "v3-c-intel-local-rec": {
+    "role": "primary",
+    "light": "screens/intelligence/v3-c-intel-local-rec.light.html",
+    "dark": "screens/intelligence/v3-c-intel-local-rec.dark.html"
+  },
+  "v3-c-intel-low-conf": {
+    "role": "primary",
+    "light": "screens/intelligence/v3-c-intel-low-conf.light.html",
+    "dark": "screens/intelligence/v3-c-intel-low-conf.dark.html"
+  },
+  "v3-c-intel-no-config": {
+    "role": "primary",
+    "light": "screens/intelligence/v3-c-intel-no-config.light.html",
+    "dark": "screens/intelligence/v3-c-intel-no-config.dark.html"
+  },
+  "v3-c-intel-no-provider": {
+    "role": "primary",
+    "light": "screens/intelligence/v3-c-intel-no-provider.light.html",
+    "dark": "screens/intelligence/v3-c-intel-no-provider.dark.html"
+  }
+}

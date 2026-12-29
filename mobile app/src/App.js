@@ -6,20 +6,33 @@ import { BottomTabBar, createBottomTabNavigator } from '@react-navigation/bottom
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import { AboutScreen, AccountDataScreen, AppearanceScreen, ConnectionsScreen, EditProfileScreen, GoalScreen, GuestTransferScreen, PreferencesScreen, ProfileScreen, RecoveryScreen, RegisterScreen, ResetPasswordScreen, SettingsScreen, SignInScreen, VerifyScreen, WelcomeScreen } from './account';
-import { ArenaScreen, BattleScreen, CommunityScreen, LeaderboardScreen, NotificationsScreen, PublicProfileScreen, ReportScreen } from './community';
-import { AnalyticsScreen, FlashcardLibraryScreen, FlashcardScreen, GitHubScreen, LibraryScreen, MaterialEditorScreen, MentorAnswerScreen, MentorScreen, NoteDetailsScreen, NoteScreen, ProjectsScreen, ReviewHistoryScreen, ReviewScreen, ReviewSessionScreen, VaultScreen } from './knowledge';
-import { LearnScreen, PlanDetailsScreen, PlanEditorScreen, PlanImportScreen, PlanReaderScreen, PlansScreen, PublishScreen, SearchScreen, TodayScreen } from './learning';
+import { ArenaScreen, BattleScreen, InviteScreen, HistoryScreen, AnswerReviewScreen } from './ArenaDesign';
+import { NotificationsScreen } from './community';
+import { CommunityScreen, LeaderboardScreen, PublicProfileScreen, ReportScreen } from './CommunityDesign';
+import { PathSyllabus, RoadmapTopic } from './RoadmapDesign';
+import PathSchedule from './path-schedule';
+import { VaultScreen, NoteScreen, NoteDetailsScreen } from './vault';
+import { LibraryScreen, LibraryNotesScreen } from './LibraryDesign';
+import LibraryAdd from './LibraryAdd';
+import { GitHubScreen, RepositoryScreen } from './GitHubDesign';
+import { AnalyticsScreen, AnalyticsDetailsScreen } from './AnalyticsDesign';
+import { MentorAnswerScreen, MentorScreen, ProjectsScreen } from './knowledge';
+import { LearnScreen, PlanDetailsScreen, PlanEditorScreen, PlanImportScreen, PlanReaderScreen, PlansScreen, PublishScreen, SearchScreen } from './learning';
+import { TodayScreen } from './today';
+import { DailyFocusScreen, FocusTaskScreen } from './daily-focus';
 import { AttemptHistoryScreen, PracticeTrackerScreen, PracticeScreen, PracticeSyncScreen, ProblemScreen, RoadmapsScreen, SolutionEditScreen, SolutionsScreen } from './practice';
 import { ArticleScreen, EventsScreen, FeedScreen, ReadingShelfScreen, ReelsScreen } from './reading';
-import { SmartRevisionSessionScreen } from './revision';
+import { ReviewScreen, DailyRead, RevisionActivity, MixedQueue } from './revision';
+import { FlashcardLibraryScreen, FlashcardScreen, ReviewHistoryScreen } from './flashcards';
+import { ReviewSessionScreen } from './review-session';
 import { ProjectScreen, ProjectEditor } from './ProjectsDesign';
 import { listenForRevisionPush, refreshRevisionPush } from './revision-push';
 import { auth } from './api';
 import { useWorkspace, WorkspaceProvider } from './state';
-import { Brand, Button, Icon, Muted, Notice, Page, useAction } from './ui';
-import { ThemeProvider, useTheme } from './theme';
+import { Brand, Button, Icon, Sheet, Row, Muted, Notice, Page, useAction } from './ui';
+import { ThemeProvider, useTheme, stitchPalettes, StitchTheme } from './theme';
 import { hideNativeSplash, StartupSplash } from './startup';
-import { PlanAvailabilityScreen, PlanEditDayScreen, PlanSessionScreen } from './planning';
+import { PlanAvailabilityScreen, PlanEditDayScreen } from './planning';
 
 const Root = createNativeStackNavigator();
 const Flow = createNativeStackNavigator();
@@ -30,13 +43,16 @@ const access = {
   SignIn: SignInScreen, Register: RegisterScreen, Verify: VerifyScreen, Recovery: RecoveryScreen, ResetPassword: ResetPasswordScreen, GuestTransfer: GuestTransferScreen,
 };
 const work = {
-  PlanAvailability: PlanAvailabilityScreen, PlanEditDay: PlanEditDayScreen, PlanSession: PlanSessionScreen,
+  PathSyllabus, PathSchedule, RoadmapTopic,
+  DailyFocus: DailyFocusScreen, FocusTask: FocusTaskScreen,
+  PlanAvailability: PlanAvailabilityScreen, PlanEditDay: PlanEditDayScreen, PlanSession: PlanDetailsScreen,
   Plans: PlansScreen, PlanDetails: PlanDetailsScreen, PlanEditor: PlanEditorScreen, PlanImport: PlanImportScreen, PlanReader: PlanReaderScreen, Publish: PublishScreen,
-  Feed: FeedScreen, Reels: ReelsScreen, Article: ArticleScreen, ReadingShelf: ReadingShelfScreen, Events: EventsScreen, Roadmaps: RoadmapsScreen, Library: LibraryScreen, Resource: MaterialEditorScreen, GitHub: GitHubScreen,
+  Feed: FeedScreen, Reels: ReelsScreen, Article: ArticleScreen, ReadingShelf: ReadingShelfScreen, Events: EventsScreen, Roadmaps: RoadmapsScreen, Library: LibraryScreen, Resource: LibraryAdd, LibraryNotes: LibraryNotesScreen, GitHub: GitHubScreen, Repository: RepositoryScreen,
   PracticeTracker: PracticeTrackerScreen, Problem: ProblemScreen, AttemptHistory: AttemptHistoryScreen, Solutions: SolutionsScreen, SolutionEdit: SolutionEditScreen, PracticeSync: PracticeSyncScreen,
-  SmartRevisionSession: SmartRevisionSessionScreen, ReviewSession: ReviewSessionScreen, ReviewHistory: ReviewHistoryScreen, Flashcards: FlashcardLibraryScreen, Vault: VaultScreen, Note: NoteScreen, NoteDetails: NoteDetailsScreen, Flashcard: FlashcardScreen, Mentor: MentorScreen, MentorAnswer: MentorAnswerScreen,
-  Projects: ProjectsScreen, Project: ProjectScreen, ProjectEdit: ProjectEditor, Analytics: AnalyticsScreen, Search: SearchScreen, Notifications: NotificationsScreen,
-  Community: CommunityScreen, PublicProfile: PublicProfileScreen, Arena: ArenaScreen, Battle: BattleScreen, Leaderboard: LeaderboardScreen, Report: ReportScreen,
+  DailyRead, RevisionActivity, MixedQueue,
+  SmartRevisionSession: ReviewSessionScreen, ReviewSession: ReviewSessionScreen, ReviewHistory: ReviewHistoryScreen, Flashcards: FlashcardLibraryScreen, Vault: VaultScreen, Note: NoteScreen, NoteDetails: NoteDetailsScreen, Flashcard: FlashcardScreen, Mentor: MentorScreen, MentorAnswer: MentorAnswerScreen,
+  Projects: ProjectsScreen, Project: ProjectScreen, ProjectEdit: ProjectEditor, Analytics: AnalyticsScreen, AnalyticsDetails: AnalyticsDetailsScreen, Search: SearchScreen, Notifications: NotificationsScreen,
+  Community: CommunityScreen, PublicProfile: PublicProfileScreen, Arena: ArenaScreen, Battle: BattleScreen, BattleInvite: InviteScreen, MatchHistory: HistoryScreen, AnswerReview: AnswerReviewScreen, Leaderboard: LeaderboardScreen, Report: ReportScreen,
   Settings: SettingsScreen, Appearance: AppearanceScreen, Preferences: PreferencesScreen, EditProfile: EditProfileScreen, Connections: ConnectionsScreen, AccountData: AccountDataScreen, About: AboutScreen,
   ...access,
 };
@@ -55,32 +71,45 @@ const tabScreens = [
 function WorkspaceBar(props) {
   const { state, navigation } = props;
   const parent = state.routes[state.index];
-  if (getFocusedRouteNameFromRoute(parent) === 'Article') return null;
+  const { mode } = useTheme();
+  const [more, setMore] = React.useState(false);
+  const reels = getFocusedRouteNameFromRoute(parent) === 'Reels';
+  const bar = stitchPalettes[mode];
+  if (['Article', 'FocusTask', 'ReviewSession', 'SmartRevisionSession'].includes(getFocusedRouteNameFromRoute(parent))) return null;
   if (!['Feed', 'Reels', 'Roadmaps'].includes(getFocusedRouteNameFromRoute(parent))) return <BottomTabBar {...props} />;
   const links = [
     ['Today', 'home', 'Today', 'TodayHome'], ['Plans', 'plan', 'Learn', 'Plans'],
-    ['Practice', 'practice', 'Practice', 'PracticeHome'], getFocusedRouteNameFromRoute(parent) === 'Roadmaps' ? ['Roadmaps', 'map', parent.name, 'Roadmaps'] : ['Vault', 'archive', parent.name, 'Vault'],
-    ['Feed', 'feed', parent.name, 'Feed'],
+    ['Practice', 'practice', 'Practice', 'PracticeHome'], reels ? ['Reels', 'watch', parent.name, 'Reels'] :
+      getFocusedRouteNameFromRoute(parent) === 'Roadmaps' ? ['Roadmaps', 'map', parent.name, 'Roadmaps'] : ['Vault', 'archive', parent.name, 'Vault'],
+    reels ? ['More', 'dots', parent.name, 'More'] : ['Feed', 'feed', parent.name, 'Feed'],
   ];
-  return <SafeAreaView edges={['bottom']} style={{ backgroundColor: '#0f0d15' }}>
-    <View style={{ height: 65, flexDirection: 'row', borderTopWidth: 1, borderColor: '#494454' }}>
+  return <SafeAreaView edges={['bottom']} style={{ backgroundColor: bar.tab }}>
+    <View style={{ height: 65, flexDirection: 'row', borderTopWidth: 1, borderColor: bar.edge }}>
       {links.map(([label, icon, tab, screen]) => {
-        const selected = getFocusedRouteNameFromRoute(parent) === 'Roadmaps' ? screen === 'Roadmaps' : screen === 'Feed';
-        const tint = selected ? '#d0bcff' : '#cbc3d7';
+        const selected = reels ? screen === 'Reels' : getFocusedRouteNameFromRoute(parent) === 'Roadmaps' ? screen === 'Roadmaps' : screen === 'Feed';
+        const tint = selected ? bar.accent : bar.secondary;
         return <Pressable key={label} accessibilityRole="tab" accessibilityState={{ selected }}
           style={{ flex: 1, justifyContent: 'center', alignItems: 'center', gap: 3 }}
-          onPress={() => { if (!selected || getFocusedRouteNameFromRoute(parent) === 'Reels') navigation.navigate(tab, { screen }); }}>
-          {getFocusedRouteNameFromRoute(parent) === 'Roadmaps' ? <Text style={{fontFamily:'MaterialSymbols',fontSize:16,lineHeight:16,color:tint}}>{({Today:'home',Plans:'event_note',Practice:'code',Roadmaps:'route',Feed:'newspaper'})[label]}</Text> : <Icon name={icon} size={19} tint={tint}/>}
+          onPress={() => { if (screen === 'More') setMore(true); else if (!selected) navigation.navigate(tab, { screen }); }}>
+          <Icon name={icon} size={19} tint={tint} />
           <Text style={{ fontSize: 11, lineHeight: 14, color: tint, fontFamily: 'GeistMedium' }}>{label}</Text>
         </Pressable>;
       })}
     </View>
+    {more && reels && <StitchTheme><Sheet title="More" onClose={() => setMore(false)}>
+      {[['Tech Feed', 'feed', 'Feed'], ['Reading shelf', 'save', 'ReadingShelf'],
+        ['Knowledge Vault', 'archive', 'Vault'], ['Learning Library', 'library', 'Library']].map(([title, icon, screen]) =>
+        <Row key={screen} title={title} icon={icon} onPress={() => {
+          setMore(false);
+          navigation.navigate(parent.name, { screen });
+        }} />)}
+    </Sheet></StitchTheme>}
   </SafeAreaView>;
 }
 
 function WorkspaceTabs() {
   const { color } = useTheme();
-  return <Tabs.Navigator tabBar={WorkspaceBar} initialRouteName="Today" screenOptions={{
+  return <Tabs.Navigator tabBar={props => <WorkspaceBar {...props} />} initialRouteName="Today" screenOptions={{
     headerShown: false, tabBarStyle: { backgroundColor: color.tab, borderTopColor: color.edge, minHeight: 57 },
     tabBarActiveTintColor: color.accentText, tabBarInactiveTintColor: color.faint,
     tabBarLabelStyle: { fontSize: 11, fontWeight: '700' },

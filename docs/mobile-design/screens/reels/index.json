@@ -1,0 +1,12 @@
+{
+  "v3-b4-reels-home": {
+    "role": "primary",
+    "light": "screens/reels/v3-b4-reels-home.light.html",
+    "dark": "screens/reels/v3-b4-reels-home.dark.html"
+  },
+  "v3-b4-reels-queue": {
+    "role": "primary",
+    "light": "screens/reels/v3-b4-reels-queue.light.html",
+    "dark": "screens/reels/v3-b4-reels-queue.dark.html"
+  }
+}

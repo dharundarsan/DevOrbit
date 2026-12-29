@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bv3 — Batch 3 — Revision — Daily Read &amp; Quick Check — Dark</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" src="../../tailwind.config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&family=Geist:wght@400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+  </style>
+</head>
+<body class="bg-dark-surface text-dark-on-surface font-body antialiased">
+  <div class="min-h-screen flex flex-col bg-dark-surface pb-24">
+    <header class="sticky top-0 z-20 px-4 pt-3 pb-3 bg-dark-surface/95 backdrop-blur border-b border-dark-outline-variant flex items-center justify-between gap-2">
+      <a href="#revision-home" aria-label="Back to Daily revision" class="w-11 h-11 rounded-full bg-dark-surface-container-low border border-dark-outline-variant text-dark-on-surface flex items-center justify-center shrink-0">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_back</span>
+      </a>
+      <div class="flex flex-col items-center">
+        <h1 class="font-title text-title-md text-dark-on-surface" data-design-text-token="title-md">Daily read</h1>
+        <span class="font-mono text-mono-sm text-dark-primary" data-design-text-token="mono-sm">DSA patterns · 2 min</span>
+      </div>
+      <div class="w-11 h-11 shrink-0" aria-hidden="true"></div>
+    </header>
+
+    <main class="flex-1 px-4 py-4 flex flex-col gap-5">
+      <!-- 16. Daily Read -->
+      <article class="p-4 rounded-lg bg-dark-surface-container-lowest border border-dark-outline-variant flex flex-col gap-3">
+        <h2 class="font-headline text-headline-md text-dark-on-surface" data-design-text-token="headline-md">Mark a node when you enqueue it</h2>
+        <p class="font-body text-body-md text-dark-on-surface-variant" data-design-text-token="body-md">In Breadth-First Search, marking a node as visited only when you pop it allows neighbors in the same level to enqueue it multiple times, blowing up queue memory.</p>
+
+        <pre class="p-3 rounded-md bg-dark-surface-container-low font-mono text-mono-sm text-dark-on-surface overflow-x-auto">for nxt in graph[cur]:
+    if nxt not in visited:
+        visited.add(nxt)   # mark on enqueue
+        queue.append(nxt)</pre>
+
+        <div class="p-3 rounded-md bg-dark-secondary-container text-dark-on-secondary-container flex flex-col gap-1">
+          <span class="font-label text-label-sm uppercase tracking-wider" data-design-text-token="label-sm">Key takeaway</span>
+          <span class="font-body text-body-sm" data-design-text-token="body-sm">Mark visited at enqueue time so each vertex enters the queue at most once.</span>
+        </div>
+      </article>
+
+      <!-- 17. Quick Check (A, B, C) -->
+      <section aria-labelledby="quick-check-heading" class="p-4 rounded-lg bg-dark-surface-container-lowest border border-dark-outline-variant flex flex-col gap-3">
+        <div class="flex items-center justify-between">
+          <h2 id="quick-check-heading" class="font-title text-title-md text-dark-on-surface" data-design-text-token="title-md">Quick check</h2>
+          <span class="px-2 py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-sm" data-design-text-token="label-sm">Correct</span>
+        </div>
+        <p class="font-body text-body-md text-dark-on-surface" data-design-text-token="body-md">What happens in a dense graph if you mark nodes visited only upon popping from the BFS queue?</p>
+
+        <div class="flex flex-col gap-2">
+          <button type="button" class="min-h-11 px-3.5 py-2.5 rounded-md bg-dark-surface-container-low border border-dark-outline-variant text-left font-body text-body-sm text-dark-on-surface" data-design-text-token="body-sm">A. BFS returns the longest path instead of shortest</button>
+          <button type="button" aria-pressed="true" class="min-h-11 px-3.5 py-2.5 rounded-md bg-success-container border-2 border-success text-left font-body text-body-sm text-on-success-container flex items-center justify-between gap-2" data-design-text-token="body-sm">
+            <span>B. Duplicate nodes fill the queue and cause O(E) queue spikes</span>
+            <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">check_circle</span>
+          </button>
+          <button type="button" class="min-h-11 px-3.5 py-2.5 rounded-md bg-dark-surface-container-low border border-dark-outline-variant text-left font-body text-body-sm text-dark-on-surface" data-design-text-token="body-sm">C. Time complexity improves to O(V)</button>
+        </div>
+
+        <p class="font-body text-body-sm text-dark-on-surface-variant" data-design-text-token="body-sm">Explanation: Multiple parents at depth d can push the same unvisited neighbor at depth d+1 before it is popped.</p>
+      </section>
+    </main>
+
+    <div class="fixed bottom-0 inset-x-0 z-20 p-4 bg-dark-surface-container-lowest border-t border-dark-outline-variant">
+      <a href="#mixed-queue" class="w-full min-h-11 rounded-md bg-dark-primary text-dark-on-primary font-label text-label-lg inline-flex items-center justify-center" data-design-text-token="label-lg">Continue to Mixed Queue</a>
+    </div>
+  </div>
+</body>
+</html>

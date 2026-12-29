@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bv3 — Batch 5 — Profile — Edit &amp; Privacy — Light</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" src="../../tailwind.config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&family=Geist:wght@400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-screen flex flex-col bg-light-surface pb-24">
+    <header class="sticky top-0 z-20 px-4 pt-3 pb-3 bg-light-surface/95 backdrop-blur border-b border-light-outline-variant flex items-center justify-between gap-2">
+      <a href="#more" aria-label="Back to More" class="w-11 h-11 rounded-full bg-light-surface-container-low border border-light-outline-variant text-light-on-surface flex items-center justify-center shrink-0">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_back</span>
+      </a>
+      <h1 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Your profile</h1>
+      <a href="#public-profile" class="min-h-11 px-3 rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-sm inline-flex items-center" data-design-text-token="label-sm">View public</a>
+    </header>
+
+    <main class="flex-1 px-4 py-4 flex flex-col gap-4">
+      <section class="p-4 rounded-lg bg-light-surface-container-lowest border border-light-outline-variant flex flex-col gap-3">
+        <label class="flex flex-col gap-1">
+          <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Display name</span>
+          <input type="text" value="Alex Rivera" class="w-full min-h-11 px-3 rounded bg-light-surface-container-low border border-light-outline-variant font-body text-body-md text-light-on-surface">
+        </label>
+        <div class="grid grid-cols-2 gap-2.5">
+          <label class="flex flex-col gap-1">
+            <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Handle</span>
+            <input type="text" value="@alex_dev" class="w-full min-h-11 px-3 rounded bg-light-surface-container-low border border-light-outline-variant font-mono text-mono-sm text-light-on-surface">
+          </label>
+          <label class="flex flex-col gap-1">
+            <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Role</span>
+            <input type="text" value="Backend Engineer" class="w-full min-h-11 px-3 rounded bg-light-surface-container-low border border-light-outline-variant font-body text-body-sm text-light-on-surface">
+          </label>
+        </div>
+        <label class="flex flex-col gap-1">
+          <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Technology stack</span>
+          <input type="text" value="Go, Rust, PostgreSQL, Kafka" class="w-full min-h-11 px-3 rounded bg-light-surface-container-low border border-light-outline-variant font-mono text-mono-sm text-light-on-surface">
+        </label>
+        <label class="flex flex-col gap-1">
+          <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Biography</span>
+          <textarea rows="2" class="w-full px-3 py-2 rounded bg-light-surface-container-low border border-light-outline-variant font-body text-body-sm text-light-on-surface">Building distributed storage engines and practicing DSA patterns daily.</textarea>
+        </label>
+      </section>
+
+      <!-- 22. Profile Privacy & Ranking Participation -->
+      <section class="p-4 rounded-lg bg-light-surface-container-lowest border border-light-outline-variant flex flex-col gap-3">
+        <h2 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Profile privacy</h2>
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" class="min-h-11 px-3 rounded-md bg-light-surface-container-low border border-light-outline-variant text-light-on-surface font-label text-label-sm" data-design-text-token="label-sm">Private</button>
+          <button type="button" aria-pressed="true" class="min-h-11 px-3 rounded-md bg-light-secondary-container border-2 border-light-primary text-light-on-secondary-container font-label text-label-sm" data-design-text-token="label-sm">Public &amp; discoverable</button>
+        </div>
+        <div class="flex items-center justify-between pt-2 border-t border-light-outline-variant">
+          <div class="flex flex-col">
+            <span class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Participate in rankings</span>
+            <span class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Show my XP on Leaderboard</span>
+          </div>
+          <button type="button" role="switch" aria-checked="true" aria-label="Participate in rankings" class="w-12 h-7 rounded-full bg-light-primary p-1 flex items-center justify-end shrink-0">
+            <span class="w-5 h-5 rounded-full bg-light-on-primary"></span>
+          </button>
+        </div>
+      </section>
+    </main>
+
+    <div class="fixed bottom-0 inset-x-0 z-20 p-4 bg-light-surface-container-lowest border-t border-light-outline-variant">
+      <button type="button" class="w-full min-h-11 rounded-md bg-light-primary text-light-on-primary font-label text-label-lg" data-design-text-token="label-lg">Save profile</button>
+    </div>
+  </div>
+</body>
+</html>

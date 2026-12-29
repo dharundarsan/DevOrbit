@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bv3 — Batch 3 — Practice — Quick Log — Light</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" src="../../tailwind.config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&family=Geist:wght@400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-screen flex flex-col bg-light-surface pb-24">
+    <header class="sticky top-0 z-20 px-4 pt-3 pb-3 bg-light-surface/95 backdrop-blur border-b border-light-outline-variant flex items-center justify-between gap-2">
+      <a href="#practice" aria-label="Back to Practice" class="w-11 h-11 rounded-full bg-light-surface-container-low border border-light-outline-variant text-light-on-surface flex items-center justify-center shrink-0">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">close</span>
+      </a>
+      <div class="flex flex-col items-center">
+        <h1 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Ten-second quick log</h1>
+        <span class="font-mono text-mono-sm text-light-primary" data-design-text-token="mono-sm">URL or problem title</span>
+      </div>
+      <div class="w-11 h-11 shrink-0" aria-hidden="true"></div>
+    </header>
+
+    <main class="flex-1 px-4 py-4 flex flex-col gap-5">
+      <div class="p-3 rounded-lg bg-light-secondary-container text-light-on-secondary-container font-label text-label-sm" data-design-text-token="label-sm">
+        REFERENCE ONLY — Component and State Examples
+      </div>
+      <!-- Problem URL or Title Input -->
+      <section class="p-4 rounded-lg bg-light-surface-container-lowest border border-light-outline-variant flex flex-col gap-3">
+        <label class="flex flex-col gap-1.5">
+          <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Problem URL or title</span>
+          <input type="text" value="https://leetcode.com/problems/lru-cache/" class="w-full min-h-11 px-3 rounded bg-light-surface-container-low border-2 border-light-primary font-mono text-mono-sm text-light-on-surface">
+        </label>
+
+        <div class="flex flex-wrap gap-1.5">
+          <span class="px-2.5 py-1 rounded-full bg-light-surface-container-low border border-light-outline-variant font-mono text-mono-sm text-light-on-surface-variant" data-design-text-token="mono-sm">LeetCode</span>
+          <span class="px-2.5 py-1 rounded-full bg-light-surface-container-low border border-light-outline-variant font-mono text-mono-sm text-light-on-surface-variant" data-design-text-token="mono-sm">NeetCode</span>
+          <span class="px-2.5 py-1 rounded-full bg-light-surface-container-low border border-light-outline-variant font-mono text-mono-sm text-light-on-surface-variant" data-design-text-token="mono-sm">Codeforces</span>
+          <span class="px-2.5 py-1 rounded-full bg-light-surface-container-low border border-light-outline-variant font-mono text-mono-sm text-light-on-surface-variant" data-design-text-token="mono-sm">Custom URL</span>
+        </div>
+
+        <div class="flex items-center gap-2 text-body-sm font-body text-light-on-surface-variant">
+          <span class="material-symbols-outlined text-body-lg text-light-primary" aria-hidden="true">check_circle</span>
+          <span data-design-text-token="body-sm">Valid LeetCode URL · Slug matched: lru-cache</span>
+        </div>
+      </section>
+
+      <!-- Existing Problem Detected State -->
+      <section aria-label="Existing problem detected" class="p-4 rounded-lg bg-light-secondary-container text-light-on-secondary-container flex flex-col gap-2">
+        <div class="flex items-center gap-2">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">merge_type</span>
+          <h2 class="font-title text-title-md" data-design-text-token="title-md">Existing problem detected</h2>
+        </div>
+        <p class="font-body text-body-sm" data-design-text-token="body-sm">146. LRU Cache is already in your Problem Log (2 previous attempts). Logging again will append this attempt and preserve your notes and revision schedule.</p>
+        <div class="flex items-center gap-2 pt-1">
+          <a href="#problem-details" class="min-h-11 px-3 rounded-md bg-light-surface-container-lowest text-light-on-surface font-label text-label-md inline-flex items-center" data-design-text-token="label-md">View existing entry</a>
+        </div>
+      </section>
+
+      <!-- Automatic Duplicate Merging Explanation -->
+      <section class="p-3.5 rounded-lg bg-light-surface-container-low border border-light-outline-variant flex items-start gap-2.5">
+        <span class="material-symbols-outlined text-title-md text-light-primary shrink-0 mt-0.5" aria-hidden="true">auto_fix_high</span>
+        <div class="flex flex-col gap-0.5">
+          <span class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Automatic duplicate merging</span>
+          <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Canonical URLs from LeetCode, NeetCode, and Codeforces normalize automatically so you never create duplicate problem cards.</p>
+        </div>
+      </section>
+
+      <!-- Validation Example (Malformed input state) -->
+      <section class="p-3.5 rounded-lg bg-light-error-container text-light-on-error-container flex items-start gap-2.5">
+        <span class="material-symbols-outlined text-title-md shrink-0 mt-0.5" aria-hidden="true">error</span>
+        <div class="flex flex-col gap-0.5">
+          <span class="font-label text-label-md" data-design-text-token="label-md">Validation check</span>
+          <p class="font-body text-body-sm" data-design-text-token="body-sm">Enter a full problem URL (https://...) or at least 3 characters for a custom problem title.</p>
+        </div>
+      </section>
+    </main>
+
+    <div class="fixed bottom-0 inset-x-0 z-20 p-4 bg-light-surface-container-lowest border-t border-light-outline-variant">
+      <a href="#log-reflect" class="w-full min-h-11 rounded-md bg-light-primary text-light-on-primary font-label text-label-lg inline-flex items-center justify-center gap-2" data-design-text-token="label-lg">
+        <span>Log &amp; reflect</span>
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_forward</span>
+      </a>
+    </div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Search Results — DevOrbit</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" src="../../design-systems/devorbit-mobile/tailwind.config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+  </style>
+</head>
+<body class="bg-background dark:bg-dark-background text-text-primary dark:text-dark-text-primary font-body antialiased">
+  <div class="min-h-screen flex flex-col bg-background dark:bg-dark-background max-w-[390px] mx-auto pb-8">
+    <header class="sticky top-0 z-20 bg-background/95 dark:bg-dark-background/95 backdrop-blur px-4 pt-4 pb-3 flex flex-col gap-2.5 border-b border-outline/60 dark:border-dark-outline/60">
+      <div class="flex items-center gap-2.5">
+        <a href="#today" aria-label="Back" class="w-11 h-11 rounded-full bg-surface dark:bg-dark-surface border border-outline dark:border-dark-outline flex items-center justify-center text-text-primary dark:text-dark-text-primary shrink-0">
+          <span class="material-symbols-outlined text-section" aria-hidden="true">arrow_back</span>
+        </a>
+        <div class="flex-1 flex items-center gap-2 min-h-11 px-3.5 rounded-full bg-surface dark:bg-dark-surface border border-outline dark:border-dark-outline">
+          <span class="material-symbols-outlined text-section text-text-secondary dark:text-dark-text-secondary shrink-0" aria-hidden="true">search</span>
+          <input type="search" value="PostgreSQL" aria-label="Global search" class="w-full bg-transparent border-0 p-0 text-body text-text-primary dark:text-dark-text-primary focus:ring-0">
+          <button type="button" aria-label="Clear query" class="text-text-secondary dark:text-dark-text-secondary shrink-0">
+            <span class="material-symbols-outlined text-card-title" aria-hidden="true">close</span>
+          </button>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 overflow-x-auto pb-0.5">
+        <button type="button" class="min-h-8 px-3 rounded-full bg-primary dark:bg-dark-primary text-on-primary dark:text-dark-on-primary font-label text-label shrink-0" data-design-text-token="label">All (6)</button>
+        <button type="button" class="min-h-8 px-3 rounded-full bg-surface dark:bg-dark-surface border border-outline dark:border-dark-outline text-text-secondary dark:text-dark-text-secondary font-label text-label shrink-0" data-design-text-token="label">Plans</button>
+        <button type="button" class="min-h-8 px-3 rounded-full bg-surface dark:bg-dark-surface border border-outline dark:border-dark-outline text-text-secondary dark:text-dark-text-secondary font-label text-label shrink-0" data-design-text-token="label">Notes</button>
+        <button type="button" class="min-h-8 px-3 rounded-full bg-surface dark:bg-dark-surface border border-outline dark:border-dark-outline text-text-secondary dark:text-dark-text-secondary font-label text-label shrink-0" data-design-text-token="label">Flashcards</button>
+      </div>
+    </header>
+
+    <main class="flex-1 px-4 py-4 flex flex-col gap-5">
+      <!-- Plans & Roadmaps -->
+      <section aria-label="Plans and roadmaps" class="flex flex-col gap-2">
+        <h2 class="font-label text-label text-text-secondary dark:text-dark-text-secondary" data-design-text-token="label">Learning Plans &amp; Roadmaps</h2>
+        <div class="rounded-xl bg-surface dark:bg-dark-surface border border-outline dark:border-dark-outline divide-y divide-outline dark:divide-dark-outline">
+          <a href="#plan" class="p-3.5 flex items-center justify-between gap-3">
+            <div class="flex flex-col min-w-0">
+              <span class="font-body text-body text-text-primary dark:text-dark-text-primary truncate" data-design-text-token="body">PostgreSQL Internals &amp; Tuning</span>
+              <span class="font-body text-label font-normal text-text-secondary dark:text-dark-text-secondary" data-design-text-token="secondary">Learning Plan · 4 weeks</span>
+            </div>
+            <span class="material-symbols-outlined text-section text-text-secondary dark:text-dark-text-secondary shrink-0" aria-hidden="true">chevron_right</span>
+          </a>
+        </div>
+      </section>
+
+      <!-- Notes & Flashcards -->
+      <section aria-label="Notes and flashcards" class="flex flex-col gap-2">
+        <h2 class="font-label text-label text-text-secondary dark:text-dark-text-secondary" data-design-text-token="label">Knowledge Vault &amp; Flashcards</h2>
+        <div class="rounded-xl bg-surface dark:bg-dark-surface border border-outline dark:border-dark-outline divide-y divide-outline dark:divide-dark-outline">
+          <a href="#note" class="p-3.5 flex items-center justify-between gap-3">
+            <div class="flex flex-col min-w-0">
+              <span class="font-body text-body text-text-primary dark:text-dark-text-primary truncate" data-design-text-token="body">B-Tree vs Hash Index Notes</span>
+              <span class="font-body text-label font-normal text-text-secondary dark:text-dark-text-secondary" data-design-text-token="secondary">Note · Updated Dec 24</span>
+            </div>
+            <span class="material-symbols-outlined text-section text-text-secondary dark:text-dark-text-secondary shrink-0" aria-hidden="true">chevron_right</span>
+          </a>
+          <a href="#flashcard" class="p-3.5 flex items-center justify-between gap-3">
+            <div class="flex flex-col min-w-0">
+              <span class="font-body text-body text-text-primary dark:text-dark-text-primary truncate" data-design-text-token="body">MVCC &amp; Vacuuming</span>
+              <span class="font-body text-label font-normal text-text-secondary dark:text-dark-text-secondary" data-design-text-token="secondary">Flashcard · Due tomorrow</span>
+            </div>
+            <span class="material-symbols-outlined text-section text-text-secondary dark:text-dark-text-secondary shrink-0" aria-hidden="true">chevron_right</span>
+          </a>
+        </div>
+      </section>
+
+      <!-- Projects & Articles -->
+      <section aria-label="Projects and articles" class="flex flex-col gap-2">
+        <h2 class="font-label text-label text-text-secondary dark:text-dark-text-secondary" data-design-text-token="label">Projects &amp; Articles</h2>
+        <div class="rounded-xl bg-surface dark:bg-dark-surface border border-outline dark:border-dark-outline divide-y divide-outline dark:divide-dark-outline">
+          <a href="#project" class="p-3.5 flex items-center justify-between gap-3">
+            <div class="flex flex-col min-w-0">
+              <span class="font-body text-body text-text-primary dark:text-dark-text-primary truncate" data-design-text-token="body">Personal Finance Tracker</span>
+              <span class="font-body text-label font-normal text-text-secondary dark:text-dark-text-secondary" data-design-text-token="secondary">Project · Uses PostgreSQL</span>
+            </div>
+            <span class="material-symbols-outlined text-section text-text-secondary dark:text-dark-text-secondary shrink-0" aria-hidden="true">chevron_right</span>
+          </a>
+        </div>
+      </section>
+    </main>
+  </div>
+</body>
+</html>

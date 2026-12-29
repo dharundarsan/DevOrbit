@@ -1,0 +1,72 @@
+{
+  "v3-b5-mentor-chat": {
+    "role": "primary",
+    "light": "screens/mentor/v3-b5-mentor-chat.light.html",
+    "dark": "screens/mentor/v3-b5-mentor-chat.dark.html"
+  },
+  "v3-b5-mentor-home": {
+    "role": "primary",
+    "light": "screens/mentor/v3-b5-mentor-home.light.html",
+    "dark": "screens/mentor/v3-b5-mentor-home.dark.html"
+  },
+  "v3-b5-mentor-states": {
+    "role": "reference-only",
+    "light": "screens/mentor/v3-b5-mentor-states.light.html",
+    "dark": "screens/mentor/v3-b5-mentor-states.dark.html"
+  },
+  "v3-c-mentor-context-in": {
+    "role": "primary",
+    "light": "screens/mentor/v3-c-mentor-context-in.light.html",
+    "dark": "screens/mentor/v3-c-mentor-context-in.dark.html"
+  },
+  "v3-c-mentor-context-out": {
+    "role": "primary",
+    "light": "screens/mentor/v3-c-mentor-context-out.light.html",
+    "dark": "screens/mentor/v3-c-mentor-context-out.dark.html"
+  },
+  "v3-c-mentor-failed": {
+    "role": "primary",
+    "light": "screens/mentor/v3-c-mentor-failed.light.html",
+    "dark": "screens/mentor/v3-c-mentor-failed.dark.html"
+  },
+  "v3-c-mentor-generating": {
+    "role": "primary",
+    "light": "screens/mentor/v3-c-mentor-generating.light.html",
+    "dark": "screens/mentor/v3-c-mentor-generating.dark.html"
+  },
+  "v3-c-mentor-no-credits": {
+    "role": "primary",
+    "light": "screens/mentor/v3-c-mentor-no-credits.light.html",
+    "dark": "screens/mentor/v3-c-mentor-no-credits.dark.html"
+  },
+  "v3-c-mentor-restricted": {
+    "role": "primary",
+    "light": "screens/mentor/v3-c-mentor-restricted.light.html",
+    "dark": "screens/mentor/v3-c-mentor-restricted.dark.html"
+  },
+  "v3-c-mentor-retry": {
+    "role": "primary",
+    "light": "screens/mentor/v3-c-mentor-retry.light.html",
+    "dark": "screens/mentor/v3-c-mentor-retry.dark.html"
+  },
+  "v2-ai-code": {
+    "role": "supporting",
+    "light": "screens/mentor/v2-ai-code.light.html",
+    "dark": "screens/mentor/v2-ai-code.dark.html"
+  },
+  "v2-ai-explain": {
+    "role": "supporting",
+    "light": "screens/mentor/v2-ai-explain.light.html",
+    "dark": "screens/mentor/v2-ai-explain.dark.html"
+  },
+  "v2-ai-hint": {
+    "role": "supporting",
+    "light": "screens/mentor/v2-ai-hint.light.html",
+    "dark": "screens/mentor/v2-ai-hint.dark.html"
+  },
+  "v2-ai-sheet": {
+    "role": "supporting",
+    "light": "screens/mentor/v2-ai-sheet.light.html",
+    "dark": "screens/mentor/v2-ai-sheet.dark.html"
+  }
+}

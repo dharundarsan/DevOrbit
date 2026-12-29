@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Unsaved Changes Confirmation — DevOrbit</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" src="../../design-systems/devorbit-mobile/tailwind.config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+  </style>
+</head>
+<body class="bg-background dark:bg-dark-background text-text-primary dark:text-dark-text-primary font-body antialiased">
+  <div class="min-h-screen flex flex-col justify-center px-4 bg-text-primary/40 dark:bg-dark-background/80 max-w-[390px] mx-auto">
+    <section role="dialog" aria-modal="true" aria-labelledby="unsaved-title" class="p-5 rounded-xl bg-surface dark:bg-dark-surface border border-outline dark:border-dark-outline flex flex-col gap-4 shadow-lg">
+      <div class="w-12 h-12 rounded-full bg-warning-soft dark:bg-dark-warning-soft text-warning dark:text-dark-warning flex items-center justify-center">
+        <span class="material-symbols-outlined text-section" aria-hidden="true">edit_note</span>
+      </div>
+      <div class="flex flex-col gap-1.5">
+        <h1 id="unsaved-title" class="font-headline text-section text-text-primary dark:text-dark-text-primary" data-design-text-token="section">Discard unsaved changes?</h1>
+        <p class="font-body text-body text-text-secondary dark:text-dark-text-secondary text-pretty" data-design-text-token="body">You have unsaved edits in your note "B-Tree vs Hash Index". Leaving now will discard those edits.</p>
+      </div>
+      <div class="flex items-center gap-2.5 pt-1">
+        <button type="button" class="flex-1 min-h-11 rounded-full bg-primary dark:bg-dark-primary text-on-primary dark:text-dark-on-primary font-label text-label" data-design-text-token="label">Keep Editing</button>
+        <button type="button" class="flex-1 min-h-11 rounded-full bg-error-soft dark:bg-dark-surface-elevated text-error dark:text-dark-error font-label text-label" data-design-text-token="label">Discard</button>
+      </div>
+    </section>
+  </div>
+</body>
+</html>

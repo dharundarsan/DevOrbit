@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Direction B v2 — Today — Practice Task Session</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" src="../../design-systems/devorbit-mobile/tailwind.config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+  </style>
+</head>
+<body class="bg-background text-text-primary font-body antialiased">
+  <div class="min-h-screen flex flex-col justify-between bg-background px-4 pt-4 pb-8">
+    <div class="flex flex-col gap-5">
+      <header class="flex items-center justify-between gap-2">
+        <a href="#focus-mode" aria-label="Return to learning session" class="w-11 h-11 rounded-full bg-surface border border-outline flex items-center justify-center text-text-primary">
+          <span class="material-symbols-outlined text-section" aria-hidden="true">arrow_back</span>
+        </a>
+        <span class="font-mono text-mono-sm text-text-secondary tabular-nums" data-design-text-token="mono-sm">TASK 3 OF 5 · 25M</span>
+        <span class="px-2.5 py-1 rounded-full bg-success-soft text-success font-label text-label" data-design-text-token="label">Easy</span>
+      </header>
+
+      <main class="flex flex-col gap-4">
+        <div class="flex flex-col gap-1.5">
+          <span class="font-label text-label text-primary" data-design-text-token="label">Hash Maps &amp; Arrays</span>
+          <h1 class="font-headline text-screen-title text-text-primary text-balance" data-design-text-token="screen-title">Two Sum</h1>
+        </div>
+
+        <!-- Problem Summary Card -->
+        <section aria-label="Coding problem summary" class="p-4 rounded-xl bg-surface border border-outline flex flex-col gap-3">
+          <p class="font-body text-body text-text-primary text-pretty" data-design-text-token="body">Given an array of integers <code class="font-mono text-mono-sm bg-surface-elevated px-1.5 py-0.5 rounded">nums</code> and an integer <code class="font-mono text-mono-sm bg-surface-elevated px-1.5 py-0.5 rounded">target</code>, return indices of the two numbers that add up to <code class="font-mono text-mono-sm bg-surface-elevated px-1.5 py-0.5 rounded">target</code>.</p>
+
+          <div class="p-3 rounded-lg bg-surface-elevated flex flex-col gap-1 font-mono text-mono-sm text-text-primary">
+            <span data-design-text-token="mono-sm">Input: nums = [2, 7, 11, 15], target = 9</span>
+            <span class="text-primary" data-design-text-token="mono-sm">Output: [0, 1]</span>
+          </div>
+
+          <div class="flex items-center justify-between gap-2 text-text-secondary">
+            <span class="font-body text-label font-normal" data-design-text-token="secondary">Target complexity: O(n)</span>
+            <span class="font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">LC #1</span>
+          </div>
+        </section>
+
+        <!-- Quick Result Logger -->
+        <section aria-label="Log practice result" class="p-4 rounded-xl bg-surface border border-outline flex flex-col gap-3">
+          <span class="font-title text-card-title text-text-primary" data-design-text-token="card-title">Log practice result</span>
+          <div class="grid grid-cols-3 gap-2">
+            <button type="button" class="res-opt min-h-11 px-2 rounded-xl bg-primary-soft border-2 border-primary text-primary font-label text-label" data-design-text-token="label">Solved</button>
+            <button type="button" class="res-opt min-h-11 px-2 rounded-xl bg-background border border-outline text-text-primary font-label text-label" data-design-text-token="label">Attempted</button>
+            <button type="button" class="res-opt min-h-11 px-2 rounded-xl bg-background border border-outline text-text-primary font-label text-label" data-design-text-token="label">Revisit</button>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <footer class="flex flex-col gap-2.5 pt-5">
+      <a href="#open-problem" class="w-full min-h-12 rounded-full bg-primary text-on-primary font-label text-body inline-flex items-center justify-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" data-design-text-token="body">
+        <span>Open problem</span>
+        <span class="material-symbols-outlined text-section" aria-hidden="true">code</span>
+      </a>
+      <a href="#task-completed" class="w-full min-h-11 rounded-full bg-surface border border-outline text-text-primary font-label text-label inline-flex items-center justify-center gap-1.5" data-design-text-token="label">
+        <span>Save result &amp; return to session</span>
+      </a>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      var opts = document.querySelectorAll('.res-opt');
+      opts.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          opts.forEach(function (b) {
+            var active = b === btn;
+            b.className = active
+              ? 'res-opt min-h-11 px-2 rounded-xl bg-primary-soft border-2 border-primary text-primary font-label text-label'
+              : 'res-opt min-h-11 px-2 rounded-xl bg-background border border-outline text-text-primary font-label text-label';
+          });
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

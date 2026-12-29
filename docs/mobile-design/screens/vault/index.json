@@ -1,0 +1,32 @@
+{
+  "v3-b4-vault-editor": {
+    "role": "primary",
+    "light": "screens/vault/v3-b4-vault-editor.light.html",
+    "dark": "screens/vault/v3-b4-vault-editor.dark.html"
+  },
+  "v3-b4-vault-empty": {
+    "role": "primary",
+    "light": "screens/vault/v3-b4-vault-empty.light.html",
+    "dark": "screens/vault/v3-b4-vault-empty.dark.html"
+  },
+  "v3-b4-vault-home": {
+    "role": "primary",
+    "light": "screens/vault/v3-b4-vault-home.light.html",
+    "dark": "screens/vault/v3-b4-vault-home.dark.html"
+  },
+  "v3-b4-vault-revision": {
+    "role": "primary",
+    "light": "screens/vault/v3-b4-vault-revision.light.html",
+    "dark": "screens/vault/v3-b4-vault-revision.dark.html"
+  },
+  "v2-vault-detail": {
+    "role": "supporting",
+    "light": "screens/vault/v2-vault-detail.light.html",
+    "dark": "screens/vault/v2-vault-detail.dark.html"
+  },
+  "v2-vault-notes": {
+    "role": "supporting",
+    "light": "screens/vault/v2-vault-notes.light.html",
+    "dark": "screens/vault/v2-vault-notes.dark.html"
+  }
+}

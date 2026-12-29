@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Direction B v2 — Library — Update Reading Progress — Dark</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="../../design-systems/devorbit-mobile/tailwind.config.js"></script>
+  <style>
+    .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+  </style>
+</head>
+<body class="bg-background dark:bg-dark-background text-text-primary dark:text-dark-text-primary font-body antialiased">
+  <div class="w-full max-w-[390px] mx-auto min-h-[844px] relative flex flex-col bg-background dark:bg-dark-background">
+    <!-- Background Resource Header -->
+    <header class="px-4 pt-3 pb-3 border-b border-outline dark:border-dark-outline flex items-center justify-between">
+      <button type="button" aria-label="Back" class="w-11 h-11 -ml-2 rounded-full flex items-center justify-center text-text-primary dark:text-dark-text-primary">
+        <span class="material-symbols-outlined text-[22px]">arrow_back</span>
+      </button>
+      <span class="text-card-title font-semibold text-text-primary dark:text-dark-text-primary" data-design-text-token="card-title">Resource Details</span>
+      <div class="w-11"></div>
+    </header>
+
+    <div class="p-4 space-y-4">
+      <div class="p-4 rounded-lg bg-surface dark:bg-dark-surface border border-outline dark:border-dark-outline">
+        <h2 class="text-section font-semibold text-text-primary dark:text-dark-text-primary" data-design-text-token="section">Designing Data-Intensive Applications</h2>
+        <p class="text-label font-normal text-text-secondary dark:text-dark-text-secondary mt-1" data-design-text-token="secondary">Martin Kleppmann · 612 pages</p>
+      </div>
+    </div>
+
+    <!-- Scrim -->
+    <div class="fixed inset-0 max-w-[390px] mx-auto bg-text-primary/45 dark:bg-black/60 z-20"></div>
+
+    <!-- Progress Update Bottom Sheet -->
+    <section aria-label="Update reading progress" class="fixed bottom-0 left-0 right-0 max-w-[390px] mx-auto z-30 bg-surface dark:bg-dark-surface rounded-t-xl border-t border-outline dark:border-dark-outline px-4 pt-3 pb-6">
+      <div class="w-10 h-1 rounded-full bg-outline dark:bg-dark-outline mx-auto mb-3"></div>
+      <div class="flex items-center justify-between mb-4">
+        <h1 class="text-section font-semibold text-text-primary dark:text-dark-text-primary" data-design-text-token="section">Update Progress</h1>
+        <button type="button" aria-label="Close" class="w-11 h-11 -mr-2 rounded-full flex items-center justify-center text-text-secondary dark:text-dark-text-secondary">
+          <span class="material-symbols-outlined text-[22px]">close</span>
+        </button>
+      </div>
+
+      <!-- Progress Readout -->
+      <div class="p-4 rounded-lg bg-surface-elevated dark:bg-dark-surface-elevated mb-4">
+        <div class="flex items-baseline justify-between mb-2">
+          <span class="text-display font-semibold text-primary dark:text-dark-primary tabular-nums" data-design-text-token="display">68%</span>
+          <span class="text-label font-medium text-text-secondary dark:text-dark-text-secondary tabular-nums" data-design-text-token="label">416 / 612 pages</span>
+        </div>
+        <!-- Slider Track -->
+        <div class="relative h-6 flex items-center">
+          <div class="w-full h-2 rounded-full bg-outline dark:bg-dark-outline overflow-hidden">
+            <div class="h-full w-[68%] rounded-full bg-primary dark:bg-dark-primary"></div>
+          </div>
+          <div class="absolute left-[68%] -translate-x-1/2 w-6 h-6 rounded-full bg-primary dark:bg-dark-primary border-2 border-surface dark:border-dark-surface shadow-sm"></div>
+        </div>
+      </div>
+
+      <!-- Exact Page & Chapter Inputs -->
+      <div class="grid grid-cols-2 gap-3 mb-4">
+        <div>
+          <label for="prog-page" class="block text-label font-semibold text-text-primary dark:text-dark-text-primary mb-1.5" data-design-text-token="label">Current Page</label>
+          <input id="prog-page" type="number" value="416" class="w-full min-h-[44px] px-3 rounded-md bg-background dark:bg-dark-background border border-outline dark:border-dark-outline text-body text-text-primary dark:text-dark-text-primary tabular-nums" />
+        </div>
+        <div>
+          <label for="prog-chapter" class="block text-label font-semibold text-text-primary dark:text-dark-text-primary mb-1.5" data-design-text-token="label">Section / Chapter</label>
+          <input id="prog-chapter" type="text" value="Ch. 8" class="w-full min-h-[44px] px-3 rounded-md bg-background dark:bg-dark-background border border-outline dark:border-dark-outline text-body text-text-primary dark:text-dark-text-primary" />
+        </div>
+      </div>
+
+      <!-- Quick Increment Chips -->
+      <div class="flex items-center gap-2 mb-5">
+        <button type="button" class="flex-1 min-h-[40px] rounded-md bg-surface-elevated dark:bg-dark-surface-elevated text-text-primary dark:text-dark-text-primary text-label font-medium tabular-nums" data-design-text-token="label">+10 pages</button>
+        <button type="button" class="flex-1 min-h-[40px] rounded-md bg-surface-elevated dark:bg-dark-surface-elevated text-text-primary dark:text-dark-text-primary text-label font-medium tabular-nums" data-design-text-token="label">+25 pages</button>
+        <button type="button" class="flex-1 min-h-[40px] rounded-md bg-success-soft dark:bg-dark-success-soft text-success dark:text-dark-success text-label font-medium" data-design-text-token="label">Mark 100%</button>
+      </div>
+
+      <!-- Session Note -->
+      <div class="mb-5">
+        <label for="prog-note" class="block text-label font-semibold text-text-primary dark:text-dark-text-primary mb-1.5" data-design-text-token="label">Quick Session Note (Optional)</label>
+        <input id="prog-note" type="text" placeholder="e.g. Finished consensus &amp; clock skew section" class="w-full min-h-[44px] px-3 rounded-md bg-background dark:bg-dark-background border border-outline dark:border-dark-outline text-body text-text-primary dark:text-dark-text-primary placeholder:text-text-secondary dark:placeholder:text-dark-text-secondary" />
+      </div>
+
+      <button type="button" class="w-full min-h-[48px] rounded-md bg-primary dark:bg-dark-primary text-on-primary dark:text-dark-on-primary text-card-title font-semibold" data-design-text-token="card-title">
+        Save Progress
+      </button>
+    </section>
+  </div>
+</body>
+</html>

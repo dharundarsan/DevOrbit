@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Direction B v2 — Auth — Authentication Failure</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" src="../../design-systems/devorbit-mobile/tailwind.config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+  </style>
+</head>
+<body class="bg-background text-text-primary font-body antialiased">
+  <div class="min-h-screen flex flex-col justify-between bg-background px-4 pt-4 pb-8">
+    <div class="flex flex-col gap-6">
+      <header class="flex items-center justify-between gap-2">
+        <a href="#signin" aria-label="Back to sign in" class="w-11 h-11 rounded-full bg-surface border border-outline flex items-center justify-center text-text-primary">
+          <span class="material-symbols-outlined text-section" aria-hidden="true">arrow_back</span>
+        </a>
+        <div class="flex items-center gap-2">
+          <span class="w-8 h-8 rounded-lg bg-primary text-on-primary flex items-center justify-center">
+            <span class="material-symbols-outlined text-card-title" aria-hidden="true">orbit</span>
+          </span>
+          <span class="font-headline text-card-title text-text-primary" data-design-text-token="card-title">DevOrbit</span>
+        </div>
+        <span class="w-11 h-11" aria-hidden="true"></span>
+      </header>
+
+      <main class="flex flex-col gap-5">
+        <div class="w-14 h-14 rounded-2xl bg-error-soft text-error flex items-center justify-center">
+          <span class="material-symbols-outlined text-display" aria-hidden="true">gpp_bad</span>
+        </div>
+
+        <div class="flex flex-col gap-1.5">
+          <h1 class="font-headline text-screen-title text-text-primary text-balance" data-design-text-token="screen-title">Sign-in could not complete</h1>
+          <p class="font-body text-body text-text-secondary text-pretty" data-design-text-token="body">We could not verify your credentials or provider session. No changes were made to your account.</p>
+        </div>
+
+        <div role="alert" class="rounded-xl bg-error-soft border border-error/20 p-4 flex flex-col gap-1.5">
+          <div class="flex items-center gap-2">
+            <span class="material-symbols-outlined text-card-title text-error shrink-0" aria-hidden="true">error</span>
+            <span class="font-title text-card-title text-error" data-design-text-token="card-title">Authentication failed</span>
+          </div>
+          <p class="font-body text-label font-normal text-text-primary text-pretty" data-design-text-token="secondary">Your GitHub authorization timed out or was canceled before returning to DevOrbit.</p>
+        </div>
+
+        <div class="flex flex-col gap-2.5 pt-1">
+          <a href="#signin" class="w-full min-h-12 rounded-full bg-primary text-on-primary font-label text-body inline-flex items-center justify-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" data-design-text-token="body">
+            <span class="material-symbols-outlined text-section" aria-hidden="true">refresh</span>
+            <span>Try signing in again</span>
+          </a>
+
+          <a href="#forgot" class="w-full min-h-11 rounded-full bg-surface border border-outline text-text-primary font-label text-label inline-flex items-center justify-center gap-2" data-design-text-token="label">
+            <span>Reset password instead</span>
+          </a>
+        </div>
+      </main>
+    </div>
+
+    <footer class="pt-6 text-center">
+      <a href="#guest" class="min-h-11 px-4 inline-flex items-center justify-center font-label text-label text-text-secondary" data-design-text-token="label">Continue as guest</a>
+    </footer>
+  </div>
+</body>
+</html>

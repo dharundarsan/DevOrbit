@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bv3 — Batch 2 — Plans — Supporting States — Dark</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" src="../../tailwind.config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&family=Geist:wght@400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+  </style>
+</head>
+<body class="bg-dark-surface text-dark-on-surface font-body antialiased">
+  <div class="min-h-screen flex flex-col bg-dark-surface pb-10">
+    <header class="sticky top-0 z-20 px-4 pt-3 pb-3 bg-dark-surface/95 backdrop-blur border-b border-dark-outline-variant flex items-center justify-between gap-2">
+      <a href="#plans" aria-label="Back to Plans" class="w-11 h-11 rounded-full bg-dark-surface-container-low border border-dark-outline-variant text-dark-on-surface flex items-center justify-center shrink-0">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_back</span>
+      </a>
+      <div class="flex flex-col items-center">
+        <h1 class="font-title text-title-md text-dark-on-surface" data-design-text-token="title-md">Plans supporting states</h1>
+        <span class="font-mono text-mono-sm text-dark-primary" data-design-text-token="mono-sm">Empty · Validation · Confirmation</span>
+      </div>
+      <div class="w-11 h-11 shrink-0" aria-hidden="true"></div>
+    </header>
+
+    <main class="flex-1 px-4 py-4 flex flex-col gap-5">
+      <div class="p-3 rounded-lg bg-dark-secondary-container text-dark-on-secondary-container font-label text-label-sm" data-design-text-token="label-sm">
+        REFERENCE ONLY — Component and State Examples
+      </div>
+      <!-- 1. Successful plan creation -->
+      <section class="p-4 rounded-lg bg-dark-surface-container-lowest border border-dark-outline-variant flex flex-col gap-3">
+        <div class="flex items-center gap-2.5">
+          <div class="w-10 h-10 rounded-full bg-success text-on-success flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">check_circle</span>
+          </div>
+          <div class="flex flex-col">
+            <h2 class="font-title text-title-md text-dark-on-surface" data-design-text-token="title-md">Plan created &amp; scheduled</h2>
+            <span class="font-body text-body-sm text-dark-on-surface-variant" data-design-text-token="body-sm">Distributed Systems Lab · 14 days · First session tomorrow 07:30</span>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <a href="#workspace" class="min-h-11 rounded-md bg-dark-primary text-dark-on-primary font-label text-label-md inline-flex items-center justify-center" data-design-text-token="label-md">Open workspace</a>
+          <a href="#my-plans" class="min-h-11 rounded-md bg-dark-surface-container-low border border-dark-outline-variant text-dark-on-surface font-label text-label-md inline-flex items-center justify-center" data-design-text-token="label-md">View My plans</a>
+        </div>
+      </section>
+
+      <!-- 2. No active plans -->
+      <section class="p-4 rounded-lg bg-dark-surface-container-lowest border border-dark-outline-variant flex flex-col items-center text-center gap-2.5">
+        <div class="w-12 h-12 rounded-full bg-dark-secondary-container text-dark-on-secondary-container flex items-center justify-center">
+          <span class="material-symbols-outlined text-headline-md" aria-hidden="true">rocket_launch</span>
+        </div>
+        <h2 class="font-title text-title-md text-dark-on-surface" data-design-text-token="title-md">No active learning plans</h2>
+        <p class="font-body text-body-sm text-dark-on-surface-variant max-w-xs" data-design-text-token="body-sm">Enroll in a curated track or build your own daily schedule to start tracking study streaks.</p>
+        <div class="flex items-center gap-2 pt-1">
+          <a href="#discover" class="min-h-11 px-4 rounded-md bg-dark-primary text-dark-on-primary font-label text-label-md inline-flex items-center justify-center" data-design-text-token="label-md">Discover plans</a>
+          <a href="#create" class="min-h-11 px-4 rounded-md bg-dark-surface-container-low border border-dark-outline-variant text-dark-on-surface font-label text-label-md inline-flex items-center justify-center" data-design-text-token="label-md">Create plan</a>
+        </div>
+      </section>
+
+      <!-- 3. Empty drafts -->
+      <section class="p-4 rounded-lg bg-dark-surface-container-lowest border border-dark-outline-variant flex flex-col items-center text-center gap-2.5">
+        <div class="w-12 h-12 rounded-full bg-dark-surface-container-high text-dark-on-surface-variant flex items-center justify-center">
+          <span class="material-symbols-outlined text-headline-md" aria-hidden="true">edit_note</span>
+        </div>
+        <h2 class="font-title text-title-md text-dark-on-surface" data-design-text-token="title-md">No drafts saved yet</h2>
+        <p class="font-body text-body-sm text-dark-on-surface-variant max-w-xs" data-design-text-token="body-sm">Start a blank draft, clone an existing track, or import a JSON plan to customize privately.</p>
+        <a href="#import" class="min-h-11 px-4 rounded-md bg-dark-secondary-container text-dark-on-secondary-container font-label text-label-md inline-flex items-center justify-center gap-1.5" data-design-text-token="label-md">
+          <span class="material-symbols-outlined text-body-lg" aria-hidden="true">upload_file</span>
+          <span>Import JSON plan</span>
+        </a>
+      </section>
+
+      <!-- 4. No matching plans -->
+      <section class="p-4 rounded-lg bg-dark-surface-container-lowest border border-dark-outline-variant flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <span class="material-symbols-outlined text-headline-md text-dark-on-surface-variant shrink-0" aria-hidden="true">search_off</span>
+          <div class="flex flex-col min-w-0">
+            <h2 class="font-title text-title-md text-dark-on-surface" data-design-text-token="title-md">No matching plans</h2>
+            <span class="font-body text-body-sm text-dark-on-surface-variant" data-design-text-token="body-sm">No tracks match "Rust + 7 days + Advanced".</span>
+          </div>
+        </div>
+        <button type="button" class="min-h-11 px-3 rounded-md bg-dark-secondary-container text-dark-on-secondary-container font-label text-label-md shrink-0" data-design-text-token="label-md">Reset</button>
+      </section>
+
+      <!-- 5. Invalid JSON import -->
+      <section class="p-4 rounded-lg bg-dark-error-container text-dark-on-error-container flex items-start gap-3">
+        <span class="material-symbols-outlined text-title-md shrink-0 mt-0.5" aria-hidden="true">error</span>
+        <div class="flex flex-col gap-1 min-w-0">
+          <h2 class="font-title text-title-md" data-design-text-token="title-md">Invalid JSON plan file</h2>
+          <p class="font-body text-body-sm" data-design-text-token="body-sm">Line 14: missing required "tasks" array on Day 3. Fix the file or download the template.</p>
+          <div class="flex items-center gap-2 pt-1">
+            <button type="button" class="min-h-11 px-3 rounded-md bg-dark-error text-dark-on-error font-label text-label-md inline-flex items-center" data-design-text-token="label-md">Choose another file</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6. Missing required fields -->
+      <section class="p-4 rounded-lg bg-dark-surface-container-lowest border border-dark-error flex flex-col gap-2">
+        <div class="flex items-center gap-2 text-dark-error">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">warning</span>
+          <h2 class="font-title text-title-md" data-design-text-token="title-md">Missing required fields</h2>
+        </div>
+        <ul class="list-disc pl-5 font-body text-body-sm text-dark-on-surface-variant flex flex-col gap-1" data-design-text-token="body-sm">
+          <li>Plan title is required (Stage 1)</li>
+          <li>Day 2 must include at least 1 learning task (Stage 2)</li>
+        </ul>
+      </section>
+
+      <!-- 7. Unsaved changes dialog -->
+      <section class="p-4 rounded-lg bg-dark-surface-container-high border border-dark-outline-variant flex flex-col gap-3">
+        <div class="flex flex-col gap-1">
+          <h2 class="font-title text-title-md text-dark-on-surface" data-design-text-token="title-md">Discard unsaved changes?</h2>
+          <p class="font-body text-body-sm text-dark-on-surface-variant" data-design-text-token="body-sm">You edited 2 tasks in Day 2. Save as a draft before leaving or your edits will be lost.</p>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" class="min-h-11 rounded-md bg-dark-error text-dark-on-error font-label text-label-md" data-design-text-token="label-md">Discard</button>
+          <button type="button" class="min-h-11 rounded-md bg-dark-primary text-dark-on-primary font-label text-label-md" data-design-text-token="label-md">Save draft</button>
+        </div>
+      </section>
+    </main>
+  </div>
+</body>
+</html>

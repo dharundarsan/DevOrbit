@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bv3 — Batch 2 — Plans — Start Plan — Light</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" src="../../tailwind.config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&family=Geist:wght@400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-screen flex flex-col bg-light-surface pb-24">
+    <header class="sticky top-0 z-20 px-4 pt-3 pb-3 bg-light-surface/95 backdrop-blur border-b border-light-outline-variant flex items-center justify-between gap-2">
+      <a href="#plan-details" aria-label="Back to Plan details" class="w-11 h-11 rounded-full bg-light-surface-container-low border border-light-outline-variant text-light-on-surface flex items-center justify-center shrink-0">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_back</span>
+      </a>
+      <h1 class="font-title text-title-md text-light-on-surface truncate" data-design-text-token="title-md">Start learning plan</h1>
+      <span class="w-11 h-11" aria-hidden="true"></span>
+    </header>
+
+    <main class="flex-1 px-4 py-4 flex flex-col gap-5">
+      <div class="flex flex-col gap-0.5">
+        <span class="font-mono text-mono-sm text-light-primary" data-design-text-token="mono-sm">28-Day System Design Lab</span>
+        <h2 class="font-headline text-headline-md text-light-on-surface" data-design-text-token="headline-md">Fit this plan to your schedule</h2>
+      </div>
+
+      <!-- Start Date & Daily Commitment -->
+      <div class="grid grid-cols-2 gap-3">
+        <label class="flex flex-col gap-1">
+          <span class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Start date</span>
+          <input type="text" value="Dec 29, 2026" aria-label="Start date" class="w-full min-h-11 px-3 rounded bg-light-surface-container-lowest border border-light-outline font-mono text-mono-sm text-light-on-surface focus:border-light-primary focus:ring-light-primary">
+        </label>
+        <label class="flex flex-col gap-1">
+          <span class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Daily target</span>
+          <input type="text" value="60 min/day" aria-label="Daily time commitment" class="w-full min-h-11 px-3 rounded bg-light-surface-container-lowest border border-light-outline font-mono text-mono-sm text-light-on-surface focus:border-light-primary focus:ring-light-primary">
+        </label>
+      </div>
+
+      <!-- Plan Type -->
+      <section class="flex flex-col gap-2">
+        <span class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Plan type</span>
+        <div class="grid grid-cols-2 gap-2.5">
+          <button type="button" aria-pressed="true" class="p-3.5 rounded-lg bg-light-secondary-container border-2 border-light-primary text-left flex flex-col gap-0.5">
+            <span class="font-title text-title-md text-light-on-secondary-container" data-design-text-token="title-md">Flexible</span>
+            <span class="font-body text-body-sm text-light-on-secondary-container" data-design-text-token="body-sm">Catch-up safe, self-paced</span>
+          </button>
+          <button type="button" class="p-3.5 rounded-lg bg-light-surface-container-lowest border border-light-outline-variant text-left flex flex-col gap-0.5">
+            <span class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Drip</span>
+            <span class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Unlocks 1 day per date</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Learning Availability & Schedule Fit -->
+      <section class="p-4 rounded-lg bg-light-surface-container-low border border-light-outline-variant flex flex-col gap-2">
+        <div class="flex items-center justify-between gap-2">
+          <span class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Your study windows</span>
+          <a href="#availability" class="font-label text-label-md text-light-primary" data-design-text-token="label-md">Edit</a>
+        </div>
+        <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Uses your shared Mon–Fri 19:00–20:00 window (60 min/day). Estimated completion: Jan 25, 2027.</p>
+      </section>
+
+      <!-- Pinning Option -->
+      <label class="p-4 rounded-lg bg-light-surface-container-lowest border border-light-outline-variant flex items-center justify-between gap-3 min-h-11">
+        <div class="flex flex-col">
+          <span class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Pin to Today</span>
+          <span class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Replaces DSA Pattern Sprint as primary focus</span>
+        </div>
+        <input type="checkbox" checked class="w-5 h-5 rounded border-light-outline text-light-primary focus:ring-light-primary">
+      </label>
+    </main>
+
+    <div class="fixed bottom-0 inset-x-0 z-20 p-4 bg-light-surface-container-lowest border-t border-light-outline-variant">
+      <button type="button" class="w-full min-h-11 rounded-md bg-light-primary text-light-on-primary font-label text-label-lg" data-design-text-token="label-lg">Confirm &amp; start plan</button>
+    </div>
+  </div>
+</body>
+</html>

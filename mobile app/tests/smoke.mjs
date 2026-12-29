@@ -63,6 +63,8 @@ try {
   await button('Discover').click();
   await button(/30-Day Developer Edge/).click();
   await button('Start this plan').click();
+  await button('Confirm & start plan').click();
+  await button('Open plan workspace').click();
   await visible(/0 of \d+ tasks complete/);
   await button(/Read 2 relevant tech headlines/).click();
   await button('Mark complete').click();
@@ -100,14 +102,16 @@ try {
   await button('Full events hub').waitFor();
   await button('Back').click();
   await button(/Learning Library/).click();
-  await button('Add a resource').click();
+  await button('+ Add').click();
   await heading('Add resource').waitFor();
-  await page.getByLabel('Title', { exact: true }).fill('PostgreSQL reference');
-  await page.getByLabel('Resource type', { exact: true }).fill('Documentation');
-  await page.getByLabel('Resource URL', { exact: true }).fill('https://www.postgresql.org/docs/');
+  const resource = { title: 'PostgreSQL reference', type: 'Documentation', url: 'https://www.postgresql.org/docs/' };
+  await button(resource.type).click();
+  await page.getByLabel('Title', { exact: true }).fill(resource.title);
+  await page.getByLabel('Resource URL', { exact: true }).fill(resource.url);
   await capture('resource-sheet-light');
-  await button('Save resource').click();
-  await button(/PostgreSQL reference/).waitFor();
+  await button('+ Add to Learning Library').click();
+  const savedResource = page.getByTestId(/^library-resource-/).filter({ hasText: resource.title });
+  await savedResource.getByText(resource.type, { exact: true }).waitFor();
   await button('Back').click();
   await button(/Learning plans/).click();
   await button('Drafts').click();
@@ -133,7 +137,7 @@ try {
   await capture('attempt');
   await button('Save attempt').click();
   await heading('Attempt history').waitFor();
-  await visible('A map avoids scanning the prefix repeatedly.');
+  await page.getByText('A map avoids scanning the prefix repeatedly.', { exact: true }).filter({ visible: true }).waitFor();
   await button('Back').click();
   await button(/Solution versions/).click();
   await button('New solution version').click();
@@ -162,6 +166,8 @@ try {
   await button('Good').click();
   await heading('Review saved').waitFor();
   await button('Finish review').click();
+  await heading('Session complete').waitFor();
+  await button('Back to revision').click();
   await button(/Review history/).click();
   await heading('Review history').waitFor();
   await button(/Why reuse a request ID\?/).waitFor();
@@ -186,19 +192,30 @@ try {
   await tab('Profile').click();
   await button(/Build Projects/).click();
   await button('New project').click();
-  await page.getByRole('textbox', { name: 'Title', exact: true }).fill('Retry notebook');
+  await page.getByRole('textbox', { name: 'Project title', exact: true }).fill('Retry notebook');
   await button('Save project').click();
-  await button(/Retry notebook/).waitFor();
+  await heading('Project details').waitFor();
+  await heading('Retry notebook').waitFor();
+  await button('Back').click();
+  await button('Open Retry notebook').waitFor();
 
   await page.reload();
   await button('Continue your plan').waitFor();
   await appearance(light);
+  await tab('Learn').click();
+  await button(/Learning Library/).click();
+  await savedResource.getByText(resource.title, { exact: true }).waitFor();
+  const persisted = await page.evaluate(() => JSON.parse(localStorage.getItem('devorbit-mobile.workspace.v1')).resources);
+  const matches = persisted.filter(item => item.title === resource.title);
+  assert.equal(matches.length, 1);
+  assert.equal(matches[0].url, resource.url);
+  assert.equal(matches[0].type, resource.type);
   await tab('Profile').click();
   await button(/Build Projects/).click();
   await button(/Retry notebook/).waitFor();
   await button('Back').click();
   await button(/^Settings/).click();
-  await tab('Account').click();
+  await button(/^Account/).click();
   await button(/Appearance/).click();
   await button(/Match system/).click();
   await page.emulateMedia({ colorScheme: 'dark' });
@@ -228,7 +245,7 @@ try {
   console.log('Guest workflows, plan and resource previews, notes, appearance, practice sync, and Smart Revision passed.');
 } catch (error) {
   await capture('failure');
-  console.error('Visible screen:', (await page.locator('body').innerText()).slice(0, 1700));
+  console.error('Visible screen:', (await page.locator('body').innerText()).slice(-1700));
   throw error;
 } finally {
   await browser.close();

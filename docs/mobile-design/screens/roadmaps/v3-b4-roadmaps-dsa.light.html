@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bv3 — Batch 4 — Roadmaps — DSA Patterns — Light</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" src="../../tailwind.config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&family=Geist:wght@400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-screen flex flex-col bg-light-surface pb-10">
+    <header class="sticky top-0 z-20 px-4 pt-3 pb-3 bg-light-surface/95 backdrop-blur border-b border-light-outline-variant flex items-center justify-between gap-2">
+      <a href="#more" aria-label="Back to More" class="w-11 h-11 rounded-full bg-light-surface-container-low border border-light-outline-variant text-light-on-surface flex items-center justify-center shrink-0">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_back</span>
+      </a>
+      <h1 class="font-headline text-headline-md text-light-on-surface" data-design-text-token="headline-md">Roadmaps</h1>
+      <div class="flex items-center gap-1">
+        <button type="button" aria-pressed="true" aria-label="Graph view" class="w-11 h-11 rounded-full bg-light-secondary-container text-light-on-secondary-container flex items-center justify-center">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">account_tree</span>
+        </button>
+        <button type="button" aria-label="List view" class="w-11 h-11 rounded-full bg-light-surface-container-low border border-light-outline-variant text-light-on-surface-variant flex items-center justify-center">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">view_list</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="flex-1 px-4 py-4 flex flex-col gap-4">
+      <!-- Two Main Sections: DSA patterns | Engineering paths -->
+      <div role="tablist" aria-label="Roadmap sections" class="p-1 rounded-full bg-light-surface-container-low border border-light-outline-variant grid grid-cols-2 gap-1">
+        <button type="button" role="tab" aria-selected="true" class="min-h-11 rounded-full bg-light-surface-container-lowest text-light-on-surface font-label text-label-md" data-design-text-token="label-md">DSA patterns</button>
+        <a href="#engineering-paths" role="tab" aria-selected="false" class="min-h-11 rounded-full text-light-on-surface-variant font-label text-label-md inline-flex items-center justify-center" data-design-text-token="label-md">Engineering paths</a>
+      </div>
+
+      <!-- Interactive Graph Nodes -->
+      <section aria-label="DSA pattern graph" class="p-4 rounded-lg bg-light-surface-container-low border border-light-outline-variant flex flex-col items-center gap-2.5">
+        <div class="px-4 py-2 rounded-md bg-success-container text-on-success-container font-label text-label-md" data-design-text-token="label-md">Arrays &amp; Hashing (Done)</div>
+        <span class="material-symbols-outlined text-body-lg text-light-outline" aria-hidden="true">arrow_downward</span>
+        <div class="grid grid-cols-2 gap-2.5 w-full">
+          <button type="button" aria-pressed="true" class="min-h-11 px-3 rounded-md bg-light-primary text-light-on-primary font-label text-label-md" data-design-text-token="label-md">Two Pointers</button>
+          <button type="button" class="min-h-11 px-3 rounded-md bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface font-label text-label-md" data-design-text-token="label-md">Stack</button>
+        </div>
+        <span class="material-symbols-outlined text-body-lg text-light-outline" aria-hidden="true">arrow_downward</span>
+        <div class="grid grid-cols-3 gap-1.5 w-full">
+          <button type="button" class="min-h-11 px-2 rounded-md bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface font-label text-label-sm" data-design-text-token="label-sm">Binary Search</button>
+          <button type="button" class="min-h-11 px-2 rounded-md bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface font-label text-label-sm" data-design-text-token="label-sm">Sliding Window</button>
+          <button type="button" class="min-h-11 px-2 rounded-md bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface font-label text-label-sm" data-design-text-token="label-sm">Linked List</button>
+        </div>
+        <span class="material-symbols-outlined text-body-lg text-light-outline" aria-hidden="true">arrow_downward</span>
+        <div class="px-4 py-2 rounded-md bg-light-surface-container-lowest border border-light-outline-variant font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Trees</div>
+      </section>
+
+      <!-- Selected Pattern Card: Two Pointers -->
+      <section aria-labelledby="selected-pattern" class="p-4 rounded-lg bg-light-surface-container-lowest border-2 border-light-primary flex flex-col gap-3">
+        <div class="flex items-center justify-between">
+          <h2 id="selected-pattern" class="font-headline text-headline-md text-light-on-surface" data-design-text-token="headline-md">Two Pointers</h2>
+          <span class="font-mono text-mono-sm text-light-primary" data-design-text-token="mono-sm">Prereq: Arrays</span>
+        </div>
+        <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Maintain an invariant while shrinking or traversing a range.</p>
+
+        <div class="divide-y divide-light-outline-variant border-y border-light-outline-variant">
+          <div class="py-2 flex items-center justify-between">
+            <span class="font-body text-body-md text-light-on-surface" data-design-text-token="body-md">Valid Palindrome</span>
+            <span class="px-2 py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-sm" data-design-text-token="label-sm">Easy</span>
+          </div>
+          <div class="py-2 flex items-center justify-between">
+            <span class="font-body text-body-md text-light-on-surface" data-design-text-token="body-md">3Sum</span>
+            <span class="px-2 py-0.5 rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-sm" data-design-text-token="label-sm">Medium</span>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <a href="#practice" class="min-h-11 rounded-md bg-light-primary text-light-on-primary font-label text-label-sm inline-flex items-center justify-center text-center px-2" data-design-text-token="label-sm">Practice Two Pointers</a>
+          <a href="#add-to-plan" class="min-h-11 rounded-md bg-light-secondary-container text-light-on-secondary-container font-label text-label-sm inline-flex items-center justify-center text-center px-2" data-design-text-token="label-sm">Add to Learning Plan</a>
+        </div>
+      </section>
+    </main>
+  </div>
+</body>
+</html>

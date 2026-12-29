@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Profile Privacy — DevOrbit</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" src="../../design-systems/devorbit-mobile/tailwind.config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+  </style>
+</head>
+<body class="bg-background dark:bg-dark-background text-text-primary dark:text-dark-text-primary font-body antialiased">
+  <div class="min-h-screen flex flex-col bg-background dark:bg-dark-background max-w-[390px] mx-auto pb-8">
+    <header class="sticky top-0 z-20 bg-background/95 dark:bg-dark-background/95 backdrop-blur px-4 pt-4 pb-3 flex items-center gap-2.5 border-b border-outline/60 dark:border-dark-outline/60">
+      <a href="#settings" aria-label="Back to Settings" class="w-11 h-11 rounded-full bg-surface dark:bg-dark-surface border border-outline dark:border-dark-outline flex items-center justify-center text-text-primary dark:text-dark-text-primary shrink-0">
+        <span class="material-symbols-outlined text-section" aria-hidden="true">arrow_back</span>
+      </a>
+      <h1 class="font-headline text-screen-title text-text-primary dark:text-dark-text-primary truncate" data-design-text-token="screen-title">Profile Privacy</h1>
+    </header>
+
+    <main class="flex-1 px-4 py-4 flex flex-col gap-5">
+      <section aria-label="Profile visibility" class="flex flex-col gap-2">
+        <h2 class="font-label text-label text-text-secondary dark:text-dark-text-secondary px-1" data-design-text-token="label">Community Visibility</h2>
+        <div class="rounded-xl bg-surface dark:bg-dark-surface border border-outline dark:border-dark-outline divide-y divide-outline dark:divide-dark-outline">
+          <div class="p-4 flex items-center justify-between gap-3">
+            <div class="flex flex-col gap-0.5 min-w-0">
+              <span class="font-body text-body text-text-primary dark:text-dark-text-primary" data-design-text-token="body">Discoverable Profile</span>
+              <span class="font-body text-label font-normal text-text-secondary dark:text-dark-text-secondary" data-design-text-token="secondary">Allow peers to find @dharun in Community</span>
+            </div>
+            <button type="button" role="switch" aria-checked="true" aria-label="Discoverable Profile" class="w-12 h-7 rounded-full bg-primary dark:bg-dark-primary p-1 flex justify-end shrink-0">
+              <span class="w-5 h-5 rounded-full bg-on-primary dark:bg-dark-on-primary"></span>
+            </button>
+          </div>
+
+          <div class="p-4 flex items-center justify-between gap-3">
+            <div class="flex flex-col gap-0.5 min-w-0">
+              <span class="font-body text-body text-text-primary dark:text-dark-text-primary" data-design-text-token="body">Show Learning Streak</span>
+              <span class="font-body text-label font-normal text-text-secondary dark:text-dark-text-secondary" data-design-text-token="secondary">Display your 14-day streak to friends</span>
+            </div>
+            <button type="button" role="switch" aria-checked="true" aria-label="Show Learning Streak" class="w-12 h-7 rounded-full bg-primary dark:bg-dark-primary p-1 flex justify-end shrink-0">
+              <span class="w-5 h-5 rounded-full bg-on-primary dark:bg-dark-on-primary"></span>
+            </button>
+          </div>
+
+          <div class="p-4 flex items-center justify-between gap-3">
+            <div class="flex flex-col gap-0.5 min-w-0">
+              <span class="font-body text-body text-text-primary dark:text-dark-text-primary" data-design-text-token="body">Share Activity Feed</span>
+              <span class="font-body text-label font-normal text-text-secondary dark:text-dark-text-secondary" data-design-text-token="secondary">Post completed roadmaps &amp; projects</span>
+            </div>
+            <button type="button" role="switch" aria-checked="false" aria-label="Share Activity Feed" class="w-12 h-7 rounded-full bg-surface-elevated dark:bg-dark-surface-elevated border border-outline dark:border-dark-outline p-1 flex justify-start shrink-0">
+              <span class="w-5 h-5 rounded-full bg-text-secondary dark:bg-dark-text-secondary"></span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <section aria-label="Arena privacy" class="flex flex-col gap-2">
+        <h2 class="font-label text-label text-text-secondary dark:text-dark-text-secondary px-1" data-design-text-token="label">Arena &amp; Invites</h2>
+        <div class="rounded-xl bg-surface dark:bg-dark-surface border border-outline dark:border-dark-outline divide-y divide-outline dark:divide-dark-outline">
+          <div class="p-4 flex items-center justify-between gap-3">
+            <div class="flex flex-col gap-0.5 min-w-0">
+              <span class="font-body text-body text-text-primary dark:text-dark-text-primary" data-design-text-token="body">Battle Invites</span>
+              <span class="font-body text-label font-normal text-text-secondary dark:text-dark-text-secondary" data-design-text-token="secondary">Friends only</span>
+            </div>
+            <span class="material-symbols-outlined text-section text-text-secondary dark:text-dark-text-secondary shrink-0" aria-hidden="true">chevron_right</span>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+</body>
+</html>

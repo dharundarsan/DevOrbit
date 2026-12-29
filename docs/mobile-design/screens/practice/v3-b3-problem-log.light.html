@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bv3 — Batch 3 — Practice — Problem Log — Light</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" src="../../tailwind.config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&family=Geist:wght@400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-screen flex flex-col bg-light-surface pb-24">
+    <header class="sticky top-0 z-20 px-4 pt-3 pb-2.5 bg-light-surface/95 backdrop-blur border-b border-light-outline-variant flex flex-col gap-2.5">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-8 h-8 rounded bg-light-primary text-light-on-primary flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">code</span>
+          </div>
+          <h1 class="font-headline text-headline-md text-light-on-surface truncate" data-design-text-token="headline-md">Practice</h1>
+        </div>
+        <a href="#quick-log" class="min-h-11 px-3.5 rounded-full bg-light-primary text-light-on-primary font-label text-label-md inline-flex items-center gap-1" data-design-text-token="label-md">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">bolt</span>
+          <span>Quick log</span>
+        </a>
+      </div>
+
+      <nav aria-label="Practice sections" class="flex items-center gap-1.5 overflow-x-auto pb-1">
+        <a href="#overview" class="min-h-11 px-3.5 rounded-full bg-light-surface-container-low border border-light-outline-variant text-light-on-surface-variant font-label text-label-md inline-flex items-center shrink-0 whitespace-nowrap" data-design-text-token="label-md">Overview</a>
+        <a href="#problem-log" aria-current="page" class="min-h-11 px-3.5 rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-md inline-flex items-center shrink-0 whitespace-nowrap" data-design-text-token="label-md">Problem Log</a>
+        <a href="#quick-drills" class="min-h-11 px-3.5 rounded-full bg-light-surface-container-low border border-light-outline-variant text-light-on-surface-variant font-label text-label-md inline-flex items-center shrink-0 whitespace-nowrap" data-design-text-token="label-md">Quick Drills</a>
+        <a href="#plans" class="min-h-11 px-3.5 rounded-full bg-light-surface-container-low border border-light-outline-variant text-light-on-surface-variant font-label text-label-md inline-flex items-center shrink-0 whitespace-nowrap" data-design-text-token="label-md">Plans</a>
+        <a href="#leetcode" class="min-h-11 px-3.5 rounded-full bg-light-surface-container-low border border-light-outline-variant text-light-on-surface-variant font-label text-label-md inline-flex items-center shrink-0 whitespace-nowrap" data-design-text-token="label-md">LeetCode Progress</a>
+      </nav>
+    </header>
+
+    <main class="flex-1 px-4 py-4 flex flex-col gap-4">
+      <!-- Revision Status Filter + Pattern/Difficulty Chips -->
+      <section class="flex flex-col gap-2.5">
+        <div role="tablist" aria-label="Revision status filter" class="p-1 rounded-full bg-light-surface-container-low border border-light-outline-variant grid grid-cols-4 gap-1">
+          <button type="button" role="tab" aria-selected="true" class="min-h-11 rounded-full bg-light-surface-container-lowest text-light-on-surface font-label text-label-sm" data-design-text-token="label-sm">All</button>
+          <button type="button" role="tab" aria-selected="false" class="min-h-11 rounded-full text-light-on-surface-variant font-label text-label-sm" data-design-text-token="label-sm">Due now</button>
+          <button type="button" role="tab" aria-selected="false" class="min-h-11 rounded-full text-light-on-surface-variant font-label text-label-sm" data-design-text-token="label-sm">Queued</button>
+          <button type="button" role="tab" aria-selected="false" class="min-h-11 rounded-full text-light-on-surface-variant font-label text-label-sm" data-design-text-token="label-sm">Not in queue</button>
+        </div>
+
+        <div class="flex items-center gap-2 overflow-x-auto pb-1">
+          <button type="button" class="min-h-11 px-3 rounded-full bg-light-surface-container-lowest border border-light-outline-variant font-label text-label-md text-light-on-surface inline-flex items-center gap-1 shrink-0" data-design-text-token="label-md">
+            <span>Pattern: All</span>
+            <span class="material-symbols-outlined text-body-lg" aria-hidden="true">expand_more</span>
+          </button>
+          <button type="button" class="min-h-11 px-3 rounded-full bg-light-surface-container-lowest border border-light-outline-variant font-label text-label-md text-light-on-surface inline-flex items-center gap-1 shrink-0" data-design-text-token="label-md">
+            <span>Difficulty: Medium</span>
+            <span class="material-symbols-outlined text-body-lg" aria-hidden="true">expand_more</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Compact Mobile Problem Rows -->
+      <section aria-label="Logged problems" class="flex flex-col gap-2.5">
+        <article class="p-3.5 rounded-lg bg-light-surface-container-lowest border border-light-outline-variant flex flex-col gap-2.5">
+          <div class="flex items-start justify-between gap-2">
+            <div class="flex flex-col min-w-0">
+              <span class="font-title text-title-md text-light-on-surface truncate" data-design-text-token="title-md">146. LRU Cache</span>
+              <span class="font-mono text-mono-sm text-light-on-surface-variant" data-design-text-token="mono-sm">Hash + DLL · Medium · Attempted</span>
+            </div>
+            <span class="px-2 py-0.5 rounded-full bg-light-error-container text-light-on-error-container font-label text-label-sm shrink-0" data-design-text-token="label-sm">Due now</span>
+          </div>
+          <div class="flex items-center justify-between gap-2 pt-1 border-t border-light-outline-variant">
+            <a href="#problem-details" class="min-h-11 px-3 rounded-md bg-light-surface-container-low border border-light-outline-variant text-light-on-surface font-label text-label-md inline-flex items-center" data-design-text-token="label-md">Open problem</a>
+            <span class="font-mono text-mono-sm text-light-primary" data-design-text-token="mono-sm">In Revision</span>
+          </div>
+        </article>
+
+        <article class="p-3.5 rounded-lg bg-light-surface-container-lowest border border-light-outline-variant flex flex-col gap-2.5">
+          <div class="flex items-start justify-between gap-2">
+            <div class="flex flex-col min-w-0">
+              <span class="font-title text-title-md text-light-on-surface truncate" data-design-text-token="title-md">347. Top K Frequent Elements</span>
+              <span class="font-mono text-mono-sm text-light-on-surface-variant" data-design-text-token="mono-sm">Heap · Medium · Solved</span>
+            </div>
+            <span class="px-2 py-0.5 rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-sm shrink-0" data-design-text-token="label-sm">Queued</span>
+          </div>
+          <div class="flex items-center justify-between gap-2 pt-1 border-t border-light-outline-variant">
+            <a href="#problem-details-2" class="min-h-11 px-3 rounded-md bg-light-surface-container-low border border-light-outline-variant text-light-on-surface font-label text-label-md inline-flex items-center" data-design-text-token="label-md">Open problem</a>
+            <span class="font-mono text-mono-sm text-light-on-surface-variant" data-design-text-token="mono-sm">Next: in 3d</span>
+          </div>
+        </article>
+
+        <article class="p-3.5 rounded-lg bg-light-surface-container-lowest border border-light-outline-variant flex flex-col gap-2.5">
+          <div class="flex items-start justify-between gap-2">
+            <div class="flex flex-col min-w-0">
+              <span class="font-title text-title-md text-light-on-surface truncate" data-design-text-token="title-md">200. Number of Islands</span>
+              <span class="font-mono text-mono-sm text-light-on-surface-variant" data-design-text-token="mono-sm">Graph BFS · Medium · Solved</span>
+            </div>
+            <span class="px-2 py-0.5 rounded-full bg-light-surface-container-high text-light-on-surface-variant font-label text-label-sm shrink-0" data-design-text-token="label-sm">Not in queue</span>
+          </div>
+          <div class="flex items-center justify-between gap-2 pt-1 border-t border-light-outline-variant">
+            <a href="#problem-details-3" class="min-h-11 px-3 rounded-md bg-light-surface-container-low border border-light-outline-variant text-light-on-surface font-label text-label-md inline-flex items-center" data-design-text-token="label-md">Open problem</a>
+            <button type="button" class="min-h-11 px-3 rounded-md bg-light-secondary-container text-light-on-secondary-container font-label text-label-md inline-flex items-center gap-1" data-design-text-token="label-md">
+              <span class="material-symbols-outlined text-body-lg" aria-hidden="true">add</span>
+              <span>Add to Revision</span>
+            </button>
+          </div>
+        </article>
+      </section>
+    </main>
+
+    <nav aria-label="Bottom navigation" class="fixed bottom-0 inset-x-0 z-30 bg-light-surface-container-lowest border-t border-light-outline-variant px-2 pt-2 pb-4 grid grid-cols-5">
+      <a href="#today" class="flex flex-col items-center gap-0.5 text-light-on-surface-variant py-1">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">home</span>
+        <span class="font-label text-label-sm" data-design-text-token="label-sm">Today</span>
+      </a>
+      <a href="#plans" class="flex flex-col items-center gap-0.5 text-light-on-surface-variant py-1">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">calendar_month</span>
+        <span class="font-label text-label-sm" data-design-text-token="label-sm">Plans</span>
+      </a>
+      <a href="#practice" aria-current="page" class="flex flex-col items-center gap-0.5 text-light-primary py-1">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true" style="font-variation-settings: 'FILL' 1;">code</span>
+        <span class="font-label text-label-sm" data-design-text-token="label-sm">Practice</span>
+      </a>
+      <a href="#reels" class="flex flex-col items-center gap-0.5 text-light-on-surface-variant py-1">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">movie</span>
+        <span class="font-label text-label-sm" data-design-text-token="label-sm">Reels</span>
+      </a>
+      <a href="#more" class="flex flex-col items-center gap-0.5 text-light-on-surface-variant py-1">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">more_horiz</span>
+        <span class="font-label text-label-sm" data-design-text-token="label-sm">More</span>
+      </a>
+    </nav>
+  </div>
+</body>
+</html>

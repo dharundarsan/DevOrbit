@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bv3 — Batch 3 — Practice — Problem Details — Light</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" src="../../tailwind.config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&family=Geist:wght@400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-screen flex flex-col bg-light-surface pb-24">
+    <header class="sticky top-0 z-20 px-4 pt-3 pb-3 bg-light-surface/95 backdrop-blur border-b border-light-outline-variant flex items-center justify-between gap-2">
+      <a href="#problem-log" aria-label="Back to Problem log" class="w-11 h-11 rounded-full bg-light-surface-container-low border border-light-outline-variant text-light-on-surface flex items-center justify-center shrink-0">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_back</span>
+      </a>
+      <div class="flex flex-col items-center min-w-0">
+        <h1 class="font-title text-title-md text-light-on-surface truncate" data-design-text-token="title-md">146. LRU Cache</h1>
+        <span class="font-mono text-mono-sm text-light-primary" data-design-text-token="mono-sm">Medium · Hash Map + DLL</span>
+      </div>
+      <a href="#log-reflect" class="min-h-11 px-3 rounded-full bg-light-primary text-light-on-primary font-label text-label-md inline-flex items-center shrink-0" data-design-text-token="label-md">Log</a>
+    </header>
+
+    <main class="flex-1 px-4 py-4 flex flex-col gap-4">
+      <!-- Revision Status Card -->
+      <section class="p-3.5 rounded-lg bg-light-secondary-container text-light-on-secondary-container flex items-center justify-between gap-2">
+        <div class="flex flex-col">
+          <span class="font-label text-label-md" data-design-text-token="label-md">Revision status: Due now</span>
+          <span class="font-mono text-mono-sm" data-design-text-token="mono-sm">2 attempts · Last: 3 days ago</span>
+        </div>
+        <a href="#revision" class="min-h-11 px-3 rounded-md bg-light-surface-container-lowest text-light-on-surface font-label text-label-md inline-flex items-center shrink-0" data-design-text-token="label-md">Revise</a>
+      </section>
+
+      <!-- Problem Description, Examples & Constraints -->
+      <section class="p-4 rounded-lg bg-light-surface-container-lowest border border-light-outline-variant flex flex-col gap-3">
+        <h2 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Problem description</h2>
+        <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">Design a data structure that follows the constraints of a Least Recently Used (LRU) cache with O(1) average time complexity for get and put.</p>
+        <div class="p-3 rounded-md bg-light-surface-container-low font-mono text-mono-sm text-light-on-surface flex flex-col gap-1" data-design-text-token="mono-sm">
+          <span>Example: LRUCache(2) &rarr; put(1,1), put(2,2), get(1)=1, put(3,3) evicts 2</span>
+          <span class="text-light-on-surface-variant">Constraints: 1 &le; capacity &le; 3000 · 0 &le; key &le; 10^4</span>
+        </div>
+      </section>
+
+      <!-- Personal Notes & Mistakes -->
+      <section class="p-4 rounded-lg bg-light-surface-container-lowest border border-light-outline-variant flex flex-col gap-2">
+        <div class="flex items-center justify-between">
+          <h2 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Notes &amp; mistakes</h2>
+          <span class="font-mono text-mono-sm text-light-primary" data-design-text-token="mono-sm">Edit</span>
+        </div>
+        <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Always detach before moving to head; remove tail.prev.key from map before unlinking.</p>
+      </section>
+
+      <!-- Attempt History -->
+      <section class="p-4 rounded-lg bg-light-surface-container-lowest border border-light-outline-variant flex flex-col gap-2.5">
+        <h2 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Attempt history (2)</h2>
+        <div class="divide-y divide-light-outline-variant">
+          <div class="py-2 flex items-center justify-between">
+            <span class="font-mono text-mono-sm text-light-on-surface" data-design-text-token="mono-sm">Dec 26 · 24m · Solved</span>
+            <span class="px-2 py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-sm" data-design-text-token="label-sm">Clean</span>
+          </div>
+          <div class="py-2 flex items-center justify-between">
+            <span class="font-mono text-mono-sm text-light-on-surface" data-design-text-token="mono-sm">Dec 19 · 35m · Attempted</span>
+            <span class="px-2 py-0.5 rounded-full bg-light-error-container text-light-on-error-container font-label text-label-sm" data-design-text-token="label-sm">Cap=1 bug</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Saved Solutions & Version History -->
+      <section class="p-4 rounded-lg bg-light-surface-container-lowest border border-light-outline-variant flex flex-col gap-3">
+        <div class="flex items-center justify-between">
+          <div class="flex flex-col">
+            <h2 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Saved solutions</h2>
+            <span class="font-mono text-mono-sm text-light-on-surface-variant" data-design-text-token="mono-sm">v2 (Python) · 2 versions saved</span>
+          </div>
+          <a href="#solution-editor" class="min-h-11 px-3 rounded-md bg-light-secondary-container text-light-on-secondary-container font-label text-label-md inline-flex items-center gap-1" data-design-text-token="label-md">
+            <span class="material-symbols-outlined text-body-lg" aria-hidden="true">edit_note</span>
+            <span>Open editor</span>
+          </a>
+        </div>
+        <pre class="p-3 rounded-md bg-light-surface-container-low font-mono text-mono-sm text-light-on-surface overflow-x-auto">def get(self, key: int) -&gt; int:
+    if key not in self.cache: return -1
+    self._move_to_front(self.cache[key])
+    return self.cache[key].val</pre>
+      </section>
+    </main>
+  </div>
+</body>
+</html>

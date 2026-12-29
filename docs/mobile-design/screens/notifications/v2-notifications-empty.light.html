@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Empty Notifications — DevOrbit</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" src="../../design-systems/devorbit-mobile/tailwind.config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+  </style>
+</head>
+<body class="bg-background dark:bg-dark-background text-text-primary dark:text-dark-text-primary font-body antialiased">
+  <div class="min-h-screen flex flex-col bg-background dark:bg-dark-background max-w-[390px] mx-auto pb-8">
+    <header class="sticky top-0 z-20 bg-background/95 dark:bg-dark-background/95 backdrop-blur px-4 pt-4 pb-3 flex items-center justify-between gap-2 border-b border-outline/60 dark:border-dark-outline/60">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <a href="#today" aria-label="Back" class="w-11 h-11 rounded-full bg-surface dark:bg-dark-surface border border-outline dark:border-dark-outline flex items-center justify-center text-text-primary dark:text-dark-text-primary shrink-0">
+          <span class="material-symbols-outlined text-section" aria-hidden="true">arrow_back</span>
+        </a>
+        <h1 class="font-headline text-screen-title text-text-primary dark:text-dark-text-primary truncate" data-design-text-token="screen-title">Notifications</h1>
+      </div>
+      <a href="#settings-notifications" aria-label="Notification settings" class="w-11 h-11 rounded-full bg-surface dark:bg-dark-surface border border-outline dark:border-dark-outline flex items-center justify-center text-text-secondary dark:text-dark-text-secondary shrink-0">
+        <span class="material-symbols-outlined text-section" aria-hidden="true">tune</span>
+      </a>
+    </header>
+
+    <main class="flex-1 px-4 py-12 flex flex-col items-center justify-center text-center gap-4">
+      <div class="w-14 h-14 rounded-full bg-primary-soft dark:bg-dark-primary-soft text-primary dark:text-dark-primary flex items-center justify-center">
+        <span class="material-symbols-outlined text-display" aria-hidden="true">notifications_paused</span>
+      </div>
+      <div class="flex flex-col gap-1 max-w-[260px]">
+        <h2 class="font-headline text-section text-text-primary dark:text-dark-text-primary" data-design-text-token="section">You're all caught up</h2>
+        <p class="font-body text-label font-normal text-text-secondary dark:text-dark-text-secondary text-pretty" data-design-text-token="secondary">Reminders, flashcard alerts, and battle invites will appear here.</p>
+      </div>
+      <a href="#settings-notifications" class="min-h-11 px-5 rounded-full bg-surface dark:bg-dark-surface border border-outline dark:border-dark-outline text-text-primary dark:text-dark-text-primary font-label text-label flex items-center justify-center" data-design-text-token="label">Notification Settings</a>
+    </main>
+  </div>
+</body>
+</html>

@@ -1,0 +1,180 @@
+import assert from 'node:assert/strict';
+import { mkdir } from 'node:fs/promises';
+import { fileURLToPath } from 'node:url';
+import express from 'express';
+import { chromium } from 'playwright';
+import { applyAction, newWorkspace } from '../../shared/model.js';
+
+
+const site = express();
+site.use(express.static(fileURLToPath(new URL('../dist/', import.meta.url))));
+const server = site.listen(0, '127.0.0.1');
+await new Promise(resolve => server.once('listening', resolve));
+const origin = 'http://127.0.0.1:' + server.address().port;
+const captures = fileURLToPath(new URL('../.expo/projects/', import.meta.url));
+await mkdir(captures, { recursive: true });
+const browser = await chromium.launch();
+const workspaceKey = 'devorbit-mobile.workspace.v1';
+const errors = [];
+try {
+  for (const mode of ['light', 'dark']) {
+    const page = await browser.newPage({ viewport: { width: 390, height: 844 }, hasTouch: true, serviceWorkers: 'block' });
+    page.setDefaultTimeout(5000);
+    page.on('pageerror', err => errors.push(err.message));
+    await page.context().route('**/*', route => new URL(route.request().url()).origin === origin ? route.continue() : route.abort());
+    const button = name => page.getByRole('button', { name, exact: typeof name === 'string' }).first();
+    const click = name => button(name).click();
+    const heading = name => page.getByRole('heading', { name, exact: true }).waitFor();
+    const see = text => page.getByText(text, { exact: true }).filter({ visible: true }).first().waitFor();
+    const state = () => page.evaluate(key => JSON.parse(localStorage.getItem(key)), workspaceKey);
+    const capture = async name => {
+      await page.getByTestId('startup-splash').waitFor({ state: 'hidden' });
+      await page.evaluate(() => document.fonts.ready);
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, name);
+      await page.screenshot({ path: captures + name + '-' + mode + '.png', animations: 'disabled' });
+    };
+    const title = 'Distributed Rate Limiter';
+    const draft = applyAction(newWorkspace(), { type: 'draft', plan: {
+      title: 'Backend lab', category: 'Custom', level: 'Intermediate', days: [
+        { topic: 'Build', tasks: [{ kind: 'Build', title, minutes: 60, page: 'projects' }] },
+      ],
+    } });
+    const seed = applyAction(draft.state, { type: 'adopt', id: draft.id }).state;
+    await page.addInitScript(({ theme, seed, key }) => {
+      if (localStorage.getItem(key)) return;
+      localStorage.setItem(key, JSON.stringify(seed));
+      localStorage.setItem('devorbit-mobile.intro.v1', '1');
+      localStorage.setItem('devorbit-mobile.appearance.v1', theme);
+    }, { theme: mode, seed, key: workspaceKey });
+    const open = async () => {
+      await page.getByRole('tab', { name: 'Profile', exact: true }).click();
+      await click(/^Build Projects/);
+      await heading('Build Projects');
+    };
+    const fill = (name, value) => page.getByLabel(name, { exact: true }).fill(value);
+    const checkbox = name => page.getByRole('checkbox', { name, exact: true });
+    await page.goto(origin);
+    await open();
+    await capture('empty');
+    await click('New project');
+    await click('Save project');
+    await see('Enter a project title.');
+    await click('Cancel');
+    await click('Suggest project');
+    await click(title);
+    await heading('Create project');
+    await capture('create');
+    const repo = 'GitHub repository or evidence URL';
+    await fill(repo, 'invalid');
+    await click('Save project');
+    await see('Enter a complete HTTP or HTTPS link.');
+    await fill(repo, 'https://github.com/example/limiter');
+    await fill('Custom tech stack', 'k6');
+    await click('Add stack');
+    await click('None');
+    await click('Backend lab');
+    await click('Save project');
+    await heading('Project details');
+    await click('Start building');
+    await button('Mark project completed').waitFor();
+    const project = (await state()).projects[0];
+    assert.equal(project.planId, seed.enrollments[0].id);
+    assert(project.techStack.includes('k6'));
+    await click('Linked to Backend lab');
+    await button('Open plan session').waitFor();
+    await see('Backend lab');
+    await click('Back');
+    await click('Edit milestone 1');
+    await fill('Milestone title', 'Token bucket implementation');
+    await fill('Implementation notes', 'Test concurrent increments and expiry.');
+    await fill('Estimated hours', '-1');
+    await click('Save milestone');
+    await see('Enter hours between 0 and 1000.');
+    await fill('Estimated hours', '2.5');
+    await click('Save milestone');
+    await checkbox('Token bucket implementation').click();
+    await see('25% of milestones');
+    assert.equal((await state()).projects[0].milestones[0].id, project.milestones[0].id);
+    await click('Add milestone');
+    await fill('Milestone title', 'Publish latency report');
+    await fill('Implementation notes', 'Compare p50 and p99.');
+    await capture('milestone');
+    await click('Save milestone');
+    await see('20% of milestones');
+    await fill('Build notes', 'Use a monotonic clock.');
+    await click('Save notes');
+    await see('Build notes saved.');
+    await fill('Learning reflection', 'Test the burst limit.');
+    await fill('Total hours logged', '12.5');
+    await click('Save reflection & time');
+    await see('Reflection and build time saved.');
+    await click('Add reference');
+    await fill('Reference title', 'Test report');
+    await fill('Reference URL', 'https://example.com/report');
+    await click('Save reference');
+    await button('Test report').waitFor();
+    await click('Edit');
+    await heading('Edit project');
+    await capture('form');
+    await fill('Objective', 'Keep each tenant within its request budget.');
+    await click('Save project');
+    await see('Keep each tenant within its request budget.');
+    await click('Back');
+    await click('In progress');
+    await button('Open ' + title).waitFor();
+    await capture('home');
+    await fill('Filter projects or tech stack', 'unmatched');
+    await see('No matching projects');
+    await fill('Filter projects or tech stack', 'k6');
+    await click('Open ' + title);
+    await capture('details');
+    await click('Mark project completed');
+    await button('Reopen project').waitFor();
+    const completed = await state();
+    assert(completed.enrollments[0].done['0:0']);
+    assert.equal(completed.projects[0].milestones.filter(step => step.completed).length, 1);
+    await page.reload();
+    await open();
+    await click('Completed');
+    await click('Open ' + title);
+    await see('20% of milestones');
+    await button('Reopen project').waitFor();
+    await see('12.5h logged');
+    assert.equal(await page.getByLabel('Build notes').inputValue(), 'Use a monotonic clock.');
+    await page.setViewportSize({ width: 320, height: 740 });
+    await capture('narrow');
+    await click('Reopen project');
+    await button('Mark project completed').waitFor();
+    await click('Edit milestone 5');
+    await click('Remove milestone');
+    await click('Confirm removal');
+    await see('25% of milestones');
+    assert.equal((await state()).projects[0].milestones.length, 4);
+    await click('Edit link');
+    await fill(repo, 'https://github.com/example/limiter-v2');
+    await click('Save link');
+    await button('example/limiter-v2').waitFor();
+    assert.equal((await state()).projects[0].url, 'https://github.com/example/limiter-v2');
+    await click('Remove reference Test report');
+    await button('Test report').waitFor({ state: 'hidden' });
+    await click('Delete project');
+    await click('Cancel');
+    await heading(title);
+    await click('Delete project');
+    await page.getByRole('button', { name: 'Delete project', exact: true }).last().click();
+    await heading('Build Projects');
+    assert.equal((await state()).projects.length, 0);
+    assert((await state()).enrollments[0].done['0:0']);
+    await page.close();
+    console.log(mode + ' project forms, milestones, references, plan completion, persistence and deletion passed.');
+  }
+  assert.deepEqual(errors, []);
+} catch (err) {
+  for (const ctx of browser.contexts()) for (const page of ctx.pages()) {
+    console.error((await page.locator('body').ariaSnapshot()).slice(-800), errors);
+  }
+  throw err;
+} finally {
+  await browser.close();
+  server.close();
+}

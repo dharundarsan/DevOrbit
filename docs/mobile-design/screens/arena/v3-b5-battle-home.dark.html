@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bv3 — Batch 5 — Battle Arena — Home — Dark</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" src="../../tailwind.config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&family=Geist:wght@400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+  </style>
+</head>
+<body class="bg-dark-surface text-dark-on-surface font-body antialiased">
+  <div class="min-h-screen flex flex-col bg-dark-surface pb-10">
+    <header class="sticky top-0 z-20 px-4 pt-3 pb-3 bg-dark-surface/95 backdrop-blur border-b border-dark-outline-variant flex items-center justify-between gap-2">
+      <a href="#more" aria-label="Back to More" class="w-11 h-11 rounded-full bg-dark-surface-container-low border border-dark-outline-variant text-dark-on-surface flex items-center justify-center shrink-0">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_back</span>
+      </a>
+      <h1 class="font-title text-title-md text-dark-on-surface" data-design-text-token="title-md">Battle Arena</h1>
+      <a href="#leaderboard" aria-label="Leaderboard" class="w-11 h-11 rounded-full bg-dark-surface-container-low border border-dark-outline-variant text-dark-on-surface flex items-center justify-center shrink-0">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">leaderboard</span>
+      </a>
+    </header>
+
+    <main class="flex-1 px-4 py-4 flex flex-col gap-5">
+      <section class="p-4 rounded-xl bg-dark-primary-container border border-dark-outline-variant flex flex-col gap-1.5">
+        <span class="font-mono text-mono-sm text-dark-on-primary-container" data-design-text-token="mono-sm">1V1 FRIEND CHALLENGES</span>
+        <h2 class="font-title text-title-md text-dark-on-primary-container" data-design-text-token="title-md">Challenge a friend head-to-head</h2>
+        <p class="font-body text-body-sm text-dark-on-primary-container" data-design-text-token="body-sm">
+          Pick a format and send a 10-minute direct invite to a friend's DevOrbit handle.
+        </p>
+      </section>
+
+      <section class="flex flex-col gap-2.5">
+        <h2 class="font-title text-title-md text-dark-on-surface" data-design-text-token="title-md">Select challenge</h2>
+
+        <a href="#invite-tech-quiz" class="p-4 rounded-lg bg-dark-surface-container-lowest border border-dark-outline-variant flex items-center justify-between gap-3">
+          <div class="flex items-start gap-3">
+            <span class="w-10 h-10 rounded-lg bg-dark-secondary-container text-dark-on-secondary-container flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">quiz</span>
+            </span>
+            <div class="flex flex-col gap-0.5">
+              <span class="font-title text-title-md text-dark-on-surface" data-design-text-token="title-md">Tech quiz</span>
+              <span class="font-body text-body-sm text-dark-on-surface-variant" data-design-text-token="body-sm">Rapid multiple-choice fundamentals</span>
+              <span class="font-mono text-mono-sm text-dark-primary" data-design-text-token="mono-sm">3 min · Ready</span>
+            </div>
+          </div>
+          <span class="material-symbols-outlined text-title-md text-dark-on-surface-variant" aria-hidden="true">chevron_right</span>
+        </a>
+
+        <a href="#invite-bug-hunt" class="p-4 rounded-lg bg-dark-surface-container-lowest border border-dark-outline-variant flex items-center justify-between gap-3">
+          <div class="flex items-start gap-3">
+            <span class="w-10 h-10 rounded-lg bg-dark-secondary-container text-dark-on-secondary-container flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">bug_report</span>
+            </span>
+            <div class="flex flex-col gap-0.5">
+              <span class="font-title text-title-md text-dark-on-surface" data-design-text-token="title-md">Bug hunt</span>
+              <span class="font-body text-body-sm text-dark-on-surface-variant" data-design-text-token="body-sm">Spot regressions and edge-case flaws</span>
+              <span class="font-mono text-mono-sm text-dark-primary" data-design-text-token="mono-sm">5 min · Ready</span>
+            </div>
+          </div>
+          <span class="material-symbols-outlined text-title-md text-dark-on-surface-variant" aria-hidden="true">chevron_right</span>
+        </a>
+
+        <a href="#invite-system-design" class="p-4 rounded-lg bg-dark-surface-container-lowest border border-dark-outline-variant flex items-center justify-between gap-3">
+          <div class="flex items-start gap-3">
+            <span class="w-10 h-10 rounded-lg bg-dark-secondary-container text-dark-on-secondary-container flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">hub</span>
+            </span>
+            <div class="flex flex-col gap-0.5">
+              <span class="font-title text-title-md text-dark-on-surface" data-design-text-token="title-md">System design</span>
+              <span class="font-body text-body-sm text-dark-on-surface-variant" data-design-text-token="body-sm">Architecture trade-offs & bottlenecks</span>
+              <span class="font-mono text-mono-sm text-dark-primary" data-design-text-token="mono-sm">8 min · Ready</span>
+            </div>
+          </div>
+          <span class="material-symbols-outlined text-title-md text-dark-on-surface-variant" aria-hidden="true">chevron_right</span>
+        </a>
+
+        <div class="p-4 rounded-lg bg-dark-surface-container-low border border-dark-outline-variant flex items-center justify-between gap-3">
+          <div class="flex items-start gap-3">
+            <span class="w-10 h-10 rounded-lg bg-dark-surface-container text-dark-on-surface-variant flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">code</span>
+            </span>
+            <div class="flex flex-col gap-0.5">
+              <span class="font-title text-title-md text-dark-on-surface" data-design-text-token="title-md">Coding duel</span>
+              <span class="font-body text-body-sm text-dark-on-surface-variant" data-design-text-token="body-sm">Isolated judge required</span>
+              <span class="font-mono text-mono-sm text-dark-on-surface-variant" data-design-text-token="mono-sm">Unavailable on mobile</span>
+            </div>
+          </div>
+          <span class="px-2.5 py-1 rounded-full bg-dark-surface-container text-dark-on-surface-variant font-label text-label-sm shrink-0" data-design-text-token="label-sm">Locked</span>
+        </div>
+      </section>
+
+      <div class="grid grid-cols-2 gap-2.5">
+        <a href="#match-history" class="min-h-11 px-3 rounded-md bg-dark-surface-container-low border border-dark-outline-variant text-dark-on-surface font-label text-label-md flex items-center justify-center gap-1.5" data-design-text-token="label-md">
+          <span class="material-symbols-outlined text-body-md" aria-hidden="true">history</span>
+          Match history
+        </a>
+        <a href="#leaderboard" class="min-h-11 px-3 rounded-md bg-dark-surface-container-low border border-dark-outline-variant text-dark-on-surface font-label text-label-md flex items-center justify-center gap-1.5" data-design-text-token="label-md">
+          <span class="material-symbols-outlined text-body-md" aria-hidden="true">emoji_events</span>
+          Leaderboard
+        </a>
+      </div>
+    </main>
+  </div>
+</body>
+</html>

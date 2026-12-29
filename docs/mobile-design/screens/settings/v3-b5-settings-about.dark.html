@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bv3 — Batch 5 — Settings — About — Dark</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" src="../../tailwind.config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&family=Geist:wght@400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+  </style>
+</head>
+<body class="bg-dark-surface text-dark-on-surface font-body antialiased">
+  <div class="min-h-screen flex flex-col bg-dark-surface pb-10">
+    <header class="sticky top-0 z-20 px-4 pt-3 pb-3 bg-dark-surface/95 backdrop-blur border-b border-dark-outline-variant flex items-center justify-between gap-2">
+      <a href="#settings-home" aria-label="Back to Settings" class="w-11 h-11 rounded-full bg-dark-surface-container-low border border-dark-outline-variant text-dark-on-surface flex items-center justify-center shrink-0">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_back</span>
+      </a>
+      <h1 class="font-title text-title-md text-dark-on-surface" data-design-text-token="title-md">About DevOrbit</h1>
+      <div class="w-11 h-11 shrink-0" aria-hidden="true"></div>
+    </header>
+
+    <main class="flex-1 px-4 py-5 flex flex-col gap-5">
+      <section class="p-5 rounded-lg bg-dark-surface-container-lowest border border-dark-outline-variant flex flex-col items-center text-center gap-2">
+        <div class="w-12 h-12 rounded-lg bg-dark-primary text-dark-on-primary flex items-center justify-center">
+          <span class="material-symbols-outlined text-headline-md" aria-hidden="true">orbit</span>
+        </div>
+        <h2 class="font-headline text-headline-md text-dark-on-surface" data-design-text-token="headline-md">DevOrbit</h2>
+        <span class="font-mono text-mono-sm text-dark-primary" data-design-text-token="mono-sm">Version 3.0.0 · Direction B v3</span>
+        <p class="font-body text-body-sm text-dark-on-surface-variant" data-design-text-token="body-sm">Your daily engineering learning OS for structured plans, coding practice, and spaced revision.</p>
+      </section>
+
+      <div class="divide-y divide-dark-outline-variant rounded-lg bg-dark-surface-container-lowest border border-dark-outline-variant">
+        <a href="#support" class="p-4 flex items-center justify-between">
+          <span class="font-title text-title-md text-dark-on-surface" data-design-text-token="title-md">Help &amp; Support</span>
+          <span class="material-symbols-outlined text-title-md text-dark-on-surface-variant" aria-hidden="true">open_in_new</span>
+        </a>
+        <a href="#privacy" class="p-4 flex items-center justify-between">
+          <span class="font-title text-title-md text-dark-on-surface" data-design-text-token="title-md">Privacy Policy</span>
+          <span class="material-symbols-outlined text-title-md text-dark-on-surface-variant" aria-hidden="true">chevron_right</span>
+        </a>
+        <a href="#terms" class="p-4 flex items-center justify-between">
+          <span class="font-title text-title-md text-dark-on-surface" data-design-text-token="title-md">Terms of Service</span>
+          <span class="material-symbols-outlined text-title-md text-dark-on-surface-variant" aria-hidden="true">chevron_right</span>
+        </a>
+      </div>
+    </main>
+  </div>
+</body>
+</html>

@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bv3 — Batch 5 — AI Mentor — Conversation — Light</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" src="../../tailwind.config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&family=Geist:wght@400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-screen flex flex-col bg-light-surface pb-24">
+    <header class="sticky top-0 z-20 px-4 pt-3 pb-3 bg-light-surface/95 backdrop-blur border-b border-light-outline-variant flex items-center justify-between gap-2">
+      <a href="#mentor-home" aria-label="Back to AI Mentor" class="w-11 h-11 rounded-full bg-light-surface-container-low border border-light-outline-variant text-light-on-surface flex items-center justify-center shrink-0">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_back</span>
+      </a>
+      <div class="flex flex-col items-center">
+        <h1 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Technical Tutor</h1>
+        <span class="font-mono text-mono-sm text-light-primary" data-design-text-token="mono-sm">Context: 21-Day DSA Sprint</span>
+      </div>
+      <div class="w-11 h-11 shrink-0" aria-hidden="true"></div>
+    </header>
+
+    <main class="flex-1 px-4 py-4 flex flex-col gap-4">
+      <!-- User Message -->
+      <div class="self-end max-w-[85%] p-3.5 rounded-lg bg-light-primary text-light-on-primary font-body text-body-md" data-design-text-token="body-md">
+        When should I choose Sliding Window over Two Pointers?
+      </div>
+
+      <!-- Structured Mentor Answer -->
+      <article class="p-4 rounded-lg bg-light-surface-container-lowest border border-light-outline-variant flex flex-col gap-3">
+        <span class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Contiguous subarray vs pair/sorted invariant</span>
+        <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Use Sliding Window when tracking a contiguous range with a monotonic expand/shrink condition. Use Two Pointers when comparing endpoints in a sorted array or converging from both ends.</p>
+
+        <div class="rounded-md bg-light-surface-container-low border border-light-outline-variant overflow-hidden">
+          <div class="px-3 py-1.5 border-b border-light-outline-variant flex items-center justify-between">
+            <span class="font-mono text-mono-sm text-light-on-surface-variant" data-design-text-token="mono-sm">python</span>
+            <button type="button" class="font-label text-label-sm text-light-primary inline-flex items-center gap-1" data-design-text-token="label-sm">
+              <span class="material-symbols-outlined text-body-md" aria-hidden="true">content_copy</span>
+              <span>Copy code</span>
+            </button>
+          </div>
+          <pre class="p-3 font-mono text-mono-sm text-light-on-surface overflow-x-auto">while right &lt; len(s):
+    add(s[right])
+    while invalid(): remove(s[left]); left += 1</pre>
+        </div>
+
+        <div class="flex items-center justify-between gap-2 pt-1">
+          <button type="button" class="min-h-11 px-3 rounded-md bg-light-secondary-container text-light-on-secondary-container font-label text-label-sm inline-flex items-center gap-1" data-design-text-token="label-sm">
+            <span class="material-symbols-outlined text-body-lg" aria-hidden="true">inventory_2</span>
+            <span>Save to Vault</span>
+          </button>
+          <button type="button" class="min-h-11 px-3 rounded-md bg-light-surface-container-low border border-light-outline-variant text-light-on-surface font-label text-label-sm" data-design-text-token="label-sm">Follow-up example</button>
+        </div>
+      </article>
+    </main>
+
+    <div class="fixed bottom-0 inset-x-0 z-20 p-3 bg-light-surface-container-lowest border-t border-light-outline-variant flex items-center gap-2">
+      <input type="text" placeholder="Ask a follow-up..." class="flex-1 min-w-0 min-h-11 px-3 rounded-full bg-light-surface-container-low border border-light-outline-variant font-body text-body-md text-light-on-surface placeholder:text-light-on-surface-variant">
+      <button type="button" class="min-h-11 px-4 rounded-full bg-light-primary text-light-on-primary font-label text-label-md shrink-0" data-design-text-token="label-md">Send</button>
+    </div>
+  </div>
+</body>
+</html>

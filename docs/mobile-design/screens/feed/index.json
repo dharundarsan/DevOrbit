@@ -1,0 +1,52 @@
+{
+  "v3-b4-feed-context-actions": {
+    "role": "primary",
+    "light": "screens/feed/v3-b4-feed-context-actions.light.html",
+    "dark": "screens/feed/v3-b4-feed-context-actions.dark.html"
+  },
+  "v3-b4-feed-home": {
+    "role": "primary",
+    "light": "screens/feed/v3-b4-feed-home.light.html",
+    "dark": "screens/feed/v3-b4-feed-home.dark.html"
+  },
+  "v3-b4-feed-reader": {
+    "role": "primary",
+    "light": "screens/feed/v3-b4-feed-reader.light.html",
+    "dark": "screens/feed/v3-b4-feed-reader.dark.html"
+  },
+  "v2-feed-details": {
+    "role": "supporting",
+    "light": "screens/feed/v2-feed-details.light.html",
+    "dark": "screens/feed/v2-feed-details.dark.html"
+  },
+  "v2-feed-empty": {
+    "role": "supporting",
+    "light": "screens/feed/v2-feed-empty.light.html",
+    "dark": "screens/feed/v2-feed-empty.dark.html"
+  },
+  "v2-feed-filters": {
+    "role": "supporting",
+    "light": "screens/feed/v2-feed-filters.light.html",
+    "dark": "screens/feed/v2-feed-filters.dark.html"
+  },
+  "v2-feed-highlight-note": {
+    "role": "supporting",
+    "light": "screens/feed/v2-feed-highlight-note.light.html",
+    "dark": "screens/feed/v2-feed-highlight-note.dark.html"
+  },
+  "v2-feed-history": {
+    "role": "supporting",
+    "light": "screens/feed/v2-feed-history.light.html",
+    "dark": "screens/feed/v2-feed-history.dark.html"
+  },
+  "v2-feed-saved": {
+    "role": "supporting",
+    "light": "screens/feed/v2-feed-saved.light.html",
+    "dark": "screens/feed/v2-feed-saved.dark.html"
+  },
+  "v2-feed-shelf": {
+    "role": "supporting",
+    "light": "screens/feed/v2-feed-shelf.light.html",
+    "dark": "screens/feed/v2-feed-shelf.dark.html"
+  }
+}

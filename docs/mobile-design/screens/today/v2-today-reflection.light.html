@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Direction B v2 — Today — Reflection Task</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" src="../../design-systems/devorbit-mobile/tailwind.config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+  </style>
+</head>
+<body class="bg-background text-text-primary font-body antialiased">
+  <div class="min-h-screen flex flex-col justify-between bg-background px-4 pt-4 pb-8">
+    <div class="flex flex-col gap-5">
+      <header class="flex items-center justify-between gap-2">
+        <a href="#focus-mode" aria-label="Back to focus mode" class="w-11 h-11 rounded-full bg-surface border border-outline flex items-center justify-center text-text-primary">
+          <span class="material-symbols-outlined text-section" aria-hidden="true">arrow_back</span>
+        </a>
+        <span class="font-mono text-mono-sm text-text-secondary tabular-nums" data-design-text-token="mono-sm">TASK 5 OF 5 · 5M</span>
+        <span class="px-2.5 py-1 rounded-full bg-primary-soft text-primary font-label text-label" data-design-text-token="label">Reflection</span>
+      </header>
+
+      <main class="flex flex-col gap-4">
+        <div class="flex flex-col gap-1.5">
+          <span class="font-label text-label text-primary" data-design-text-token="label">Day 12 takeaway</span>
+          <h1 class="font-headline text-screen-title text-text-primary text-balance" data-design-text-token="screen-title">What pattern from Hash Maps will you use next?</h1>
+          <p class="font-body text-label font-normal text-text-secondary text-pretty" data-design-text-token="secondary">Writing a quick summary in your own words strengthens recall during interviews.</p>
+        </div>
+
+        <div class="flex flex-col gap-2">
+          <div class="flex items-center justify-between">
+            <label for="reflection-input" class="font-label text-label text-text-primary" data-design-text-token="label">Your takeaway</label>
+            <span id="char-count" class="font-mono text-mono-sm text-text-secondary tabular-nums" data-design-text-token="mono-sm">118 chars</span>
+          </div>
+          <textarea id="reflection-input" rows="6" placeholder="Summarize the key idea, tradeoff, or edge case..." class="w-full p-4 rounded-xl bg-surface border border-outline text-body text-text-primary leading-relaxed focus:border-primary focus:ring-primary">Store seen values in a hash map after checking the complement so each element is visited once in O(n) time.</textarea>
+        </div>
+
+        <label class="p-4 rounded-xl bg-surface border border-outline flex items-center justify-between gap-3 cursor-pointer">
+          <div class="flex items-center gap-3 min-w-0">
+            <span class="w-9 h-9 rounded-lg bg-primary-soft text-primary flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-card-title" aria-hidden="true">bookmark</span>
+            </span>
+            <div class="flex flex-col min-w-0">
+              <span class="font-title text-card-title text-text-primary" data-design-text-token="card-title">Save to Knowledge Vault</span>
+              <span class="font-body text-label font-normal text-text-secondary" data-design-text-token="secondary">Tag: Hash Maps · Day 12</span>
+            </div>
+          </div>
+          <input type="checkbox" checked class="w-5 h-5 rounded border-outline text-primary focus:ring-primary shrink-0" />
+        </label>
+      </main>
+    </div>
+
+    <footer class="flex flex-col gap-2.5 pt-5">
+      <a href="#plan-completed" class="w-full min-h-12 rounded-full bg-primary text-on-primary font-label text-body inline-flex items-center justify-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" data-design-text-token="body">
+        <span>Save takeaway &amp; complete</span>
+        <span class="material-symbols-outlined text-section" aria-hidden="true">check_circle</span>
+      </a>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      var ta = document.getElementById('reflection-input');
+      var count = document.getElementById('char-count');
+      function update() { count.textContent = ta.value.length + ' chars'; }
+      ta.addEventListener('input', update);
+      update();
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bv3 — Batch 4 — Projects — Details — Dark</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" src="../../tailwind.config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&family=Geist:wght@400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+  </style>
+</head>
+<body class="bg-dark-surface text-dark-on-surface font-body antialiased">
+  <div class="min-h-screen flex flex-col bg-dark-surface pb-24">
+    <header class="sticky top-0 z-20 px-4 pt-3 pb-3 bg-dark-surface/95 backdrop-blur border-b border-dark-outline-variant flex items-center justify-between gap-2">
+      <a href="#projects-home" aria-label="Back to Projects" class="w-11 h-11 rounded-full bg-dark-surface-container-low border border-dark-outline-variant text-dark-on-surface flex items-center justify-center shrink-0">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_back</span>
+      </a>
+      <h1 class="font-title text-title-md text-dark-on-surface truncate" data-design-text-token="title-md">Project details</h1>
+      <a href="#edit-project" class="min-h-11 px-3 rounded-full bg-dark-surface-container-low border border-dark-outline-variant text-dark-on-surface font-label text-label-md inline-flex items-center shrink-0" data-design-text-token="label-md">Edit</a>
+    </header>
+
+    <main class="flex-1 px-4 py-4 flex flex-col gap-4">
+      <section class="p-4 rounded-lg bg-dark-surface-container-lowest border border-dark-outline-variant flex flex-col gap-2.5">
+        <div class="flex items-center justify-between">
+          <span class="px-2.5 py-0.5 rounded-full bg-dark-secondary-container text-dark-on-secondary-container font-label text-label-sm" data-design-text-token="label-sm">In progress · 60%</span>
+          <span class="font-mono text-mono-sm text-dark-primary" data-design-text-token="mono-sm">12.5h logged</span>
+        </div>
+        <h2 class="font-headline text-headline-md text-dark-on-surface" data-design-text-token="headline-md">Distributed KV Store (Raft)</h2>
+        <p class="font-body text-body-sm text-dark-on-surface-variant" data-design-text-token="body-sm">Objective: Build a linearizable key-value store with leader election, log compaction, and snapshotting.</p>
+        <div class="flex flex-wrap gap-1.5">
+          <span class="px-2 py-0.5 rounded bg-dark-surface-container-low font-mono text-mono-sm text-dark-on-surface-variant" data-design-text-token="mono-sm">Go 1.23</span>
+          <span class="px-2 py-0.5 rounded bg-dark-surface-container-low font-mono text-mono-sm text-dark-on-surface-variant" data-design-text-token="mono-sm">gRPC</span>
+          <span class="px-2 py-0.5 rounded bg-dark-surface-container-low font-mono text-mono-sm text-dark-on-surface-variant" data-design-text-token="mono-sm">BoltDB</span>
+        </div>
+      </section>
+
+      <!-- Milestones -->
+      <section class="p-4 rounded-lg bg-dark-surface-container-lowest border border-dark-outline-variant flex flex-col gap-2.5">
+        <div class="flex items-center justify-between">
+          <h3 class="font-title text-title-md text-dark-on-surface" data-design-text-token="title-md">Milestones (3 / 5)</h3>
+          <span class="font-mono text-mono-sm text-dark-primary" data-design-text-token="mono-sm">Next: Snapshots</span>
+        </div>
+        <div class="divide-y divide-dark-outline-variant">
+          <div class="py-2 flex items-center gap-2 text-dark-on-surface-variant">
+            <span class="material-symbols-outlined text-body-lg text-dark-primary" aria-hidden="true">check_circle</span>
+            <span class="font-body text-body-sm line-through" data-design-text-token="body-sm">Leader election &amp; heartbeat RPCs</span>
+          </div>
+          <div class="py-2 flex items-center gap-2 text-dark-on-surface">
+            <span class="material-symbols-outlined text-body-lg text-dark-primary" aria-hidden="true">radio_button_unchecked</span>
+            <span class="font-title text-title-md" data-design-text-token="title-md">Log compaction &amp; WAL snapshots</span>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <div class="fixed bottom-0 inset-x-0 z-20 p-4 bg-dark-surface-container-lowest border-t border-dark-outline-variant">
+      <button type="button" class="w-full min-h-11 rounded-md bg-dark-primary text-dark-on-primary font-label text-label-lg inline-flex items-center justify-center gap-2" data-design-text-token="label-lg">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">task_alt</span>
+        <span>Mark project completed</span>
+      </button>
+    </div>
+  </div>
+</body>
+</html>

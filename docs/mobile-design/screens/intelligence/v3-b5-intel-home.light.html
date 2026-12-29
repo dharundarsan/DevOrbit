@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bv3 — Batch 5 — Intelligence — Home — Light</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" src="../../tailwind.config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&family=Geist:wght@400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-screen flex flex-col bg-light-surface pb-10">
+    <header class="sticky top-0 z-20 px-4 pt-3 pb-3 bg-light-surface/95 backdrop-blur border-b border-light-outline-variant flex items-center justify-between gap-2">
+      <a href="#more" aria-label="Back to More" class="w-11 h-11 rounded-full bg-light-surface-container-low border border-light-outline-variant text-light-on-surface flex items-center justify-center shrink-0">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_back</span>
+      </a>
+      <h1 class="font-headline text-headline-md text-light-on-surface" data-design-text-token="headline-md">Orbit Intelligence</h1>
+      <a href="#decision-lab" aria-label="Decision Lab" class="w-11 h-11 rounded-full bg-light-surface-container-low border border-light-outline-variant text-light-primary flex items-center justify-center shrink-0">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">tune</span>
+      </a>
+    </header>
+
+    <main class="flex-1 px-4 py-4 flex flex-col gap-5">
+      <!-- Product Message & Processing Mode -->
+      <section class="p-4 rounded-lg bg-light-surface-container-lowest border-2 border-light-primary flex flex-col gap-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <span class="px-2.5 py-0.5 rounded-full bg-light-secondary-container text-light-on-secondary-container font-mono text-mono-sm" data-design-text-token="mono-sm">Local processing mode</span>
+          <span class="font-mono text-mono-sm text-light-primary" data-design-text-token="mono-sm">Workspace connected</span>
+        </div>
+        <h2 class="font-headline text-headline-md text-light-on-surface" data-design-text-token="headline-md">Your workspace, connected.</h2>
+        <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">A little less searching. A little more learning.</p>
+        <a href="#orbit-command" class="mt-1 w-full min-h-11 rounded-md bg-light-primary text-light-on-primary font-label text-label-md inline-flex items-center justify-center gap-2" data-design-text-token="label-md">
+          <span class="material-symbols-outlined text-body-lg" aria-hidden="true">terminal</span>
+          <span>Open Orbit Command</span>
+        </a>
+      </section>
+
+      <!-- Workspace & Decision Lab Quick Links -->
+      <section class="grid grid-cols-2 gap-2.5">
+        <a href="#workspace" class="p-3.5 rounded-lg bg-light-surface-container-lowest border border-light-outline-variant flex flex-col gap-1">
+          <span class="material-symbols-outlined text-title-md text-light-primary" aria-hidden="true">workspaces</span>
+          <span class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Workspace</span>
+          <span class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Plans, Vault &amp; Logs</span>
+        </a>
+        <a href="#decision-lab" class="p-3.5 rounded-lg bg-light-surface-container-lowest border border-light-outline-variant flex flex-col gap-1">
+          <span class="material-symbols-outlined text-title-md text-light-primary" aria-hidden="true">science</span>
+          <span class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Decision Lab</span>
+          <span class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Thresholds &amp; fallback</span>
+        </a>
+      </section>
+
+      <!-- 04. Mentor Routing -->
+      <section class="p-4 rounded-lg bg-light-surface-container-lowest border border-light-outline-variant flex flex-col gap-2.5">
+        <div class="flex items-center justify-between">
+          <h3 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Mentor routing</h3>
+          <span class="px-2 py-0.5 rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-sm" data-design-text-token="label-sm">Progressive Hint</span>
+        </div>
+        <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Based on your recent 146. LRU Cache attempt, route to Progressive Hint mode in AI Mentor.</p>
+        <a href="#mentor" class="min-h-11 px-3 rounded-md bg-light-surface-container-low border border-light-outline-variant text-light-primary font-label text-label-md inline-flex items-center justify-center" data-design-text-token="label-md">Open Mentor in Progressive Hint</a>
+      </section>
+
+      <!-- 05. Topic Suggestions -->
+      <section class="flex flex-col gap-2.5">
+        <h3 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Topic suggestions</h3>
+        <div class="p-3.5 rounded-lg bg-light-surface-container-lowest border border-light-outline-variant flex items-center justify-between gap-2">
+          <div class="flex flex-col min-w-0">
+            <span class="font-title text-title-md text-light-on-surface truncate" data-design-text-token="title-md">Idempotency &amp; Retry Backoff</span>
+            <span class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Matches 2 Vault notes · 1 unread Feed story</span>
+          </div>
+          <a href="#feed" class="min-h-11 px-3 rounded-md bg-light-secondary-container text-light-on-secondary-container font-label text-label-sm inline-flex items-center shrink-0" data-design-text-token="label-sm">Explore</a>
+        </div>
+      </section>
+    </main>
+  </div>
+</body>
+</html>

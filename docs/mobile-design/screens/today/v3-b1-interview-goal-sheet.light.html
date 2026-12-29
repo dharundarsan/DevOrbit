@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bv3 — Batch 1 — Today — Edit Interview Goal Sheet — Light</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" src="../../tailwind.config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&family=Geist:wght@400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-screen flex flex-col justify-end bg-light-on-surface/40">
+    <!-- Keyboard-safe Edit Interview Goal Bottom Sheet -->
+    <div role="dialog" aria-modal="true" aria-labelledby="edit-goal-title" class="w-full rounded-t-lg bg-light-surface border-t border-light-outline-variant px-4 pt-3 pb-4 flex flex-col gap-4">
+      <div class="w-10 h-1 rounded-full bg-light-outline-variant mx-auto" aria-hidden="true"></div>
+
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex flex-col">
+          <h1 id="edit-goal-title" class="font-headline text-headline-md text-light-on-surface" data-design-text-token="headline-md">Edit interview goal</h1>
+          <span class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Tailors Today recommendations and daily minutes.</span>
+        </div>
+        <button type="button" aria-label="Close" class="w-11 h-11 rounded-full bg-light-surface-container-low border border-light-outline-variant text-light-on-surface-variant flex items-center justify-center">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">close</span>
+        </button>
+      </div>
+
+      <!-- Target Role Selector -->
+      <div class="flex flex-col gap-2">
+        <span class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Target role</span>
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" class="min-h-11 px-3 rounded-md bg-light-surface-container-low border border-light-outline-variant text-light-on-surface-variant font-label text-label-md text-left" data-design-text-token="label-md">Backend engineer</button>
+          <button type="button" aria-pressed="true" class="min-h-11 px-3 rounded-md bg-light-secondary-container border-2 border-light-primary text-light-on-secondary-container font-label text-label-md text-left" data-design-text-token="label-md">Full-stack engineer</button>
+          <button type="button" class="min-h-11 px-3 rounded-md bg-light-surface-container-low border border-light-outline-variant text-light-on-surface-variant font-label text-label-md text-left" data-design-text-token="label-md">Frontend engineer</button>
+          <button type="button" class="min-h-11 px-3 rounded-md bg-light-surface-container-low border border-light-outline-variant text-light-on-surface-variant font-label text-label-md text-left" data-design-text-token="label-md">Software engineer</button>
+        </div>
+      </div>
+
+      <!-- Date + Minutes with Validation Feedback -->
+      <div class="grid grid-cols-2 gap-3">
+        <label class="flex flex-col gap-1">
+          <span class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Interview date *</span>
+          <input type="text" value="April 1, 2027" aria-label="Interview date" class="w-full min-h-11 px-3 rounded bg-light-surface-container-lowest border border-light-outline text-light-on-surface font-mono text-mono-sm focus:border-light-primary focus:ring-light-primary">
+          <span class="font-mono text-mono-sm text-light-primary tabular-nums" data-design-text-token="mono-sm">93 days remaining</span>
+        </label>
+
+        <label class="flex flex-col gap-1">
+          <span class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Minutes / day *</span>
+          <input type="number" value="60" aria-label="Available minutes per day" class="w-full min-h-11 px-3 rounded bg-light-surface-container-lowest border-2 border-light-primary text-light-on-surface font-mono text-mono-sm focus:border-light-primary focus:ring-light-primary">
+          <span class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">15–240 min supported</span>
+        </label>
+      </div>
+
+      <!-- Actions -->
+      <div class="grid grid-cols-2 gap-2.5 pt-1">
+        <button type="button" class="min-h-11 rounded-md bg-light-surface-container-low border border-light-outline-variant text-light-on-surface font-label text-label-lg" data-design-text-token="label-lg">Cancel</button>
+        <button type="button" class="min-h-11 rounded-md bg-light-primary text-light-on-primary font-label text-label-lg" data-design-text-token="label-lg">Save goal</button>
+      </div>
+
+      <!-- Simulated Native Numeric Keyboard State -->
+      <div aria-hidden="true" class="mt-1 pt-2 border-t border-light-outline-variant bg-light-surface-container-low rounded-md p-2 flex flex-col gap-1.5">
+        <div class="grid grid-cols-3 gap-1.5 text-center font-mono text-title-md text-light-on-surface">
+          <div class="py-2 rounded bg-light-surface-container-lowest border border-light-outline-variant">1</div>
+          <div class="py-2 rounded bg-light-surface-container-lowest border border-light-outline-variant">2</div>
+          <div class="py-2 rounded bg-light-surface-container-lowest border border-light-outline-variant">3</div>
+          <div class="py-2 rounded bg-light-surface-container-lowest border border-light-outline-variant">4</div>
+          <div class="py-2 rounded bg-light-surface-container-lowest border border-light-outline-variant">5</div>
+          <div class="py-2 rounded bg-light-surface-container-lowest border border-light-outline-variant">6</div>
+          <div class="py-2 rounded bg-light-surface-container-lowest border border-light-outline-variant">7</div>
+          <div class="py-2 rounded bg-light-surface-container-lowest border border-light-outline-variant">8</div>
+          <div class="py-2 rounded bg-light-surface-container-lowest border border-light-outline-variant">9</div>
+          <div class="py-2 rounded bg-light-surface-container-high text-light-on-surface-variant">Done</div>
+          <div class="py-2 rounded bg-light-surface-container-lowest border border-light-outline-variant">0</div>
+          <div class="py-2 rounded bg-light-surface-container-high text-light-on-surface-variant">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">backspace</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,157 @@
+{
+  "v3-b1-plan-schedule": {
+    "role": "primary",
+    "light": "screens/plans/v3-b1-plan-schedule.light.html",
+    "dark": "screens/plans/v3-b1-plan-schedule.dark.html"
+  },
+  "v3-b1-plan-settings": {
+    "role": "primary",
+    "light": "screens/plans/v3-b1-plan-settings.light.html",
+    "dark": "screens/plans/v3-b1-plan-settings.dark.html"
+  },
+  "v3-b1-plan-suggestions": {
+    "role": "primary",
+    "light": "screens/plans/v3-b1-plan-suggestions.light.html",
+    "dark": "screens/plans/v3-b1-plan-suggestions.dark.html"
+  },
+  "v3-b1-plan-switcher-sheet": {
+    "role": "primary",
+    "light": "screens/plans/v3-b1-plan-switcher-sheet.light.html",
+    "dark": "screens/plans/v3-b1-plan-switcher-sheet.dark.html"
+  },
+  "v3-b1-plan-today": {
+    "role": "primary",
+    "light": "screens/plans/v3-b1-plan-today.light.html",
+    "dark": "screens/plans/v3-b1-plan-today.dark.html"
+  },
+  "v3-b2-availability": {
+    "role": "primary",
+    "light": "screens/plans/v3-b2-availability.light.html",
+    "dark": "screens/plans/v3-b2-availability.dark.html"
+  },
+  "v3-b2-create-basics": {
+    "role": "primary",
+    "light": "screens/plans/v3-b2-create-basics.light.html",
+    "dark": "screens/plans/v3-b2-create-basics.dark.html"
+  },
+  "v3-b2-create-pace": {
+    "role": "primary",
+    "light": "screens/plans/v3-b2-create-pace.light.html",
+    "dark": "screens/plans/v3-b2-create-pace.dark.html"
+  },
+  "v3-b2-create-schedule": {
+    "role": "primary",
+    "light": "screens/plans/v3-b2-create-schedule.light.html",
+    "dark": "screens/plans/v3-b2-create-schedule.dark.html"
+  },
+  "v3-b2-plan-details": {
+    "role": "primary",
+    "light": "screens/plans/v3-b2-plan-details.light.html",
+    "dark": "screens/plans/v3-b2-plan-details.dark.html"
+  },
+  "v3-b2-plan-import": {
+    "role": "primary",
+    "light": "screens/plans/v3-b2-plan-import.light.html",
+    "dark": "screens/plans/v3-b2-plan-import.dark.html"
+  },
+  "v3-b2-plan-start": {
+    "role": "primary",
+    "light": "screens/plans/v3-b2-plan-start.light.html",
+    "dark": "screens/plans/v3-b2-plan-start.dark.html"
+  },
+  "v3-b2-plans-discover": {
+    "role": "primary",
+    "light": "screens/plans/v3-b2-plans-discover.light.html",
+    "dark": "screens/plans/v3-b2-plans-discover.dark.html"
+  },
+  "v3-b2-plans-drafts": {
+    "role": "primary",
+    "light": "screens/plans/v3-b2-plans-drafts.light.html",
+    "dark": "screens/plans/v3-b2-plans-drafts.dark.html"
+  },
+  "v3-b2-plans-filter-sheet": {
+    "role": "primary",
+    "light": "screens/plans/v3-b2-plans-filter-sheet.light.html",
+    "dark": "screens/plans/v3-b2-plans-filter-sheet.dark.html"
+  },
+  "v3-b2-plans-my-plans": {
+    "role": "primary",
+    "light": "screens/plans/v3-b2-plans-my-plans.light.html",
+    "dark": "screens/plans/v3-b2-plans-my-plans.dark.html"
+  },
+  "v3-b2-supporting-states": {
+    "role": "reference-only",
+    "light": "screens/plans/v3-b2-supporting-states.light.html",
+    "dark": "screens/plans/v3-b2-supporting-states.dark.html"
+  },
+  "v3-b2-task-editor": {
+    "role": "primary",
+    "light": "screens/plans/v3-b2-task-editor.light.html",
+    "dark": "screens/plans/v3-b2-task-editor.dark.html"
+  },
+  "v3-c-plan-created": {
+    "role": "primary",
+    "light": "screens/plans/v3-c-plan-created.light.html",
+    "dark": "screens/plans/v3-c-plan-created.dark.html"
+  },
+  "v3-c-plans-empty-active": {
+    "role": "primary",
+    "light": "screens/plans/v3-c-plans-empty-active.light.html",
+    "dark": "screens/plans/v3-c-plans-empty-active.dark.html"
+  },
+  "v3-c-plans-empty-drafts": {
+    "role": "primary",
+    "light": "screens/plans/v3-c-plans-empty-drafts.light.html",
+    "dark": "screens/plans/v3-c-plans-empty-drafts.dark.html"
+  },
+  "v3-c-plans-invalid-json": {
+    "role": "primary",
+    "light": "screens/plans/v3-c-plans-invalid-json.light.html",
+    "dark": "screens/plans/v3-c-plans-invalid-json.dark.html"
+  },
+  "v3-c-plans-no-match": {
+    "role": "primary",
+    "light": "screens/plans/v3-c-plans-no-match.light.html",
+    "dark": "screens/plans/v3-c-plans-no-match.dark.html"
+  },
+  "v3-c-plans-unsaved": {
+    "role": "primary",
+    "light": "screens/plans/v3-c-plans-unsaved.light.html",
+    "dark": "screens/plans/v3-c-plans-unsaved.dark.html"
+  },
+  "v3-c-plans-validation": {
+    "role": "primary",
+    "light": "screens/plans/v3-c-plans-validation.light.html",
+    "dark": "screens/plans/v3-c-plans-validation.dark.html"
+  },
+  "v3-plans-hub": {
+    "role": "primary",
+    "light": "screens/plans/v3-plans-hub.light.html",
+    "dark": "screens/plans/v3-plans-hub.dark.html"
+  },
+  "v2-plans-actions-sheet": {
+    "role": "supporting",
+    "light": "screens/plans/v2-plans-actions-sheet.light.html",
+    "dark": "screens/plans/v2-plans-actions-sheet.dark.html"
+  },
+  "v2-plans-community": {
+    "role": "supporting",
+    "light": "screens/plans/v2-plans-community.light.html",
+    "dark": "screens/plans/v2-plans-community.dark.html"
+  },
+  "v2-plans-curriculum": {
+    "role": "supporting",
+    "light": "screens/plans/v2-plans-curriculum.light.html",
+    "dark": "screens/plans/v2-plans-curriculum.dark.html"
+  },
+  "v2-plans-edit-day": {
+    "role": "supporting",
+    "light": "screens/plans/v2-plans-edit-day.light.html",
+    "dark": "screens/plans/v2-plans-edit-day.dark.html"
+  },
+  "v2-plans-publish": {
+    "role": "supporting",
+    "light": "screens/plans/v2-plans-publish.light.html",
+    "dark": "screens/plans/v2-plans-publish.dark.html"
+  }
+}

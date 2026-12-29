@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Direction B v2 — Review — Review History — Dark</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" src="../../design-systems/devorbit-mobile/tailwind.config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+  </style>
+</head>
+<body class="bg-dark-background text-dark-text-primary font-body antialiased">
+  <div class="min-h-screen flex flex-col bg-dark-background pb-10">
+    <header class="sticky top-0 z-20 bg-dark-background/95 backdrop-blur px-4 pt-4 pb-3 flex items-center justify-between gap-2 border-b border-dark-outline/60">
+      <a href="#review" aria-label="Back to Review" class="w-11 h-11 rounded-full bg-dark-surface border border-dark-outline flex items-center justify-center text-dark-text-primary">
+        <span class="material-symbols-outlined text-section" aria-hidden="true">arrow_back</span>
+      </a>
+      <span class="font-title text-card-title text-dark-text-primary" data-design-text-token="card-title">Review history</span>
+      <span class="w-11 h-11" aria-hidden="true"></span>
+    </header>
+
+    <main class="flex-1 px-4 py-4 flex flex-col gap-5">
+      <!-- Retention Overview -->
+      <section aria-label="Retention overview" class="p-4 rounded-xl bg-dark-surface border border-dark-outline grid grid-cols-2 gap-3">
+        <div class="flex flex-col gap-0.5">
+          <span class="font-mono text-mono-sm text-dark-text-secondary" data-design-text-token="mono-sm">30-DAY RETENTION</span>
+          <span class="font-headline text-display text-dark-success tabular-nums" data-design-text-token="display">87%</span>
+        </div>
+        <div class="flex flex-col gap-0.5">
+          <span class="font-mono text-mono-sm text-dark-text-secondary" data-design-text-token="mono-sm">CARDS REVIEWED</span>
+          <span class="font-headline text-display text-dark-text-primary tabular-nums" data-design-text-token="display">312</span>
+        </div>
+      </section>
+
+      <!-- Session Log -->
+      <section aria-label="Recent sessions" class="flex flex-col gap-2.5">
+        <h2 class="font-title text-section text-dark-text-primary" data-design-text-token="section">Recent sessions</h2>
+        <div class="rounded-xl bg-dark-surface border border-dark-outline divide-y divide-dark-outline">
+          <div class="p-4 flex items-center justify-between gap-3">
+            <div class="flex flex-col gap-0.5">
+              <span class="font-title text-card-title text-dark-text-primary" data-design-text-token="card-title">Today · 14 cards</span>
+              <span class="font-body text-label font-normal text-dark-text-secondary" data-design-text-token="secondary">8m 20s · DSA, OS, SQL</span>
+            </div>
+            <span class="px-2.5 py-0.5 rounded-full bg-dark-success-soft text-dark-success font-mono text-mono-sm tabular-nums shrink-0" data-design-text-token="mono-sm">86%</span>
+          </div>
+
+          <div class="p-4 flex items-center justify-between gap-3">
+            <div class="flex flex-col gap-0.5">
+              <span class="font-title text-card-title text-dark-text-primary" data-design-text-token="card-title">Yesterday · 11 cards</span>
+              <span class="font-body text-label font-normal text-dark-text-secondary" data-design-text-token="secondary">6m 45s · System Design</span>
+            </div>
+            <span class="px-2.5 py-0.5 rounded-full bg-dark-success-soft text-dark-success font-mono text-mono-sm tabular-nums shrink-0" data-design-text-token="mono-sm">91%</span>
+          </div>
+
+          <div class="p-4 flex items-center justify-between gap-3">
+            <div class="flex flex-col gap-0.5">
+              <span class="font-title text-card-title text-dark-text-primary" data-design-text-token="card-title">Dec 27 · 16 cards</span>
+              <span class="font-body text-label font-normal text-dark-text-secondary" data-design-text-token="secondary">10m 12s · Hash Maps, Trees</span>
+            </div>
+            <span class="px-2.5 py-0.5 rounded-full bg-dark-primary-soft text-dark-primary font-mono text-mono-sm tabular-nums shrink-0" data-design-text-token="mono-sm">81%</span>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+</body>
+</html>

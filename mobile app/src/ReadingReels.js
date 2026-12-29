@@ -1,66 +1,213 @@
-import React, { useEffect, useState } from 'react';
-import { AppState, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import React, { useEffect, useMemo, useState } from 'react';
+import { AppState, Modal, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useIsFocused } from '@react-navigation/native';
-import { ArrowLeft, Bookmark, Zap } from 'lucide-react-native';
 import { articleBlocks, readerTakeaways, readerPracticeNote } from '../../shared/article-reader.js';
-import { articleOptions, readMinutes, practiceNote } from '../../shared/feed.js';
+import { articleOptions, feedModes, readMinutes, practiceNote } from '../../shared/feed.js';
 import { useRemote, useWorkspace } from './state';
 import { openLink } from './api';
 import { Prose } from './ArticleReader';
-import { Body, Button, Field, Notice, Segments, Sheet, useAction } from './ui';
+import { StitchTheme } from './theme';
+import { Action, Badge, Copy, Surface, Tap, radius, layout as s, useColors } from './native-design';
+import { DesignPage, Field, Icon, IconButton, Notice, Segments, Sheet, useAction } from './ui';
+
+const sizes = [14, 16, 19];
+const toolStyle = [s.grow, { paddingHorizontal: 5, borderRadius: radius.md }];
+
+function SessionClock() {
+  const focused = useIsFocused();
+  const [seconds, setSeconds] = useState(0);
+  useEffect(() => {
+    if (!focused) return;
+    const timer = setInterval(() => {
+      if (!AppState.currentState || AppState.currentState === 'active') setSeconds(value => value + 1);
+    }, 1000);
+    return () => clearInterval(timer);
+  }, [focused]);
+  const time = [Math.floor(seconds / 60), seconds % 60].map(n => String(n).padStart(2, '0')).join(':');
+  return <View style={s.row}><Copy kind="mono" tone="accent">Session {time}</Copy><Icon name="settings" size={14} /></View>;
+}
+
+function ReadingQueue({ current, remaining, excerpt, onClose, onChoose, more, openOriginal }) {
+  const action = useAction();
+  const minutes = remaining.reduce((sum, item) => sum + readMinutes(item), 0);
+  return <Modal animationType="slide" onRequestClose={onClose}>
+    <DesignPage navigation={{ canGoBack: () => true, goBack: onClose }} title="Reading queue" contentStyle={s.page}>
+      <Copy kind="mono" tone="accent">{remaining.length} remaining · {minutes} min</Copy>
+      <Surface featured={excerpt}>
+        <Copy kind="label" tone="accent">{excerpt ? 'Excerpt-only story' : 'Currently reading'}</Copy>
+        <Copy kind="title">{current.title}</Copy>
+        {excerpt && <Copy tone="secondary">Only part of this story is available here. Open the original for the full text, diagrams and examples.</Copy>}
+        <Action icon="external" onPress={() => action.run(openOriginal)}>Open original source</Action>
+        {!!action.error && <Notice error>{action.error}</Notice>}
+      </Surface>
+      <Copy heading kind="title">Up next in queue</Copy>
+      {!remaining.length && <Copy tone="secondary">{more ? 'Finish this story to load more.' : 'No more stories in this queue.'}</Copy>}
+      {remaining.map((item, i) => <Surface key={item.id}>
+        <Tap accessibilityLabel={'Read ' + item.title} style={s.row} onPress={() => onChoose(item)}>
+          <View style={s.grow}>
+            <Copy kind="label" tone="secondary">{item.number} · {item.source} · {readMinutes(item)} min{item.truncated ? ' · Excerpt' : ''}</Copy>
+            <Copy kind="title">{item.title}</Copy>
+          </View>
+          <Icon name={i ? 'next' : 'watch'} />
+        </Tap>
+      </Surface>)}
+    </DesignPage>
+  </Modal>;
+}
 
 export default function ReadingReels({ navigation, filters: f }) {
-  const { state, act } = useWorkspace();
+  const { state, act, user, api } = useWorkspace();
   const focused = useIsFocused();
+  const c = useColors();
   const action = useAction();
-  const [position, setPosition] = useState(0);
-  const [seconds, setSeconds] = useState(0);
+  const [current, setCurrent] = useState(null);
   const [completed, setCompleted] = useState([]);
-  const [size, setSize] = useState(14);
-  const [controls, setControls] = useState(false);
-  const [practice, setPractice] = useState(false);
+  const [size, setSize] = useState(16);
+  const [panel, setPanel] = useState('');
   const [application, setApplication] = useState('');
   const [tradeoff, setTradeoff] = useState('');
   const [quotes, setQuotes] = useState([]);
-  const index = Math.min(position, Math.max(0, f.articles.length - 1));
-  const article = f.articles[index];
-  const preview = useRemote(article ? '/articles/' + article.id + '/preview' : null, { enabled: focused });
-  const blocks = articleBlocks(preview.data?.html, article?.url);
+  const articles = f.articles;
+  const index = Math.max(0, articles.findIndex(item => item.id === current));
+  const article = articles[index];
+  const preview = useRemote(article ? '/articles/' + encodeURIComponent(article.id) + '/preview' : null, { enabled: focused });
+  const blocks = useMemo(() => articleBlocks(preview.data?.html, article?.url), [preview.data?.html, article?.url]);
   const takeaway = article && readerTakeaways(article, blocks)[0];
   const record = state.articles[article?.id] || {};
-  useEffect(() => { setPosition(0); }, [f.mode, f.source, f.submitted]);
-  useEffect(() => { if (!focused) return; const timer = setInterval(() => { if (!AppState.currentState || AppState.currentState === 'active') setSeconds(value => value + 1); }, 1000); return () => clearInterval(timer); }, [focused]);
+  const excerpt = !!(preview.error || preview.data?.truncated || preview.data?.fromDiscussion || (!preview.loading && !blocks.length));
+  // Keep skipped stories available after the end of the current page.
+  const numbered = articles.map((item, i) => ({ ...item, number: i + 1 }));
+  const remaining = [...numbered.slice(index + 1), ...numbered.slice(0, index)]
+    .filter(item => !completed.includes(item.id));
+  // Guest saved/read sets already include all locally stored stories.
+  const more = !!f.result.data?.cursor && !(!user && ['saved', 'read'].includes(f.mode) && articles.length);
+  const finished = article && completed.includes(article.id) && !remaining.length && !more;
+  const close = () => setPanel('');
+  const choose = item => {
+    close();
+    setCurrent(item.id);
+  };
+  useEffect(() => {
+    setApplication('');
+    setTradeoff('');
+    action.setError('');
+    close();
+  }, [article?.id]);
   const next = () => action.run(async () => {
     if (!record.read) await act({ type: 'article', id: article.id, value: 'read', enabled: true }, articleOptions(article));
     setCompleted(value => [...new Set([...value, article.id])]);
-    if (index < f.articles.length - 1) setPosition(index + 1);
-    else if (f.result.data?.cursor) { f.next(); setPosition(0); }
+    if (remaining.length) choose(remaining[0]);
+    else if (more) { setCurrent(null); f.next(); }
   });
-  const control = (label, onPress, bright = false, icon = null) => <Pressable accessibilityRole="button" accessibilityLabel={label} disabled={action.busy} onPress={onPress} style={[s.button, bright && s.bright]}>{icon}<Text style={[s.label, bright && { color: '#14003b' }]}>{label}</Text></Pressable>;
-  return <SafeAreaView edges={['top','left','right']} style={s.screen}>
-    <View style={s.header}><Pressable accessibilityRole="button" accessibilityLabel="Back to feed" style={s.round} onPress={() => navigation.navigate('Feed')}><ArrowLeft color="#e7e0ed" size={18}/></Pressable>
-      <View style={{ alignItems: 'center' }}><Text style={s.headerTitle}>Tech Reels</Text><Text style={s.mono}>{Math.floor(seconds / 60)}m session · {article ? index + 1 : 0} / {f.articles.length}</Text></View>
-      <Pressable accessibilityRole="button" accessibilityLabel="Reading controls" style={s.round} onPress={() => setControls(true)}><Text style={s.label}>Aa</Text></Pressable></View>
-    <ScrollView contentContainerStyle={s.content} key={article?.id || 'empty'}>
-      {!!action.error && <Notice error>{action.error}</Notice>}
-      {!article ? <><Text style={s.body}>{f.result.loading ? 'Loading stories…' : 'No stories in this view.'}</Text>{f.result.error && <Notice error>{f.result.error}</Notice>}<Button onPress={f.result.refresh}>Refresh</Button></> : <>
-        <View style={s.paper}>
-          <View style={s.meta}><Text style={s.badge}>{article.source}</Text><Text style={s.mono}>{!article.minutes && '~'}{readMinutes(article)} min read</Text></View>
-          <Text accessibilityRole="header" style={s.title}>{article.title}</Text>
-          {blocks[0]?.type === 'paragraph' && <Prose blocks={blocks.slice(0,1)} fontSize={size} open={url => action.run(() => openLink(url))}/>}
-          {takeaway && <View style={s.takeaway}><View style={s.meta}><Text style={s.caption}>KEY TAKEAWAY</Text><Pressable accessibilityRole="button" accessibilityLabel="Save quote" disabled={quotes.includes(article.id)} onPress={() => action.run(async () => { await act(practiceNote(article, takeaway)); setQuotes(value => [...value, article.id]); })}><Text style={s.caption}>{quotes.includes(article.id) ? 'Saved' : 'Save quote'}</Text></Pressable></View><Text style={s.body}>{takeaway}</Text></View>}
-          <View style={{ gap: 16 }}>{preview.data?.fromDiscussion && <Text style={s.mono}>From the Hacker News discussion</Text>}{blocks.length ? <Prose blocks={blocks[0]?.type === 'paragraph' ? blocks.slice(1) : blocks} fontSize={size} open={url => action.run(() => openLink(url))}/> : <Text style={[s.body, { fontSize: size }]}>{preview.loading ? 'Loading article…' : article.description || 'Open the original to read this story.'}</Text>}
-            {(preview.error || preview.data?.truncated) && <Text style={s.mono}>Available excerpt. Open the original for the full article.</Text>}</View>
-          <View style={s.footer}>{control(record.saved ? 'Saved' : 'Save', () => action.run(() => act({ type: 'article', id: article.id, value: 'saved', enabled: !record.saved }, articleOptions(article))), false, <Bookmark size={13} color="#d0bcff"/>)}{control('Practice', () => setPractice(true), false, <Zap size={13} color="#d0bcff"/>)}{control(index === f.articles.length - 1 && completed.includes(article.id) ? 'Queue complete' : 'Mark read & Next →', next, true)}</View>
+  const openOriginal = async () => {
+    const url = user ? (await api('/articles/' + encodeURIComponent(article.id) + '/open?format=json')).url : article.url;
+    await openLink(url);
+  };
+  const original = () => action.run(openOriginal);
+  const saveQuote = () => action.run(async () => {
+    await act(practiceNote(article, takeaway));
+    setQuotes(value => [...value, article.id]);
+  });
+  const toggleBookmark = () => action.run(() => act({
+    type: 'article', id: article.id, value: 'saved', enabled: !record.saved,
+  }, articleOptions(article)));
+  const savedQuote = quotes.includes(article?.id) || (!!takeaway && state.notes.some(note =>
+    note.url === article.url && note.body === takeaway && note.tag === 'Tech Feed'));
+  const bodyStyle = { fontSize: size, lineHeight: size * 1.6 };
+  const back = () => navigation.canGoBack() ? navigation.goBack() : navigation.navigate('Feed');
+
+  return <StitchTheme><SafeAreaView edges={['top', 'left', 'right']} style={{ flex: 1, backgroundColor: c.bg }}>
+    <View style={[s.row, { padding: 8, borderBottomWidth: 1, borderColor: c.edge }]}>
+      <IconButton name="back" label="Back" onPress={back} />
+      <Tap accessibilityLabel="Reading controls" style={[s.grow, { alignItems: 'flex-start' }]} onPress={() => setPanel('controls')}>
+        <Copy heading kind="title">Tech Reels · {article ? index + 1 : 0} / {articles.length}</Copy>
+        <SessionClock />
+      </Tap>
+      <Tap accessibilityLabel="Decrease text size" disabled={size === sizes[0]} onPress={() => setSize(sizes[sizes.indexOf(size) - 1])}>
+        <Copy kind="action">A−</Copy>
+      </Tap>
+      <Tap accessibilityLabel="Increase text size" disabled={size === sizes.at(-1)} onPress={() => setSize(sizes[sizes.indexOf(size) + 1])}>
+        <Copy kind="title">A+</Copy>
+      </Tap>
+    </View>
+    <ScrollView key={article?.id || 'empty'} contentContainerStyle={[s.page, { gap: 16 }]}>
+      {!article ? <>
+        <Copy heading kind="headline">{f.result.loading ? 'Loading stories…' : 'No stories in this view.'}</Copy>
+        {!!f.result.error && <Notice error>{f.result.error}</Notice>}
+        <Action onPress={f.result.refresh}>Refresh</Action>
+        <Action onPress={() => setPanel('controls')}>Change view</Action>
+        {more && <Action onPress={f.next}>More stories</Action>}
+      </> : <>
+        <View style={s.row}>
+          <View style={[s.wrap, s.grow]}>
+            <Badge>{article.source}</Badge>
+            <Copy kind="small" tone="secondary">{!article.minutes && '~'}{readMinutes(article)} min read</Copy>
+          </View>
+          <IconButton name="save" selected={!!record.saved} label={record.saved ? 'Remove bookmark' : 'Save article'} onPress={toggleBookmark} />
         </View>
-        {f.articles[index + 1] && <Pressable accessibilityRole="button" accessibilityLabel="Next story" style={s.upnext} onPress={() => setPosition(index + 1)}><Text style={s.mono}>Up next · {readMinutes(f.articles[index + 1])} min</Text><Text style={s.headerTitle}>{f.articles[index + 1].title} →</Text></Pressable>}
+        <Copy heading kind="display">{article.title}</Copy>
+        {!!takeaway && <Surface style={{ backgroundColor: c.raised }}>
+          <Copy kind="caption" tone="accent">KEY TAKEAWAY</Copy>
+          <Copy selectable style={bodyStyle}>{takeaway}</Copy>
+        </Surface>}
+        {preview.data?.fromDiscussion && <Copy tone="secondary">From the Hacker News discussion</Copy>}
+        {preview.loading && !blocks.length ? <Copy>Loading article…</Copy> : blocks.length ?
+          <Prose blocks={blocks[0]?.type === 'paragraph' && blocks[0].text === takeaway ? blocks.slice(1) : blocks} colors={c} fontSize={size} open={url => action.run(() => openLink(url))} /> :
+          article.description !== takeaway && <Copy selectable style={bodyStyle}>{article.description || 'Open the original to read this story.'}</Copy>}
+        {excerpt && <Copy tone="secondary">Available excerpt. Open the original for the full article.</Copy>}
+        {!!preview.error && <Action compact onPress={preview.refresh}>Retry preview</Action>}
+        <Action icon="external" onPress={original}>Open original source</Action>
+        <Action icon="book" onPress={() => navigation.navigate('Article', { article })}>Open Article Reader</Action>
+        {!!remaining.length && <Surface>
+          <Tap accessibilityLabel="Next story" style={{ alignItems: 'stretch' }} onPress={() => choose(remaining[0])}>
+            <Copy kind="label" tone="accent">Up next · {readMinutes(remaining[0])} min</Copy>
+            <Copy kind="title">{remaining[0].title}</Copy>
+          </Tap>
+        </Surface>}
       </>}
     </ScrollView>
-    {controls && <Sheet title="Reading controls" onClose={() => setControls(false)}><Body>{completed.length} stories read this session</Body><Segments label="Text size" items={[[14,'Small'],[16,'Medium'],[19,'Large']]} value={size} onChange={setSize}/><Segments label="Reel views" items={[["for-you","For you"],["latest","Latest"],["trending","Trending"],["saved","Saved"]]} value={f.mode} onChange={value => { f.setMode(value); setControls(false); }}/>{article && <Button onPress={() => action.run(() => openLink(article.url))}>Open original</Button>}</Sheet>}
-    {practice && article && <Sheet title="Practice this · 2 min" onClose={() => setPractice(false)}><Body>{article.title}</Body><Field label="How would you apply this idea?" multiline value={application} onChangeText={setApplication} maxLength={4500}/><Field label="What trade-off would you test?" multiline value={tradeoff} onChangeText={setTradeoff} maxLength={4500}/>{!!action.error && <Notice error>{action.error}</Notice>}<Button busy={action.busy} disabled={!application.trim() || !tradeoff.trim()} onPress={() => action.run(async () => { await act(readerPracticeNote(article, application, tradeoff)); setPractice(false); setApplication(''); setTradeoff(''); })}>Save to Vault</Button></Sheet>}
-  </SafeAreaView>;
+    {article && <View style={[s.stack, { backgroundColor: c.panel, borderTopWidth: 1, borderColor: c.edge, padding: 10 }]}>
+      {!!action.error && panel !== 'practice' && <Notice error>{action.error}</Notice>}
+      <View style={s.row}>
+        <Action compact style={toolStyle} disabled={action.busy || !takeaway || savedQuote} onPress={saveQuote}>
+          {savedQuote ? 'Quote saved' : 'Save quote'}
+        </Action>
+        <Action compact style={toolStyle} accessibilityLabel="Save reel to Vault" onPress={() => navigation.navigate('Note', { draft: {
+          title: article.title.slice(0, 120), body: (article.description || takeaway || '').slice(0, 10000),
+          tag: article.topics?.[0]?.slice(0, 70) || 'Tech Feed', url: article.url,
+        } })}>Save to Vault</Action>
+        <Action compact style={toolStyle} onPress={() => setPanel('practice')}>Practice 2m</Action>
+      </View>
+      <View style={s.row}>
+        <Action compact disabled={action.busy} onPress={() => setPanel('queue')}>Queue ({remaining.length})</Action>
+        {finished ? <Action primary style={s.grow} onPress={back}>Queue complete</Action> :
+          <Action primary style={s.grow} disabled={action.busy} onPress={next}>{record.read ? 'Next' : 'Mark read & Next'}</Action>}
+      </View>
+    </View>}
+    {article && panel === 'queue' && <ReadingQueue current={article} remaining={remaining} excerpt={excerpt}
+      onClose={close} onChoose={choose} more={more} openOriginal={openOriginal} />}
+    {panel === 'controls' && <Sheet title="Reading controls" onClose={close}>
+      <Copy>{completed.length} {completed.length === 1 ? 'story' : 'stories'} read this session</Copy>
+      <Segments label="Text size" items={[[14, 'Small'], [16, 'Medium'], [19, 'Large']]} value={size} onChange={setSize} />
+      <Copy kind="title">Reel views</Copy>
+      <View style={s.wrap}>{feedModes.map(([mode, label]) => <Action key={mode} compact primary={mode === f.mode}
+        accessibilityState={{ selected: mode === f.mode }} onPress={() => {
+          if (mode !== f.mode) { setCurrent(null); setCompleted([]); f.setMode(mode); }
+          close();
+        }}>{label}</Action>)}</View>
+      {article && <Action onPress={original}>Open original</Action>}
+      {!!action.error && <Notice error>{action.error}</Notice>}
+    </Sheet>}
+    {panel === 'practice' && article && <Sheet title="Practice this · 2 min" onClose={close}>
+      <Copy kind="title">{article.title}</Copy>
+      <Field label="How would you apply this idea?" multiline value={application} onChangeText={setApplication} maxLength={4500} />
+      <Field label="What trade-off would you test?" multiline value={tradeoff} onChangeText={setTradeoff} maxLength={4500} />
+      {!!action.error && <Notice error>{action.error}</Notice>}
+      <Action primary disabled={action.busy || !application.trim() || !tradeoff.trim()} onPress={() => action.run(async () => {
+        await act(readerPracticeNote(article, application, tradeoff));
+        close(); setApplication(''); setTradeoff('');
+      })}>Save to Vault</Action>
+    </Sheet>}
+  </SafeAreaView></StitchTheme>;
 }
-const s = StyleSheet.create({
-  screen:{flex:1,backgroundColor:'#15121b'},header:{height:65,paddingHorizontal:16,borderBottomWidth:1,borderColor:'#494454',flexDirection:'row',alignItems:'center',justifyContent:'space-between'},round:{width:40,height:40,borderRadius:20,borderWidth:1,borderColor:'#494454',alignItems:'center',justifyContent:'center'},headerTitle:{fontFamily:'GeistSemiBold',fontSize:14,lineHeight:21,color:'#e7e0ed'},mono:{fontFamily:'SpaceMono',fontSize:10,lineHeight:16,color:'#d0bcff'},content:{padding:16,gap:16,paddingBottom:40},paper:{padding:20,borderWidth:1,borderColor:'#494454',borderRadius:16,backgroundColor:'#1d1a23',gap:20},meta:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',gap:8,flexWrap:'wrap'},badge:{fontFamily:'GeistMedium',fontSize:10,lineHeight:14,color:'#d0bcff',backgroundColor:'#513e7f',paddingHorizontal:8,paddingVertical:2,borderRadius:8},title:{fontFamily:'SpaceGroteskBold',fontSize:23,lineHeight:29,color:'#e7e0ed'},takeaway:{padding:14,borderWidth:1,borderColor:'#6f6187',borderRadius:12,backgroundColor:'#211e27',gap:8},caption:{fontFamily:'GeistMedium',fontSize:10,lineHeight:14,color:'#d0bcff'},body:{fontFamily:'Geist',fontSize:14,lineHeight:22,color:'#e7e0ed'},footer:{flexDirection:'row',flexWrap:'wrap',gap:8,paddingTop:16,borderTopWidth:1,borderColor:'#494454'},button:{borderWidth:1,borderColor:'#494454',backgroundColor:'#211e27',borderRadius:8,padding:8,flexDirection:'row',alignItems:'center',gap:4},bright:{backgroundColor:'#d0bcff',borderColor:'#d0bcff',marginLeft:'auto'},label:{fontFamily:'GeistMedium',fontSize:10,lineHeight:16,color:'#d0bcff'},upnext:{padding:16,borderWidth:1,borderColor:'#494454',borderRadius:12,backgroundColor:'#211e27',gap:6},
-});

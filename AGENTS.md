@@ -14,3 +14,9 @@ For routine local functional checks, prefer the existing focused Playwright suit
 Use the [DevOrbit Stitch canvas](https://stitch.google.com/projects/10412035106972586349) (project ID `10412035106972586349`) for requested UI concepts. Use Stitch MCP v2 for canvas writes. Keep new concepts in this project unless the user picks another destination. Use the app's current routes, design tokens, and sample data in prompts. Use the Playwright CLI above to verify behavior after implementation.
 
 See [Google Stitch setup](docs/STITCH.md) for local configuration and a workflow example.
+
+## React Native mobile development
+
+- Read [the mobile design guide](docs/mobile-design/README.md) first. Use the local [screen manifest](docs/mobile-design/screen-manifest.json) and open only the relevant feature HTML. Sync Stitch incrementally when needed. Avoid full-project retrieval.
+- Prefer corrected Direction B v3 frames. Use v2 for missing details only. Exclude reference-only boards from app screens. Reuse [centralized tokens](docs/mobile-design/design-tokens.json) and preserve business logic and integrations.
+- Verify light and dark modes. From `mobile app`, run `npm run build:web` before focused preview tests such as `npm run test:smoke`, `npm run test:planning`, `npm run test:practice` or `npm run test:article-reader`. Record results and device gaps in [implementation status](docs/mobile-design/implementation-status.md) after each batch.

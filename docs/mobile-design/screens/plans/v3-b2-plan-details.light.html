@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bv3 — Batch 2 — Plans — Plan Details — Light</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" src="../../tailwind.config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&family=Geist:wght@400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-screen flex flex-col bg-light-surface pb-24">
+    <!-- Native Stack Header -->
+    <header class="sticky top-0 z-20 px-4 pt-3 pb-3 bg-light-surface/95 backdrop-blur border-b border-light-outline-variant flex items-center justify-between gap-2">
+      <a href="#discover" aria-label="Back to Discover" class="w-11 h-11 rounded-full bg-light-surface-container-low border border-light-outline-variant text-light-on-surface flex items-center justify-center shrink-0">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_back</span>
+      </a>
+      <span class="font-title text-title-md text-light-on-surface truncate" data-design-text-token="title-md">Plan details</span>
+      <button type="button" aria-label="Clone as draft" class="w-11 h-11 rounded-full bg-light-surface-container-low border border-light-outline-variant text-light-on-surface-variant flex items-center justify-center shrink-0">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">content_copy</span>
+      </button>
+    </header>
+
+    <main class="flex-1 px-4 py-4 flex flex-col gap-5">
+      <!-- Title & Metadata -->
+      <section class="flex flex-col gap-2">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="px-2.5 py-0.5 rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-sm" data-design-text-token="label-sm">System design</span>
+          <span class="px-2.5 py-0.5 rounded-full bg-light-surface-container-low border border-light-outline-variant font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Intermediate</span>
+        </div>
+        <h1 class="font-headline text-display-md-mobile text-light-on-surface" data-design-text-token="display-md-mobile">28-Day System Design Lab</h1>
+        <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">Learn system design fundamentals through small design exercises, then put them together.</p>
+
+        <div class="grid grid-cols-2 gap-2.5 pt-1">
+          <div class="p-3 rounded-md bg-light-surface-container-low border border-light-outline-variant flex flex-col">
+            <span class="font-mono text-mono-sm text-light-on-surface-variant" data-design-text-token="mono-sm">Duration</span>
+            <span class="font-title text-title-md text-light-on-surface tabular-nums" data-design-text-token="title-md">28 days</span>
+          </div>
+          <div class="p-3 rounded-md bg-light-surface-container-low border border-light-outline-variant flex flex-col">
+            <span class="font-mono text-mono-sm text-light-on-surface-variant" data-design-text-token="mono-sm">Estimated effort</span>
+            <span class="font-title text-title-md text-light-on-surface tabular-nums" data-design-text-token="title-md">60 min/day · 28h</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Learning Goal & Expected Outcomes -->
+      <section class="p-4 rounded-lg bg-light-surface-container-lowest border border-light-outline-variant flex flex-col gap-2.5">
+        <h2 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Learning goal &amp; outcomes</h2>
+        <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Design scalable storage, caching, queues, and failure-resilient services with clear trade-offs.</p>
+        <ul class="flex flex-col gap-1.5 text-body-sm text-light-on-surface">
+          <li class="flex items-start gap-2">
+            <span class="material-symbols-outlined text-body-lg text-success shrink-0" aria-hidden="true">check_circle</span>
+            <span data-design-text-token="body-sm">Estimate throughput, storage, and p99 latency budgets.</span>
+          </li>
+          <li class="flex items-start gap-2">
+            <span class="material-symbols-outlined text-body-lg text-success shrink-0" aria-hidden="true">check_circle</span>
+            <span data-design-text-token="body-sm">Explain replication, sharding, and backpressure under load.</span>
+          </li>
+        </ul>
+      </section>
+
+      <!-- Curriculum & Preview Learning Days -->
+      <section class="flex flex-col gap-2.5">
+        <h2 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Curriculum preview</h2>
+        <div class="rounded-lg bg-light-surface-container-lowest border border-light-outline-variant divide-y divide-light-outline-variant">
+          <div class="p-3.5 flex items-center justify-between gap-2">
+            <div class="flex flex-col min-w-0">
+              <span class="font-mono text-mono-sm text-light-primary" data-design-text-token="mono-sm">Day 1 · 60 min</span>
+              <span class="font-title text-title-md text-light-on-surface truncate" data-design-text-token="title-md">Latency budgets &amp; back-of-envelope math</span>
+            </div>
+            <span class="material-symbols-outlined text-title-md text-light-on-surface-variant" aria-hidden="true">expand_more</span>
+          </div>
+          <div class="p-3.5 flex items-center justify-between gap-2">
+            <div class="flex flex-col min-w-0">
+              <span class="font-mono text-mono-sm text-light-primary" data-design-text-token="mono-sm">Day 2 · 60 min</span>
+              <span class="font-title text-title-md text-light-on-surface truncate" data-design-text-token="title-md">Consistent hashing &amp; cache eviction</span>
+            </div>
+            <span class="material-symbols-outlined text-title-md text-light-on-surface-variant" aria-hidden="true">expand_more</span>
+          </div>
+          <div class="p-3.5 flex items-center justify-between gap-2">
+            <div class="flex flex-col min-w-0">
+              <span class="font-mono text-mono-sm text-light-primary" data-design-text-token="mono-sm">Day 3 · 60 min</span>
+              <span class="font-title text-title-md text-light-on-surface truncate" data-design-text-token="title-md">Rate limiters &amp; token buckets</span>
+            </div>
+            <span class="material-symbols-outlined text-title-md text-light-on-surface-variant" aria-hidden="true">expand_more</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Resources -->
+      <section class="p-4 rounded-lg bg-light-surface-container-low border border-light-outline-variant flex items-center justify-between gap-3">
+        <div class="flex flex-col">
+          <span class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">14 included resources</span>
+          <span class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">DDIA chapters, engineering blogs &amp; drills</span>
+        </div>
+        <span class="material-symbols-outlined text-title-md text-light-primary" aria-hidden="true">menu_book</span>
+      </section>
+    </main>
+
+    <!-- Sticky Start Learning Plan CTA -->
+    <div class="fixed bottom-0 inset-x-0 z-20 p-4 bg-light-surface-container-lowest border-t border-light-outline-variant">
+      <a href="#start-plan" class="w-full min-h-11 rounded-md bg-light-primary text-light-on-primary font-label text-label-lg inline-flex items-center justify-center gap-2" data-design-text-token="label-lg">
+        <span>Start learning plan</span>
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_forward</span>
+      </a>
+    </div>
+  </div>
+</body>
+</html>

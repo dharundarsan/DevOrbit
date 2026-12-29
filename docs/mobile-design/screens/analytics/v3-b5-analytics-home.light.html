@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bv3 — Batch 5 — Analytics — Growth &amp; Daily — Light</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" src="../../tailwind.config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&family=Geist:wght@400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-screen flex flex-col bg-light-surface pb-10">
+    <header class="sticky top-0 z-20 px-4 pt-3 pb-3 bg-light-surface/95 backdrop-blur border-b border-light-outline-variant flex items-center justify-between gap-2">
+      <a href="#more" aria-label="Back to More" class="w-11 h-11 rounded-full bg-light-surface-container-low border border-light-outline-variant text-light-on-surface flex items-center justify-center shrink-0">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_back</span>
+      </a>
+      <h1 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Growth Analytics</h1>
+      <button type="button" class="min-h-11 px-3 rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-sm inline-flex items-center gap-1" data-design-text-token="label-sm">
+        <span class="material-symbols-outlined text-body-md" aria-hidden="true">download</span>
+        <span>Export</span>
+      </button>
+    </header>
+
+    <main class="flex-1 px-4 py-4 flex flex-col gap-4">
+      <!-- Range Selector: 7d | 30d | 90d -->
+      <div role="tablist" aria-label="Time range" class="p-1 rounded-full bg-light-surface-container-low border border-light-outline-variant grid grid-cols-3 gap-1">
+        <button type="button" role="tab" aria-selected="true" class="min-h-11 rounded-full bg-light-surface-container-lowest text-light-on-surface font-label text-label-md" data-design-text-token="label-md">7 days</button>
+        <button type="button" role="tab" aria-selected="false" class="min-h-11 rounded-full text-light-on-surface-variant font-label text-label-md" data-design-text-token="label-md">30 days</button>
+        <button type="button" role="tab" aria-selected="false" class="min-h-11 rounded-full text-light-on-surface-variant font-label text-label-md" data-design-text-token="label-md">90 days</button>
+      </div>
+
+      <!-- 4 Core Metrics -->
+      <section class="grid grid-cols-2 gap-2.5">
+        <a href="#analytics-details" class="p-3.5 rounded-lg bg-light-surface-container-lowest border border-light-outline-variant flex flex-col">
+          <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Activities</span>
+          <span class="font-headline text-headline-md text-light-on-surface tabular-nums" data-design-text-token="headline-md">24</span>
+        </a>
+        <a href="#analytics-details" class="p-3.5 rounded-lg bg-light-surface-container-lowest border border-light-outline-variant flex flex-col">
+          <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Self-reported time</span>
+          <span class="font-headline text-headline-md text-light-on-surface tabular-nums" data-design-text-token="headline-md">6h 40m</span>
+        </a>
+        <a href="#analytics-details" class="p-3.5 rounded-lg bg-light-surface-container-lowest border border-light-outline-variant flex flex-col">
+          <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Learning streak</span>
+          <span class="font-headline text-headline-md text-light-primary tabular-nums" data-design-text-token="headline-md">14 days</span>
+        </a>
+        <a href="#analytics-details" class="p-3.5 rounded-lg bg-light-surface-container-lowest border border-light-outline-variant flex flex-col">
+          <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Completed plan tasks</span>
+          <span class="font-headline text-headline-md text-light-on-surface tabular-nums" data-design-text-token="headline-md">9</span>
+        </a>
+      </section>
+
+      <!-- 25. Activity by Day (Compact Mobile-Readable List) -->
+      <section class="flex flex-col gap-2.5">
+        <div class="flex items-center justify-between">
+          <h2 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Activity by day</h2>
+          <a href="#analytics-details" class="font-label text-label-md text-light-primary" data-design-text-token="label-md">Drill down</a>
+        </div>
+        <div class="divide-y divide-light-outline-variant rounded-lg bg-light-surface-container-lowest border border-light-outline-variant">
+          <div class="p-3.5 flex items-center justify-between">
+            <span class="font-body text-body-md text-light-on-surface" data-design-text-token="body-md">Tue, Dec 29</span>
+            <span class="font-mono text-mono-sm text-light-primary tabular-nums" data-design-text-token="mono-sm">5 activities</span>
+          </div>
+          <div class="p-3.5 flex items-center justify-between">
+            <span class="font-body text-body-md text-light-on-surface" data-design-text-token="body-md">Mon, Dec 28</span>
+            <span class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums" data-design-text-token="mono-sm">4 activities</span>
+          </div>
+          <div class="p-3.5 flex items-center justify-between">
+            <span class="font-body text-body-md text-light-on-surface" data-design-text-token="body-md">Sun, Dec 27</span>
+            <span class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums" data-design-text-token="mono-sm">3 activities</span>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+</body>
+</html>

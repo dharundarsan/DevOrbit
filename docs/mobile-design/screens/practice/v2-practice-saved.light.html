@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Direction B v2 — Practice — Saved Problems</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" src="../../design-systems/devorbit-mobile/tailwind.config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+  </style>
+</head>
+<body class="bg-background text-text-primary font-body antialiased">
+  <div class="min-h-screen flex flex-col bg-background pb-10">
+    <header class="sticky top-0 z-20 bg-background/95 backdrop-blur px-4 pt-4 pb-3 flex items-center justify-between gap-2 border-b border-outline/60">
+      <a href="#explorer" aria-label="Back to explorer" class="w-11 h-11 rounded-full bg-surface border border-outline flex items-center justify-center text-text-primary">
+        <span class="material-symbols-outlined text-section" aria-hidden="true">arrow_back</span>
+      </a>
+      <span class="font-title text-card-title text-text-primary" data-design-text-token="card-title">Saved problems</span>
+      <span class="font-mono text-mono-sm text-text-secondary tabular-nums px-2" data-design-text-token="mono-sm">6 saved</span>
+    </header>
+
+    <main class="flex-1 px-4 py-4 flex flex-col gap-3">
+      <!-- Saved Problem 1 -->
+      <article class="p-4 rounded-xl bg-surface border border-outline flex flex-col gap-3">
+        <div class="flex items-start justify-between gap-2">
+          <div class="flex flex-col gap-0.5 min-w-0">
+            <div class="flex items-center gap-2">
+              <span class="px-2 py-0.5 rounded-full bg-warning-soft text-text-primary font-label text-label" data-design-text-token="label">Medium</span>
+              <span class="font-mono text-mono-sm text-text-secondary" data-design-text-token="mono-sm">Trees · BFS</span>
+            </div>
+            <h2 class="font-title text-card-title text-text-primary" data-design-text-token="card-title">Binary Tree Level Order Traversal</h2>
+          </div>
+          <button type="button" aria-label="Remove bookmark" class="w-10 h-10 rounded-full bg-primary-soft text-primary flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-card-title" style="font-variation-settings: 'FILL' 1;" aria-hidden="true">bookmark</span>
+          </button>
+        </div>
+        <div class="flex items-center justify-between pt-1 border-t border-outline">
+          <span class="font-body text-label font-normal text-text-secondary" data-design-text-token="secondary">Not attempted yet</span>
+          <a href="#problem" class="font-label text-label text-primary" data-design-text-token="label">Open problem →</a>
+        </div>
+      </article>
+
+      <!-- Saved Problem 2 -->
+      <article class="p-4 rounded-xl bg-surface border border-outline flex flex-col gap-3">
+        <div class="flex items-start justify-between gap-2">
+          <div class="flex flex-col gap-0.5 min-w-0">
+            <div class="flex items-center gap-2">
+              <span class="px-2 py-0.5 rounded-full bg-success-soft text-success font-label text-label" data-design-text-token="label">Easy</span>
+              <span class="font-mono text-mono-sm text-text-secondary" data-design-text-token="mono-sm">Hash Maps</span>
+            </div>
+            <h2 class="font-title text-card-title text-text-primary" data-design-text-token="card-title">Two Sum</h2>
+          </div>
+          <button type="button" aria-label="Remove bookmark" class="w-10 h-10 rounded-full bg-primary-soft text-primary flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-card-title" style="font-variation-settings: 'FILL' 1;" aria-hidden="true">bookmark</span>
+          </button>
+        </div>
+        <div class="flex items-center justify-between pt-1 border-t border-outline">
+          <span class="font-body text-label font-normal text-success" data-design-text-token="secondary">Solved 1d ago · 14m</span>
+          <a href="#problem" class="font-label text-label text-primary" data-design-text-token="label">Review solution →</a>
+        </div>
+      </article>
+
+      <!-- Saved Problem 3 -->
+      <article class="p-4 rounded-xl bg-surface border border-outline flex flex-col gap-3">
+        <div class="flex items-start justify-between gap-2">
+          <div class="flex flex-col gap-0.5 min-w-0">
+            <div class="flex items-center gap-2">
+              <span class="px-2 py-0.5 rounded-full bg-success-soft text-success font-label text-label" data-design-text-token="label">Easy</span>
+              <span class="font-mono text-mono-sm text-text-secondary" data-design-text-token="mono-sm">Linked List</span>
+            </div>
+            <h2 class="font-title text-card-title text-text-primary" data-design-text-token="card-title">Merge Two Sorted Lists</h2>
+          </div>
+          <button type="button" aria-label="Remove bookmark" class="w-10 h-10 rounded-full bg-primary-soft text-primary flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-card-title" style="font-variation-settings: 'FILL' 1;" aria-hidden="true">bookmark</span>
+          </button>
+        </div>
+        <div class="flex items-center justify-between pt-1 border-t border-outline">
+          <span class="font-body text-label font-normal text-text-secondary" data-design-text-token="secondary">Attempted yesterday</span>
+          <a href="#log-attempt" class="font-label text-label text-primary" data-design-text-token="label">Retry now →</a>
+        </div>
+      </article>
+    </main>
+  </div>
+</body>
+</html>

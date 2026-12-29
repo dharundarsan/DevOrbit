@@ -1,0 +1,67 @@
+{
+  "v3-b5-battle-active": {
+    "role": "primary",
+    "light": "screens/arena/v3-b5-battle-active.light.html",
+    "dark": "screens/arena/v3-b5-battle-active.dark.html"
+  },
+  "v3-b5-battle-home": {
+    "role": "primary",
+    "light": "screens/arena/v3-b5-battle-home.light.html",
+    "dark": "screens/arena/v3-b5-battle-home.dark.html"
+  },
+  "v3-b5-battle-invite": {
+    "role": "primary",
+    "light": "screens/arena/v3-b5-battle-invite.light.html",
+    "dark": "screens/arena/v3-b5-battle-invite.dark.html"
+  },
+  "v3-b5-battle-results": {
+    "role": "primary",
+    "light": "screens/arena/v3-b5-battle-results.light.html",
+    "dark": "screens/arena/v3-b5-battle-results.dark.html"
+  },
+  "v3-c-battle-active": {
+    "role": "primary",
+    "light": "screens/arena/v3-c-battle-active.light.html",
+    "dark": "screens/arena/v3-c-battle-active.dark.html"
+  },
+  "v3-c-battle-completed": {
+    "role": "primary",
+    "light": "screens/arena/v3-c-battle-completed.light.html",
+    "dark": "screens/arena/v3-c-battle-completed.dark.html"
+  },
+  "v3-c-battle-expired": {
+    "role": "primary",
+    "light": "screens/arena/v3-c-battle-expired.light.html",
+    "dark": "screens/arena/v3-c-battle-expired.dark.html"
+  },
+  "v3-c-battle-history": {
+    "role": "primary",
+    "light": "screens/arena/v3-c-battle-history.light.html",
+    "dark": "screens/arena/v3-c-battle-history.dark.html"
+  },
+  "v3-c-battle-invite-sent": {
+    "role": "primary",
+    "light": "screens/arena/v3-c-battle-invite-sent.light.html",
+    "dark": "screens/arena/v3-c-battle-invite-sent.dark.html"
+  },
+  "v3-c-battle-received": {
+    "role": "primary",
+    "light": "screens/arena/v3-c-battle-received.light.html",
+    "dark": "screens/arena/v3-c-battle-received.dark.html"
+  },
+  "v3-c-battle-results": {
+    "role": "primary",
+    "light": "screens/arena/v3-c-battle-results.light.html",
+    "dark": "screens/arena/v3-c-battle-results.dark.html"
+  },
+  "v3-c-battle-review": {
+    "role": "primary",
+    "light": "screens/arena/v3-c-battle-review.light.html",
+    "dark": "screens/arena/v3-c-battle-review.dark.html"
+  },
+  "v3-c-battle-waiting": {
+    "role": "primary",
+    "light": "screens/arena/v3-c-battle-waiting.light.html",
+    "dark": "screens/arena/v3-c-battle-waiting.dark.html"
+  }
+}

@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bv3 — Batch 2 — Plans — Create Stage 1 Basics — Light</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" src="../../tailwind.config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&family=Geist:wght@400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-screen flex flex-col bg-light-surface pb-24">
+    <header class="sticky top-0 z-20 px-4 pt-3 pb-3 bg-light-surface/95 backdrop-blur border-b border-light-outline-variant flex items-center justify-between gap-2">
+      <a href="#plans" aria-label="Close plan creator" class="w-11 h-11 rounded-full bg-light-surface-container-low border border-light-outline-variant text-light-on-surface flex items-center justify-center shrink-0">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">close</span>
+      </a>
+      <div class="flex flex-col items-center">
+        <h1 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Create learning plan</h1>
+        <span class="font-mono text-mono-sm text-light-primary" data-design-text-token="mono-sm">Stage 1 of 3 · Plan basics</span>
+      </div>
+      <button type="button" class="min-h-11 px-2 font-label text-label-md text-light-primary" data-design-text-token="label-md">Save</button>
+    </header>
+
+    <main class="flex-1 px-4 py-4 flex flex-col gap-4">
+      <!-- 3-Stage Stepper -->
+      <div class="grid grid-cols-3 gap-2">
+        <div class="h-1.5 rounded-full bg-light-primary"></div>
+        <div class="h-1.5 rounded-full bg-light-surface-container-high"></div>
+        <div class="h-1.5 rounded-full bg-light-surface-container-high"></div>
+      </div>
+
+      <label class="flex flex-col gap-1.5">
+        <span class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Plan title *</span>
+        <input type="text" value="14-Day Distributed Systems Sprint" class="w-full min-h-11 px-3.5 rounded-md bg-light-surface-container-lowest border border-light-outline font-body text-body-md text-light-on-surface focus:border-light-primary focus:ring-light-primary">
+      </label>
+
+      <div class="flex flex-col gap-1.5">
+        <span class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Category</span>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" class="min-h-11 px-3 rounded-full bg-light-surface-container-low border border-light-outline-variant text-light-on-surface font-label text-label-sm" data-design-text-token="label-sm">Coding</button>
+          <button type="button" class="min-h-11 px-3 rounded-full bg-light-surface-container-low border border-light-outline-variant text-light-on-surface font-label text-label-sm" data-design-text-token="label-sm">Backend</button>
+          <button type="button" aria-pressed="true" class="min-h-11 px-3 rounded-full bg-light-primary text-light-on-primary font-label text-label-sm" data-design-text-token="label-sm">System design</button>
+          <button type="button" class="min-h-11 px-3 rounded-full bg-light-surface-container-low border border-light-outline-variant text-light-on-surface font-label text-label-sm" data-design-text-token="label-sm">Databases</button>
+        </div>
+      </div>
+
+      <div class="flex flex-col gap-1.5">
+        <span class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Difficulty level</span>
+        <div class="grid grid-cols-3 gap-2">
+          <button type="button" class="min-h-11 px-2 rounded-md bg-light-surface-container-low border border-light-outline-variant text-light-on-surface font-label text-label-sm" data-design-text-token="label-sm">Beginner</button>
+          <button type="button" aria-pressed="true" class="min-h-11 px-2 rounded-md bg-light-secondary-container border-2 border-light-primary text-light-on-secondary-container font-label text-label-sm" data-design-text-token="label-sm">Intermediate</button>
+          <button type="button" class="min-h-11 px-2 rounded-md bg-light-surface-container-low border border-light-outline-variant text-light-on-surface font-label text-label-sm" data-design-text-token="label-sm">Advanced</button>
+        </div>
+      </div>
+
+      <label class="flex flex-col gap-1.5">
+        <span class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Learning goal *</span>
+        <input type="text" value="Master replication, consensus, and fault-tolerant queues" class="w-full min-h-11 px-3.5 rounded-md bg-light-surface-container-lowest border border-light-outline font-body text-body-md text-light-on-surface focus:border-light-primary focus:ring-light-primary">
+      </label>
+
+      <label class="flex flex-col gap-1.5">
+        <span class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Description</span>
+        <textarea rows="3" class="w-full p-3.5 rounded-md bg-light-surface-container-lowest border border-light-outline font-body text-body-md text-light-on-surface focus:border-light-primary focus:ring-light-primary">Focused 60-minute daily sessions pairing DDIA chapters with design drills.</textarea>
+      </label>
+    </main>
+
+    <div class="fixed bottom-0 inset-x-0 z-20 p-4 bg-light-surface-container-lowest border-t border-light-outline-variant">
+      <a href="#stage-2" class="w-full min-h-11 rounded-md bg-light-primary text-light-on-primary font-label text-label-lg inline-flex items-center justify-center gap-2" data-design-text-token="label-lg">
+        <span>Next: Daily schedule</span>
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_forward</span>
+      </a>
+    </div>
+  </div>
+</body>
+</html>

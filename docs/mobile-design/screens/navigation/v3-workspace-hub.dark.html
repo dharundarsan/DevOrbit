@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Direction B v3 — Workspace Hub (Dark) — DevOrbit</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" src="../../tailwind.config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&family=Geist:wght@400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+  </style>
+</head>
+<body class="bg-dark-surface text-dark-on-surface font-body antialiased">
+  <div class="min-h-screen flex flex-col bg-dark-surface pb-24">
+    <!-- Native Mobile Top App Bar -->
+    <header class="sticky top-0 z-20 px-4 pt-3 pb-3 bg-dark-surface/95 backdrop-blur border-b border-dark-outline-variant flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-8 h-8 rounded bg-dark-primary text-dark-on-primary flex items-center justify-center shrink-0">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">orbit</span>
+        </div>
+        <h1 class="font-headline text-headline-md text-dark-on-surface truncate" data-design-text-token="headline-md">Workspace</h1>
+      </div>
+
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button type="button" aria-label="Switch to dark theme" class="w-11 h-11 rounded-full bg-dark-surface-container-low border border-dark-outline-variant text-dark-on-surface-variant flex items-center justify-center">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">dark_mode</span>
+        </button>
+        <button type="button" aria-label="Notifications" class="w-11 h-11 rounded-full bg-dark-surface-container-low border border-dark-outline-variant text-dark-on-surface-variant flex items-center justify-center">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">notifications</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="flex-1 px-4 py-4 flex flex-col gap-5">
+      <!-- Learner / Guest Account Card -->
+      <div class="p-4 rounded-lg bg-dark-surface-container-lowest border border-dark-outline-variant flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-10 h-10 rounded-full bg-dark-secondary-container text-dark-on-secondary-container font-title text-title-md flex items-center justify-center shrink-0" data-design-text-token="title-md">G</div>
+          <div class="flex flex-col min-w-0">
+            <span class="font-title text-title-md text-dark-on-surface truncate" data-design-text-token="title-md">Guest learner</span>
+            <span class="font-body text-body-sm text-dark-on-surface-variant truncate" data-design-text-token="body-sm">Your guest progress stays on this device</span>
+          </div>
+        </div>
+        <a href="#signin" class="min-h-11 px-3.5 rounded-full bg-dark-primary text-dark-on-primary font-label text-label-md inline-flex items-center shrink-0" data-design-text-token="label-md">Sign in</a>
+      </div>
+
+      <!-- Global Workspace Search -->
+      <div class="relative flex items-center">
+        <span class="material-symbols-outlined text-title-md text-dark-outline absolute left-3.5 pointer-events-none" aria-hidden="true">search</span>
+        <input type="search" placeholder="Search workspace (plans, roadmaps, tools)..." aria-label="Search workspace" class="w-full min-h-11 pl-10 pr-4 rounded-full bg-dark-surface-container-low border border-dark-outline-variant font-body text-body-md text-dark-on-surface placeholder-dark-outline focus:border-dark-primary focus:ring-dark-primary">
+      </div>
+
+      <!-- Group 1: Daily Preparation -->
+      <section aria-labelledby="group-daily" class="flex flex-col gap-2">
+        <h2 id="group-daily" class="font-mono text-mono-sm text-dark-on-surface-variant uppercase tracking-wider px-1" data-design-text-token="mono-sm">Daily preparation</h2>
+        <div class="rounded-lg bg-dark-surface-container-lowest border border-dark-outline-variant divide-y divide-dark-outline-variant">
+          <a href="#today" class="px-4 py-3 min-h-11 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+              <span class="material-symbols-outlined text-title-md text-dark-primary" aria-hidden="true">home</span>
+              <span class="font-title text-title-md text-dark-on-surface" data-design-text-token="title-md">Today</span>
+            </div>
+            <span class="material-symbols-outlined text-title-md text-dark-on-surface-variant" aria-hidden="true">chevron_right</span>
+          </a>
+          <a href="#plans" class="px-4 py-3 min-h-11 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+              <span class="material-symbols-outlined text-title-md text-dark-primary" aria-hidden="true">calendar_month</span>
+              <span class="font-title text-title-md text-dark-on-surface" data-design-text-token="title-md">Plans</span>
+            </div>
+            <span class="material-symbols-outlined text-title-md text-dark-on-surface-variant" aria-hidden="true">chevron_right</span>
+          </a>
+          <a href="#coding" class="px-4 py-3 min-h-11 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+              <span class="material-symbols-outlined text-title-md text-dark-primary" aria-hidden="true">code</span>
+              <span class="font-title text-title-md text-dark-on-surface" data-design-text-token="title-md">Practice</span>
+            </div>
+            <span class="material-symbols-outlined text-title-md text-dark-on-surface-variant" aria-hidden="true">chevron_right</span>
+          </a>
+          <a href="#revision" class="px-4 py-3 min-h-11 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+              <span class="material-symbols-outlined text-title-md text-dark-primary" aria-hidden="true">monitor_heart</span>
+              <span class="font-title text-title-md text-dark-on-surface" data-design-text-token="title-md">Daily Revision</span>
+            </div>
+            <span class="px-2 py-0.5 rounded-full bg-dark-surface-container-low font-mono text-mono-sm text-dark-on-surface-variant tabular-nums" data-design-text-token="mono-sm">0 due</span>
+          </a>
+        </div>
+      </section>
+
+      <!-- Group 2: Learn & Build -->
+      <section aria-labelledby="group-learn" class="flex flex-col gap-2">
+        <h2 id="group-learn" class="font-mono text-mono-sm text-dark-on-surface-variant uppercase tracking-wider px-1" data-design-text-token="mono-sm">Learn &amp; build</h2>
+        <div class="rounded-lg bg-dark-surface-container-lowest border border-dark-outline-variant divide-y divide-dark-outline-variant">
+          <a href="#roadmaps" class="px-4 py-3 min-h-11 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+              <span class="material-symbols-outlined text-title-md text-dark-primary" aria-hidden="true">layers</span>
+              <span class="font-title text-title-md text-dark-on-surface" data-design-text-token="title-md">Learning Roadmaps</span>
+            </div>
+            <span class="material-symbols-outlined text-title-md text-dark-on-surface-variant" aria-hidden="true">chevron_right</span>
+          </a>
+          <a href="#library" class="px-4 py-3 min-h-11 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+              <span class="material-symbols-outlined text-title-md text-dark-primary" aria-hidden="true">menu_book</span>
+              <span class="font-title text-title-md text-dark-on-surface" data-design-text-token="title-md">Learning Library</span>
+            </div>
+            <span class="font-mono text-mono-sm text-dark-on-surface-variant tabular-nums" data-design-text-token="mono-sm">6</span>
+          </a>
+          <a href="#projects" class="px-4 py-3 min-h-11 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+              <span class="material-symbols-outlined text-title-md text-dark-primary" aria-hidden="true">construction</span>
+              <span class="font-title text-title-md text-dark-on-surface" data-design-text-token="title-md">Build Projects</span>
+            </div>
+            <span class="material-symbols-outlined text-title-md text-dark-on-surface-variant" aria-hidden="true">chevron_right</span>
+          </a>
+          <a href="#vault" class="px-4 py-3 min-h-11 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+              <span class="material-symbols-outlined text-title-md text-dark-primary" aria-hidden="true">edit_note</span>
+              <span class="font-title text-title-md text-dark-on-surface" data-design-text-token="title-md">Knowledge Vault</span>
+            </div>
+            <span class="material-symbols-outlined text-title-md text-dark-on-surface-variant" aria-hidden="true">chevron_right</span>
+          </a>
+          <a href="#mentor" class="px-4 py-3 min-h-11 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+              <span class="material-symbols-outlined text-title-md text-dark-primary" aria-hidden="true">auto_awesome</span>
+              <span class="font-title text-title-md text-dark-on-surface" data-design-text-token="title-md">AI Mentor</span>
+            </div>
+            <span class="material-symbols-outlined text-title-md text-dark-on-surface-variant" aria-hidden="true">chevron_right</span>
+          </a>
+        </div>
+      </section>
+
+      <!-- Group 3: Discover -->
+      <section aria-labelledby="group-discover" class="flex flex-col gap-2">
+        <h2 id="group-discover" class="font-mono text-mono-sm text-dark-on-surface-variant uppercase tracking-wider px-1" data-design-text-token="mono-sm">Discover</h2>
+        <div class="rounded-lg bg-dark-surface-container-lowest border border-dark-outline-variant divide-y divide-dark-outline-variant">
+          <a href="#feed" class="px-4 py-3 min-h-11 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+              <span class="material-symbols-outlined text-title-md text-dark-primary" aria-hidden="true">newspaper</span>
+              <span class="font-title text-title-md text-dark-on-surface" data-design-text-token="title-md">Tech Feed</span>
+            </div>
+            <span class="material-symbols-outlined text-title-md text-dark-on-surface-variant" aria-hidden="true">chevron_right</span>
+          </a>
+          <a href="#reels" class="px-4 py-3 min-h-11 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+              <span class="material-symbols-outlined text-title-md text-dark-primary" aria-hidden="true">movie</span>
+              <span class="font-title text-title-md text-dark-on-surface" data-design-text-token="title-md">Tech Reels</span>
+            </div>
+            <span class="material-symbols-outlined text-title-md text-dark-on-surface-variant" aria-hidden="true">chevron_right</span>
+          </a>
+          <a href="#github" class="px-4 py-3 min-h-11 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+              <span class="material-symbols-outlined text-title-md text-dark-primary" aria-hidden="true">account_tree</span>
+              <span class="font-title text-title-md text-dark-on-surface" data-design-text-token="title-md">GitHub Explore</span>
+            </div>
+            <span class="material-symbols-outlined text-title-md text-dark-on-surface-variant" aria-hidden="true">chevron_right</span>
+          </a>
+        </div>
+      </section>
+
+      <!-- Group 4: Community -->
+      <section aria-labelledby="group-community" class="flex flex-col gap-2">
+        <h2 id="group-community" class="font-mono text-mono-sm text-dark-on-surface-variant uppercase tracking-wider px-1" data-design-text-token="mono-sm">Community</h2>
+        <div class="rounded-lg bg-dark-surface-container-lowest border border-dark-outline-variant divide-y divide-dark-outline-variant">
+          <a href="#friends" class="px-4 py-3 min-h-11 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+              <span class="material-symbols-outlined text-title-md text-dark-primary" aria-hidden="true">group</span>
+              <span class="font-title text-title-md text-dark-on-surface" data-design-text-token="title-md">Friends &amp; Developers</span>
+            </div>
+            <span class="material-symbols-outlined text-title-md text-dark-on-surface-variant" aria-hidden="true">chevron_right</span>
+          </a>
+          <a href="#battles" class="px-4 py-3 min-h-11 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+              <span class="material-symbols-outlined text-title-md text-dark-primary" aria-hidden="true">swords</span>
+              <span class="font-title text-title-md text-dark-on-surface" data-design-text-token="title-md">Battle Arena</span>
+            </div>
+            <span class="material-symbols-outlined text-title-md text-dark-on-surface-variant" aria-hidden="true">chevron_right</span>
+          </a>
+          <a href="#leaderboard" class="px-4 py-3 min-h-11 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+              <span class="material-symbols-outlined text-title-md text-dark-primary" aria-hidden="true">emoji_events</span>
+              <span class="font-title text-title-md text-dark-on-surface" data-design-text-token="title-md">Leaderboard</span>
+            </div>
+            <span class="material-symbols-outlined text-title-md text-dark-on-surface-variant" aria-hidden="true">chevron_right</span>
+          </a>
+        </div>
+      </section>
+
+      <!-- Group 5: Progress & Settings -->
+      <section aria-labelledby="group-progress" class="flex flex-col gap-2">
+        <h2 id="group-progress" class="font-mono text-mono-sm text-dark-on-surface-variant uppercase tracking-wider px-1" data-design-text-token="mono-sm">Progress &amp; settings</h2>
+        <div class="rounded-lg bg-dark-surface-container-lowest border border-dark-outline-variant divide-y divide-dark-outline-variant">
+          <a href="#analytics" class="px-4 py-3 min-h-11 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+              <span class="material-symbols-outlined text-title-md text-dark-primary" aria-hidden="true">show_chart</span>
+              <span class="font-title text-title-md text-dark-on-surface" data-design-text-token="title-md">Growth Analytics</span>
+            </div>
+            <span class="material-symbols-outlined text-title-md text-dark-on-surface-variant" aria-hidden="true">chevron_right</span>
+          </a>
+          <a href="#profile" class="px-4 py-3 min-h-11 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+              <span class="material-symbols-outlined text-title-md text-dark-primary" aria-hidden="true">person</span>
+              <span class="font-title text-title-md text-dark-on-surface" data-design-text-token="title-md">Your Profile</span>
+            </div>
+            <span class="material-symbols-outlined text-title-md text-dark-on-surface-variant" aria-hidden="true">chevron_right</span>
+          </a>
+          <a href="#intelligence" class="px-4 py-3 min-h-11 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+              <span class="material-symbols-outlined text-title-md text-dark-primary" aria-hidden="true">auto_awesome</span>
+              <span class="font-title text-title-md text-dark-on-surface" data-design-text-token="title-md">Orbit Intelligence</span>
+            </div>
+            <span class="material-symbols-outlined text-title-md text-dark-on-surface-variant" aria-hidden="true">chevron_right</span>
+          </a>
+          <a href="#settings" class="px-4 py-3 min-h-11 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+              <span class="material-symbols-outlined text-title-md text-dark-primary" aria-hidden="true">settings</span>
+              <span class="font-title text-title-md text-dark-on-surface" data-design-text-token="title-md">Settings</span>
+            </div>
+            <span class="material-symbols-outlined text-title-md text-dark-on-surface-variant" aria-hidden="true">chevron_right</span>
+          </a>
+        </div>
+      </section>
+    </main>
+
+    <!-- Native Bottom Tab Bar -->
+    <nav aria-label="Bottom navigation" class="fixed bottom-0 inset-x-0 z-30 bg-dark-surface-container-lowest border-t border-dark-outline-variant px-2 pt-2 pb-4 grid grid-cols-5">
+      <a href="#today" class="flex flex-col items-center gap-0.5 text-dark-on-surface-variant py-1">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">home</span>
+        <span class="font-label text-label-sm" data-design-text-token="label-sm">Today</span>
+      </a>
+      <a href="#plans" class="flex flex-col items-center gap-0.5 text-dark-on-surface-variant py-1">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">calendar_month</span>
+        <span class="font-label text-label-sm" data-design-text-token="label-sm">Plans</span>
+      </a>
+      <a href="#practice" class="flex flex-col items-center gap-0.5 text-dark-on-surface-variant py-1">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">code</span>
+        <span class="font-label text-label-sm" data-design-text-token="label-sm">Practice</span>
+      </a>
+      <a href="#reels" class="flex flex-col items-center gap-0.5 text-dark-on-surface-variant py-1">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">movie</span>
+        <span class="font-label text-label-sm" data-design-text-token="label-sm">Reels</span>
+      </a>
+      <a href="#more" aria-current="page" class="flex flex-col items-center gap-0.5 text-dark-primary py-1">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true" style="font-variation-settings: 'FILL' 1;">more_horiz</span>
+        <span class="font-label text-label-sm" data-design-text-token="label-sm">More</span>
+      </a>
+    </nav>
+  </div>
+</body>
+</html>

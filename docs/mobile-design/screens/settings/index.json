@@ -1,0 +1,52 @@
+{
+  "v3-b5-settings-about": {
+    "role": "primary",
+    "light": "screens/settings/v3-b5-settings-about.light.html",
+    "dark": "screens/settings/v3-b5-settings-about.dark.html"
+  },
+  "v3-b5-settings-account": {
+    "role": "primary",
+    "light": "screens/settings/v3-b5-settings-account.light.html",
+    "dark": "screens/settings/v3-b5-settings-account.dark.html"
+  },
+  "v3-b5-settings-connectors": {
+    "role": "primary",
+    "light": "screens/settings/v3-b5-settings-connectors.light.html",
+    "dark": "screens/settings/v3-b5-settings-connectors.dark.html"
+  },
+  "v3-b5-settings-home": {
+    "role": "primary",
+    "light": "screens/settings/v3-b5-settings-home.light.html",
+    "dark": "screens/settings/v3-b5-settings-home.dark.html"
+  },
+  "v3-b5-settings-plan": {
+    "role": "primary",
+    "light": "screens/settings/v3-b5-settings-plan.light.html",
+    "dark": "screens/settings/v3-b5-settings-plan.dark.html"
+  },
+  "v3-b5-settings-prefs": {
+    "role": "primary",
+    "light": "screens/settings/v3-b5-settings-prefs.light.html",
+    "dark": "screens/settings/v3-b5-settings-prefs.dark.html"
+  },
+  "v2-settings-account-data": {
+    "role": "supporting",
+    "light": "screens/settings/v2-settings-account-data.light.html",
+    "dark": "screens/settings/v2-settings-account-data.dark.html"
+  },
+  "v2-settings-appearance": {
+    "role": "supporting",
+    "light": "screens/settings/v2-settings-appearance.light.html",
+    "dark": "screens/settings/v2-settings-appearance.dark.html"
+  },
+  "v2-settings-delete-confirm": {
+    "role": "supporting",
+    "light": "screens/settings/v2-settings-delete-confirm.light.html",
+    "dark": "screens/settings/v2-settings-delete-confirm.dark.html"
+  },
+  "v2-settings-signout-confirm": {
+    "role": "supporting",
+    "light": "screens/settings/v2-settings-signout-confirm.light.html",
+    "dark": "screens/settings/v2-settings-signout-confirm.dark.html"
+  }
+}

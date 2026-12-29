@@ -1,0 +1,177 @@
+{
+  "v3-b3-drill-bug-spot": {
+    "role": "primary",
+    "light": "screens/practice/v3-b3-drill-bug-spot.light.html",
+    "dark": "screens/practice/v3-b3-drill-bug-spot.dark.html"
+  },
+  "v3-b3-drill-complexity": {
+    "role": "primary",
+    "light": "screens/practice/v3-b3-drill-complexity.light.html",
+    "dark": "screens/practice/v3-b3-drill-complexity.dark.html"
+  },
+  "v3-b3-drill-pattern": {
+    "role": "primary",
+    "light": "screens/practice/v3-b3-drill-pattern.light.html",
+    "dark": "screens/practice/v3-b3-drill-pattern.dark.html"
+  },
+  "v3-b3-drill-tradeoff": {
+    "role": "primary",
+    "light": "screens/practice/v3-b3-drill-tradeoff.light.html",
+    "dark": "screens/practice/v3-b3-drill-tradeoff.dark.html"
+  },
+  "v3-b3-leetcode-progress": {
+    "role": "primary",
+    "light": "screens/practice/v3-b3-leetcode-progress.light.html",
+    "dark": "screens/practice/v3-b3-leetcode-progress.dark.html"
+  },
+  "v3-b3-log-reflect": {
+    "role": "primary",
+    "light": "screens/practice/v3-b3-log-reflect.light.html",
+    "dark": "screens/practice/v3-b3-log-reflect.dark.html"
+  },
+  "v3-b3-practice-overview": {
+    "role": "primary",
+    "light": "screens/practice/v3-b3-practice-overview.light.html",
+    "dark": "screens/practice/v3-b3-practice-overview.dark.html"
+  },
+  "v3-b3-practice-plans": {
+    "role": "primary",
+    "light": "screens/practice/v3-b3-practice-plans.light.html",
+    "dark": "screens/practice/v3-b3-practice-plans.dark.html"
+  },
+  "v3-b3-practice-sync": {
+    "role": "reference-only",
+    "light": "screens/practice/v3-b3-practice-sync.light.html",
+    "dark": "screens/practice/v3-b3-practice-sync.dark.html"
+  },
+  "v3-b3-problem-details": {
+    "role": "primary",
+    "light": "screens/practice/v3-b3-problem-details.light.html",
+    "dark": "screens/practice/v3-b3-problem-details.dark.html"
+  },
+  "v3-b3-problem-log": {
+    "role": "primary",
+    "light": "screens/practice/v3-b3-problem-log.light.html",
+    "dark": "screens/practice/v3-b3-problem-log.dark.html"
+  },
+  "v3-b3-quick-drills-home": {
+    "role": "primary",
+    "light": "screens/practice/v3-b3-quick-drills-home.light.html",
+    "dark": "screens/practice/v3-b3-quick-drills-home.dark.html"
+  },
+  "v3-b3-quick-log": {
+    "role": "reference-only",
+    "light": "screens/practice/v3-b3-quick-log.light.html",
+    "dark": "screens/practice/v3-b3-quick-log.dark.html"
+  },
+  "v3-c-quick-log-duplicate": {
+    "role": "primary",
+    "light": "screens/practice/v3-c-quick-log-duplicate.light.html",
+    "dark": "screens/practice/v3-c-quick-log-duplicate.dark.html"
+  },
+  "v3-c-quick-log-empty": {
+    "role": "primary",
+    "light": "screens/practice/v3-c-quick-log-empty.light.html",
+    "dark": "screens/practice/v3-c-quick-log-empty.dark.html"
+  },
+  "v3-c-quick-log-invalid": {
+    "role": "primary",
+    "light": "screens/practice/v3-c-quick-log-invalid.light.html",
+    "dark": "screens/practice/v3-c-quick-log-invalid.dark.html"
+  },
+  "v3-c-quick-log-success": {
+    "role": "primary",
+    "light": "screens/practice/v3-c-quick-log-success.light.html",
+    "dark": "screens/practice/v3-c-quick-log-success.dark.html"
+  },
+  "v3-c-quick-log-valid": {
+    "role": "primary",
+    "light": "screens/practice/v3-c-quick-log-valid.light.html",
+    "dark": "screens/practice/v3-c-quick-log-valid.dark.html"
+  },
+  "v3-c-sync-completed": {
+    "role": "primary",
+    "light": "screens/practice/v3-c-sync-completed.light.html",
+    "dark": "screens/practice/v3-c-sync-completed.dark.html"
+  },
+  "v3-c-sync-connected": {
+    "role": "primary",
+    "light": "screens/practice/v3-c-sync-connected.light.html",
+    "dark": "screens/practice/v3-c-sync-connected.dark.html"
+  },
+  "v3-c-sync-disconnected": {
+    "role": "primary",
+    "light": "screens/practice/v3-c-sync-disconnected.light.html",
+    "dark": "screens/practice/v3-c-sync-disconnected.dark.html"
+  },
+  "v3-c-sync-failed": {
+    "role": "primary",
+    "light": "screens/practice/v3-c-sync-failed.light.html",
+    "dark": "screens/practice/v3-c-sync-failed.dark.html"
+  },
+  "v3-c-sync-import-capture": {
+    "role": "primary",
+    "light": "screens/practice/v3-c-sync-import-capture.light.html",
+    "dark": "screens/practice/v3-c-sync-import-capture.dark.html"
+  },
+  "v3-c-sync-in-progress": {
+    "role": "primary",
+    "light": "screens/practice/v3-c-sync-in-progress.light.html",
+    "dark": "screens/practice/v3-c-sync-in-progress.dark.html"
+  },
+  "v2-practice-attempt-history": {
+    "role": "supporting",
+    "light": "screens/practice/v2-practice-attempt-history.light.html",
+    "dark": "screens/practice/v2-practice-attempt-history.dark.html"
+  },
+  "v2-practice-attempt-result": {
+    "role": "supporting",
+    "light": "screens/practice/v2-practice-attempt-result.light.html",
+    "dark": "screens/practice/v2-practice-attempt-result.dark.html"
+  },
+  "v2-practice-editor": {
+    "role": "supporting",
+    "light": "screens/practice/v2-practice-editor.light.html",
+    "dark": "screens/practice/v2-practice-editor.dark.html"
+  },
+  "v2-practice-examples": {
+    "role": "supporting",
+    "light": "screens/practice/v2-practice-examples.light.html",
+    "dark": "screens/practice/v2-practice-examples.dark.html"
+  },
+  "v2-practice-extension": {
+    "role": "supporting",
+    "light": "screens/practice/v2-practice-extension.light.html",
+    "dark": "screens/practice/v2-practice-extension.dark.html"
+  },
+  "v2-practice-filters": {
+    "role": "supporting",
+    "light": "screens/practice/v2-practice-filters.light.html",
+    "dark": "screens/practice/v2-practice-filters.dark.html"
+  },
+  "v2-practice-neetcode": {
+    "role": "supporting",
+    "light": "screens/practice/v2-practice-neetcode.light.html",
+    "dark": "screens/practice/v2-practice-neetcode.dark.html"
+  },
+  "v2-practice-saved": {
+    "role": "supporting",
+    "light": "screens/practice/v2-practice-saved.light.html",
+    "dark": "screens/practice/v2-practice-saved.dark.html"
+  },
+  "v2-practice-solution-versions": {
+    "role": "supporting",
+    "light": "screens/practice/v2-practice-solution-versions.light.html",
+    "dark": "screens/practice/v2-practice-solution-versions.dark.html"
+  },
+  "v2-practice-solutions": {
+    "role": "supporting",
+    "light": "screens/practice/v2-practice-solutions.light.html",
+    "dark": "screens/practice/v2-practice-solutions.dark.html"
+  },
+  "v2-practice-tracker": {
+    "role": "supporting",
+    "light": "screens/practice/v2-practice-tracker.light.html",
+    "dark": "screens/practice/v2-practice-tracker.dark.html"
+  }
+}

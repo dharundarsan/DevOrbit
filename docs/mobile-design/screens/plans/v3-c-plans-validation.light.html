@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bv3 — Correction — Plans — Required Field Validation — Light</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" src="../../tailwind.config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&family=Geist:wght@400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-screen flex flex-col bg-light-surface pb-10">
+    <header class="sticky top-0 z-20 px-4 pt-3 pb-3 bg-light-surface/95 backdrop-blur border-b border-light-outline-variant flex items-center justify-between gap-2">
+      <a href="#back" aria-label="Back" class="w-11 h-11 rounded-full bg-light-surface-container-low border border-light-outline-variant text-light-on-surface flex items-center justify-center shrink-0">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_back</span>
+      </a>
+      <h1 class="font-title text-title-md text-light-on-surface truncate" data-design-text-token="title-md">Create learning plan</h1>
+      <div class="w-11 h-11 shrink-0" aria-hidden="true"></div>
+    </header>
+    <main class="flex-1 px-4 py-4 flex flex-col gap-4">
+      <section class="p-3.5 rounded-lg bg-light-error-container text-light-on-error-container flex items-center gap-2">
+        <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">info</span>
+        <span class="font-body text-body-sm" data-design-text-token="body-sm">Complete the required fields below before creating your plan.</span>
+      </section>
+      <label class="flex flex-col gap-1">
+        <span class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Plan title *</span>
+        <input type="text" value="" placeholder="e.g. DSA Pattern Sprint" class="min-h-11 px-3 rounded-lg bg-light-surface-container-lowest border-2 border-light-error font-body text-body-md text-light-on-surface">
+        <span class="font-body text-body-sm text-light-error" data-design-text-token="body-sm">Plan title is required.</span>
+      </label>
+      <label class="flex flex-col gap-1">
+        <span class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Daily minutes *</span>
+        <input type="number" value="0" class="min-h-11 px-3 rounded-lg bg-light-surface-container-lowest border-2 border-light-error font-mono text-mono-md text-light-on-surface">
+        <span class="font-body text-body-sm text-light-error" data-design-text-token="body-sm">Enter at least 15 minutes per day.</span>
+      </label>
+      <button type="button" class="min-h-11 rounded-md bg-light-primary text-light-on-primary font-label text-label-md mt-2" data-design-text-token="label-md">Create plan</button>
+    </main>
+  </div>
+</body>
+</html>

@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bv3 — Batch 1 — Today — Dashboard (Active Plan) — Light</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" src="../../tailwind.config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&family=Geist:wght@400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-screen flex flex-col bg-light-surface pb-24">
+    <!-- Compact Native Top App Bar -->
+    <header class="sticky top-0 z-20 px-4 pt-3 pb-3 bg-light-surface/95 backdrop-blur border-b border-light-outline-variant flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-8 h-8 rounded bg-light-primary text-light-on-primary flex items-center justify-center shrink-0">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">orbit</span>
+        </div>
+        <h1 class="font-headline text-headline-md text-light-on-surface truncate" data-design-text-token="headline-md">Today</h1>
+      </div>
+
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button type="button" aria-label="Search workspace" class="w-11 h-11 rounded-full bg-light-surface-container-low border border-light-outline-variant text-light-on-surface-variant flex items-center justify-center">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">search</span>
+        </button>
+        <button type="button" aria-label="Notifications" class="relative w-11 h-11 rounded-full bg-light-surface-container-low border border-light-outline-variant text-light-on-surface-variant flex items-center justify-center">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">notifications</span>
+          <span class="absolute top-2.5 right-2.5 w-2 h-2 rounded-full bg-light-primary" aria-hidden="true"></span>
+        </button>
+        <a href="#account" aria-label="Account and settings" class="w-11 h-11 rounded-full bg-light-secondary-container text-light-on-secondary-container font-title text-title-md flex items-center justify-center" data-design-text-token="title-md">A</a>
+      </div>
+    </header>
+
+    <main class="flex-1 px-4 py-4 flex flex-col gap-5">
+      <!-- Greeting + Active Plan Selector + Daily Focus Switch -->
+      <section class="flex flex-col gap-3">
+        <div class="flex items-start justify-between gap-3">
+          <div class="flex flex-col gap-0.5 min-w-0">
+            <span class="font-mono text-mono-sm text-light-on-surface-variant uppercase tracking-wider" data-design-text-token="mono-sm">Tuesday, Dec 29</span>
+            <h2 class="font-headline text-display-md-mobile text-light-on-surface" data-design-text-token="display-md-mobile">Good morning, Alex</h2>
+          </div>
+          <a href="#daily-focus" class="min-h-11 px-3 rounded-full bg-light-surface-container-low border border-light-outline-variant text-light-on-surface font-label text-label-md inline-flex items-center gap-1.5 shrink-0" data-design-text-token="label-md">
+            <span class="material-symbols-outlined text-body-lg text-light-primary" aria-hidden="true">bolt</span>
+            <span>Daily Focus</span>
+          </a>
+        </div>
+
+        <!-- Active Learning Plan Selector -->
+        <button type="button" class="w-full min-h-11 px-3.5 py-2.5 rounded-md bg-light-surface-container-low border border-light-outline-variant flex items-center justify-between gap-2 text-left">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="px-2 py-0.5 rounded bg-light-secondary-container text-light-on-secondary-container font-label text-label-sm shrink-0" data-design-text-token="label-sm">Pinned</span>
+            <span class="font-title text-title-md text-light-on-surface truncate" data-design-text-token="title-md">DSA Pattern Sprint</span>
+          </div>
+          <div class="flex items-center gap-1 shrink-0 text-light-primary">
+            <span class="font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">13%</span>
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">expand_more</span>
+          </div>
+        </button>
+      </section>
+
+      <!-- 05. PERSONALIZED NEXT STEP (Highest Visual Prominence) -->
+      <section aria-labelledby="next-step-heading" class="p-4 rounded-lg bg-light-surface-container-lowest border-2 border-light-primary flex flex-col gap-3">
+        <div class="flex items-center justify-between gap-2">
+          <span class="font-mono text-mono-sm text-light-primary uppercase tracking-wider" data-design-text-token="mono-sm">Your next step</span>
+          <span class="px-2.5 py-0.5 rounded-full bg-warning/20 text-light-tertiary font-label text-label-sm" data-design-text-token="label-sm">Catch-up · Day 2</span>
+        </div>
+
+        <div class="flex flex-col gap-1">
+          <h3 id="next-step-heading" class="font-headline text-headline-md text-light-on-surface" data-design-text-token="headline-md">Catch up on Day 2</h3>
+          <p class="font-title text-title-md text-light-primary" data-design-text-token="title-md">Hash map counting</p>
+          <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Continue your pinned learning plan. Learn the concept, attempt the problem, explain it, then revisit it from memory.</p>
+        </div>
+
+        <div class="flex flex-col gap-2 pt-1">
+          <a href="#plan-session" class="w-full min-h-11 rounded-md bg-light-primary text-light-on-primary font-label text-label-lg inline-flex items-center justify-center gap-2" data-design-text-token="label-lg">
+            <span>Continue Day 2 session</span>
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_forward</span>
+          </a>
+          <a href="#calendar-day-15" class="w-full min-h-11 rounded-md bg-light-surface-container-low border border-light-outline-variant text-light-on-surface font-label text-label-md inline-flex items-center justify-center gap-1.5" data-design-text-token="label-md">
+            <span class="material-symbols-outlined text-body-lg" aria-hidden="true">calendar_today</span>
+            <span>View calendar Day 15</span>
+          </a>
+        </div>
+      </section>
+
+      <!-- 04. COMPACT INTERVIEW PREPARATION GOAL -->
+      <section aria-labelledby="goal-heading" class="p-4 rounded-lg bg-light-surface-container-low border border-light-outline-variant flex items-center justify-between gap-3">
+        <div class="flex flex-col gap-0.5 min-w-0">
+          <span class="font-mono text-mono-sm text-light-on-surface-variant uppercase tracking-wider" data-design-text-token="mono-sm">Interview goal</span>
+          <h3 id="goal-heading" class="font-title text-title-md text-light-on-surface truncate" data-design-text-token="title-md">Full-stack Engineer</h3>
+          <span class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Apr 1, 2027 · 93 days left · 60 min/day</span>
+        </div>
+        <button type="button" class="min-h-11 px-3 rounded-full bg-light-surface-container-lowest border border-light-outline-variant text-light-primary font-label text-label-md shrink-0" data-design-text-token="label-md">Edit</button>
+      </section>
+
+      <!-- 07. INTERACTIVE LEARNING PATH (Days 1–5) -->
+      <section aria-labelledby="path-heading" class="flex flex-col gap-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <h3 id="path-heading" class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Learning path</h3>
+          <span class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums" data-design-text-token="mono-sm">9/70 tasks · Cal Day 15</span>
+        </div>
+
+        <div class="flex gap-2.5 overflow-x-auto pb-1 snap-x">
+          <!-- Day 1: Completed -->
+          <button type="button" class="w-40 shrink-0 snap-start p-3 rounded-md bg-light-surface-container-lowest border border-success/50 flex flex-col gap-1 text-left">
+            <div class="flex items-center justify-between">
+              <span class="font-mono text-mono-sm text-light-on-surface tabular-nums" data-design-text-token="mono-sm">Day 1</span>
+              <span class="material-symbols-outlined text-body-lg text-success" aria-hidden="true">check_circle</span>
+            </div>
+            <span class="font-title text-title-md text-light-on-surface truncate" data-design-text-token="title-md">Arrays &amp; Hashing</span>
+            <span class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums" data-design-text-token="mono-sm">4/4 done</span>
+          </button>
+
+          <!-- Day 2: Selected / Partial -->
+          <button type="button" aria-pressed="true" class="w-40 shrink-0 snap-start p-3 rounded-md bg-light-secondary-container border-2 border-light-primary flex flex-col gap-1 text-left">
+            <div class="flex items-center justify-between">
+              <span class="font-mono text-mono-sm text-light-on-secondary-container tabular-nums" data-design-text-token="mono-sm">Day 2 · Active</span>
+              <span class="font-mono text-mono-sm text-light-on-secondary-container tabular-nums" data-design-text-token="mono-sm">1/4</span>
+            </div>
+            <span class="font-title text-title-md text-light-on-secondary-container truncate" data-design-text-token="title-md">Hash map counting</span>
+            <span class="font-mono text-mono-sm text-light-on-secondary-container tabular-nums" data-design-text-token="mono-sm">In progress</span>
+          </button>
+
+          <!-- Day 3: Upcoming -->
+          <button type="button" class="w-40 shrink-0 snap-start p-3 rounded-md bg-light-surface-container-low border border-light-outline-variant flex flex-col gap-1 text-left">
+            <div class="flex items-center justify-between">
+              <span class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums" data-design-text-token="mono-sm">Day 3</span>
+              <span class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums" data-design-text-token="mono-sm">0/4</span>
+            </div>
+            <span class="font-title text-title-md text-light-on-surface truncate" data-design-text-token="title-md">Complement lookup</span>
+            <span class="font-mono text-mono-sm text-light-on-surface-variant" data-design-text-token="mono-sm">Next up</span>
+          </button>
+
+          <!-- Day 4 -->
+          <button type="button" class="w-40 shrink-0 snap-start p-3 rounded-md bg-light-surface-container-low border border-light-outline-variant flex flex-col gap-1 text-left">
+            <div class="flex items-center justify-between">
+              <span class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums" data-design-text-token="mono-sm">Day 4</span>
+              <span class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums" data-design-text-token="mono-sm">0/4</span>
+            </div>
+            <span class="font-title text-title-md text-light-on-surface truncate" data-design-text-token="title-md">Frequency signatures</span>
+            <span class="font-mono text-mono-sm text-light-on-surface-variant" data-design-text-token="mono-sm">Upcoming</span>
+          </button>
+
+          <!-- Day 5 -->
+          <button type="button" class="w-40 shrink-0 snap-start p-3 rounded-md bg-light-surface-container-low border border-light-outline-variant flex flex-col gap-1 text-left">
+            <div class="flex items-center justify-between">
+              <span class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums" data-design-text-token="mono-sm">Day 5</span>
+              <span class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums" data-design-text-token="mono-sm">0/4</span>
+            </div>
+            <span class="font-title text-title-md text-light-on-surface truncate" data-design-text-token="title-md">Buckets and heaps</span>
+            <span class="font-mono text-mono-sm text-light-on-surface-variant" data-design-text-token="mono-sm">Upcoming</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- 08. CONCEPT-TO-REVISION WORKFLOW (4 Connected Stages) -->
+      <section aria-labelledby="workflow-heading" class="flex flex-col gap-2.5">
+        <div class="flex items-center justify-between">
+          <h3 id="workflow-heading" class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Day 2 · Concept to revision</h3>
+          <span class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums" data-design-text-token="mono-sm">1 of 3 scheduled · 60m</span>
+        </div>
+
+        <div class="rounded-lg bg-light-surface-container-lowest border border-light-outline-variant divide-y divide-light-outline-variant">
+          <!-- Stage 1: Completed -->
+          <div class="p-3.5 flex items-start justify-between gap-3">
+            <div class="flex items-start gap-2.5 min-w-0">
+              <span class="material-symbols-outlined text-title-md text-success mt-0.5 shrink-0" aria-hidden="true">check_circle</span>
+              <div class="flex flex-col min-w-0">
+                <span class="font-mono text-mono-sm text-light-on-surface-variant" data-design-text-token="mono-sm">1. Concept · 15 min</span>
+                <span class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Study hash map counting</span>
+              </div>
+            </div>
+            <a href="#open-resource" class="min-h-11 px-2.5 inline-flex items-center font-label text-label-md text-light-primary shrink-0" data-design-text-token="label-md">Open</a>
+          </div>
+
+          <!-- Stage 2: Active -->
+          <div class="p-3.5 bg-light-surface-container-low/60 flex flex-col gap-2.5">
+            <div class="flex items-start justify-between gap-3">
+              <div class="flex items-start gap-2.5 min-w-0">
+                <span class="material-symbols-outlined text-title-md text-light-primary mt-0.5 shrink-0" aria-hidden="true">radio_button_checked</span>
+                <div class="flex flex-col min-w-0">
+                  <span class="font-mono text-mono-sm text-light-primary" data-design-text-token="mono-sm">2. Problem · 35 min · Active</span>
+                  <span class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Solve Valid Anagram</span>
+                </div>
+              </div>
+            </div>
+            <div class="flex items-center gap-2 pl-7">
+              <a href="#log-practice" class="min-h-11 px-3.5 rounded-md bg-light-primary text-light-on-primary font-label text-label-md inline-flex items-center" data-design-text-token="label-md">Log practice</a>
+              <button type="button" class="min-h-11 px-3 rounded-md bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface font-label text-label-md" data-design-text-token="label-md">Complete</button>
+            </div>
+          </div>
+
+          <!-- Stage 3: Pending -->
+          <div class="p-3.5 flex items-start justify-between gap-3">
+            <div class="flex items-start gap-2.5 min-w-0">
+              <span class="material-symbols-outlined text-title-md text-light-outline mt-0.5 shrink-0" aria-hidden="true">radio_button_unchecked</span>
+              <div class="flex flex-col min-w-0">
+                <span class="font-mono text-mono-sm text-light-on-surface-variant" data-design-text-token="mono-sm">3. Explanation · 10 min</span>
+                <span class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Explain invariant, complexity &amp; edge case</span>
+              </div>
+            </div>
+            <a href="#write-explanation" class="min-h-11 px-2.5 inline-flex items-center font-label text-label-md text-light-primary shrink-0" data-design-text-token="label-md">Write</a>
+          </div>
+
+          <!-- Stage 4: Pending -->
+          <div class="p-3.5 flex items-start justify-between gap-3">
+            <div class="flex items-start gap-2.5 min-w-0">
+              <span class="material-symbols-outlined text-title-md text-light-outline mt-0.5 shrink-0" aria-hidden="true">monitor_heart</span>
+              <div class="flex flex-col min-w-0">
+                <span class="font-mono text-mono-sm text-light-on-surface-variant" data-design-text-token="mono-sm">Follow-up stage · Revision</span>
+                <span class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Save your explanation to queue a review.</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 11. ROLE-SPECIFIC PREPARATION -->
+      <section aria-labelledby="role-prep-heading" class="flex flex-col gap-2.5">
+        <h3 id="role-prep-heading" class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Prepare for full-stack engineer interviews</h3>
+        <div class="grid grid-cols-2 gap-2.5">
+          <a href="#dsa-patterns" class="p-3 rounded-md bg-light-surface-container-lowest border border-light-outline-variant flex flex-col gap-1">
+            <span class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">DSA patterns</span>
+            <span class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Solve &amp; explain reasoning</span>
+          </a>
+          <a href="#backend-eng" class="p-3 rounded-md bg-light-surface-container-lowest border border-light-outline-variant flex flex-col gap-1">
+            <span class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Backend engineering</span>
+            <span class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">APIs, SQL &amp; retries</span>
+          </a>
+          <a href="#sys-design" class="p-3 rounded-md bg-light-surface-container-lowest border border-light-outline-variant flex flex-col gap-1">
+            <span class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">System design</span>
+            <span class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Storage &amp; trade-offs</span>
+          </a>
+          <a href="#mock-interview" class="p-3 rounded-md bg-light-surface-container-lowest border border-light-outline-variant flex flex-col gap-1">
+            <span class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Mock interview</span>
+            <span class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Scenario aloud &amp; reflect</span>
+          </a>
+        </div>
+      </section>
+
+      <!-- Due Revision & Weekly Learning Activity -->
+      <section aria-label="Due revision and weekly activity" class="p-4 rounded-lg bg-light-surface-container-lowest border border-light-outline-variant flex flex-col gap-3">
+        <a href="#revision" class="flex items-center justify-between gap-3">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <span class="material-symbols-outlined text-title-md text-light-primary shrink-0" aria-hidden="true">monitor_heart</span>
+            <div class="flex flex-col min-w-0">
+              <span class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Due revision · 4 cards</span>
+              <span class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Arrays &amp; Hashing recall ready</span>
+            </div>
+          </div>
+          <span class="material-symbols-outlined text-title-md text-light-on-surface-variant shrink-0" aria-hidden="true">chevron_right</span>
+        </a>
+
+        <div class="pt-3 border-t border-light-outline-variant flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <span class="material-symbols-outlined text-title-md text-light-tertiary" aria-hidden="true">local_fire_department</span>
+            <span class="font-mono text-mono-sm text-light-on-surface tabular-nums" data-design-text-token="mono-sm">4 day streak · 145 min this week</span>
+          </div>
+          <a href="#analytics" class="font-label text-label-md text-light-primary" data-design-text-token="label-md">Activity</a>
+        </div>
+      </section>
+    </main>
+
+    <!-- 01. APPLICATION NAVIGATION (Today, Plans, Practice, Reels, More) -->
+    <nav aria-label="Bottom navigation" class="fixed bottom-0 inset-x-0 z-30 bg-light-surface-container-lowest border-t border-light-outline-variant px-2 pt-2 pb-4 grid grid-cols-5">
+      <a href="#today" aria-current="page" class="flex flex-col items-center gap-0.5 text-light-primary py-1">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true" style="font-variation-settings: 'FILL' 1;">home</span>
+        <span class="font-label text-label-sm" data-design-text-token="label-sm">Today</span>
+      </a>
+      <a href="#plans" class="flex flex-col items-center gap-0.5 text-light-on-surface-variant py-1">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">calendar_month</span>
+        <span class="font-label text-label-sm" data-design-text-token="label-sm">Plans</span>
+      </a>
+      <a href="#practice" class="flex flex-col items-center gap-0.5 text-light-on-surface-variant py-1">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">code</span>
+        <span class="font-label text-label-sm" data-design-text-token="label-sm">Practice</span>
+      </a>
+      <a href="#reels" class="flex flex-col items-center gap-0.5 text-light-on-surface-variant py-1">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">movie</span>
+        <span class="font-label text-label-sm" data-design-text-token="label-sm">Reels</span>
+      </a>
+      <a href="#more" class="flex flex-col items-center gap-0.5 text-light-on-surface-variant py-1">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">more_horiz</span>
+        <span class="font-label text-label-sm" data-design-text-token="label-sm">More</span>
+      </a>
+    </nav>
+  </div>
+</body>
+</html>

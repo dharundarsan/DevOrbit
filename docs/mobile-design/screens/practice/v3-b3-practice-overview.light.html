@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bv3 — Batch 3 — Practice — Overview — Light</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" src="../../tailwind.config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&family=Geist:wght@400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-screen flex flex-col bg-light-surface pb-24">
+    <!-- Top App Bar -->
+    <header class="sticky top-0 z-20 px-4 pt-3 pb-2.5 bg-light-surface/95 backdrop-blur border-b border-light-outline-variant flex flex-col gap-2.5">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-8 h-8 rounded bg-light-primary text-light-on-primary flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">code</span>
+          </div>
+          <h1 class="font-headline text-headline-md text-light-on-surface truncate" data-design-text-token="headline-md">Practice</h1>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <a href="#sync" aria-label="Sync practice" class="w-11 h-11 rounded-full bg-light-surface-container-low border border-light-outline-variant text-light-on-surface-variant flex items-center justify-center">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">sync</span>
+          </a>
+          <a href="#quick-log" class="min-h-11 px-3.5 rounded-full bg-light-primary text-light-on-primary font-label text-label-md inline-flex items-center gap-1" data-design-text-token="label-md">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">bolt</span>
+            <span>Quick log</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- 5-Destination Scrollable Practice Sub-navigation -->
+      <nav aria-label="Practice sections" class="flex items-center gap-1.5 overflow-x-auto pb-1">
+        <a href="#overview" aria-current="page" class="min-h-11 px-3.5 rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-md inline-flex items-center shrink-0 whitespace-nowrap" data-design-text-token="label-md">Overview</a>
+        <a href="#problem-log" class="min-h-11 px-3.5 rounded-full bg-light-surface-container-low border border-light-outline-variant text-light-on-surface-variant font-label text-label-md inline-flex items-center shrink-0 whitespace-nowrap" data-design-text-token="label-md">Problem Log</a>
+        <a href="#quick-drills" class="min-h-11 px-3.5 rounded-full bg-light-surface-container-low border border-light-outline-variant text-light-on-surface-variant font-label text-label-md inline-flex items-center shrink-0 whitespace-nowrap" data-design-text-token="label-md">Quick Drills</a>
+        <a href="#plans" class="min-h-11 px-3.5 rounded-full bg-light-surface-container-low border border-light-outline-variant text-light-on-surface-variant font-label text-label-md inline-flex items-center shrink-0 whitespace-nowrap" data-design-text-token="label-md">Plans</a>
+        <a href="#leetcode" class="min-h-11 px-3.5 rounded-full bg-light-surface-container-low border border-light-outline-variant text-light-on-surface-variant font-label text-label-md inline-flex items-center shrink-0 whitespace-nowrap" data-design-text-token="label-md">LeetCode Progress</a>
+      </nav>
+    </header>
+
+    <main class="flex-1 px-4 py-4 flex flex-col gap-5">
+      <!-- 10-Second Quick Log Entry -->
+      <section aria-label="Quick log" class="p-4 rounded-lg bg-light-surface-container-lowest border-2 border-light-primary flex flex-col gap-3">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="material-symbols-outlined text-title-md text-light-primary" aria-hidden="true">bolt</span>
+            <h2 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">10-second quick log</h2>
+          </div>
+          <span class="font-mono text-mono-sm text-light-primary" data-design-text-token="mono-sm">URL or title</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <input type="text" placeholder="Paste LeetCode, NeetCode, or Codeforces URL..." class="flex-1 min-w-0 min-h-11 px-3 rounded bg-light-surface-container-low border border-light-outline-variant font-body text-body-md text-light-on-surface placeholder:text-light-on-surface-variant">
+          <a href="#quick-log" class="min-h-11 px-4 rounded-md bg-light-primary text-light-on-primary font-label text-label-md inline-flex items-center justify-center shrink-0" data-design-text-token="label-md">Log</a>
+        </div>
+      </section>
+
+      <!-- Practice Statistics + Due for Revision -->
+      <section class="grid grid-cols-2 gap-2.5">
+        <a href="#revision" class="p-3.5 rounded-lg bg-light-surface-container-lowest border border-light-outline-variant flex flex-col gap-1">
+          <div class="flex items-center justify-between">
+            <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Due for revision</span>
+            <span class="material-symbols-outlined text-body-lg text-light-primary" aria-hidden="true">history_edu</span>
+          </div>
+          <span class="font-headline text-headline-md text-light-on-surface tabular-nums" data-design-text-token="headline-md">3 problems</span>
+          <span class="font-mono text-mono-sm text-light-primary" data-design-text-token="mono-sm">Start review &rarr;</span>
+        </a>
+        <div class="p-3.5 rounded-lg bg-light-surface-container-lowest border border-light-outline-variant flex flex-col gap-1">
+          <div class="flex items-center justify-between">
+            <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Tracker stats</span>
+            <span class="material-symbols-outlined text-body-lg text-light-primary" aria-hidden="true">analytics</span>
+          </div>
+          <span class="font-headline text-headline-md text-light-on-surface tabular-nums" data-design-text-token="headline-md">30 solved</span>
+          <span class="font-mono text-mono-sm text-light-on-surface-variant" data-design-text-token="mono-sm">7-day streak · 84%</span>
+        </div>
+      </section>
+
+      <!-- Active Practice Plan -->
+      <section aria-labelledby="active-practice-plan" class="p-4 rounded-lg bg-light-surface-container-lowest border border-light-outline-variant flex flex-col gap-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <span class="px-2.5 py-0.5 rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-sm" data-design-text-token="label-sm">Active practice plan</span>
+          <span class="font-mono text-mono-sm text-light-primary tabular-nums" data-design-text-token="mono-sm">Day 2 of 26 · Cal Day 15</span>
+        </div>
+        <h2 id="active-practice-plan" class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">DSA Pattern Sprint · Hash map counting</h2>
+        <div class="w-full h-1.5 rounded-full bg-light-surface-container-high overflow-hidden">
+          <div class="h-full w-[28%] rounded-full bg-light-primary"></div>
+        </div>
+        <div class="flex items-center justify-between text-body-sm font-body text-light-on-surface-variant">
+          <span data-design-text-token="body-sm">9/70 tasks (13%) · 60 min/day</span>
+          <a href="#practice-plans" class="min-h-11 inline-flex items-center font-label text-label-md text-light-primary" data-design-text-token="label-md">Open plan</a>
+        </div>
+      </section>
+
+      <!-- Suggested Quick Drills -->
+      <section aria-labelledby="suggested-drills" class="flex flex-col gap-2.5">
+        <div class="flex items-center justify-between">
+          <h2 id="suggested-drills" class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Suggested quick drills</h2>
+          <a href="#quick-drills" class="min-h-11 inline-flex items-center font-label text-label-md text-light-primary" data-design-text-token="label-md">All 4 modes</a>
+        </div>
+        <a href="#drill-pattern" class="p-3.5 rounded-lg bg-light-surface-container-lowest border border-light-outline-variant flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="w-10 h-10 rounded-md bg-light-secondary-container text-light-on-secondary-container flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">category</span>
+            </div>
+            <div class="flex flex-col min-w-0">
+              <span class="font-title text-title-md text-light-on-surface truncate" data-design-text-token="title-md">Pattern ID: Next warmer day</span>
+              <span class="font-mono text-mono-sm text-light-on-surface-variant" data-design-text-token="mono-sm">3 min · Monotonic Stack</span>
+            </div>
+          </div>
+          <span class="material-symbols-outlined text-title-md text-light-primary shrink-0" aria-hidden="true">play_arrow</span>
+        </a>
+      </section>
+
+      <!-- Recent Practice Log + Tracker Link -->
+      <section aria-labelledby="recent-log" class="flex flex-col gap-2.5">
+        <div class="flex items-center justify-between">
+          <h2 id="recent-log" class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Recent practice log</h2>
+          <a href="#problem-log" class="min-h-11 inline-flex items-center font-label text-label-md text-light-primary" data-design-text-token="label-md">Problem tracker</a>
+        </div>
+        <div class="divide-y divide-light-outline-variant rounded-lg bg-light-surface-container-lowest border border-light-outline-variant">
+          <a href="#problem-details" class="p-3.5 flex items-center justify-between gap-2">
+            <div class="flex flex-col min-w-0">
+              <span class="font-title text-title-md text-light-on-surface truncate" data-design-text-token="title-md">347. Top K Frequent Elements</span>
+              <span class="font-mono text-mono-sm text-light-on-surface-variant" data-design-text-token="mono-sm">Medium · Heap · 18m · Queued</span>
+            </div>
+            <span class="px-2 py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-sm shrink-0" data-design-text-token="label-sm">Solved</span>
+          </a>
+          <a href="#problem-details-2" class="p-3.5 flex items-center justify-between gap-2">
+            <div class="flex flex-col min-w-0">
+              <span class="font-title text-title-md text-light-on-surface truncate" data-design-text-token="title-md">146. LRU Cache</span>
+              <span class="font-mono text-mono-sm text-light-on-surface-variant" data-design-text-token="mono-sm">Medium · Hash + DLL · Due now</span>
+            </div>
+            <span class="px-2 py-0.5 rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-sm shrink-0" data-design-text-token="label-sm">Attempted</span>
+          </a>
+        </div>
+      </section>
+    </main>
+
+    <!-- Primary Bottom Navigation -->
+    <nav aria-label="Bottom navigation" class="fixed bottom-0 inset-x-0 z-30 bg-light-surface-container-lowest border-t border-light-outline-variant px-2 pt-2 pb-4 grid grid-cols-5">
+      <a href="#today" class="flex flex-col items-center gap-0.5 text-light-on-surface-variant py-1">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">home</span>
+        <span class="font-label text-label-sm" data-design-text-token="label-sm">Today</span>
+      </a>
+      <a href="#plans" class="flex flex-col items-center gap-0.5 text-light-on-surface-variant py-1">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">calendar_month</span>
+        <span class="font-label text-label-sm" data-design-text-token="label-sm">Plans</span>
+      </a>
+      <a href="#practice" aria-current="page" class="flex flex-col items-center gap-0.5 text-light-primary py-1">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true" style="font-variation-settings: 'FILL' 1;">code</span>
+        <span class="font-label text-label-sm" data-design-text-token="label-sm">Practice</span>
+      </a>
+      <a href="#reels" class="flex flex-col items-center gap-0.5 text-light-on-surface-variant py-1">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">movie</span>
+        <span class="font-label text-label-sm" data-design-text-token="label-sm">Reels</span>
+      </a>
+      <a href="#more" class="flex flex-col items-center gap-0.5 text-light-on-surface-variant py-1">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">more_horiz</span>
+        <span class="font-label text-label-sm" data-design-text-token="label-sm">More</span>
+      </a>
+    </nav>
+  </div>
+</body>
+</html>

@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Direction B v2 — Practice — Saved Solutions</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" src="../../design-systems/devorbit-mobile/tailwind.config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="bg-background text-text-primary font-body antialiased">
+  <div class="min-h-screen flex flex-col bg-background pb-24">
+    <header class="sticky top-0 z-20 bg-background/95 backdrop-blur px-4 pt-4 pb-3 flex flex-col gap-3 border-b border-outline/60">
+      <div class="flex items-center justify-between gap-2">
+        <a href="#problem" aria-label="Back to problem" class="w-11 h-11 rounded-full bg-surface border border-outline flex items-center justify-center text-text-primary">
+          <span class="material-symbols-outlined text-section" aria-hidden="true">arrow_back</span>
+        </a>
+        <span class="font-title text-card-title text-text-primary truncate" data-design-text-token="card-title">1. Two Sum</span>
+        <span class="w-11 h-11" aria-hidden="true"></span>
+      </div>
+
+      <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar" role="tablist" aria-label="Problem sections">
+        <a href="#problem" role="tab" aria-selected="false" class="min-h-9 px-3.5 rounded-full bg-surface border border-outline text-text-primary font-label text-label inline-flex items-center shrink-0" data-design-text-token="label">Description</a>
+        <a href="#examples" role="tab" aria-selected="false" class="min-h-9 px-3.5 rounded-full bg-surface border border-outline text-text-primary font-label text-label inline-flex items-center shrink-0" data-design-text-token="label">Examples</a>
+        <button type="button" role="tab" aria-selected="true" class="min-h-9 px-3.5 rounded-full bg-primary text-on-primary font-label text-label shrink-0" data-design-text-token="label">Solutions</button>
+        <a href="#notes" role="tab" aria-selected="false" class="min-h-9 px-3.5 rounded-full bg-surface border border-outline text-text-primary font-label text-label inline-flex items-center shrink-0" data-design-text-token="label">Notes</a>
+        <a href="#history" role="tab" aria-selected="false" class="min-h-9 px-3.5 rounded-full bg-surface border border-outline text-text-primary font-label text-label inline-flex items-center shrink-0" data-design-text-token="label">History</a>
+      </div>
+    </header>
+
+    <main class="flex-1 px-4 py-4 flex flex-col gap-4">
+      <div class="flex items-center justify-between">
+        <h1 class="font-title text-section text-text-primary" data-design-text-token="section">Saved solutions (2)</h1>
+        <a href="#versions" class="font-label text-label text-primary" data-design-text-token="label">Version history</a>
+      </div>
+
+      <!-- Solution 1: TypeScript -->
+      <article class="p-4 rounded-xl bg-surface border border-primary-border flex flex-col gap-3">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="px-2.5 py-0.5 rounded-full bg-primary-soft text-primary font-label text-label" data-design-text-token="label">TypeScript</span>
+            <span class="font-mono text-mono-sm text-text-secondary" data-design-text-token="mono-sm">v3 · Latest</span>
+          </div>
+          <span class="font-mono text-mono-sm text-success" data-design-text-token="mono-sm">O(n) / O(n)</span>
+        </div>
+        <pre class="p-3 rounded-lg bg-surface-elevated font-mono text-mono-sm text-text-primary overflow-x-auto leading-relaxed">function twoSum(nums: number[], target: number): number[] {
+  const seen = new Map&lt;number, number&gt;();
+  for (let i = 0; i &lt; nums.length; i++) {
+    const need = target - nums[i];
+    if (seen.has(need)) return [seen.get(need)!, i];
+    seen.set(nums[i], i);
+  }
+  return [];
+}</pre>
+        <div class="flex items-center justify-between pt-1">
+          <a href="#versions" class="font-label text-label text-text-secondary" data-design-text-token="label">3 versions</a>
+          <a href="#editor" class="font-label text-label text-primary" data-design-text-token="label">Open in editor →</a>
+        </div>
+      </article>
+
+      <!-- Solution 2: Python -->
+      <article class="p-4 rounded-xl bg-surface border border-outline flex flex-col gap-3">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="px-2.5 py-0.5 rounded-full bg-surface-elevated text-text-primary font-label text-label" data-design-text-token="label">Python</span>
+            <span class="font-mono text-mono-sm text-text-secondary" data-design-text-token="mono-sm">v2</span>
+          </div>
+          <span class="font-mono text-mono-sm text-success" data-design-text-token="mono-sm">O(n) / O(n)</span>
+        </div>
+        <pre class="p-3 rounded-lg bg-surface-elevated font-mono text-mono-sm text-text-primary overflow-x-auto leading-relaxed">def twoSum(nums: list[int], target: int) -&gt; list[int]:
+    seen = {}
+    for i, x in enumerate(nums):
+        if target - x in seen:
+            return [seen[target - x], i]
+        seen[x] = i</pre>
+      </article>
+    </main>
+
+    <div class="fixed bottom-0 inset-x-0 z-20 bg-surface border-t border-outline px-4 pt-3 pb-6">
+      <a href="#editor" class="w-full min-h-12 rounded-full bg-primary text-on-primary font-label text-body inline-flex items-center justify-center gap-2" data-design-text-token="body">
+        <span class="material-symbols-outlined text-section" aria-hidden="true">add</span>
+        <span>New solution</span>
+      </a>
+    </div>
+  </div>
+</body>
+</html>

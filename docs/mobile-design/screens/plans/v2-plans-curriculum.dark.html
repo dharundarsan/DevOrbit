@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Direction B v2 — Plans — Complete Plan Curriculum — Dark</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" src="../../design-systems/devorbit-mobile/tailwind.config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-dark-background text-dark-text-primary font-body antialiased">
+  <div class="min-h-screen flex flex-col bg-dark-background pb-10">
+    <header class="sticky top-0 z-20 bg-dark-background/95 backdrop-blur px-4 pt-4 pb-3 flex items-center justify-between gap-2 border-b border-dark-outline/60">
+      <a href="#plan-details" aria-label="Back" class="w-11 h-11 rounded-full bg-dark-surface border border-dark-outline flex items-center justify-center text-dark-text-primary">
+        <span class="material-symbols-outlined text-section" aria-hidden="true">arrow_back</span>
+      </a>
+      <div class="flex flex-col items-center min-w-0">
+        <span class="font-mono text-mono-sm text-dark-primary" data-design-text-token="mono-sm">28-DAY SYSTEM DESIGN LAB</span>
+        <span class="font-title text-card-title text-dark-text-primary truncate" data-design-text-token="card-title">Complete curriculum</span>
+      </div>
+      <span class="w-11 h-11" aria-hidden="true"></span>
+    </header>
+
+    <main class="flex-1 px-4 py-4 flex flex-col gap-4">
+      <!-- Week 1 (Completed, Collapsed by default) -->
+      <section class="rounded-xl bg-dark-surface border border-dark-outline overflow-hidden">
+        <button type="button" class="week-toggle w-full p-4 flex items-center justify-between gap-3 text-left" aria-expanded="false" data-target="w1-body">
+          <div class="flex items-center gap-3 min-w-0">
+            <span class="w-8 h-8 rounded-full bg-dark-success-soft text-dark-success flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-card-title" aria-hidden="true">check</span>
+            </span>
+            <div class="flex flex-col min-w-0">
+              <span class="font-mono text-mono-sm text-dark-success" data-design-text-token="mono-sm">WEEK 1 · COMPLETED</span>
+              <span class="font-title text-card-title text-dark-text-primary truncate" data-design-text-token="card-title">Core Networking &amp; Load Balancing</span>
+            </div>
+          </div>
+          <span class="material-symbols-outlined text-section text-dark-text-secondary shrink-0" aria-hidden="true">expand_more</span>
+        </button>
+        <div id="w1-body" hidden class="px-4 pb-4 pt-1 border-t border-dark-outline flex flex-col gap-2">
+          <div class="py-2 flex items-center justify-between text-dark-text-secondary">
+            <span class="font-body text-label font-normal" data-design-text-token="secondary">Days 1–7 · DNS, TLS, L4/L7 Load Balancers</span>
+            <span class="font-mono text-mono-sm text-dark-success tabular-nums" data-design-text-token="mono-sm">7/7</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Week 2 (Current Position, Expanded) -->
+      <section class="rounded-xl bg-dark-surface border-2 border-dark-primary overflow-hidden">
+        <button type="button" class="week-toggle w-full p-4 flex items-center justify-between gap-3 text-left" aria-expanded="true" data-target="w2-body">
+          <div class="flex items-center gap-3 min-w-0">
+            <span class="w-8 h-8 rounded-full bg-dark-primary text-dark-on-primary font-mono text-mono-sm flex items-center justify-center shrink-0 tabular-nums">W2</span>
+            <div class="flex flex-col min-w-0">
+              <span class="font-mono text-mono-sm text-dark-primary" data-design-text-token="mono-sm">WEEK 2 · IN PROGRESS</span>
+              <span class="font-title text-card-title text-dark-text-primary truncate" data-design-text-token="card-title">Caching, CDNs &amp; Rate Limiters</span>
+            </div>
+          </div>
+          <span class="material-symbols-outlined text-section text-dark-primary shrink-0" aria-hidden="true">expand_less</span>
+        </button>
+
+        <div id="w2-body" class="px-4 pb-4 pt-2 border-t border-dark-outline flex flex-col gap-3">
+          <!-- Day 8 (Current Learning Position) -->
+          <div class="p-3.5 rounded-xl bg-dark-primary-soft border border-dark-primary/30 flex flex-col gap-2">
+            <div class="flex items-center justify-between gap-2">
+              <span class="px-2 py-0.5 rounded-full bg-dark-primary text-dark-on-primary font-mono text-mono-sm" data-design-text-token="mono-sm">CURRENT · DAY 8</span>
+              <span class="font-mono text-mono-sm text-dark-primary tabular-nums" data-design-text-token="mono-sm">45m</span>
+            </div>
+            <span class="font-title text-card-title text-dark-text-primary" data-design-text-token="card-title">Caching strategies &amp; eviction</span>
+            <ul class="flex flex-col gap-1 font-body text-label font-normal text-dark-text-primary">
+              <li data-design-text-token="secondary">• Read: Write-through vs Write-behind (15m)</li>
+              <li data-design-text-token="secondary">• Drill: Design LRU Cache (20m)</li>
+              <li data-design-text-token="secondary">• Revision: 6 flashcards due (10m)</li>
+            </ul>
+          </div>
+
+          <!-- Day 9 (Upcoming) -->
+          <div class="p-3.5 rounded-xl bg-dark-background border border-dark-outline flex flex-col gap-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-mono text-mono-sm text-dark-text-secondary" data-design-text-token="mono-sm">DAY 9</span>
+              <span class="font-mono text-mono-sm text-dark-text-secondary tabular-nums" data-design-text-token="mono-sm">45m</span>
+            </div>
+            <span class="font-title text-card-title text-dark-text-primary" data-design-text-token="card-title">CDNs &amp; Edge Caching</span>
+            <span class="font-body text-label font-normal text-dark-text-secondary" data-design-text-token="secondary">Cache invalidation, TTLs, and origin shielding</span>
+          </div>
+
+          <!-- Day 10 (Upcoming) -->
+          <div class="p-3.5 rounded-xl bg-dark-background border border-dark-outline flex flex-col gap-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-mono text-mono-sm text-dark-text-secondary" data-design-text-token="mono-sm">DAY 10</span>
+              <span class="font-mono text-mono-sm text-dark-text-secondary tabular-nums" data-design-text-token="mono-sm">45m</span>
+            </div>
+            <span class="font-title text-card-title text-dark-text-primary" data-design-text-token="card-title">Distributed Rate Limiting</span>
+            <span class="font-body text-label font-normal text-dark-text-secondary" data-design-text-token="secondary">Token bucket, sliding window log, Redis Lua</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Week 3 (Upcoming) -->
+      <section class="rounded-xl bg-dark-surface border border-dark-outline overflow-hidden">
+        <button type="button" class="week-toggle w-full p-4 flex items-center justify-between gap-3 text-left" aria-expanded="false" data-target="w3-body">
+          <div class="flex items-center gap-3 min-w-0">
+            <span class="w-8 h-8 rounded-full bg-dark-surface-elevated text-dark-text-secondary font-mono text-mono-sm flex items-center justify-center shrink-0 tabular-nums">W3</span>
+            <div class="flex flex-col min-w-0">
+              <span class="font-mono text-mono-sm text-dark-text-secondary" data-design-text-token="mono-sm">WEEK 3 · DAYS 15–21</span>
+              <span class="font-title text-card-title text-dark-text-primary truncate" data-design-text-token="card-title">Storage, Sharding &amp; Queues</span>
+            </div>
+          </div>
+          <span class="material-symbols-outlined text-section text-dark-text-secondary shrink-0" aria-hidden="true">expand_more</span>
+        </button>
+        <div id="w3-body" hidden class="px-4 pb-4 pt-2 border-t border-dark-outline">
+          <span class="font-body text-label font-normal text-dark-text-secondary" data-design-text-token="secondary">Consistent hashing, read replicas, Kafka partitioning, and DLQs.</span>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      document.querySelectorAll('.week-toggle').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var target = document.getElementById(btn.dataset.target);
+          var expanded = btn.getAttribute('aria-expanded') === 'true';
+          btn.setAttribute('aria-expanded', String(!expanded));
+          target.hidden = expanded;
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

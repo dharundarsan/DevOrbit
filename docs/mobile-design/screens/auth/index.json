@@ -1,0 +1,82 @@
+{
+  "v2-auth-expired-link": {
+    "role": "supporting",
+    "light": "screens/auth/v2-auth-expired-link.light.html",
+    "dark": "screens/auth/v2-auth-expired-link.dark.html"
+  },
+  "v2-auth-failure": {
+    "role": "supporting",
+    "light": "screens/auth/v2-auth-failure.light.html",
+    "dark": "screens/auth/v2-auth-failure.dark.html"
+  },
+  "v2-auth-forgot-password": {
+    "role": "supporting",
+    "light": "screens/auth/v2-auth-forgot-password.light.html",
+    "dark": "screens/auth/v2-auth-forgot-password.dark.html"
+  },
+  "v2-auth-guest-transfer": {
+    "role": "supporting",
+    "light": "screens/auth/v2-auth-guest-transfer.light.html",
+    "dark": "screens/auth/v2-auth-guest-transfer.dark.html"
+  },
+  "v2-auth-guest-transfer-complete": {
+    "role": "supporting",
+    "light": "screens/auth/v2-auth-guest-transfer-complete.light.html",
+    "dark": "screens/auth/v2-auth-guest-transfer-complete.dark.html"
+  },
+  "v2-auth-recovery-sent": {
+    "role": "supporting",
+    "light": "screens/auth/v2-auth-recovery-sent.light.html",
+    "dark": "screens/auth/v2-auth-recovery-sent.dark.html"
+  },
+  "v2-auth-reset-password": {
+    "role": "supporting",
+    "light": "screens/auth/v2-auth-reset-password.light.html",
+    "dark": "screens/auth/v2-auth-reset-password.dark.html"
+  },
+  "v2-auth-reset-success": {
+    "role": "supporting",
+    "light": "screens/auth/v2-auth-reset-success.light.html",
+    "dark": "screens/auth/v2-auth-reset-success.dark.html"
+  },
+  "v2-auth-splash": {
+    "role": "supporting",
+    "light": "screens/auth/v2-auth-splash.light.html",
+    "dark": "screens/auth/v2-auth-splash.dark.html"
+  },
+  "v2-auth-verify-email": {
+    "role": "supporting",
+    "light": "screens/auth/v2-auth-verify-email.light.html",
+    "dark": "screens/auth/v2-auth-verify-email.dark.html"
+  },
+  "v2-onboarding-goal": {
+    "role": "supporting",
+    "light": "screens/auth/v2-onboarding-goal.light.html",
+    "dark": "screens/auth/v2-onboarding-goal.dark.html"
+  },
+  "v2-onboarding-plan": {
+    "role": "supporting",
+    "light": "screens/auth/v2-onboarding-plan.light.html",
+    "dark": "screens/auth/v2-onboarding-plan.dark.html"
+  },
+  "v2-onboarding-schedule": {
+    "role": "supporting",
+    "light": "screens/auth/v2-onboarding-schedule.light.html",
+    "dark": "screens/auth/v2-onboarding-schedule.dark.html"
+  },
+  "v2-signin": {
+    "role": "supporting",
+    "light": "screens/auth/v2-signin.light.html",
+    "dark": "screens/auth/v2-signin.dark.html"
+  },
+  "v2-signup": {
+    "role": "supporting",
+    "light": "screens/auth/v2-signup.light.html",
+    "dark": "screens/auth/v2-signup.dark.html"
+  },
+  "v2-welcome": {
+    "role": "supporting",
+    "light": "screens/auth/v2-welcome.light.html",
+    "dark": "screens/auth/v2-welcome.dark.html"
+  }
+}

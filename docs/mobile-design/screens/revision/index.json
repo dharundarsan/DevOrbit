@@ -1,0 +1,72 @@
+{
+  "v3-b3-daily-read": {
+    "role": "primary",
+    "light": "screens/revision/v3-b3-daily-read.light.html",
+    "dark": "screens/revision/v3-b3-daily-read.dark.html"
+  },
+  "v3-b3-flashcards": {
+    "role": "primary",
+    "light": "screens/revision/v3-b3-flashcards.light.html",
+    "dark": "screens/revision/v3-b3-flashcards.dark.html"
+  },
+  "v3-b3-mixed-queue": {
+    "role": "primary",
+    "light": "screens/revision/v3-b3-mixed-queue.light.html",
+    "dark": "screens/revision/v3-b3-mixed-queue.dark.html"
+  },
+  "v3-b3-problem-reviews": {
+    "role": "primary",
+    "light": "screens/revision/v3-b3-problem-reviews.light.html",
+    "dark": "screens/revision/v3-b3-problem-reviews.dark.html"
+  },
+  "v3-b3-revision-activity": {
+    "role": "primary",
+    "light": "screens/revision/v3-b3-revision-activity.light.html",
+    "dark": "screens/revision/v3-b3-revision-activity.dark.html"
+  },
+  "v3-b3-revision-complete": {
+    "role": "primary",
+    "light": "screens/revision/v3-b3-revision-complete.light.html",
+    "dark": "screens/revision/v3-b3-revision-complete.dark.html"
+  },
+  "v3-b3-revision-home": {
+    "role": "primary",
+    "light": "screens/revision/v3-b3-revision-home.light.html",
+    "dark": "screens/revision/v3-b3-revision-home.dark.html"
+  },
+  "v3-c-flashcard-question": {
+    "role": "primary",
+    "light": "screens/revision/v3-c-flashcard-question.light.html",
+    "dark": "screens/revision/v3-c-flashcard-question.dark.html"
+  },
+  "v3-c-flashcard-revealed": {
+    "role": "primary",
+    "light": "screens/revision/v3-c-flashcard-revealed.light.html",
+    "dark": "screens/revision/v3-c-flashcard-revealed.dark.html"
+  },
+  "v2-review-create": {
+    "role": "supporting",
+    "light": "screens/revision/v2-review-create.light.html",
+    "dark": "screens/revision/v2-review-create.dark.html"
+  },
+  "v2-review-deck": {
+    "role": "supporting",
+    "light": "screens/revision/v2-review-deck.light.html",
+    "dark": "screens/revision/v2-review-deck.dark.html"
+  },
+  "v2-review-edit": {
+    "role": "supporting",
+    "light": "screens/revision/v2-review-edit.light.html",
+    "dark": "screens/revision/v2-review-edit.dark.html"
+  },
+  "v2-review-history": {
+    "role": "supporting",
+    "light": "screens/revision/v2-review-history.light.html",
+    "dark": "screens/revision/v2-review-history.dark.html"
+  },
+  "v2-review-library": {
+    "role": "supporting",
+    "light": "screens/revision/v2-review-library.light.html",
+    "dark": "screens/revision/v2-review-library.dark.html"
+  }
+}

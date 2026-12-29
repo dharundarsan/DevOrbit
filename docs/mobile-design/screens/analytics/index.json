@@ -1,0 +1,22 @@
+{
+  "v3-b5-analytics-details": {
+    "role": "primary",
+    "light": "screens/analytics/v3-b5-analytics-details.light.html",
+    "dark": "screens/analytics/v3-b5-analytics-details.dark.html"
+  },
+  "v3-b5-analytics-home": {
+    "role": "primary",
+    "light": "screens/analytics/v3-b5-analytics-home.light.html",
+    "dark": "screens/analytics/v3-b5-analytics-home.dark.html"
+  },
+  "v2-analytics-achievements": {
+    "role": "supporting",
+    "light": "screens/analytics/v2-analytics-achievements.light.html",
+    "dark": "screens/analytics/v2-analytics-achievements.dark.html"
+  },
+  "v2-analytics-history": {
+    "role": "supporting",
+    "light": "screens/analytics/v2-analytics-history.light.html",
+    "dark": "screens/analytics/v2-analytics-history.dark.html"
+  }
+}

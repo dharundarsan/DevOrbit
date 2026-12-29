@@ -1,0 +1,32 @@
+{
+  "v3-b4-roadmaps-dsa": {
+    "role": "primary",
+    "light": "screens/roadmaps/v3-b4-roadmaps-dsa.light.html",
+    "dark": "screens/roadmaps/v3-b4-roadmaps-dsa.dark.html"
+  },
+  "v3-b4-roadmaps-paths": {
+    "role": "primary",
+    "light": "screens/roadmaps/v3-b4-roadmaps-paths.light.html",
+    "dark": "screens/roadmaps/v3-b4-roadmaps-paths.dark.html"
+  },
+  "v3-b4-roadmaps-syllabus": {
+    "role": "primary",
+    "light": "screens/roadmaps/v3-b4-roadmaps-syllabus.light.html",
+    "dark": "screens/roadmaps/v3-b4-roadmaps-syllabus.dark.html"
+  },
+  "v3-c-roadmap-list": {
+    "role": "primary",
+    "light": "screens/roadmaps/v3-c-roadmap-list.light.html",
+    "dark": "screens/roadmaps/v3-c-roadmap-list.dark.html"
+  },
+  "v2-roadmaps-milestone": {
+    "role": "supporting",
+    "light": "screens/roadmaps/v2-roadmaps-milestone.light.html",
+    "dark": "screens/roadmaps/v2-roadmaps-milestone.dark.html"
+  },
+  "v2-roadmaps-topic": {
+    "role": "supporting",
+    "light": "screens/roadmaps/v2-roadmaps-topic.light.html",
+    "dark": "screens/roadmaps/v2-roadmaps-topic.dark.html"
+  }
+}

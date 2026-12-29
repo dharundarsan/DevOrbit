@@ -1,0 +1,7 @@
+{
+  "v3-b5-leaderboard": {
+    "role": "primary",
+    "light": "screens/leaderboard/v3-b5-leaderboard.light.html",
+    "dark": "screens/leaderboard/v3-b5-leaderboard.dark.html"
+  }
+}

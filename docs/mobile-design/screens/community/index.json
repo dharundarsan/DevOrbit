@@ -1,0 +1,47 @@
+{
+  "v3-b5-friends-blocked": {
+    "role": "primary",
+    "light": "screens/community/v3-b5-friends-blocked.light.html",
+    "dark": "screens/community/v3-b5-friends-blocked.dark.html"
+  },
+  "v3-b5-friends-home": {
+    "role": "primary",
+    "light": "screens/community/v3-b5-friends-home.light.html",
+    "dark": "screens/community/v3-b5-friends-home.dark.html"
+  },
+  "v3-b5-friends-requests": {
+    "role": "primary",
+    "light": "screens/community/v3-b5-friends-requests.light.html",
+    "dark": "screens/community/v3-b5-friends-requests.dark.html"
+  },
+  "v2-community-block-confirm": {
+    "role": "supporting",
+    "light": "screens/community/v2-community-block-confirm.light.html",
+    "dark": "screens/community/v2-community-block-confirm.dark.html"
+  },
+  "v2-community-event-detail": {
+    "role": "supporting",
+    "light": "screens/community/v2-community-event-detail.light.html",
+    "dark": "screens/community/v2-community-event-detail.dark.html"
+  },
+  "v2-community-events": {
+    "role": "supporting",
+    "light": "screens/community/v2-community-events.light.html",
+    "dark": "screens/community/v2-community-events.dark.html"
+  },
+  "v2-community-report": {
+    "role": "supporting",
+    "light": "screens/community/v2-community-report.light.html",
+    "dark": "screens/community/v2-community-report.dark.html"
+  },
+  "v2-community-sent": {
+    "role": "supporting",
+    "light": "screens/community/v2-community-sent.light.html",
+    "dark": "screens/community/v2-community-sent.dark.html"
+  },
+  "v2-community-upcoming": {
+    "role": "supporting",
+    "light": "screens/community/v2-community-upcoming.light.html",
+    "dark": "screens/community/v2-community-upcoming.dark.html"
+  }
+}

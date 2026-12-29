@@ -1,0 +1,6 @@
+# Preserve the exact bytes verified against Stitch ETags.
+screens/**/*.html -text
+tailwind.config.js -text
+DESIGN.md -text
+design-systems/** -text
+

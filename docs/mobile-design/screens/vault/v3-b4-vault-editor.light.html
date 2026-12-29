@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bv3 — Batch 4 — Vault — Note Editor — Light</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" src="../../tailwind.config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&family=Geist:wght@400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-screen flex flex-col bg-light-surface pb-24">
+    <header class="sticky top-0 z-20 px-4 pt-3 pb-3 bg-light-surface/95 backdrop-blur border-b border-light-outline-variant flex items-center justify-between gap-2">
+      <a href="#vault" aria-label="Back to Vault" class="w-11 h-11 rounded-full bg-light-surface-container-low border border-light-outline-variant text-light-on-surface flex items-center justify-center shrink-0">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">close</span>
+      </a>
+      <h1 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Note editor</h1>
+      <button type="button" class="min-h-11 px-3.5 rounded-full bg-light-primary text-light-on-primary font-label text-label-md" data-design-text-token="label-md">Save</button>
+    </header>
+
+    <main class="flex-1 px-4 py-4 flex flex-col gap-3.5">
+      <label class="flex flex-col gap-1">
+        <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Title</span>
+        <input type="text" value="Fencing tokens prevent stale lock writes" class="w-full min-h-11 px-3 rounded bg-light-surface-container-lowest border border-light-outline-variant font-title text-title-md text-light-on-surface">
+      </label>
+
+      <label class="flex flex-col gap-1">
+        <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Explanation &amp; technical content</span>
+        <textarea rows="2" class="w-full px-3 py-2 rounded bg-light-surface-container-lowest border border-light-outline-variant font-body text-body-md text-light-on-surface">Lock service issues a monotonic token on each acquire; storage rejects any write with token &lt; max_seen.</textarea>
+      </label>
+
+      <div class="grid grid-cols-2 gap-2.5">
+        <label class="flex flex-col gap-1">
+          <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Applications</span>
+          <textarea rows="2" class="w-full px-3 py-2 rounded bg-light-surface-container-lowest border border-light-outline-variant font-body text-body-sm text-light-on-surface">Leader election, distributed file locks.</textarea>
+        </label>
+        <label class="flex flex-col gap-1">
+          <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Trade-offs</span>
+          <textarea rows="2" class="w-full px-3 py-2 rounded bg-light-surface-container-lowest border border-light-outline-variant font-body text-body-sm text-light-on-surface">Requires storage layer to track last token.</textarea>
+        </label>
+      </div>
+
+      <label class="flex flex-col gap-1">
+        <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Code example</span>
+        <textarea rows="2" class="w-full px-3 py-2 rounded bg-light-surface-container-low border border-light-outline-variant font-mono text-mono-sm text-light-on-surface">if req.token &lt; record.last_token: raise StaleLockError()</textarea>
+      </label>
+
+      <div class="grid grid-cols-2 gap-2.5">
+        <label class="flex flex-col gap-1">
+          <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Tags</span>
+          <input type="text" value="#distributed, #locks" class="w-full min-h-11 px-3 rounded bg-light-surface-container-lowest border border-light-outline-variant font-mono text-mono-sm text-light-on-surface">
+        </label>
+        <label class="flex flex-col gap-1">
+          <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">References</span>
+          <input type="text" value="DDIA Ch. 8" class="w-full min-h-11 px-3 rounded bg-light-surface-container-lowest border border-light-outline-variant font-mono text-mono-sm text-light-on-surface">
+        </label>
+      </div>
+    </main>
+  </div>
+</body>
+</html>

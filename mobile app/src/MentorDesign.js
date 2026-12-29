@@ -1,50 +1,96 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, ScrollView, TextInput, View } from 'react-native';
+import * as Clipboard from 'expo-clipboard';
 import { randomUUID } from 'expo-crypto';
 import { mentorCapacity, mentorCodeParts, mentorContext, mentorFollowUps, mentorLimits, mentorMode, mentorModes, mentorNote, mentorPrompt, mentorStarters } from '../../shared/mentor.js';
 import { activeLearningWindow, durationLabel, learningReminder, routineFor } from '../../shared/planning.js';
-import { useWorkspace } from './state';
-import { StitchTheme } from './theme';
-import { Confirm, Notice, Page } from './ui';
+import { useRemote, useWorkspace } from './state';
+import { useTheme } from './theme';
+import { Confirm, DesignPage, Notice, Sheet, ThemeSwitch, useAction } from './ui';
+import { Action, Copy, Surface, Tap, layout as s, useColors } from './native-design';
 
-const C = { bg: '#15121b', card: '#1d1a23', field: '#211e27', border: '#494454', text: '#e7e0ed', muted: '#cbc3d7', primary: '#d0bcff' };
-const Copy = ({ children, heading, mono, style, ...props }) => <Text {...props} accessibilityRole={heading ? 'header' : undefined} style={[s.text, heading && s.heading, mono && s.mono, style]}>{children}</Text>;
-const Symbol = ({ children, size = 16, color = C.muted }) => <Text accessible={false} aria-hidden={true} style={{ fontFamily: 'MaterialSymbols', color, fontSize: size, lineHeight: size + 2 }}>{children}</Text>;
-const Card = ({ children, style }) => <View style={[s.card, style]}>{children}</View>;
-const Button = ({ children, onPress, primary, selected, disabled, small, style, icon, label }) => <Pressable accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ disabled: !!disabled, ...(selected !== undefined ? { selected } : {}) }} disabled={disabled} onPress={onPress} style={({ pressed }) => [s.button, primary && s.primary, selected && s.selected, small && s.smallButton, disabled && { opacity: .5 }, pressed && { opacity: .75 }, style]}>{icon && <Symbol color={primary ? '#3c0091' : C.primary} size={14}>{icon}</Symbol>}<Copy style={[s.buttonText, primary && { color: '#3c0091' }, selected && { color: C.primary }]}>{children}</Copy></Pressable>;
-const when = value => { const minutes = Math.max(0, Math.floor((Date.now() - Date.parse(value)) / 60000)); return minutes < 1 ? 'Just now' : minutes < 60 ? `${minutes} min ago` : minutes < 1440 ? `${Math.floor(minutes / 60)} hr ago` : `${Math.floor(minutes / 1440)}d ago`; };
-const checkboxKeys = (change, disabled) => Platform.OS === 'web' ? event => {
-  if (event.key !== ' ') return;
-  event.preventDefault();
-  if (!disabled && !event.repeat) change(value => !value);
-} : undefined;
-
-// Render text and fenced code without interpreting HTML or loading model-supplied images.
-function Inline({ text }) {
-  return text.split(/(`[^`]+`|\*\*[^*]+\*\*)/g).map((part, index) => part.startsWith('`') ? <Text key={index} style={s.inlineCode}>{part.slice(1, -1)}</Text> : part.startsWith('**') ? <Text key={index} style={{ fontFamily: 'GeistSemiBold', color: C.text }}>{part.slice(2, -2)}</Text> : part);
-}
-function Markdown({ answer }) {
-  return <View style={{ gap: 12 }}>{mentorCodeParts(answer).map((part, index) => part.type === 'code' ? <View style={s.code} key={index}><View style={s.codeHeader}><Copy mono>{part.language}</Copy><Copy mono>{part.text.split('\n').length} lines</Copy></View><ScrollView horizontal showsHorizontalScrollIndicator><Text selectable style={s.codeText}>{part.text}</Text></ScrollView></View> : <View key={index} style={{ gap: 10 }}>{part.text.replace(/<[^>]*>/g, '').replace(/!\[[^\]]*\]\([^)]*\)/g, '').split(/\n\s*\n/).filter(Boolean).map((paragraph, key) => {
-    const heading = /^#{1,6}\s/.test(paragraph);
-    const quote = /^>\s/m.test(paragraph);
-    const text = paragraph.replace(/^#{1,6}\s+/gm, '').replace(/^>\s?/gm, '');
-    return <View key={key} style={quote && s.approach}><Copy selectable heading={heading} style={heading ? s.replyHeading : s.replyText}><Inline text={text} /></Copy></View>;
-  })}</View>)}</View>;
-}
-function Reply({ turn, context, choose, retrySave, busy }) {
-  const [saving, setSaving] = useState(false);
-  const [error, setError] = useState('');
-  const saved = context.state.notes.some(note => note.id === 'mentor-' + turn.id);
-  return <View style={{ gap: 16 }}>
-    <View style={s.question}><View style={s.between}><Copy style={s.questionMeta}>You · {mentorMode(turn.mode).title}</Copy><Copy mono style={s.questionTime}>{when(turn.at)}</Copy></View><Copy selectable style={s.questionText}>{turn.question}</Copy>{!!turn.context?.topic && <View style={s.topic}><Copy mono style={{ color: '#e7dafa', fontSize: 9 }}>{turn.context.topic}</Copy></View>}</View>
-    <Card><View style={[s.between, { alignItems: 'flex-start', paddingBottom: 8, borderBottomColor: C.border, borderBottomWidth: 1, marginBottom: 12 }]}><View style={[s.row, { flex: 1, flexWrap: 'wrap', gap: 6 }]}><View style={s.replySymbol}><Symbol size={14} color={C.primary}>auto_awesome</Symbol></View><Copy style={{ fontFamily: 'SpaceGrotesk', fontSize: 16, lineHeight: 24 }}>DevOrbit Mentor</Copy><View style={s.modeTag}><Copy style={{ fontSize: 9, lineHeight: 14, color: C.primary }}>{mentorMode(turn.mode).title}</Copy></View></View>{!!turn.answer && <Button small icon={saved ? 'check' : 'bookmark_add'} disabled={saving || saved} onPress={async () => { setSaving(true); setError(''); try { await context.act(mentorNote(turn)); } catch (failure) { setError(failure.message); } finally { setSaving(false); } }}>{saved ? 'Saved' : 'Save'}</Button>}</View>
-      {turn.answer ? <><Markdown answer={turn.answer} /><View style={s.followups}>{mentorFollowUps(turn.mode, turn.question).slice(0, 2).map(prompt => <Button key={prompt} small disabled={busy} onPress={() => choose(mentorMode(turn.mode).id, prompt)}>{prompt}</Button>)}</View></> : <Copy accessibilityLiveRegion="polite" style={s.muted}>{turn.failed ? 'The mentor could not finish this reply. Your question is still in the composer.' : 'Thinking through your question…'}</Copy>}
-      {turn.unsaved && <View style={s.unsaved}><Copy style={s.muted}>The reply is visible, but could not be saved to recent sessions.</Copy><Button small disabled={busy} onPress={() => retrySave(turn)}>Retry saving</Button></View>}{!!error && <Notice error>{error}</Notice>}
-    </Card>
+function CodeBlock({ part }) {
+  const action = useAction();
+  const [copied, setCopied] = useState(false);
+  const c = useColors();
+  return <View style={{ backgroundColor: c.panel, padding: 12, gap: 8, borderRadius: 12 }}>
+    <View style={s.row}>
+      <Copy kind="mono" style={s.grow}>{part.language}</Copy>
+      <Action compact icon="copy" disabled={action.busy} onPress={() => action.run(async () => {
+        if (!await Clipboard.setStringAsync(part.text)) throw new Error('Select the code and copy it manually.');
+        setCopied(true);
+      })}>{copied ? 'Copied' : 'Copy code'}</Action>
+    </View>
+    <ScrollView horizontal><Copy selectable kind="mono">{part.text}</Copy></ScrollView>
+    {!!action.error && <Notice error>{action.error}</Notice>}
   </View>;
 }
 
-export function MentorExperience({ context, navigation, route = {} }) {
+// Render text and fenced code without interpreting HTML or loading model-supplied images.
+export function MentorAnswer({ answer }) {
+  return mentorCodeParts(answer).map((part, index) => part.type === 'code'
+    ? <CodeBlock key={index} part={part} />
+    : part.text.split(/\n\s*\n/).map((paragraph, key) => {
+      const heading = /^#{1,6}\s/.test(paragraph);
+      const text = paragraph.replace(/^#{1,6}\s+/gm, '').replace(/^>\s?/gm, '');
+      return <Copy key={index + '-' + key} selectable heading={heading} kind={heading ? 'title' : 'body'}
+        tone={/^>\s/.test(paragraph) ? 'accent' : 'text'}>
+        {text.split(/(`[^`]+`|\*\*[^*]+\*\*)/g).map((piece, i) => piece.startsWith('`')
+          ? <Copy key={i} kind="mono" tone="accent">{piece.slice(1, -1)}</Copy>
+          : piece.startsWith('**') ? <Copy key={i} kind="action">{piece.slice(2, -2)}</Copy> : piece)}
+      </Copy>;
+    }));
+}
+
+function Reply({ turn, context, choose, retrySave, busy }) {
+  const c = useColors();
+  const action = useAction();
+  const saved = context.state.notes.some(note => note.id === 'mentor-' + turn.id);
+  return <View style={{ gap: 12 }}>
+    <Surface style={{ alignSelf: 'flex-end', maxWidth: '92%', backgroundColor: c.accentSoft, gap: 6 }}>
+      <Copy kind="small" tone="secondary">{mentorMode(turn.mode).title} · {when(turn.at)}</Copy>
+      <Copy selectable>{turn.question}</Copy>
+    </Surface>
+    {!!turn.answer && <Surface>
+      <MentorAnswer answer={turn.answer} />
+      <View style={s.wrap}>
+        <Action compact icon={saved ? 'check' : 'save'} disabled={saved || action.busy || busy}
+          onPress={() => action.run(() => context.act(mentorNote(turn)))}>{saved ? 'Saved to Vault' : 'Save to Vault'}</Action>
+        {mentorFollowUps(turn.mode, turn.question).slice(0, 2).map(prompt =>
+          <Action compact key={prompt} disabled={busy || turn.unsaved} onPress={() => choose(mentorMode(turn.mode).id, prompt)}>{prompt}</Action>)}
+      </View>
+      {turn.unsaved && <>
+        <Copy>Couldn’t save this reply to recent conversations.</Copy>
+        <Action disabled={action.busy} onPress={() => action.run(() => retrySave(turn))}>Retry saving</Action>
+      </>}
+      {!!action.error && <Notice error>{action.error}</Notice>}
+    </Surface>}
+  </View>;
+}
+
+function Credits({ access, manage }) {
+  const { data, error, loading, refresh } = access;
+  const credits = data?.credits;
+  const unavailable = data?.pro && (!data.storageReady || !credits);
+  return <>
+    {loading && <Copy>Checking AI credits…</Copy>}
+    {!!error && <Notice error>{error}</Notice>}
+    {!!data && <Surface>
+      {unavailable ? <Copy heading kind="title">Balance unavailable</Copy> : data.pro ? <>
+        <Copy kind="headline" tone="accent">{credits.remaining} / {credits.total}</Copy>
+        <Copy kind="label">MONTHLY CREDITS REMAINING</Copy>
+        {!credits.remaining && <Copy heading kind="title">Monthly AI credits exhausted</Copy>}
+        {!!credits.resetAt && <Copy>Resets {new Date(credits.resetAt).toLocaleDateString()}</Copy>}
+      </> : <Copy heading kind="title">Feature requires DevOrbit Pro</Copy>}
+      <Copy>Contextual AI for Article Reader and Smart Revision uses Pro credits. Standard AI Mentor conversations have separate request limits.</Copy>
+      <Action primary onPress={manage}>{data.pro ? 'Manage Plan & AI Credits' : 'View Plan & AI Credits'}</Action>
+    </Surface>}
+    <Action disabled={loading} onPress={refresh}>Refresh credits</Action>
+  </>;
+}
+const when = value => { const minutes = Math.max(0, Math.floor((Date.now() - Date.parse(value)) / 60000)); return minutes < 1 ? 'Just now' : minutes < 60 ? `${minutes} min ago` : minutes < 1440 ? `${Math.floor(minutes / 60)} hr ago` : `${Math.floor(minutes / 1440)}d ago`; };
+
+export function MentorExperience({ context, access, navigation, route = {} }) {
   const { state, user, config, api, act } = context;
   const sessions = user ? state.mentorSessions ?? [] : [];
   const [selected, setSelected] = useState(route.params?.session || null);
@@ -56,8 +102,11 @@ export function MentorExperience({ context, navigation, route = {} }) {
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
   const [transient, setTransient] = useState(null);
-  const [historyOpen, setHistoryOpen] = useState(false);
-  const [bannerHidden, setBannerHidden] = useState(false);
+  const c = useColors();
+  const { mode: appearance } = useTheme();
+  const [panel, setPanel] = useState('');
+  const close = () => setPanel('');
+  const historyOpen = panel === 'history';
   const [now, setNow] = useState(() => new Date());
   const current = useRef(null); const generation = useRef(0); const input = useRef(null); const scroll = useRef(null);
   const session = sessions.find(item => item.id === selected);
@@ -67,9 +116,9 @@ export function MentorExperience({ context, navigation, route = {} }) {
   const visible = transient && !turns.some(turn => turn.id === transient.id) ? [...turns, transient] : turns;
   const capacity = mentorCapacity(sessions, session);
   const unavailable = !config.mentor; const gated = unavailable || !user;
-  const showPlan = entry && !bannerHidden && (reminder || !routineFor(state).windows.some(window => window.remind));
+  const showPlan = entry && (reminder || !routineFor(state).windows.some(window => window.remind));
   function stop(restore = false) { generation.current++; current.current?.abort(); current.current = null; setBusy(false); if (restore && transient) setQuestion(transient.question); setTransient(null); }
-  function openSession(id) { stop(); setSelected(id); setMode(mentorMode(sessions.find(item => item.id === id)?.turns.at(-1)?.mode).id); setQuestion(''); setError(''); setNotice(''); setHistoryOpen(false); }
+  function openSession(id) { stop(); setSelected(id); setMode(mentorMode(sessions.find(item => item.id === id)?.turns.at(-1)?.mode).id); setQuestion(''); setError(''); setNotice(''); close(); }
   function fresh() { openSession(null); setMode('tutor'); setConsent(false); setIncludeContext(true); scroll.current?.scrollTo({ y: 0, animated: true }); }
   function choose(id, prompt) { setMode(id); setQuestion(prompt); setError(''); scroll.current?.scrollToEnd({ animated: true }); input.current?.focus(); }
   useEffect(() => { generation.current++; current.current?.abort(); current.current = null; setBusy(false); setTransient(null); setSelected(route.params?.session || null); setMode(mentorMode(sessions.find(item => item.id === route.params?.session)?.turns.at(-1)?.mode).id); setQuestion(route.params?.topic ? `Give me a hint for ${route.params.topic}.` : ''); setConsent(false); }, [user?.id]);
@@ -78,13 +127,18 @@ export function MentorExperience({ context, navigation, route = {} }) {
   }, [route.params?.followUp]);
   useEffect(() => { if (route.params?.topic) { stop(); setSelected(null); setMode('hint'); setQuestion(`Give me a hint for ${route.params.topic}.`); setConsent(false); } }, [route.params?.topic]);
   useEffect(() => { const timer = setInterval(() => setNow(new Date()), 15000); return () => { clearInterval(timer); generation.current++; current.current?.abort(); }; }, []);
+  useEffect(() => {
+    if (!selected) return;
+    const frame = requestAnimationFrame(() => scroll.current?.scrollToEnd({ animated: false }));
+    return () => cancelAnimationFrame(frame);
+  }, [selected, turns.length, transient?.answer, error, busy]);
   const persist = (turn, sessionId) => act({ type: 'mentor-turn', sessionId, turnId: turn.id, mode: turn.mode, question: turn.question, answer: turn.answer, context: turn.context });
   async function send() {
-    if (current.current || busy || gated || !consent || !question.trim() || capacity) return;
+    if (current.current || busy || transient?.unsaved || gated || !consent || !question.trim() || capacity) return;
     const sessionId = selected || randomUUID(); const controller = new AbortController(); const version = ++generation.current;
     current.current = controller;
     const turn = { id: randomUUID(), mode: mode.provider, question: question.trim(), context: includeContext ? data : { plan: '', topic: '', role: '', experience: '' }, at: new Date().toISOString() };
-    setError(''); setNotice(''); setBusy(true); setSelected(sessionId); setTransient(turn); setQuestion('');
+    setError(''); setNotice(''); setBusy(true); setSelected(sessionId); setTransient({ ...turn }); setQuestion('');
     let received = false;
     try {
       const result = await api('/mentor', { method: 'POST', signal: controller.signal, data: { mode: mode.provider, prompt: mentorPrompt(turn.question, turns, includeContext ? data : null), consent: true } });
@@ -100,28 +154,126 @@ export function MentorExperience({ context, navigation, route = {} }) {
       else { setTransient({ ...turn, failed: true }); setQuestion(turn.question); setError(failure.message); }
     } finally { if (generation.current === version) { setBusy(false); current.current = null; } }
   }
-  return <StitchTheme><Page design navigation={navigation} title="AI mentor" surface={C.bg} scrollRef={scroll} contentStyle={{ paddingHorizontal: 16, paddingTop: 16, gap: 16 }} titleStyle={{ fontFamily: 'SpaceGrotesk', fontSize: 22, color: C.text }} trailing={<View style={[s.row, { gap: 8 }]}><Button small label="Recent mentor sessions" icon="history" onPress={() => setHistoryOpen(true)}>{sessions.length}</Button><Button primary small onPress={fresh}>+ New</Button></View>}>
-    {showPlan && <View style={s.banner}><Pressable accessibilityRole="button" accessibilityLabel={includeContext ? 'Plan context is included. Select to exclude it.' : 'Select to include plan context.'} accessibilityState={{ selected: includeContext }} onPress={() => setIncludeContext(value => !value)} style={{ flex: 1, gap: 2 }}><Copy style={{ fontFamily: 'GeistMedium', fontSize: 11, lineHeight: 16 }}>{data.plan} · {durationLabel(learningWindow?.remaining ?? state.preferences.dailyMinutes)}</Copy><Copy mono style={{ fontSize: 10 }}>Context: {includeContext ? data.topic || 'General learning' : 'Not attached'}</Copy></Pressable><Button primary small onPress={() => navigation?.navigate('PlanSession', { enrollmentId: entry.id })}>Open</Button></View>}
-    <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.modes}>{mentorModes.map(item => <Button small key={item.id} selected={modeId === item.id} disabled={busy} onPress={() => setMode(item.id)} style={{ borderRadius: 99 }}>{item.title}</Button>)}</ScrollView>
-    {gated && <View style={s.access}><Symbol>{unavailable ? 'info' : 'lock'}</Symbol><Copy style={[s.muted, { flex: 1 }]}>{unavailable ? 'AI mentor is temporarily unavailable. Prepare a question or revisit saved replies.' : 'Sign in to ask the mentor and save conversations.'}</Copy>{!user && <Button small onPress={() => navigation?.navigate('SignIn')}>Sign in</Button>}</View>}
-    {!visible.length ? <Card style={s.empty}><View style={s.emptySymbol}><Symbol size={24} color={C.primary}>auto_awesome</Symbol></View><Copy heading style={{ fontSize: 16, lineHeight: 24, textAlign: 'center' }}>What are we working on?</Copy><Copy style={s.emptyDescription}>No question asked yet. Pick a mode above or tap a starter below.</Copy><View style={{ width: '100%', gap: 8 }}>{mentorStarters.slice(0, 3).map(item => <Pressable accessibilityRole="button" accessibilityLabel={item.title} disabled={busy} key={item.mode} onPress={() => choose(item.mode, item.prompt)} style={({ pressed }) => [s.starter, pressed && { borderColor: C.primary }]}><Copy style={{ fontFamily: 'GeistSemiBold', fontSize: 11, lineHeight: 18, textAlign: 'center', color: C.primary }}>{item.title}</Copy><Copy style={{ color: C.muted, fontSize: 12, lineHeight: 16, textAlign: 'center' }}>{item.short}</Copy></Pressable>)}</View></Card> : <View style={{ gap: 20 }}>{visible.map(turn => <Reply key={turn.id} turn={turn} context={context} choose={choose} busy={busy} retrySave={async turn => { try { await persist(turn, turn.sessionId); setTransient(null); setError(''); } catch (failure) { setError(failure.message); } }} />)}</View>}
-    <Card style={{ padding: 12 }}><TextInput ref={input} accessibilityLabel="Question or selected context" value={question} onChangeText={setQuestion} editable={!busy} multiline maxLength={mentorLimits.question} placeholder="Ask a follow-up or paste code..." placeholderTextColor="#958ea0" keyboardAppearance="dark" style={s.input} /><View style={[s.between, { marginTop: 10 }]}><Pressable accessibilityRole="checkbox" aria-checked={consent} onKeyDown={checkboxKeys(setConsent, busy)} accessibilityLabel="Allow sending this question to Cloudflare Workers AI" accessibilityState={{ checked: consent, disabled: busy }} disabled={busy} onPress={() => setConsent(value => !value)} style={s.row}><Symbol size={14} color={consent ? C.primary : C.muted}>{consent ? 'check_box' : 'check_box_outline_blank'}</Symbol><Copy style={{ fontSize: 10, color: C.muted }}>Cloudflare AI</Copy></Pressable>{busy ? <Button small onPress={() => { stop(true); setNotice('Request cancelled. Your question is still in the composer.'); }}>Cancel response</Button> : <Button primary small icon="auto_awesome" onPress={send} disabled={gated || !question.trim() || !consent || !!capacity}>Ask mentor</Button>}</View>{!!(error || capacity) && <Notice error>{error || capacity}</Notice>}{!!notice && <Copy accessibilityLiveRegion="polite" style={[s.muted, { marginTop: 10 }]}>{notice}</Copy>}</Card>
-    <Pressable accessibilityRole="checkbox" aria-checked={includeContext} onKeyDown={checkboxKeys(setIncludeContext, busy)} accessibilityLabel="Include the displayed plan topic and interview goal" accessibilityState={{ checked: includeContext, disabled: busy }} disabled={busy} onPress={() => setIncludeContext(value => !value)} style={[s.row, { alignItems: 'flex-start' }]}><Symbol color={includeContext ? C.primary : C.muted}>{includeContext ? 'check_box' : 'check_box_outline_blank'}</Symbol><Copy style={[s.muted, { flex: 1 }]}>Include learning context{data.role ? ` · ${[data.role, data.experience].filter(Boolean).join(' · ')}` : ''}. Verify important details in the reply.</Copy></Pressable>
-    <Modal visible={historyOpen} transparent animationType="slide" onRequestClose={() => setHistoryOpen(false)}><View style={s.scrim}><View accessibilityViewIsModal style={s.dialog}><View style={s.between}><Copy heading>Recent sessions</Copy><Button small label="Close recent sessions" onPress={() => setHistoryOpen(false)}>Close</Button></View><ScrollView contentContainerStyle={{ gap: 10 }}><Copy style={s.tiny}>{[data.plan, data.role, data.experience].filter(Boolean).join(' · ') || 'Choose a plan and interview goal to add learning context.'}</Copy>{sessions.length ? sessions.map(item => <View style={s.historyRow} key={item.id}><Pressable accessibilityRole="button" onPress={() => openSession(item.id)} style={{ flex: 1, gap: 4 }}><Copy style={{ fontSize: 12 }}>{item.title}</Copy><Copy mono style={{ color: item.id === selected ? C.primary : C.muted }}>{item.id === selected ? 'Active' : when(item.updatedAt)}</Copy></Pressable><Confirm title="Delete mentor session?" message="This removes the conversation. Saved Vault notes will remain." onConfirm={async () => { await act({ type: 'mentor-session-delete', id: item.id }); if (selected === item.id) fresh(); }}>Delete</Confirm></View>) : <Copy style={s.muted}>Your conversations will appear here after the first reply.</Copy>}</ScrollView></View></View></Modal>
-  </Page></StitchTheme>;
+  const chatting = visible.length > 0;
+  const contextFields = Object.values(data).filter(Boolean).join(' · ');
+  const history = (historyOpen ? sessions : sessions.slice(0, 2)).map(item => <View key={item.id} style={s.row}>
+    <Tap style={[s.grow, { alignItems: 'flex-start' }]} accessibilityLabel={'Open ' + item.title}
+      onPress={() => openSession(item.id)}>
+      <Copy kind="action" numberOfLines={2}>{item.title}</Copy>
+      <Copy kind="small" tone="secondary">{selected === item.id ? 'Active' : when(item.updatedAt)}</Copy>
+    </Tap>
+    <Confirm title="Delete mentor session?" message="This removes the conversation. Saved Vault notes will remain."
+      onConfirm={async () => { await act({ type: 'mentor-session-delete', id: item.id }); if (selected === item.id) fresh(); }}>Delete</Confirm>
+  </View>);
+  const locked = busy || !!transient?.unsaved;
+  const composer = <View style={[s.stack, { width: '100%', maxWidth: 680, alignSelf: 'center' }]}>
+    {busy ? <View style={s.row}>
+      <ActivityIndicator color={c.accent} />
+      <Copy style={s.grow} accessibilityLiveRegion="polite">{transient?.answer ? 'Saving reply…' : 'Generating mentor response…'}</Copy>
+      {!transient?.answer && <Action compact onPress={() => { stop(true); setNotice('Request cancelled. Your question is still in the composer.'); }}>Stop</Action>}
+    </View> : <>
+      <View style={s.row}>
+        <TextInput ref={input} accessibilityLabel="Question or selected context" value={question}
+          onChangeText={value => { setQuestion(value); setNotice(''); if (transient?.failed) { setTransient(null); setError(''); } }}
+          editable={!locked} multiline maxLength={mentorLimits.question} placeholder={chatting ? 'Ask a follow-up…' : 'Ask a question or paste code…'}
+          keyboardAppearance={appearance} placeholderTextColor={c.secondary} selectionColor={c.accent}
+          style={{ flex: 1, minWidth: 0, minHeight: 48, maxHeight: 112, fontFamily: 'Geist', fontSize: 14, color: c.text,
+            backgroundColor: c.panel, padding: 12, borderColor: c.edge, borderWidth: 1, borderRadius: 16 }} />
+        <Action compact primary disabled={locked || gated || !consent || !question.trim() || !!capacity} onPress={send}>
+          {chatting ? 'Send' : 'Ask'}
+        </Action>
+      </View>
+      <View style={s.row}>
+        <ThemeSwitch accessibilityLabel="Allow sending this question to Cloudflare Workers AI" value={consent} onValueChange={setConsent} />
+        <Copy kind="small" tone="secondary" style={s.grow}>Allow Cloudflare Workers AI to process this chat</Copy>
+      </View>
+    </>}
+    {!!notice && <Copy accessibilityLiveRegion="polite" kind="small">{notice}</Copy>}
+    {!!capacity && <Notice error>{capacity}</Notice>}
+  </View>;
+
+  return <DesignPage navigation={navigation} title={chatting ? mode.title : 'AI Mentor'} scrollRef={scroll}
+    contentStyle={[s.page, { gap: 16 }]} dock={composer}
+    trailing={<Action compact icon="plus" disabled={busy} onPress={fresh}>New chat</Action>}>
+    <View style={s.stack}>
+      <View style={s.wrap}>
+        {chatting ? <>
+          <Action compact disabled={busy} onPress={() => setPanel('mode')}>Mode</Action>
+          <Action compact disabled={busy} onPress={() => setPanel('history')}>History</Action>
+        </> : <Copy kind="label" tone="secondary" style={s.grow}>TEACHING MODE</Copy>}
+        <Action compact disabled={busy} onPress={() => setPanel('context')}>{includeContext ? 'Context: Included' : 'Context: Excluded'}</Action>
+      </View>
+      {!chatting && <View style={s.wrap}>{mentorModes.map(item =>
+        <Action key={item.id} compact style={{ width: '48%', borderRadius: 12, paddingHorizontal: 4 }}
+          primary={modeId === item.id} aria-pressed={modeId === item.id} accessibilityState={{ selected: modeId === item.id }}
+          onPress={() => setMode(item.id)}>{item.title}</Action>)}</View>}
+      {showPlan && <View style={s.row}>
+        <View style={s.grow}>
+          <Copy kind="action">{data.plan}</Copy>
+          <Copy kind="small" tone="secondary">{data.topic} · {durationLabel(learningWindow?.remaining ?? state.preferences.dailyMinutes)}</Copy>
+        </View>
+        <Action compact onPress={() => navigation.navigate('PlanSession', { enrollmentId: entry.id })}>Open plan</Action>
+      </View>}
+    </View>
+    {gated && <Surface>
+      <Copy>{unavailable ? 'AI Mentor is temporarily unavailable. Prepare a question or revisit saved replies.' : 'Sign in to ask the mentor and save conversations.'}</Copy>
+      {!user && <Action onPress={() => navigation.navigate('SignIn')}>Sign in</Action>}
+    </Surface>}
+    {!chatting ? <>
+      <View style={s.stack}>
+        <Copy heading kind="label" tone="secondary">STARTER PROMPTS</Copy>
+        {mentorStarters.map(item => <Tap key={item.mode} accessibilityLabel={item.title}
+          style={{ alignItems: 'stretch' }} onPress={() => choose(item.mode, item.prompt)}>
+          <Surface style={{ gap: 3, padding: 12, borderRadius: 12 }}>
+            <Copy kind="label" tone="accent">{item.title}</Copy>
+            <Copy kind="small">{item.short}</Copy>
+          </Surface>
+        </Tap>)}
+      </View>
+      <View style={s.row}>
+        <Copy heading kind="label" tone="secondary" style={s.grow}>RECENT CONVERSATIONS</Copy>
+        <Action compact icon="history" onPress={() => setPanel('history')}>History</Action>
+      </View>
+      {sessions.length ? <Surface>{history}</Surface> : <Copy tone="secondary">Your conversations will appear here after the first reply.</Copy>}
+    </> : visible.map(turn => <Reply key={turn.id} turn={turn} context={context} choose={choose} busy={busy}
+      retrySave={async item => { await persist(item, item.sessionId); setTransient(null); setError(''); }} />)}
+    {!!error && <Surface>
+      <Copy heading kind="title">{transient?.failed ? 'Mentor response failed' : 'Conversation sync failed'}</Copy>
+      <Copy accessibilityRole="alert">{error}</Copy>
+      {transient?.failed && <Action primary onPress={() => setPanel('retry')}>Retry request</Action>}
+    </Surface>}
+    <View style={s.row}>
+      <Copy kind="small" tone="secondary" style={s.grow}>Verify important details in AI replies.</Copy>
+      {!!user && <Action compact onPress={() => setPanel('credits')}>Plan & AI Credits</Action>}
+    </View>
+    {panel === 'mode' && <Sheet title="Teaching mode" onClose={close}>
+      {mentorModes.map(item => <Action key={item.id} primary={modeId === item.id} aria-pressed={modeId === item.id} accessibilityState={{ selected: modeId === item.id }}
+        onPress={() => { setMode(item.id); close(); }}>{item.title}</Action>)}
+    </Sheet>}
+    {panel === 'context' && <Sheet title={includeContext ? 'Workspace context included' : 'Workspace context excluded'} onClose={close}>
+      <Copy>{includeContext ? contextFields ? 'Sharing ' + contextFields : 'No plan or interview details are available.'
+        : 'Plan and interview details will be omitted from the next request.'}</Copy>
+      <Copy tone="secondary">Your prompt and recent messages in this chat may be sent. Vault notes and practice logs are never attached automatically.</Copy>
+      <Action primary onPress={() => { setIncludeContext(!includeContext); close(); }}>
+        {includeContext ? 'Exclude workspace context' : 'Include workspace context'}
+      </Action>
+    </Sheet>}
+    {panel === 'retry' && <Sheet title="Retrying request" onClose={close}>
+      <Copy numberOfLines={8}>{question}</Copy>
+      <Action onPress={() => { close(); setError(''); setTransient(null); requestAnimationFrame(() => input.current?.focus()); }}>Edit prompt</Action>
+      <Action primary disabled={locked || gated || !consent || !!capacity} onPress={() => { close(); send(); }}>Send again</Action>
+    </Sheet>}
+    {panel === 'credits' && <Sheet title="Plan & AI Credits" onClose={close}>
+      <Credits access={access} manage={() => { close(); navigation.navigate('Settings', { section: 'Plan & AI Credits' }); }} />
+    </Sheet>}
+    {historyOpen && <Sheet title="Recent conversations" onClose={close}>
+      {sessions.length ? history : <Copy>Your conversations will appear here after the first reply.</Copy>}
+    </Sheet>}
+  </DesignPage>;
 }
 
-export default function MentorDesign(props) { return <MentorExperience {...props} context={useWorkspace()} />; }
-
-const s = StyleSheet.create({
-  text: { fontFamily: 'Geist', color: C.text, fontSize: 12, lineHeight: 20 }, heading: { fontFamily: 'SpaceGrotesk', fontSize: 16, lineHeight: 24 }, mono: { fontFamily: 'SpaceMono', fontSize: 10, lineHeight: 16, color: C.muted }, muted: { fontSize: 11, lineHeight: 18, color: C.muted }, tiny: { fontSize: 11, lineHeight: 16, color: C.muted },
-  card: { backgroundColor: C.card, borderWidth: 1, borderColor: C.border, borderRadius: 12, padding: 16 }, row: { flexDirection: 'row', alignItems: 'center', gap: 6 }, between: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 },
-  button: { borderWidth: 1, borderColor: C.border, borderRadius: 8, backgroundColor: C.field, paddingHorizontal: 12, paddingVertical: 6, minHeight: 32, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 5 }, buttonText: { fontFamily: 'GeistMedium', fontSize: 11, lineHeight: 16 }, primary: { backgroundColor: C.primary, borderColor: C.primary }, selected: { backgroundColor: '#513e7f', borderColor: '#76658f' }, smallButton: { paddingHorizontal: 10, paddingVertical: 4, minHeight: 28 },
-  banner: { borderWidth: 1, borderColor: '#4c3d6f', backgroundColor: '#2a213d', borderRadius: 12, paddingVertical: 10, paddingHorizontal: 12, flexDirection: 'row', alignItems: 'flex-start', gap: 10 }, modes: { flexDirection: 'row', gap: 8 }, access: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 10, borderRadius: 8, borderWidth: 1, borderColor: C.border, backgroundColor: C.field },
-  empty: { paddingHorizontal: 20, paddingVertical: 20, alignItems: 'center' }, emptySymbol: { width: 40, height: 40, borderRadius: 10, backgroundColor: '#332b40', alignItems: 'center', justifyContent: 'center', marginBottom: 16 }, emptyDescription: { textAlign: 'center', fontSize: 12, lineHeight: 16, color: C.muted, marginTop: 6, marginBottom: 12, maxWidth: 300 }, starter: { width: '100%', borderWidth: 1, borderColor: C.border, borderRadius: 8, backgroundColor: C.field, paddingHorizontal: 12, paddingVertical: 10, gap: 2 },
-  input: { color: C.text, fontFamily: 'Geist', fontSize: 12, lineHeight: 20, backgroundColor: C.field, borderWidth: 1, borderColor: C.border, borderRadius: 8, padding: 12, minHeight: 54, height: 54, textAlignVertical: 'top' },
-  question: { width: '92%', alignSelf: 'flex-end', paddingHorizontal: 16, paddingVertical: 12, backgroundColor: '#513e7f', borderColor: '#6e579e', borderWidth: 1, borderRadius: 12, borderBottomRightRadius: 4 }, questionMeta: { fontSize: 10, lineHeight: 16, color: '#e7dafa' }, questionTime: { fontSize: 9, color: '#e7dafa' }, questionText: { fontSize: 12, lineHeight: 19, marginTop: 6 }, topic: { display: 'none', alignSelf: 'flex-start', borderRadius: 4, backgroundColor: '#3c2e5d', paddingVertical: 2, paddingHorizontal: 6, marginTop: 8 },
-  replySymbol: { backgroundColor: '#332b40', borderRadius: 6, width: 22, height: 22, alignItems: 'center', justifyContent: 'center' }, modeTag: { display: 'none' }, replyText: { color: C.muted, fontSize: 12, lineHeight: 20 }, replyHeading: { color: C.text, fontSize: 14, lineHeight: 20 }, inlineCode: { fontFamily: 'SpaceMono', fontSize: 10, color: '#e6d9ff', backgroundColor: '#302a3b' }, approach: { backgroundColor: C.field, borderWidth: 1, borderColor: C.border, borderRadius: 8, padding: 12 },
-  code: { backgroundColor: '#17141d', borderRadius: 8, borderWidth: 1, borderColor: C.border, overflow: 'hidden' }, codeHeader: { display: 'none', backgroundColor: C.field, borderBottomWidth: 1, borderBottomColor: C.border, paddingVertical: 7, paddingHorizontal: 10, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }, codeText: { padding: 12, fontFamily: 'SpaceMono', color: C.text, fontSize: 10, lineHeight: 19 }, followups: { marginTop: 12, flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 6 }, unsaved: { padding: 10, borderWidth: 1, borderColor: C.border, borderRadius: 8, gap: 10, marginTop: 12 },
-  scrim: { flex: 1, backgroundColor: '#0009', alignItems: 'center', justifyContent: 'center', padding: 16 }, dialog: { backgroundColor: C.card, borderRadius: 12, borderWidth: 1, borderColor: C.border, padding: 16, width: '100%', maxWidth: 500, maxHeight: '80%', gap: 16 }, historyRow: { flexDirection: 'row', alignItems: 'center', gap: 12, borderTopWidth: 1, borderTopColor: C.border, paddingVertical: 12 },
-});
+export default function MentorDesign(props) {
+  const context = useWorkspace();
+  const access = useRemote(context.user ? '/article-ai/access' : null);
+  return <MentorExperience key={context.accountId ?? 'guest'} {...props} context={context} access={access} />;
+}

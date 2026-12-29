@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Direction B v2: Recommended Plan — DevOrbit</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" src="../../design-systems/devorbit-mobile/tailwind.config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+  </style>
+</head>
+<body class="bg-background text-text-primary font-body antialiased">
+  <div class="min-h-screen flex flex-col justify-between bg-background px-4 pt-4 pb-8">
+    <div class="flex flex-col gap-5">
+      <header class="flex items-center justify-between gap-3">
+        <a href="#schedule" aria-label="Back" class="w-11 h-11 rounded-full bg-surface border border-outline flex items-center justify-center text-text-primary shrink-0">
+          <span class="material-symbols-outlined text-section" aria-hidden="true">arrow_back</span>
+        </a>
+        <div class="flex-1 grid grid-cols-3 gap-1.5" aria-label="Step 3 of 3">
+          <span class="h-1.5 rounded-full bg-primary"></span>
+          <span class="h-1.5 rounded-full bg-primary"></span>
+          <span class="h-1.5 rounded-full bg-primary"></span>
+        </div>
+        <span class="w-11 h-11" aria-hidden="true"></span>
+      </header>
+
+      <main class="flex flex-col gap-5">
+        <div class="flex flex-col gap-1.5">
+          <span class="font-mono text-mono-sm text-primary" data-design-text-token="mono-sm">STEP 3 OF 3</span>
+          <h1 class="font-headline text-screen-title text-text-primary text-balance" data-design-text-token="screen-title">Your plan is ready</h1>
+          <p class="font-body text-label font-normal text-text-secondary text-pretty" data-design-text-token="secondary">Tailored for Interview Prep at 30 minutes a day.</p>
+        </div>
+
+        <section aria-label="Recommended plan" class="p-4 sm:p-5 rounded-xl bg-surface border border-outline flex flex-col gap-4">
+          <div class="flex items-center justify-between gap-3">
+            <div class="flex flex-col gap-1 min-w-0">
+              <span class="px-2.5 py-0.5 self-start rounded-full bg-primary-soft text-primary font-label text-label" data-design-text-token="label">Best match</span>
+              <h2 class="font-headline text-section text-text-primary" data-design-text-token="section">30-Day Developer Edge</h2>
+              <p class="font-body text-label font-normal text-text-secondary" data-design-text-token="secondary">30 days · 30m/day · DSA + Systems</p>
+            </div>
+            <div class="relative w-16 h-16 shrink-0 flex items-center justify-center">
+              <svg class="w-16 h-16 -rotate-90" viewBox="0 0 64 64" aria-hidden="true">
+                <circle cx="32" cy="32" r="26" fill="none" stroke="#E3E5ED" stroke-width="6" />
+                <circle cx="32" cy="32" r="26" fill="none" stroke="#673FD0" stroke-width="6" stroke-dasharray="163.36" stroke-dashoffset="148" stroke-linecap="round" />
+              </svg>
+              <span class="absolute font-mono text-mono-sm text-primary tabular-nums" data-design-text-token="mono-sm">Day 1</span>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2">
+            <div class="p-3 rounded-lg bg-primary-soft flex flex-col gap-0.5">
+              <span class="font-mono text-mono-sm text-primary tabular-nums" data-design-text-token="mono-sm">10m</span>
+              <span class="font-label text-label text-text-primary" data-design-text-token="label">Learn</span>
+            </div>
+            <div class="p-3 rounded-lg bg-info-soft flex flex-col gap-0.5">
+              <span class="font-mono text-mono-sm text-text-primary tabular-nums" data-design-text-token="mono-sm">15m</span>
+              <span class="font-label text-label text-text-primary" data-design-text-token="label">Practice</span>
+            </div>
+            <div class="p-3 rounded-lg bg-success-soft flex flex-col gap-0.5">
+              <span class="font-mono text-mono-sm text-success tabular-nums" data-design-text-token="mono-sm">5m</span>
+              <span class="font-label text-label text-text-primary" data-design-text-token="label">Revise</span>
+            </div>
+          </div>
+        </section>
+
+        <section aria-label="First 3 days preview" class="flex flex-col gap-2.5">
+          <h2 class="font-title text-section text-text-primary" data-design-text-token="section">Your first 3 days</h2>
+          <div class="rounded-xl bg-surface border border-outline divide-y divide-outline">
+            <div class="p-4 flex items-center justify-between gap-3">
+              <div class="flex items-center gap-3 min-w-0">
+                <span class="w-8 h-8 rounded-full bg-primary-soft text-primary font-mono text-mono-sm flex items-center justify-center shrink-0 tabular-nums" data-design-text-token="mono-sm">D1</span>
+                <span class="font-title text-card-title text-text-primary truncate" data-design-text-token="card-title">Hash Maps &amp; Two Sum</span>
+              </div>
+              <span class="font-mono text-mono-sm text-text-secondary shrink-0 tabular-nums" data-design-text-token="mono-sm">30m</span>
+            </div>
+            <div class="p-4 flex items-center justify-between gap-3">
+              <div class="flex items-center gap-3 min-w-0">
+                <span class="w-8 h-8 rounded-full bg-surface-elevated text-text-secondary font-mono text-mono-sm flex items-center justify-center shrink-0 tabular-nums" data-design-text-token="mono-sm">D2</span>
+                <span class="font-title text-card-title text-text-primary truncate" data-design-text-token="card-title">Sliding Window Patterns</span>
+              </div>
+              <span class="font-mono text-mono-sm text-text-secondary shrink-0 tabular-nums" data-design-text-token="mono-sm">30m</span>
+            </div>
+            <div class="p-4 flex items-center justify-between gap-3">
+              <div class="flex items-center gap-3 min-w-0">
+                <span class="w-8 h-8 rounded-full bg-surface-elevated text-text-secondary font-mono text-mono-sm flex items-center justify-center shrink-0 tabular-nums" data-design-text-token="mono-sm">D3</span>
+                <span class="font-title text-card-title text-text-primary truncate" data-design-text-token="card-title">Stacks &amp; Valid Parentheses</span>
+              </div>
+              <span class="font-mono text-mono-sm text-text-secondary shrink-0 tabular-nums" data-design-text-token="mono-sm">30m</span>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <footer class="pt-6 flex flex-col gap-3">
+      <a href="#today" class="w-full min-h-12 rounded-full bg-primary text-on-primary font-label text-body inline-flex items-center justify-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" data-design-text-token="body">
+        <span>Start my plan</span>
+        <span class="material-symbols-outlined text-section" aria-hidden="true">play_arrow</span>
+      </a>
+      <a href="#browse" class="w-full min-h-11 rounded-full bg-surface border border-outline text-text-primary font-label text-label inline-flex items-center justify-center" data-design-text-token="label">Browse other roadmaps</a>
+    </footer>
+  </div>
+</body>
+</html>

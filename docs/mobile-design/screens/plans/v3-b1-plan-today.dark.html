@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bv3 — Batch 1 — Plan Workspace — Today &amp; Session — Dark</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" src="../../tailwind.config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&family=Geist:wght@400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+  </style>
+</head>
+<body class="bg-dark-surface text-dark-on-surface font-body antialiased">
+  <div class="min-h-screen flex flex-col bg-dark-surface pb-24">
+    <!-- Native Stack Header -->
+    <header class="sticky top-0 z-20 px-4 pt-3 pb-3 bg-dark-surface/95 backdrop-blur border-b border-dark-outline-variant flex items-center justify-between gap-2">
+      <a href="#plans" aria-label="Back to Plans" class="w-11 h-11 rounded-full bg-dark-surface-container-low border border-dark-outline-variant text-dark-on-surface flex items-center justify-center shrink-0">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_back</span>
+      </a>
+      <div class="flex flex-col items-center min-w-0">
+        <h1 class="font-title text-title-md text-dark-on-surface truncate" data-design-text-token="title-md">DSA Pattern Sprint</h1>
+        <span class="font-mono text-mono-sm text-dark-on-surface-variant tabular-nums" data-design-text-token="mono-sm">DSA · Intermediate · Pinned</span>
+      </div>
+      <a href="#plan-settings" aria-label="Plan settings" class="w-11 h-11 rounded-full bg-dark-surface-container-low border border-dark-outline-variant text-dark-on-surface-variant flex items-center justify-center shrink-0">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">settings</span>
+      </a>
+    </header>
+
+    <main class="flex-1 px-4 py-4 flex flex-col gap-5">
+      <!-- Plan Progress Summary -->
+      <section class="p-4 rounded-lg bg-dark-surface-container-lowest border border-dark-outline-variant flex flex-col gap-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <span class="font-mono text-mono-sm text-dark-primary tabular-nums" data-design-text-token="mono-sm">26 scheduled days</span>
+          <span class="font-mono text-mono-sm text-dark-on-surface-variant tabular-nums" data-design-text-token="mono-sm">13% overall</span>
+        </div>
+        <div class="w-full h-2 rounded-full bg-dark-surface-container-high overflow-hidden">
+          <div class="h-full w-[13%] rounded-full bg-dark-primary"></div>
+        </div>
+        <div class="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-mono-sm text-dark-on-surface-variant tabular-nums">
+          <span data-design-text-token="mono-sm">Originally 21 days · 5 added days</span>
+          <span data-design-text-token="mono-sm">9 of 70 tasks · 1 day done</span>
+        </div>
+      </section>
+
+      <!-- 4-View Workspace Tabs -->
+      <div role="tablist" aria-label="Plan workspace sections" class="p-1 rounded-full bg-dark-surface-container-low border border-dark-outline-variant grid grid-cols-4 gap-1">
+        <button type="button" role="tab" aria-selected="true" class="min-h-11 rounded-full bg-dark-surface-container-lowest text-dark-on-surface font-label text-label-sm" data-design-text-token="label-sm">Today</button>
+        <button type="button" role="tab" aria-selected="false" class="min-h-11 rounded-full text-dark-on-surface-variant font-label text-label-sm" data-design-text-token="label-sm">Schedule</button>
+        <button type="button" role="tab" aria-selected="false" class="min-h-11 rounded-full text-dark-on-surface-variant font-label text-label-sm" data-design-text-token="label-sm">Suggestions</button>
+        <button type="button" role="tab" aria-selected="false" class="min-h-11 rounded-full text-dark-on-surface-variant font-label text-label-sm" data-design-text-token="label-sm">Settings</button>
+      </div>
+
+      <!-- 13. FLEXIBLE LEARNING SESSION -->
+      <section aria-labelledby="session-builder-heading" class="flex flex-col gap-3">
+        <div class="flex items-center justify-between gap-2">
+          <h2 id="session-builder-heading" class="font-headline text-headline-md text-dark-on-surface" data-design-text-token="headline-md">Session builder</h2>
+          <span class="font-mono text-mono-sm text-dark-primary" data-design-text-token="mono-sm">Evening · 60 min</span>
+        </div>
+
+        <!-- Session Duration Selector -->
+        <div class="flex items-center gap-2 overflow-x-auto pb-1">
+          <button type="button" class="min-h-11 px-3.5 rounded-full bg-dark-surface-container-low border border-dark-outline-variant text-dark-on-surface-variant font-mono text-mono-sm shrink-0" data-design-text-token="mono-sm">30 min</button>
+          <button type="button" class="min-h-11 px-3.5 rounded-full bg-dark-surface-container-low border border-dark-outline-variant text-dark-on-surface-variant font-mono text-mono-sm shrink-0" data-design-text-token="mono-sm">45 min</button>
+          <button type="button" aria-pressed="true" class="min-h-11 px-3.5 rounded-full bg-dark-primary text-dark-on-primary font-mono text-mono-sm shrink-0" data-design-text-token="mono-sm">60 min</button>
+          <button type="button" class="min-h-11 px-3.5 rounded-full bg-dark-surface-container-low border border-dark-outline-variant text-dark-on-surface-variant font-mono text-mono-sm shrink-0" data-design-text-token="mono-sm">Custom</button>
+        </div>
+
+        <!-- Ordered Session Checklist (Preserving Prerequisites) -->
+        <div class="rounded-lg bg-dark-surface-container-lowest border border-dark-outline-variant divide-y divide-dark-outline-variant">
+          <div class="p-3.5 flex items-center justify-between gap-3">
+            <div class="flex flex-col gap-0.5 min-w-0">
+              <span class="font-mono text-mono-sm text-dark-primary" data-design-text-token="mono-sm">Day 2 · Problem</span>
+              <span class="font-title text-title-md text-dark-on-surface truncate" data-design-text-token="title-md">Solve Valid Anagram</span>
+            </div>
+            <span class="font-mono text-mono-sm text-dark-on-surface-variant tabular-nums shrink-0" data-design-text-token="mono-sm">35 min</span>
+          </div>
+
+          <div class="p-3.5 flex items-center justify-between gap-3">
+            <div class="flex flex-col gap-0.5 min-w-0">
+              <span class="font-mono text-mono-sm text-dark-primary" data-design-text-token="mono-sm">Day 2 · Explanation</span>
+              <span class="font-title text-title-md text-dark-on-surface truncate" data-design-text-token="title-md">Write explanation</span>
+            </div>
+            <span class="font-mono text-mono-sm text-dark-on-surface-variant tabular-nums shrink-0" data-design-text-token="mono-sm">10 min</span>
+          </div>
+
+          <div class="p-3.5 flex items-center justify-between gap-3">
+            <div class="flex flex-col gap-0.5 min-w-0">
+              <span class="font-mono text-mono-sm text-dark-on-surface-variant" data-design-text-token="mono-sm">Day 3 · Concept</span>
+              <span class="font-title text-title-md text-dark-on-surface truncate" data-design-text-token="title-md">Study complement lookup</span>
+            </div>
+            <span class="font-mono text-mono-sm text-dark-on-surface-variant tabular-nums shrink-0" data-design-text-token="mono-sm">15 min</span>
+          </div>
+        </div>
+
+        <div class="px-3.5 py-2.5 rounded-md bg-dark-surface-container-low border border-dark-outline-variant flex items-center justify-between">
+          <span class="font-label text-label-md text-dark-on-surface-variant" data-design-text-token="label-md">Total session time</span>
+          <span class="font-mono text-title-md text-dark-on-surface tabular-nums" data-design-text-token="title-md">60 minutes</span>
+        </div>
+      </section>
+    </main>
+
+    <!-- Sticky Start Plan Session CTA -->
+    <div class="fixed bottom-0 inset-x-0 z-20 p-4 bg-dark-surface-container-lowest border-t border-dark-outline-variant">
+      <button type="button" class="w-full min-h-11 rounded-md bg-dark-primary text-dark-on-primary font-label text-label-lg inline-flex items-center justify-center gap-2" data-design-text-token="label-lg">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">play_arrow</span>
+        <span>Start plan session</span>
+      </button>
+    </div>
+  </div>
+</body>
+</html>

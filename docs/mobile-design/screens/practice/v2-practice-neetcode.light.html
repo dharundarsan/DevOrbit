@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Direction B v2 — Practice — NeetCode Tracker</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" src="../../design-systems/devorbit-mobile/tailwind.config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+  </style>
+</head>
+<body class="bg-background text-text-primary font-body antialiased">
+  <div class="min-h-screen flex flex-col bg-background pb-10">
+    <header class="sticky top-0 z-20 bg-background/95 backdrop-blur px-4 pt-4 pb-3 flex items-center justify-between gap-2 border-b border-outline/60">
+      <a href="#practice" aria-label="Back to Practice" class="w-11 h-11 rounded-full bg-surface border border-outline flex items-center justify-center text-text-primary">
+        <span class="material-symbols-outlined text-section" aria-hidden="true">arrow_back</span>
+      </a>
+      <span class="font-title text-card-title text-text-primary" data-design-text-token="card-title">NeetCode tracker</span>
+      <span class="w-11 h-11" aria-hidden="true"></span>
+    </header>
+
+    <main class="flex-1 px-4 py-4 flex flex-col gap-5">
+      <!-- Track Switcher & Overall Progress -->
+      <section aria-label="Track progress" class="p-4 rounded-xl bg-surface border border-outline flex flex-col gap-3">
+        <div class="p-1 rounded-full bg-surface-elevated border border-outline grid grid-cols-2 gap-1">
+          <button type="button" class="min-h-9 rounded-full bg-primary text-on-primary font-label text-label" data-design-text-token="label">Blind 75</button>
+          <button type="button" class="min-h-9 rounded-full text-text-secondary font-label text-label" data-design-text-token="label">NeetCode 150</button>
+        </div>
+        <div class="flex items-center justify-between">
+          <span class="font-title text-card-title text-text-primary tabular-nums" data-design-text-token="card-title">48 / 75 solved</span>
+          <span class="font-mono text-mono-sm text-primary tabular-nums" data-design-text-token="mono-sm">64%</span>
+        </div>
+        <div class="h-2.5 rounded-full bg-surface-elevated overflow-hidden">
+          <div class="h-full rounded-full bg-primary" style="width: 64%;"></div>
+        </div>
+      </section>
+
+      <!-- Pattern Groups -->
+      <section aria-label="Pattern checklist" class="flex flex-col gap-3">
+        <!-- Group 1: Expanded -->
+        <div class="rounded-xl bg-surface border border-primary overflow-hidden">
+          <button type="button" class="w-full p-4 flex items-center justify-between gap-3 text-left" onclick="this.nextElementSibling.classList.toggle('hidden')">
+            <div class="flex flex-col gap-0.5 min-w-0">
+              <span class="font-title text-card-title text-text-primary" data-design-text-token="card-title">Arrays &amp; Hashing</span>
+              <span class="font-mono text-mono-sm text-success tabular-nums" data-design-text-token="mono-sm">7 / 8 solved</span>
+            </div>
+            <span class="material-symbols-outlined text-section text-primary shrink-0" aria-hidden="true">expand_less</span>
+          </button>
+          <div class="border-t border-outline divide-y divide-outline">
+            <a href="#two-sum" class="px-4 py-3 flex items-center justify-between gap-3">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <span class="material-symbols-outlined text-card-title text-success shrink-0" style="font-variation-settings: 'FILL' 1;" aria-hidden="true">check_circle</span>
+                <span class="font-body text-body text-text-primary truncate" data-design-text-token="body">Two Sum</span>
+              </div>
+              <span class="px-2 py-0.5 rounded-full bg-success-soft text-success font-label text-label shrink-0" data-design-text-token="label">Easy</span>
+            </a>
+            <a href="#valid-anagram" class="px-4 py-3 flex items-center justify-between gap-3">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <span class="material-symbols-outlined text-card-title text-success shrink-0" style="font-variation-settings: 'FILL' 1;" aria-hidden="true">check_circle</span>
+                <span class="font-body text-body text-text-primary truncate" data-design-text-token="body">Valid Anagram</span>
+              </div>
+              <span class="px-2 py-0.5 rounded-full bg-success-soft text-success font-label text-label shrink-0" data-design-text-token="label">Easy</span>
+            </a>
+            <a href="#group-anagrams" class="px-4 py-3 flex items-center justify-between gap-3">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <span class="material-symbols-outlined text-card-title text-text-secondary shrink-0" aria-hidden="true">radio_button_unchecked</span>
+                <span class="font-body text-body text-text-primary truncate" data-design-text-token="body">Top K Frequent Elements</span>
+              </div>
+              <span class="px-2 py-0.5 rounded-full bg-warning-soft text-text-primary font-label text-label shrink-0" data-design-text-token="label">Med</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- Group 2: Collapsed -->
+        <div class="rounded-xl bg-surface border border-outline overflow-hidden">
+          <button type="button" class="w-full p-4 flex items-center justify-between gap-3 text-left" onclick="this.nextElementSibling.classList.toggle('hidden')">
+            <div class="flex flex-col gap-0.5 min-w-0">
+              <span class="font-title text-card-title text-text-primary" data-design-text-token="card-title">Stack</span>
+              <span class="font-mono text-mono-sm text-primary tabular-nums" data-design-text-token="mono-sm">4 / 5 solved</span>
+            </div>
+            <span class="material-symbols-outlined text-section text-text-secondary shrink-0" aria-hidden="true">expand_more</span>
+          </button>
+          <div class="hidden border-t border-outline px-4 py-3 flex items-center justify-between">
+            <span class="font-body text-body text-text-primary" data-design-text-token="body">Valid Parentheses</span>
+            <span class="px-2 py-0.5 rounded-full bg-success-soft text-success font-label text-label" data-design-text-token="label">Easy</span>
+          </div>
+        </div>
+
+        <!-- Group 3: Collapsed -->
+        <div class="rounded-xl bg-surface border border-outline overflow-hidden">
+          <button type="button" class="w-full p-4 flex items-center justify-between gap-3 text-left" onclick="this.nextElementSibling.classList.toggle('hidden')">
+            <div class="flex flex-col gap-0.5 min-w-0">
+              <span class="font-title text-card-title text-text-primary" data-design-text-token="card-title">Trees</span>
+              <span class="font-mono text-mono-sm text-text-secondary tabular-nums" data-design-text-token="mono-sm">5 / 11 solved</span>
+            </div>
+            <span class="material-symbols-outlined text-section text-text-secondary shrink-0" aria-hidden="true">expand_more</span>
+          </button>
+          <div class="hidden border-t border-outline px-4 py-3 flex items-center justify-between">
+            <span class="font-body text-body text-text-primary" data-design-text-token="body">Binary Tree Level Order Traversal</span>
+            <span class="px-2 py-0.5 rounded-full bg-warning-soft text-text-primary font-label text-label" data-design-text-token="label">Med</span>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+</body>
+</html>

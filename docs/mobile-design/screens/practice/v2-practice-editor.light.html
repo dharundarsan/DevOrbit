@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Direction B v2 — Practice — Solution Editor</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" src="../../design-systems/devorbit-mobile/tailwind.config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="bg-background text-text-primary font-body antialiased">
+  <div class="min-h-screen flex flex-col bg-background">
+    <!-- Editor Top Bar -->
+    <header class="sticky top-0 z-20 bg-surface px-4 pt-3 pb-2.5 flex items-center justify-between gap-2 border-b border-outline">
+      <div class="flex items-center gap-2 min-w-0">
+        <a href="#solutions" aria-label="Close editor" class="w-11 h-11 rounded-full bg-surface-elevated flex items-center justify-center text-text-primary shrink-0">
+          <span class="material-symbols-outlined text-section" aria-hidden="true">close</span>
+        </a>
+        <div class="flex flex-col min-w-0">
+          <div class="flex items-center gap-1.5">
+            <span class="font-title text-card-title text-text-primary truncate" data-design-text-token="card-title">Two Sum</span>
+            <span class="w-2 h-2 rounded-full bg-warning shrink-0" title="Unsaved changes"></span>
+          </div>
+          <span class="font-mono text-mono-sm text-text-secondary" data-design-text-token="mono-sm">Unsaved changes</span>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <!-- Language Selector -->
+        <button type="button" class="min-h-10 px-3 rounded-full bg-surface-elevated border border-outline font-mono text-mono-sm text-text-primary inline-flex items-center gap-1" data-design-text-token="mono-sm">
+          <span>TS</span>
+          <span class="material-symbols-outlined text-card-title" aria-hidden="true">expand_more</span>
+        </button>
+        <!-- Save Solution -->
+        <button type="button" class="min-h-10 px-4 rounded-full bg-primary text-on-primary font-label text-label" data-design-text-token="label">Save</button>
+      </div>
+    </header>
+
+    <!-- Code Editor Surface (Line Numbers + Syntax Highlighted + Horizontal Scroll) -->
+    <main class="flex-1 bg-surface flex flex-col justify-between overflow-hidden">
+      <div class="flex-1 overflow-x-auto px-3 py-4 font-mono text-mono-sm leading-6">
+        <div class="min-w-max flex gap-3">
+          <!-- Line Numbers -->
+          <div class="select-none text-right text-text-secondary tabular-nums pr-2 border-r border-outline" aria-hidden="true">
+            <div>1</div>
+            <div>2</div>
+            <div>3</div>
+            <div>4</div>
+            <div>5</div>
+            <div>6</div>
+            <div>7</div>
+            <div>8</div>
+            <div>9</div>
+          </div>
+
+          <!-- Syntax Highlighted Code -->
+          <pre class="text-text-primary"><code><span class="text-primary">function</span> <span class="text-success">twoSum</span>(nums: <span class="text-primary">number</span>[], target: <span class="text-primary">number</span>): <span class="text-primary">number</span>[] {
+  <span class="text-primary">const</span> seen = <span class="text-primary">new</span> <span class="text-success">Map</span>&lt;<span class="text-primary">number</span>, <span class="text-primary">number</span>&gt;();
+  <span class="text-primary">for</span> (<span class="text-primary">let</span> i = 0; i &lt; nums.length; i++) {
+    <span class="text-primary">const</span> need = target - nums[i];
+    <span class="text-primary">if</span> (seen.<span class="text-success">has</span>(need)) {
+      <span class="text-primary">return</span> [seen.<span class="text-success">get</span>(need)!, i];
+    }
+    seen.<span class="text-success">set</span>(nums[i], i);<span class="inline-block w-0.5 h-4 bg-primary align-middle ml-0.5"></span>
+  }
+  <span class="text-primary">return</span> [];
+}</code></pre>
+        </div>
+      </div>
+
+      <!-- Unsaved Draft Notice Strip -->
+      <div class="px-4 py-2 bg-warning-soft border-t border-outline flex items-center justify-between gap-2">
+        <span class="font-mono text-mono-sm text-text-primary" data-design-text-token="mono-sm">Local draft · Tap Save to store v4</span>
+        <button type="button" class="font-label text-label text-primary" data-design-text-token="label">Discard</button>
+      </div>
+
+      <!-- Code-Friendly Keyboard Accessory Bar -->
+      <div class="bg-surface-elevated border-t border-outline px-2 py-2 flex items-center gap-1.5 overflow-x-auto no-scrollbar" aria-label="Code symbols bar">
+        <button type="button" class="min-h-10 px-3 rounded-md bg-surface border border-outline font-mono text-mono-sm text-text-primary shrink-0">Tab</button>
+        <button type="button" class="min-h-10 px-3 rounded-md bg-surface border border-outline font-mono text-mono-sm text-text-primary shrink-0">{ }</button>
+        <button type="button" class="min-h-10 px-3 rounded-md bg-surface border border-outline font-mono text-mono-sm text-text-primary shrink-0">( )</button>
+        <button type="button" class="min-h-10 px-3 rounded-md bg-surface border border-outline font-mono text-mono-sm text-text-primary shrink-0">[ ]</button>
+        <button type="button" class="min-h-10 px-3 rounded-md bg-surface border border-outline font-mono text-mono-sm text-text-primary shrink-0">=&gt;</button>
+        <button type="button" class="min-h-10 px-3 rounded-md bg-surface border border-outline font-mono text-mono-sm text-text-primary shrink-0">;</button>
+        <button type="button" class="min-h-10 px-3 rounded-md bg-surface border border-outline font-mono text-mono-sm text-text-primary shrink-0">:</button>
+        <button type="button" class="min-h-10 px-3 rounded-md bg-surface border border-outline font-mono text-mono-sm text-text-primary shrink-0">=</button>
+      </div>
+
+      <!-- Simulated Mobile Keyboard-Open State -->
+      <div class="bg-surface-elevated px-2 pt-2 pb-5 flex flex-col gap-2 border-t border-outline" aria-hidden="true">
+        <div class="grid grid-cols-10 gap-1">
+          <div class="h-10 rounded bg-surface flex items-center justify-center font-body text-body text-text-primary shadow-sm">q</div>
+          <div class="h-10 rounded bg-surface flex items-center justify-center font-body text-body text-text-primary shadow-sm">w</div>
+          <div class="h-10 rounded bg-surface flex items-center justify-center font-body text-body text-text-primary shadow-sm">e</div>
+          <div class="h-10 rounded bg-surface flex items-center justify-center font-body text-body text-text-primary shadow-sm">r</div>
+          <div class="h-10 rounded bg-surface flex items-center justify-center font-body text-body text-text-primary shadow-sm">t</div>
+          <div class="h-10 rounded bg-surface flex items-center justify-center font-body text-body text-text-primary shadow-sm">y</div>
+          <div class="h-10 rounded bg-surface flex items-center justify-center font-body text-body text-text-primary shadow-sm">u</div>
+          <div class="h-10 rounded bg-surface flex items-center justify-center font-body text-body text-text-primary shadow-sm">i</div>
+          <div class="h-10 rounded bg-surface flex items-center justify-center font-body text-body text-text-primary shadow-sm">o</div>
+          <div class="h-10 rounded bg-surface flex items-center justify-center font-body text-body text-text-primary shadow-sm">p</div>
+        </div>
+        <div class="grid grid-cols-9 gap-1 px-3">
+          <div class="h-10 rounded bg-surface flex items-center justify-center font-body text-body text-text-primary shadow-sm">a</div>
+          <div class="h-10 rounded bg-surface flex items-center justify-center font-body text-body text-text-primary shadow-sm">s</div>
+          <div class="h-10 rounded bg-surface flex items-center justify-center font-body text-body text-text-primary shadow-sm">d</div>
+          <div class="h-10 rounded bg-surface flex items-center justify-center font-body text-body text-text-primary shadow-sm">f</div>
+          <div class="h-10 rounded bg-surface flex items-center justify-center font-body text-body text-text-primary shadow-sm">g</div>
+          <div class="h-10 rounded bg-surface flex items-center justify-center font-body text-body text-text-primary shadow-sm">h</div>
+          <div class="h-10 rounded bg-surface flex items-center justify-center font-body text-body text-text-primary shadow-sm">j</div>
+          <div class="h-10 rounded bg-surface flex items-center justify-center font-body text-body text-text-primary shadow-sm">k</div>
+          <div class="h-10 rounded bg-surface flex items-center justify-center font-body text-body text-text-primary shadow-sm">l</div>
+        </div>
+        <div class="grid grid-cols-10 gap-1">
+          <div class="col-span-2 h-10 rounded bg-outline flex items-center justify-center font-label text-label text-text-primary">123</div>
+          <div class="col-span-6 h-10 rounded bg-surface flex items-center justify-center font-label text-label text-text-secondary shadow-sm">space</div>
+          <div class="col-span-2 h-10 rounded bg-primary text-on-primary flex items-center justify-center font-label text-label">return</div>
+        </div>
+      </div>
+    </main>
+  </div>
+</body>
+</html>

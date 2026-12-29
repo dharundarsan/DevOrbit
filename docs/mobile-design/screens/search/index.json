@@ -1,0 +1,22 @@
+{
+  "v2-search-empty": {
+    "role": "supporting",
+    "light": "screens/search/v2-search-empty.light.html",
+    "dark": "screens/search/v2-search-empty.dark.html"
+  },
+  "v2-search-initial": {
+    "role": "supporting",
+    "light": "screens/search/v2-search-initial.light.html",
+    "dark": "screens/search/v2-search-initial.dark.html"
+  },
+  "v2-search-recent": {
+    "role": "supporting",
+    "light": "screens/search/v2-search-recent.light.html",
+    "dark": "screens/search/v2-search-recent.dark.html"
+  },
+  "v2-search-results": {
+    "role": "supporting",
+    "light": "screens/search/v2-search-results.light.html",
+    "dark": "screens/search/v2-search-results.dark.html"
+  }
+}

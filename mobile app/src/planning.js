@@ -3,11 +3,11 @@ import { View } from 'react-native';
 import * as Crypto from 'expo-crypto';
 import { kinds, planDayAccess, planSchedule, planTaskProblem } from '../../shared/model.js';
 import { activeLearningWindow, buildPlanSession, durationLabel, learningReminder, planSuggestions, routineFor, routinePresets, routineSummary, taskIdentity, windowEnd } from '../../shared/planning.js';
-import { openLink } from './api';
-import { PlanHeading, PlanSurface, PlanTabs } from './plan-ui';
+import { WorkspaceHeader } from './plan-ui';
+import { Action, Badge, Copy, Surface, layout as styles } from './native-design';
 import { useWorkspace } from './state';
 import { enableRevisionPush, disableRevisionPush, useRevisionPushStatus } from './revision-push';
-import { Actions, Body, Button, Card, Empty, Field, Muted, Notice, DesignPage as Page, Pill, Row, Section, Segments, Select, ThemeSwitch, Title, useAction } from './ui';
+import { Actions, Body, Button, Card, Empty, Field, Muted, Notice, DesignPage as Page, Row, Section, Segments, Select, ThemeSwitch, Title, useAction } from './ui';
 
 const days = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'];
 const newWindow = () => ({ id: Crypto.randomUUID(), days: [1, 2, 3, 4, 5], start: '19:00', minutes: 120, remind: false });
@@ -17,7 +17,7 @@ export function MobileRoutineFields({ value, onChange, compact = false }) {
   return <>
     {!compact && <Notice>Shared across your plans. Your pinned plan uses the next window.</Notice>}
     <Actions>{routinePresets.map(preset => <Button key={preset.label} variant="secondary" disabled={value.windows.length >= 14} onPress={() => onChange({ ...value, windows: [...value.windows, { ...preset, id: Crypto.randomUUID(), remind: false }] })}>+ {preset.label}</Button>)}</Actions>
-    {value.windows.map((window, index) => <Card key={window.id}>
+    {value.windows.map((window, index) => <Surface key={window.id}>
       {compact && <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}><View style={{ flex: 1 }}><Body style={{ fontFamily: 'GeistSemiBold' }}>{window.days.map(day => days[day]).join(', ')}</Body><Muted style={{ fontFamily: 'SpaceMono', fontSize: 10 }}>{`${window.start} – ${windowEnd(window)} · ${window.minutes} min`}</Muted></View><Button variant="secondary" onPress={() => setEditing(editing === window.id ? null : window.id)}>{editing === window.id ? 'Done' : 'Edit'}</Button></View>}
       <View style={{ gap: 12, display: !compact || editing === window.id ? 'flex' : 'none' }}><Body>Learning window {index + 1}</Body>
       <Actions>{[1, 2, 3, 4, 5, 6, 0].map(day => <Button key={day} variant={window.days.includes(day) ? 'primary' : 'secondary'} onPress={() => change(index, { days: window.days.includes(day) ? window.days.filter(item => item !== day) : [...window.days, day] })}>{days[day]}</Button>)}</Actions>
@@ -28,7 +28,7 @@ export function MobileRoutineFields({ value, onChange, compact = false }) {
       <Notice icon="time">Ends at {windowEnd(window)}</Notice>
       <Row title="Remind at window start" description="One reminder per enabled window" trailing={<ThemeSwitch accessibilityLabel={'Reminder for window ' + (index + 1)} value={window.remind} onValueChange={remind => change(index, { remind })} />} />
       <Button variant="quiet" icon="trash" onPress={() => onChange({ ...value, windows: value.windows.filter((_, i) => index !== i) })}>Remove window</Button></View>
-    </Card>)}
+    </Surface>)}
     <Button variant="secondary" icon="plus" disabled={value.windows.length >= 14} onPress={() => { const next = newWindow(); onChange({ ...value, windows: [...value.windows, next] }); setEditing(next.id); }}>Add learning window</Button>
     <Row title="Review in my session" description="Relevant due reviews stay optional" trailing={<ThemeSwitch accessibilityLabel="Include review suggestions" value={value.review} onValueChange={review => onChange({ ...value, review })} />} />
     <Row title="Quiet hours" trailing={<ThemeSwitch accessibilityLabel="Quiet hours" value={value.quiet.enabled} onValueChange={enabled => onChange({ ...value, quiet: { ...value.quiet, enabled } })} />} />
@@ -41,8 +41,8 @@ export function PlanAvailabilityScreen({ navigation }) {
   const [value, setValue] = useState(() => structuredClone(routineFor(state)));
   const [push, setPush] = useRevisionPushStatus(user?.id);
   const action = useAction();
-  return <Page navigation={navigation} title="Learning availability" dock={<Button busy={action.busy} onPress={() => action.run(async () => { await act({ type: 'learning-routine', values: value }); navigation.goBack(); })}>Save availability</Button>}>
-    <PlanSurface highlighted><Body>Weekly capacity</Body><Title compact subtitle={routineSummary(state, value).next}>{`${Math.round(routineSummary(state, value).minutes / 6) / 10} hrs / week`}</Title><Muted>{`Across ${routineSummary(state, value).windows} study windows · ${state.preferences.timezone}`}</Muted></PlanSurface>
+  return <Page navigation={navigation} title="Learning availability" contentStyle={styles.page} dock={<Button busy={action.busy} onPress={() => action.run(async () => { await act({ type: 'learning-routine', values: value }); navigation.goBack(); })}>Save availability</Button>}>
+    <Surface featured><Copy kind="label" tone="accent">Shared across all active plans</Copy><Copy heading kind="title">Weekly capacity</Copy><Title compact subtitle={routineSummary(state, value).next}>{`${Math.round(routineSummary(state, value).minutes / 6) / 10} hrs / week`}</Title><Muted>{`Across ${routineSummary(state, value).windows} study windows · ${state.preferences.timezone}`}</Muted></Surface>
     <Section title="Study windows"><MobileRoutineFields compact value={value} onChange={setValue} /></Section>
     <Muted>Times use {state.preferences.timezone}. Change timezone in Settings.</Muted>
     {user && config.revisionPush ? <Row icon="bell" title="Mobile push" description="Uses your existing DevOrbit notification registration" trailing={<ThemeSwitch accessibilityLabel="Mobile learning push" value={push} disabled={action.busy} onValueChange={enabled => action.run(async () => { await (enabled ? enableRevisionPush : disableRevisionPush)(api, user.id); setPush(enabled); })} />} /> : <Muted>{user ? 'Background push is unavailable on this server. Your reminder still appears in the app.' : 'Reminders appear in the app. Sign in to enable background push.'}</Muted>}
@@ -104,36 +104,76 @@ export function MobilePlanReminder({ navigation }) {
   </Card>;
 }
 
-export function PlanSessionScreen({ navigation, route }) {
-  const { state } = useWorkspace();
-  const entry = state.enrollments.find(item => item.id === route.params.enrollmentId);
-  if (!entry) return <Page navigation={navigation} title="Plan session"><Empty title="Plan unavailable" /></Page>;
-  return <Session key={entry.id} {...{ navigation, entry }} notice={route.params.notice} />;
-}
-function Session({ navigation, entry, notice }) {
+export function Session({ navigation, entry, notice, view, setView, budget, setBudget, review, setReview, openTask, clone }) {
   const { state, act } = useWorkspace();
   const now = useClock();
   const window = activeLearningWindow(state, now);
-  const [budget, setBudget] = useState(window?.remaining ?? routineFor(state).windows[0]?.minutes ?? state.preferences.dailyMinutes);
-  const [view, setView] = useState('Session');
-  const [review, setReview] = useState(null);
+  const [custom, setCustom] = useState(false);
+  const minutes = budget ?? window?.remaining ?? routineFor(state).windows[0]?.minutes ?? state.preferences.dailyMinutes;
+  const valid = Number.isInteger(Number(minutes)) && Number(minutes) >= 5 && Number(minutes) <= 1440;
+  const available = valid ? Math.min(Number(minutes), window?.remaining ?? 1440) : 0;
   const action = useAction();
   const session = state.planSessions?.find(item => item.enrollmentId === entry.id && ['active', 'paused'].includes(item.status));
-  const preview = buildPlanSession(state, entry, Math.min(budget, window?.remaining ?? budget), now, review);
+  const preview = buildPlanSession(state, entry, available, now, review);
   const blocks = session?.blocks ?? preview.blocks;
-  return <Page navigation={navigation} title="Your plan session" dock={view === 'Session' && (!session ? <Button busy={action.busy} disabled={!blocks.length} onPress={() => action.run(() => act({ type: 'plan-session-start', id: entry.id, minutes: Math.min(budget, window?.remaining ?? budget), ...(review && { review: { id: review.id, type: review.type } }) }))}>Start plan session</Button> : <Actions><Button variant="secondary" busy={action.busy} onPress={() => action.run(() => act({ type: 'plan-session-state', id: entry.id, sessionId: session.id, status: session.status === 'paused' ? 'active' : 'paused' }))}>{session.status === 'paused' ? 'Resume' : 'Pause'}</Button><Button busy={action.busy} onPress={() => action.run(() => act({ type: 'plan-session-state', id: entry.id, sessionId: session.id, status: 'ended' }))}>End & save</Button></Actions>)}>
-    <Title compact subtitle={entry.plan.goal}>{entry.plan.title}</Title><Pill>{entry.plan.mode === 'drip' ? 'Drip' : 'Flexible'}</Pill>
+  const suggestions = planSuggestions(state, entry, now);
+  const summary = routineSummary(state, routineFor(state), now);
+  const proposed = preview.blocks.find(block => block.kind === 'review');
+  return <Page navigation={navigation} title={view === 'Today' ? 'Plan session' : view} contentStyle={[styles.page, { gap: 16 }]} dock={view === 'Today' && (!session ? <Button busy={action.busy} disabled={!blocks.length || available < 5} onPress={() => action.run(() => act({ type: 'plan-session-start', id: entry.id, minutes: available, ...(proposed && { review: { id: proposed.id, type: proposed.type } }) }))}>Start plan session</Button> : <Actions><Button variant="secondary" busy={action.busy} onPress={() => action.run(() => act({ type: 'plan-session-state', id: entry.id, sessionId: session.id, status: session.status === 'paused' ? 'active' : 'paused' }))}>{session.status === 'paused' ? 'Resume' : 'Pause'}</Button><Button busy={action.busy} onPress={() => action.run(() => act({ type: 'plan-session-state', id: entry.id, sessionId: session.id, status: 'ended' }))}>End & save</Button></Actions>)}>
+    <WorkspaceHeader entry={entry} pinned={state.activePlan === entry.id} view={view} onChange={setView} />
     {notice && <Notice error>{notice}</Notice>}
-    <PlanTabs items={['Session', 'Suggestions'].map(value => [value, value])} value={view} onChange={setView} />
-    <Row icon="time" title={window ? `${window.start}–${windowEnd(window)}` : 'Learn when you have time'} description={window ? durationLabel(window.remaining) + ' remaining' : 'Choose your duration'} onPress={() => navigation.navigate('PlanAvailability')} />
-    {view === 'Suggestions' ? <>
-      <Muted>Optional reviews. Preview before changing your session.</Muted>
-      {planSuggestions(state, entry, now).map(item => <Card key={item.type + item.id}><Body>{item.title}</Body><Muted>{item.reason} · {item.minutes} min</Muted><Button onPress={() => { setReview(item); setView('Session'); }}>Preview in session</Button></Card>)}
-      {!planSuggestions(state, entry, now).length && <Empty title="No due review suggestions" />}
+    {view === 'Settings' ? <>
+      <Surface>
+        <Copy heading kind="title">Plan details</Copy>
+        <Copy>{entry.plan.category} · {entry.plan.level} · {entry.plan.mode === 'drip' ? 'Drip' : 'Flexible'}</Copy>
+        {!!entry.plan.goal && <Copy tone="secondary">{entry.plan.goal}</Copy>}
+        <Action icon="copy" onPress={clone}>Clone as draft</Action>
+        {!entry.completedAt && <Action icon="pin" disabled={action.busy} onPress={() => action.run(() => act({
+          type: state.activePlan === entry.id ? 'pause' : 'activate', id: entry.id }))}>
+          {state.activePlan === entry.id ? 'Unpin from Today' : 'Pin to Today'}
+        </Action>}
+      </Surface>
+      <Surface>
+        <Copy kind="title" heading>Study windows</Copy>
+        <Copy>{summary.next} · {state.preferences.dailyMinutes} min/day target</Copy>
+        {routineFor(state).windows.map(item => <Copy key={item.id} kind="small" tone="secondary">{item.days.map(d => days[d]).join(', ')} · {item.start}–{windowEnd(item)}</Copy>)}
+        <Copy tone="secondary">Optional revision suggestions are {routineFor(state).review ? 'on' : 'off'}. Catch-up follows completed tasks.</Copy>
+        <Action icon="time" onPress={() => navigation.navigate('PlanAvailability')}>Time & reminders</Action>
+      </Surface>
+    </> : view === 'Suggestions' ? <>
+      <Copy heading kind="headline">Revision suggestions</Copy>
+      <Copy tone="secondary">Optional reviews never block your plan progress.</Copy>
+      {session && <Notice>End the current session before adding a review to a new one.</Notice>}
+      {suggestions.map(item => <Surface key={item.type + item.id}>
+        <Copy kind="mono" tone="accent">{item.type === 'flashcard' ? 'Flashcard' : 'Practice'} · {item.minutes} min</Copy>
+        <Copy kind="title">{item.title}</Copy><Copy tone="secondary">{item.reason}</Copy>
+        <Action disabled={!!session} onPress={() => { setReview(item); setView('Today'); }}>Preview in session</Action>
+      </Surface>)}
+      {!suggestions.length && <Empty title="No due review suggestions" description="Relevant due flashcards and practice problems appear here." />}
     </> : <>
-      {!session && <><Segments label="Session length" items={[30, 60, 120, 180, 300].map(minutes => [minutes, durationLabel(minutes)])} value={budget} onChange={setBudget} /><Field label="Custom session minutes" keyboardType="number-pad" value={String(budget)} onChangeText={value => setBudget(Number(value))} /></>}
-      {review && !session && <Notice>Preview includes {review.title}. Plan activities stay within the same time budget.</Notice>}
-      <Section title="Session checklist" />
+      <View style={styles.wrap}><Copy heading kind="headline">{session ? 'Plan session' : 'Session builder'}</Copy>
+        <Badge>{session?.status ?? (entry.plan.mode === 'drip' ? 'Drip' : 'Flexible')}</Badge></View>
+      <Action icon="time" onPress={() => navigation.navigate('PlanAvailability')}>
+        {window ? window.start + '–' + windowEnd(window) + ' · ' + window.remaining + ' min left' : summary.next}
+      </Action>
+      {!session && <View style={styles.stack}>
+        <View style={[styles.wrap, { gap: 4 }]}>{[30, 45, 60].map(n =>
+          <Action compact key={n} primary={!custom && Number(minutes) === n} accessibilityState={{ selected: !custom && Number(minutes) === n }}
+            style={{ paddingHorizontal: 8, flexGrow: 1 }} onPress={() => { setCustom(false); setBudget(n); }}>{n} min</Action>)}
+          <Action compact style={{ paddingHorizontal: 8, flexGrow: 1 }} primary={custom}
+            onPress={() => setCustom(!custom)}>Custom</Action>
+        </View>
+        {(custom || ![30, 45, 60].includes(Number(minutes))) && <>
+          <Field label="Custom session minutes" keyboardType="number-pad" value={String(minutes)} onChangeText={setBudget} />
+          <View style={styles.wrap}>{[120, 180, 300].map(n => <Action compact key={n} primary={Number(minutes) === n}
+            onPress={() => setBudget(n)}>{durationLabel(n)}</Action>)}</View>
+        </>}
+        {!valid ? <Notice error>Enter 5 to 1,440 whole minutes.</Notice> : available < minutes &&
+          <Notice>Limited to {available} minutes remaining in your study window.</Notice>}
+      </View>}
+      {review && !session && <Surface><Copy>{proposed ? 'Preview includes ' + review.title : 'This review is no longer due or does not fit this session.'}</Copy>
+        <Action onPress={() => setReview(null)}>Remove suggestion</Action></Surface>}
+      <Copy heading kind="title">Session checklist · {session?.minutes ?? preview.minutes} min</Copy>
       {blocks.map((block, blockIndex) => {
         if (block.kind === 'break') return <Row key={'break' + blockIndex} icon="time" title="Take a break" description="Session only" trailing={`${block.minutes} min`} />;
         if (block.kind === 'review') return <Row key={block.id} icon="review" title={block.title} description={`Revision · ${block.minutes} min`} onPress={() => navigation.navigate(block.type === 'flashcard' ? 'ReviewSession' : 'SmartRevisionSession', { ids: [block.id] })} />;
@@ -143,14 +183,22 @@ function Session({ navigation, entry, notice }) {
         const done = Boolean(entry.done[`${block.day}:${index}`]);
         const editable = planDayAccess(entry.plan, block.day, planSchedule(entry, state.preferences.timezone, now).currentDay) === 'editable';
         const problem = planTaskProblem(task);
-        return <PlanSurface key={block.taskId}><View style={{ flexDirection: 'row', justifyContent: 'space-between' }}><Pill>{task.kind}</Pill><Muted>{task.minutes} min</Muted></View><PlanHeading title={task.title} detail={`Day ${block.day + 1}${done ? ' · Complete' : ''}`} icon={done ? 'done' : task.kind === 'Practice' ? 'code' : 'book'} />
-          {task.url && <Button variant="quiet" onPress={() => action.run(() => problem ? navigation.navigate('Problem', { id: problem }) : openLink(task.url))}>Open resource</Button>}
+        return <Surface key={block.taskId}>
+          <View style={styles.row}>
+            <View style={styles.grow}>
+              <Copy kind="label" tone={done ? 'success' : 'accent'}>Day {block.day + 1} · {task.kind}{done ? ' · Complete' : ''}</Copy>
+              <Copy kind="title">{task.title}</Copy>
+            </View>
+            <Copy kind="mono">{task.minutes}m</Copy>
+          </View>
+          {(task.url || task.page || problem) && <Action icon="external" onPress={() => action.run(() => openTask(block.day, index))}>Open resource</Action>}
           {session && <Button variant="secondary" disabled={!editable} busy={action.busy} onPress={() => action.run(() => act({ type: 'plan-task', id: entry.id, day: block.day, task: index, taskId: block.taskId, completed: !done }))}>{done ? 'Reopen activity' : 'Mark complete'}</Button>}
-        </PlanSurface>;
+        </Surface>;
       })}
       {!blocks.length && <Empty title="No activity fits yet" description="Try a longer session, or edit your plan activities." />}
-      <Muted>{session?.minutes ?? preview.minutes} min estimated, including breaks. Progress updates this plan.</Muted>
-      <Button variant="quiet" onPress={() => navigation.navigate('PlanDetails', { enrollmentId: entry.id })}>Browse schedule & edit activities</Button>
+      <Surface featured><Copy kind="title">Total session time · {session?.minutes ?? preview.minutes} min</Copy>
+        <Copy kind="small" tone="secondary">Includes breaks. Progress updates this plan.</Copy></Surface>
+      <Button variant="quiet" onPress={() => setView('Schedule')}>Browse schedule & edit activities</Button>
     </>}
     {action.error && <Notice error>{action.error}</Notice>}
   </Page>;

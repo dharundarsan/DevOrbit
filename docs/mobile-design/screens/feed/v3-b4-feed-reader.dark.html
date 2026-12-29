@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bv3 — Batch 4 — Feed — Article Reader — Dark</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" src="../../tailwind.config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&family=Geist:wght@400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+  </style>
+</head>
+<body class="bg-dark-surface text-dark-on-surface font-body antialiased">
+  <div class="min-h-screen flex flex-col bg-dark-surface pb-24">
+    <header class="sticky top-0 z-20 px-4 pt-3 pb-2 bg-dark-surface/95 backdrop-blur border-b border-dark-outline-variant flex flex-col gap-2">
+      <div class="flex items-center justify-between gap-2">
+        <a href="#feed" aria-label="Back to Tech Feed" class="w-11 h-11 rounded-full bg-dark-surface-container-low border border-dark-outline-variant text-dark-on-surface flex items-center justify-center shrink-0">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_back</span>
+        </a>
+        <span class="font-mono text-mono-sm text-dark-on-surface-variant" data-design-text-token="mono-sm">Uber Eng · 62% read</span>
+        <div class="flex items-center gap-1">
+          <button type="button" aria-label="Bookmark article" class="w-11 h-11 rounded-full bg-dark-surface-container-low border border-dark-outline-variant text-dark-primary flex items-center justify-center">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">bookmark</span>
+          </button>
+          <a href="#original" aria-label="Open original source" class="w-11 h-11 rounded-full bg-dark-surface-container-low border border-dark-outline-variant text-dark-on-surface flex items-center justify-center">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">open_in_new</span>
+          </a>
+        </div>
+      </div>
+      <div class="w-full h-1 rounded-full bg-dark-surface-container-high overflow-hidden">
+        <div class="h-full w-[62%] rounded-full bg-dark-primary"></div>
+      </div>
+    </header>
+
+    <main class="flex-1 px-4 py-5 flex flex-col gap-4">
+      <h1 class="font-headline text-headline-lg text-dark-on-surface" data-design-text-token="headline-lg">How Uber scales multi-region Kafka replication</h1>
+      <p class="font-body text-body-lg text-dark-on-surface" data-design-text-token="body-lg">When replicating high-throughput event streams across regions, consumer offsets cannot be copied verbatim because partition leaders assign offsets independently.</p>
+      <p class="font-body text-body-lg text-dark-on-surface" data-design-text-token="body-lg">
+        <mark class="bg-dark-secondary-container text-dark-on-secondary-container px-1 rounded">Periodic offset-sync checkpoints map source offsets to target offsets deterministically</mark>, allowing failover without replaying hours of duplicate events.
+      </p>
+      <pre class="p-3.5 rounded-md bg-dark-surface-container-low border border-dark-outline-variant font-mono text-mono-sm text-dark-on-surface overflow-x-auto">checkpoint = translator.translate(
+    group="billing-ledger",
+    source_offset=4928103
+)</pre>
+      <a href="#contextual-ai" class="min-h-11 px-4 rounded-md bg-dark-secondary-container text-dark-on-secondary-container font-label text-label-md inline-flex items-center justify-center gap-1.5" data-design-text-token="label-md">
+        <span class="material-symbols-outlined text-body-lg" aria-hidden="true">auto_awesome</span>
+        <span>Ask Contextual AI about this section</span>
+      </a>
+    </main>
+
+    <footer class="fixed bottom-0 inset-x-0 z-20 p-3 bg-dark-surface-container-lowest border-t border-dark-outline-variant grid grid-cols-4 gap-1.5">
+      <button type="button" class="min-h-11 rounded-md bg-dark-surface-container-low text-dark-on-surface font-label text-label-sm flex flex-col items-center justify-center">
+        <span class="material-symbols-outlined text-body-lg text-dark-primary" aria-hidden="true">border_color</span>
+        <span>Highlight</span>
+      </button>
+      <button type="button" class="min-h-11 rounded-md bg-dark-surface-container-low text-dark-on-surface font-label text-label-sm flex flex-col items-center justify-center">
+        <span class="material-symbols-outlined text-body-lg text-dark-primary" aria-hidden="true">format_quote</span>
+        <span>Quote</span>
+      </button>
+      <button type="button" class="min-h-11 rounded-md bg-dark-surface-container-low text-dark-on-surface font-label text-label-sm flex flex-col items-center justify-center">
+        <span class="material-symbols-outlined text-body-lg text-dark-primary" aria-hidden="true">inventory_2</span>
+        <span>Vault</span>
+      </button>
+      <a href="#practice" class="min-h-11 rounded-md bg-dark-primary text-dark-on-primary font-label text-label-sm flex flex-col items-center justify-center">
+        <span class="material-symbols-outlined text-body-lg" aria-hidden="true">bolt</span>
+        <span>Practice</span>
+      </a>
+    </footer>
+  </div>
+</body>
+</html>

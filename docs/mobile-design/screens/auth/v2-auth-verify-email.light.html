@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Direction B v2 — Auth — Email Verification</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" src="../../design-systems/devorbit-mobile/tailwind.config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-background text-text-primary font-body antialiased">
+  <div class="min-h-screen flex flex-col justify-between bg-background px-4 pt-4 pb-8">
+    <div class="flex flex-col gap-6">
+      <header class="flex items-center justify-between gap-2">
+        <a href="#signup" aria-label="Back" class="w-11 h-11 rounded-full bg-surface border border-outline flex items-center justify-center text-text-primary">
+          <span class="material-symbols-outlined text-section" aria-hidden="true">arrow_back</span>
+        </a>
+        <div class="flex items-center gap-2">
+          <span class="w-8 h-8 rounded-lg bg-primary text-on-primary flex items-center justify-center">
+            <span class="material-symbols-outlined text-card-title" aria-hidden="true">orbit</span>
+          </span>
+          <span class="font-headline text-card-title text-text-primary" data-design-text-token="card-title">DevOrbit</span>
+        </div>
+        <span class="w-11 h-11" aria-hidden="true"></span>
+      </header>
+
+      <main class="flex flex-col gap-5">
+        <div class="w-14 h-14 rounded-2xl bg-primary-soft text-primary flex items-center justify-center">
+          <span class="material-symbols-outlined text-display" aria-hidden="true">mark_email_unread</span>
+        </div>
+
+        <div class="flex flex-col gap-1.5">
+          <h1 class="font-headline text-screen-title text-text-primary text-balance" data-design-text-token="screen-title">Verify your email</h1>
+          <p class="font-body text-body text-text-secondary text-pretty" data-design-text-token="body">We sent a verification link to confirm your account and sync your learning progress.</p>
+        </div>
+
+        <div class="rounded-xl bg-surface border border-outline p-4 flex items-center justify-between gap-3">
+          <div class="flex flex-col gap-0.5 min-w-0">
+            <span class="font-mono text-mono-sm text-text-secondary" data-design-text-token="mono-sm">SENT TO</span>
+            <span id="current-email" class="font-title text-card-title text-text-primary truncate" data-design-text-token="card-title">dharun@devorbit.dev</span>
+          </div>
+          <button type="button" id="toggle-change-email" class="min-h-11 px-3 rounded-full bg-surface-elevated text-text-primary font-label text-label shrink-0" data-design-text-token="label">Change</button>
+        </div>
+
+        <!-- Inline Change Email Form (progressive disclosure) -->
+        <form id="change-email-form" hidden class="rounded-xl bg-surface border border-outline p-4 flex flex-col gap-3" onsubmit="return false;">
+          <div class="flex flex-col gap-1">
+            <label for="new-email" class="font-label text-label text-text-primary" data-design-text-token="label">New email address</label>
+            <input id="new-email" type="email" value="dharun@devorbit.dev" class="w-full min-h-11 px-3.5 rounded-xl bg-background border border-outline text-body text-text-primary focus:border-primary focus:ring-primary" />
+          </div>
+          <div class="flex items-center gap-2">
+            <button type="button" id="cancel-change-email" class="flex-1 min-h-11 rounded-full bg-surface-elevated text-text-primary font-label text-label" data-design-text-token="label">Cancel</button>
+            <button type="submit" id="save-change-email" class="flex-1 min-h-11 rounded-full bg-primary text-on-primary font-label text-label" data-design-text-token="label">Update email</button>
+          </div>
+        </form>
+
+        <div id="resend-status" hidden role="status" class="px-3.5 py-2.5 rounded-xl bg-success-soft flex items-center gap-2">
+          <span class="material-symbols-outlined text-card-title text-success shrink-0" aria-hidden="true">check_circle</span>
+          <span class="font-body text-label font-normal text-success" data-design-text-token="secondary">Verification email sent again. Check your inbox or spam folder.</span>
+        </div>
+
+        <div class="flex flex-col gap-2.5 pt-1">
+          <button type="button" class="w-full min-h-12 rounded-full bg-primary text-on-primary font-label text-body inline-flex items-center justify-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" data-design-text-token="body">
+            <span class="material-symbols-outlined text-section" aria-hidden="true">open_in_new</span>
+            <span>Open email app</span>
+          </button>
+
+          <button type="button" id="resend-btn" class="w-full min-h-11 rounded-full bg-surface border border-outline text-text-primary font-label text-label inline-flex items-center justify-center gap-2" data-design-text-token="label">
+            <span class="material-symbols-outlined text-card-title text-primary" aria-hidden="true">refresh</span>
+            <span>Resend verification email</span>
+          </button>
+        </div>
+      </main>
+    </div>
+
+    <footer class="pt-6 text-center">
+      <a href="#signin" class="min-h-11 px-4 inline-flex items-center justify-center font-label text-label text-primary" data-design-text-token="label">Return to sign in</a>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      var toggleBtn = document.getElementById('toggle-change-email');
+      var form = document.getElementById('change-email-form');
+      var cancelBtn = document.getElementById('cancel-change-email');
+      var saveBtn = document.getElementById('save-change-email');
+      var newEmailInput = document.getElementById('new-email');
+      var currentEmail = document.getElementById('current-email');
+      var resendBtn = document.getElementById('resend-btn');
+      var resendStatus = document.getElementById('resend-status');
+
+      toggleBtn.addEventListener('click', function () {
+        form.hidden = !form.hidden;
+      });
+      cancelBtn.addEventListener('click', function () {
+        form.hidden = true;
+      });
+      saveBtn.addEventListener('click', function () {
+        if (newEmailInput.value.trim()) {
+          currentEmail.textContent = newEmailInput.value.trim();
+          form.hidden = true;
+          resendStatus.hidden = false;
+        }
+      });
+      resendBtn.addEventListener('click', function () {
+        resendStatus.hidden = false;
+      });
+    })();
+  </script>
+</body>
+</html>

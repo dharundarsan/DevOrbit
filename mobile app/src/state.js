@@ -7,8 +7,8 @@ import { auth, connectAPI, fromAuth, redirects, request } from './api';
 export const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
 const guestKey = 'devorbit-mobile.workspace.v1';
 const introKey = 'devorbit-mobile.intro.v1';
-const Context = createContext(null);
-export const useWorkspace = () => useContext(Context);
+export const WorkspaceContext = createContext(null);
+export const useWorkspace = () => useContext(WorkspaceContext);
 
 export function WorkspaceProvider({ children }) {
   const [guest, setGuest] = useState(() => newWorkspace(timezone));
@@ -179,7 +179,7 @@ export function WorkspaceProvider({ children }) {
     return Object.values(counts).some(Boolean) ? { progress, counts } : null;
   }, [account, guest]);
 
-  return createElement(Context.Provider, { value: {
+  return createElement(WorkspaceContext.Provider, { value: {
     state: account?.state ?? guest, guest, user: account?.user ?? null, accountId, accountError, config, ready, bootError, intro,
     recovery, setRecovery, bootstrap, refreshAccount, loadAccount, finishAuth, continueIntro, api, act, transfer,
   } }, children);

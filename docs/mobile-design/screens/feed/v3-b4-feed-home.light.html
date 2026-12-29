@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bv3 — Batch 4 — Feed — Home &amp; Article List — Light</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" src="../../tailwind.config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&family=Geist:wght@400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-screen flex flex-col bg-light-surface pb-24">
+    <header class="sticky top-0 z-20 px-4 pt-3 pb-2.5 bg-light-surface/95 backdrop-blur border-b border-light-outline-variant flex flex-col gap-2.5">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <a href="#more" aria-label="Back to More" class="w-11 h-11 rounded-full bg-light-surface-container-low border border-light-outline-variant text-light-on-surface flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_back</span>
+          </a>
+          <h1 class="font-headline text-headline-md text-light-on-surface" data-design-text-token="headline-md">Tech Feed</h1>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button type="button" aria-label="Search articles" class="w-11 h-11 rounded-full bg-light-surface-container-low border border-light-outline-variant text-light-on-surface-variant flex items-center justify-center">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">search</span>
+          </button>
+          <a href="#reels" class="min-h-11 px-3 rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-md inline-flex items-center gap-1" data-design-text-token="label-md">
+            <span class="material-symbols-outlined text-body-lg" aria-hidden="true">movie</span>
+            <span>Reels</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- 5 Content Destinations: For you | Latest | Trending | Saved | Read -->
+      <nav aria-label="Feed tabs" class="flex items-center gap-1.5 overflow-x-auto pb-1">
+        <a href="#for-you" aria-current="page" class="min-h-11 px-3.5 rounded-full bg-light-primary text-light-on-primary font-label text-label-md inline-flex items-center shrink-0" data-design-text-token="label-md">For you</a>
+        <a href="#latest" class="min-h-11 px-3.5 rounded-full bg-light-surface-container-low border border-light-outline-variant text-light-on-surface-variant font-label text-label-md inline-flex items-center shrink-0" data-design-text-token="label-md">Latest</a>
+        <a href="#trending" class="min-h-11 px-3.5 rounded-full bg-light-surface-container-low border border-light-outline-variant text-light-on-surface-variant font-label text-label-md inline-flex items-center shrink-0" data-design-text-token="label-md">Trending</a>
+        <a href="#saved" class="min-h-11 px-3.5 rounded-full bg-light-surface-container-low border border-light-outline-variant text-light-on-surface-variant font-label text-label-md inline-flex items-center shrink-0" data-design-text-token="label-md">Saved</a>
+        <a href="#read" class="min-h-11 px-3.5 rounded-full bg-light-surface-container-low border border-light-outline-variant text-light-on-surface-variant font-label text-label-md inline-flex items-center shrink-0" data-design-text-token="label-md">Read</a>
+      </nav>
+    </header>
+
+    <main class="flex-1 px-4 py-4 flex flex-col gap-4">
+      <!-- Daily Reading Goal & Sync -->
+      <section class="p-3.5 rounded-lg bg-light-surface-container-low border border-light-outline-variant flex items-center justify-between gap-2">
+        <div class="flex flex-col">
+          <span class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Daily goal: 2 / 3 articles</span>
+          <span class="font-mono text-mono-sm text-light-on-surface-variant" data-design-text-token="mono-sm">Last synced: 8 mins ago</span>
+        </div>
+        <span class="px-2.5 py-0.5 rounded-full bg-success-container text-on-success-container font-mono text-mono-sm" data-design-text-token="mono-sm">67%</span>
+      </section>
+
+      <!-- Article Cards -->
+      <article class="p-4 rounded-lg bg-light-surface-container-lowest border border-light-outline-variant flex flex-col gap-2.5">
+        <div class="flex items-center justify-between">
+          <span class="font-mono text-mono-sm text-light-primary" data-design-text-token="mono-sm">Uber Engineering · 6 min</span>
+          <span class="px-2 py-0.5 rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-sm" data-design-text-token="label-sm">Distributed</span>
+        </div>
+        <h2 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">How Uber scales multi-region Kafka replication</h2>
+        <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Active-active cluster failover with deterministic offset translation and zero-downtime consumer migration.</p>
+        <div class="grid grid-cols-3 gap-2 pt-1">
+          <button type="button" class="min-h-11 rounded-md bg-light-surface-container-low border border-light-outline-variant text-light-on-surface font-label text-label-sm" data-design-text-token="label-sm">Save</button>
+          <a href="#practice" class="min-h-11 rounded-md bg-light-surface-container-low border border-light-outline-variant text-light-on-surface font-label text-label-sm inline-flex items-center justify-center" data-design-text-token="label-sm">Practice</a>
+          <a href="#reader" class="min-h-11 rounded-md bg-light-primary text-light-on-primary font-label text-label-sm inline-flex items-center justify-center" data-design-text-token="label-sm">Read</a>
+        </div>
+      </article>
+
+      <article class="p-4 rounded-lg bg-light-surface-container-lowest border border-light-outline-variant flex flex-col gap-2.5">
+        <div class="flex items-center justify-between">
+          <span class="font-mono text-mono-sm text-light-primary" data-design-text-token="mono-sm">Vercel Blog · 4 min</span>
+          <span class="px-2 py-0.5 rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-sm" data-design-text-token="label-sm">Runtime</span>
+        </div>
+        <h2 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Fluid compute: concurrency inside serverless functions</h2>
+        <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Sharing isolate memory across I/O-bound requests to eliminate cold starts.</p>
+        <div class="grid grid-cols-3 gap-2 pt-1">
+          <button type="button" class="min-h-11 rounded-md bg-light-surface-container-low border border-light-outline-variant text-light-on-surface font-label text-label-sm" data-design-text-token="label-sm">Save</button>
+          <a href="#practice" class="min-h-11 rounded-md bg-light-surface-container-low border border-light-outline-variant text-light-on-surface font-label text-label-sm inline-flex items-center justify-center" data-design-text-token="label-sm">Practice</a>
+          <a href="#reader" class="min-h-11 rounded-md bg-light-primary text-light-on-primary font-label text-label-sm inline-flex items-center justify-center" data-design-text-token="label-sm">Read</a>
+        </div>
+      </article>
+    </main>
+  </div>
+</body>
+</html>

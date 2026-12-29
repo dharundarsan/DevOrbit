@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Direction B v2 — Library — Resource Details — Dark</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="../../design-systems/devorbit-mobile/tailwind.config.js"></script>
+  <style>
+    .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+  </style>
+</head>
+<body class="bg-background dark:bg-dark-background text-text-primary dark:text-dark-text-primary font-body antialiased">
+  <div class="w-full max-w-[390px] mx-auto min-h-[844px] flex flex-col bg-background dark:bg-dark-background pb-24">
+    <!-- Header -->
+    <header class="sticky top-0 z-20 bg-background/95 dark:bg-dark-background/95 backdrop-blur-md border-b border-outline dark:border-dark-outline px-4 pt-3 pb-3 flex items-center justify-between">
+      <button type="button" aria-label="Back to library" class="w-11 h-11 -ml-2 rounded-full flex items-center justify-center text-text-primary dark:text-dark-text-primary">
+        <span class="material-symbols-outlined text-[22px]">arrow_back</span>
+      </button>
+      <span class="text-card-title font-semibold text-text-primary dark:text-dark-text-primary" data-design-text-token="card-title">Resource Details</span>
+      <div class="flex items-center">
+        <button type="button" aria-label="Edit resource" class="w-11 h-11 rounded-full flex items-center justify-center text-text-primary dark:text-dark-text-primary">
+          <span class="material-symbols-outlined text-[20px]">edit</span>
+        </button>
+        <button type="button" aria-label="More actions" class="w-11 h-11 -mr-2 rounded-full flex items-center justify-center text-text-primary dark:text-dark-text-primary">
+          <span class="material-symbols-outlined text-[20px]">more_vert</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="px-4 pt-4 space-y-5">
+      <!-- Hero Summary Card -->
+      <section class="p-4 rounded-lg bg-surface dark:bg-dark-surface border border-outline dark:border-dark-outline">
+        <div class="flex items-start gap-3.5">
+          <div class="w-16 h-20 rounded-md bg-primary-soft dark:bg-dark-primary-soft text-primary dark:text-dark-primary flex flex-col items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-[28px]">menu_book</span>
+            <span class="text-nav font-medium mt-1" data-design-text-token="nav">BOOK</span>
+          </div>
+          <div class="flex-1 min-w-0">
+            <span class="inline-block px-2 py-0.5 rounded-sm bg-primary-soft dark:bg-dark-primary-soft text-primary dark:text-dark-primary text-nav font-medium mb-1.5" data-design-text-token="nav">Reading</span>
+            <h1 class="text-section font-semibold text-text-primary dark:text-dark-text-primary" data-design-text-token="section">Designing Data-Intensive Applications</h1>
+            <p class="text-label font-normal text-text-secondary dark:text-dark-text-secondary mt-1" data-design-text-token="secondary">Martin Kleppmann · O'Reilly Media</p>
+          </div>
+        </div>
+
+        <!-- Progress -->
+        <div class="mt-4 pt-4 border-t border-outline dark:border-dark-outline">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-label font-medium text-text-primary dark:text-dark-text-primary" data-design-text-token="label">Reading Progress</span>
+            <span class="text-label font-semibold text-primary dark:text-dark-primary tabular-nums" data-design-text-token="label">380 / 612 pages (62%)</span>
+          </div>
+          <div class="h-2 rounded-full bg-surface-elevated dark:bg-dark-surface-elevated overflow-hidden">
+            <div class="h-full w-[62%] rounded-full bg-primary dark:bg-dark-primary"></div>
+          </div>
+          <div class="mt-3 flex items-center justify-between text-label font-normal text-text-secondary dark:text-dark-text-secondary tabular-nums" data-design-text-token="secondary">
+            <span>Chapter 7: Transactions</span>
+            <span>Updated yesterday</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Tags & Metadata -->
+      <section class="flex flex-wrap gap-2">
+        <span class="px-3 py-1 rounded-full bg-surface dark:bg-dark-surface border border-outline dark:border-dark-outline text-label font-medium text-text-primary dark:text-dark-text-primary" data-design-text-token="label">Distributed Systems</span>
+        <span class="px-3 py-1 rounded-full bg-surface dark:bg-dark-surface border border-outline dark:border-dark-outline text-label font-medium text-text-primary dark:text-dark-text-primary" data-design-text-token="label">Databases</span>
+        <span class="px-3 py-1 rounded-full bg-surface dark:bg-dark-surface border border-outline dark:border-dark-outline text-label font-medium text-text-primary dark:text-dark-text-primary" data-design-text-token="label">Backend</span>
+      </section>
+
+      <!-- Summary -->
+      <section class="space-y-1.5">
+        <h2 class="text-card-title font-semibold text-text-primary dark:text-dark-text-primary" data-design-text-token="card-title">Overview</h2>
+        <p class="text-body text-text-secondary dark:text-dark-text-secondary" data-design-text-token="body">
+          A deep dive into the architecture of modern data systems, covering replication, partitioning, transactions, consensus algorithms, and batch vs. stream processing.
+        </p>
+      </section>
+
+      <!-- Linked Learning Plan -->
+      <section class="p-3.5 rounded-lg bg-surface dark:bg-dark-surface border border-outline dark:border-dark-outline flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-10 h-10 rounded-md bg-success-soft dark:bg-dark-success-soft text-success dark:text-dark-success flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-[20px]">route</span>
+          </div>
+          <div class="min-w-0">
+            <p class="text-label font-semibold text-text-primary dark:text-dark-text-primary truncate" data-design-text-token="label">Backend Engineering Plan</p>
+            <p class="text-label font-normal text-text-secondary dark:text-dark-text-secondary" data-design-text-token="secondary">Assigned to Week 4 · Day 22</p>
+          </div>
+        </div>
+        <span class="material-symbols-outlined text-[20px] text-text-secondary dark:text-dark-text-secondary">chevron_right</span>
+      </section>
+
+      <!-- Notes & Highlights Preview -->
+      <section class="space-y-2.5">
+        <div class="flex items-center justify-between">
+          <h2 class="text-card-title font-semibold text-text-primary dark:text-dark-text-primary tabular-nums" data-design-text-token="card-title">Notes &amp; Highlights (12)</h2>
+          <button type="button" class="min-h-[44px] px-2 text-label font-medium text-primary dark:text-dark-primary" data-design-text-token="label">View all</button>
+        </div>
+        <div class="p-3.5 rounded-lg bg-surface dark:bg-dark-surface border border-outline dark:border-dark-outline space-y-1.5">
+          <div class="flex items-center justify-between">
+            <span class="text-nav font-medium text-primary dark:text-dark-primary" data-design-text-token="nav">HIGHLIGHT · P. 241</span>
+            <span class="text-nav text-text-secondary dark:text-dark-text-secondary" data-design-text-token="nav">Ch. 7</span>
+          </div>
+          <p class="text-body text-text-primary dark:text-dark-text-primary" data-design-text-token="body">
+            “Read committed prevents dirty reads and dirty writes, but still allows read skew under concurrent updates.”
+          </p>
+        </div>
+      </section>
+    </main>
+
+    <!-- Sticky Bottom Action Bar -->
+    <footer class="fixed bottom-0 left-0 right-0 max-w-[390px] mx-auto bg-surface/95 dark:bg-dark-surface/95 backdrop-blur-md border-t border-outline dark:border-dark-outline px-4 py-3 flex items-center gap-3">
+      <button type="button" class="min-h-[48px] px-4 rounded-md bg-surface-elevated dark:bg-dark-surface-elevated text-text-primary dark:text-dark-text-primary text-label font-semibold flex items-center justify-center gap-1.5" data-design-text-token="label">
+        <span class="material-symbols-outlined text-[18px]">edit_note</span>
+        <span>Add Note</span>
+      </button>
+      <button type="button" class="flex-1 min-h-[48px] rounded-md bg-primary dark:bg-dark-primary text-on-primary dark:text-dark-on-primary text-card-title font-semibold" data-design-text-token="card-title">
+        Update Progress
+      </button>
+    </footer>
+  </div>
+</body>
+</html>

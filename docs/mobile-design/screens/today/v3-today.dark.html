@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Direction B v3 — Today (Dark) — DevOrbit</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" src="../../tailwind.config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&family=Geist:wght@400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+  </style>
+</head>
+<body class="bg-dark-surface text-dark-on-surface font-body antialiased">
+  <div class="min-h-screen flex flex-col bg-dark-surface pb-24">
+    <!-- Native Mobile Top App Bar -->
+    <header class="sticky top-0 z-20 px-4 pt-3 pb-3 bg-dark-surface/95 backdrop-blur border-b border-dark-outline-variant flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-8 h-8 rounded bg-dark-primary text-dark-on-primary flex items-center justify-center shrink-0">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">orbit</span>
+        </div>
+        <h1 class="font-headline text-headline-md text-dark-on-surface truncate" data-design-text-token="headline-md">Today</h1>
+      </div>
+
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button type="button" aria-label="Search workspace" class="w-11 h-11 rounded-full bg-dark-surface-container-low border border-dark-outline-variant text-dark-on-surface-variant flex items-center justify-center">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">search</span>
+        </button>
+        <button type="button" aria-label="Switch to dark theme" class="w-11 h-11 rounded-full bg-dark-surface-container-low border border-dark-outline-variant text-dark-on-surface-variant flex items-center justify-center">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">dark_mode</span>
+        </button>
+        <a href="#signin" class="min-h-11 px-3 rounded-full bg-dark-secondary-container text-dark-on-secondary-container font-label text-label-md inline-flex items-center gap-1.5" data-design-text-token="label-md">
+          <span>Sign in</span>
+        </a>
+      </div>
+    </header>
+
+    <main class="flex-1 px-4 py-4 flex flex-col gap-5">
+      <!-- Guest Workspace Strip -->
+      <div class="px-3.5 py-2.5 rounded-md bg-dark-surface-container-low border border-dark-outline-variant flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <span class="w-7 h-7 rounded-full bg-dark-primary/15 text-dark-primary font-label text-label-sm flex items-center justify-center shrink-0" data-design-text-token="label-sm">G</span>
+          <span class="font-body text-body-sm text-dark-on-surface-variant truncate" data-design-text-token="body-sm">Guest workspace · Saved on this device</span>
+        </div>
+        <a href="#signin" class="font-label text-label-md text-dark-primary shrink-0" data-design-text-token="label-md">Sign in</a>
+      </div>
+
+      <!-- Workspace Header -->
+      <section class="flex items-end justify-between gap-3">
+        <div class="flex flex-col gap-0.5 min-w-0">
+          <span class="font-mono text-mono-sm text-dark-on-surface-variant uppercase tracking-wider" data-design-text-token="mono-sm">Tuesday, Dec 29</span>
+          <h2 class="font-headline text-display-md-mobile text-dark-on-surface" data-design-text-token="display-md-mobile">Your daily workspace</h2>
+        </div>
+        <a href="#customize" class="min-h-11 px-3 rounded-full bg-dark-surface-container-low border border-dark-outline-variant text-dark-on-surface font-label text-label-md inline-flex items-center gap-1.5 shrink-0" data-design-text-token="label-md">
+          <span class="material-symbols-outlined text-body-lg" aria-hidden="true">settings</span>
+          <span>Customize</span>
+        </a>
+      </section>
+
+      <!-- Your Interview Goal -->
+      <section aria-labelledby="interview-goal-heading" class="p-4 rounded-lg bg-dark-surface-container-lowest border border-dark-outline-variant flex flex-col gap-3.5">
+        <div class="flex items-start gap-2.5">
+          <div class="w-9 h-9 rounded-md bg-dark-secondary-container text-dark-on-secondary-container flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">target</span>
+          </div>
+          <div class="flex flex-col gap-0.5 min-w-0">
+            <h3 id="interview-goal-heading" class="font-title text-title-md text-dark-on-surface" data-design-text-token="title-md">Your interview goal</h3>
+            <p class="font-body text-body-sm text-dark-on-surface-variant" data-design-text-token="body-sm">Make your next session fit the role, your timeline and the time you have.</p>
+          </div>
+        </div>
+
+        <div class="flex flex-col gap-1.5">
+          <span class="font-label text-label-md text-dark-on-surface-variant" data-design-text-token="label-md">Target role</span>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" class="min-h-11 px-3.5 rounded-full bg-dark-primary text-dark-on-primary font-label text-label-md" data-design-text-token="label-md">Backend engineer</button>
+            <button type="button" class="min-h-11 px-3.5 rounded-full bg-dark-surface-container-low border border-dark-outline-variant text-dark-on-surface-variant font-label text-label-md" data-design-text-token="label-md">Full-stack</button>
+            <button type="button" class="min-h-11 px-3.5 rounded-full bg-dark-surface-container-low border border-dark-outline-variant text-dark-on-surface-variant font-label text-label-md" data-design-text-token="label-md">Frontend</button>
+            <button type="button" class="min-h-11 px-3.5 rounded-full bg-dark-surface-container-low border border-dark-outline-variant text-dark-on-surface-variant font-label text-label-md" data-design-text-token="label-md">Software</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <label class="flex flex-col gap-1">
+            <span class="font-label text-label-sm text-dark-on-surface-variant" data-design-text-token="label-sm">Interview date *</span>
+            <input type="text" value="Feb 15, 2027" aria-label="Interview date" class="w-full min-h-11 px-3 rounded bg-dark-surface-container-low border border-dark-outline-variant font-mono text-mono-sm text-dark-on-surface focus:border-dark-primary focus:ring-dark-primary">
+          </label>
+          <label class="flex flex-col gap-1">
+            <span class="font-label text-label-sm text-dark-on-surface-variant" data-design-text-token="label-sm">Minutes / day *</span>
+            <input type="text" value="60 min" aria-label="Available minutes per day" class="w-full min-h-11 px-3 rounded bg-dark-surface-container-low border border-dark-outline-variant font-mono text-mono-sm text-dark-on-surface focus:border-dark-primary focus:ring-dark-primary">
+          </label>
+        </div>
+
+        <button type="button" class="w-full min-h-11 rounded-md bg-dark-primary text-dark-on-primary font-label text-label-lg inline-flex items-center justify-center gap-2" data-design-text-token="label-lg">
+          <span>Save interview goal</span>
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_forward</span>
+        </button>
+      </section>
+
+      <!-- Today's Focus -->
+      <section aria-labelledby="todays-focus-heading" class="flex flex-col gap-3">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex flex-col">
+            <span class="font-mono text-mono-sm text-dark-primary uppercase tracking-wider" data-design-text-token="mono-sm">Today's focus</span>
+            <h3 id="todays-focus-heading" class="font-headline text-headline-md text-dark-on-surface" data-design-text-token="headline-md">Daily practice</h3>
+          </div>
+          <span class="px-2.5 py-1 rounded-full bg-dark-secondary-container text-dark-on-secondary-container font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">65 min left</span>
+        </div>
+
+        <div class="rounded-lg bg-dark-surface-container-lowest border border-dark-outline-variant divide-y divide-dark-outline-variant">
+          <a href="#digest" class="p-3.5 min-h-11 flex items-center justify-between gap-3">
+            <div class="flex flex-col gap-0.5 min-w-0">
+              <span class="font-title text-title-md text-dark-on-surface truncate" data-design-text-token="title-md">Read the daily tech digest</span>
+              <span class="font-body text-body-sm text-dark-on-surface-variant" data-design-text-token="body-sm">Tech Feed · 10 min</span>
+            </div>
+            <span class="material-symbols-outlined text-title-md text-dark-on-surface-variant shrink-0" aria-hidden="true">chevron_right</span>
+          </a>
+          <a href="#deep-dive" class="p-3.5 min-h-11 flex items-center justify-between gap-3">
+            <div class="flex flex-col gap-0.5 min-w-0">
+              <span class="font-title text-title-md text-dark-on-surface truncate" data-design-text-token="title-md">Read an engineering deep dive</span>
+              <span class="font-body text-body-sm text-dark-on-surface-variant" data-design-text-token="body-sm">Engineering blogs · 15 min</span>
+            </div>
+            <span class="material-symbols-outlined text-title-md text-dark-on-surface-variant shrink-0" aria-hidden="true">chevron_right</span>
+          </a>
+          <a href="#coding" class="p-3.5 min-h-11 flex items-center justify-between gap-3">
+            <div class="flex flex-col gap-0.5 min-w-0">
+              <span class="font-title text-title-md text-dark-on-surface truncate" data-design-text-token="title-md">Practice a coding problem</span>
+              <span class="font-body text-body-sm text-dark-on-surface-variant" data-design-text-token="body-sm">Practice · 25 min</span>
+            </div>
+            <span class="material-symbols-outlined text-title-md text-dark-on-surface-variant shrink-0" aria-hidden="true">chevron_right</span>
+          </a>
+          <a href="#concept" class="p-3.5 min-h-11 flex items-center justify-between gap-3">
+            <div class="flex flex-col gap-0.5 min-w-0">
+              <span class="font-title text-title-md text-dark-on-surface truncate" data-design-text-token="title-md">Study an engineering concept</span>
+              <span class="font-body text-body-sm text-dark-on-surface-variant" data-design-text-token="body-sm">Learning Roadmaps · 15 min</span>
+            </div>
+            <span class="material-symbols-outlined text-title-md text-dark-on-surface-variant shrink-0" aria-hidden="true">chevron_right</span>
+          </a>
+        </div>
+
+        <a href="#digest" class="w-full min-h-11 rounded-md bg-dark-surface-container-high border border-dark-outline-variant text-dark-on-surface font-label text-label-lg inline-flex items-center justify-center gap-2" data-design-text-token="label-lg">
+          <span>Read the daily tech digest</span>
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_forward</span>
+        </a>
+      </section>
+
+      <!-- Explore Plans Carousel -->
+      <section aria-labelledby="explore-plans-heading" class="flex flex-col gap-3">
+        <div class="flex items-center justify-between gap-2">
+          <h3 id="explore-plans-heading" class="font-headline text-headline-md text-dark-on-surface" data-design-text-token="headline-md">Explore plans</h3>
+          <a href="#find-plan" class="min-h-11 inline-flex items-center gap-1 font-label text-label-md text-dark-primary" data-design-text-token="label-md">
+            <span>Find a plan</span>
+            <span class="material-symbols-outlined text-body-lg" aria-hidden="true">arrow_forward</span>
+          </a>
+        </div>
+
+        <div class="flex gap-3 overflow-x-auto pb-1 snap-x">
+          <a href="#plan-balanced30" class="w-64 shrink-0 snap-start p-4 rounded-lg bg-dark-surface-container-lowest border border-dark-outline-variant flex flex-col justify-between gap-3">
+            <div class="flex items-center gap-2">
+              <span class="material-symbols-outlined text-title-md text-dark-primary" aria-hidden="true">calendar_month</span>
+              <span class="font-mono text-mono-sm text-dark-on-surface-variant" data-design-text-token="mono-sm">30 days · Intermediate</span>
+            </div>
+            <span class="font-title text-title-md text-dark-on-surface" data-design-text-token="title-md">30-Day Developer Edge</span>
+          </a>
+          <a href="#plan-dsa21" class="w-64 shrink-0 snap-start p-4 rounded-lg bg-dark-surface-container-lowest border border-dark-outline-variant flex flex-col justify-between gap-3">
+            <div class="flex items-center gap-2">
+              <span class="material-symbols-outlined text-title-md text-dark-primary" aria-hidden="true">calendar_month</span>
+              <span class="font-mono text-mono-sm text-dark-on-surface-variant" data-design-text-token="mono-sm">21 days · Beginner–Int</span>
+            </div>
+            <span class="font-title text-title-md text-dark-on-surface" data-design-text-token="title-md">21-Day DSA Pattern Sprint</span>
+          </a>
+          <a href="#plan-backend28" class="w-64 shrink-0 snap-start p-4 rounded-lg bg-dark-surface-container-lowest border border-dark-outline-variant flex flex-col justify-between gap-3">
+            <div class="flex items-center gap-2">
+              <span class="material-symbols-outlined text-title-md text-dark-primary" aria-hidden="true">calendar_month</span>
+              <span class="font-mono text-mono-sm text-dark-on-surface-variant" data-design-text-token="mono-sm">28 days · Intermediate</span>
+            </div>
+            <span class="font-title text-title-md text-dark-on-surface" data-design-text-token="title-md">28-Day Backend Engineering Lab</span>
+          </a>
+        </div>
+      </section>
+
+      <!-- Build Your Interview Range -->
+      <section aria-labelledby="interview-range-heading" class="flex flex-col gap-3">
+        <div class="flex flex-col gap-0.5">
+          <h3 id="interview-range-heading" class="font-headline text-headline-md text-dark-on-surface" data-design-text-token="headline-md">Build your interview range</h3>
+          <p class="font-body text-body-sm text-dark-on-surface-variant" data-design-text-token="body-sm">Turn project experience into clear explanations of decisions and trade-offs.</p>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <a href="#dsa-patterns" class="p-3.5 rounded-lg bg-dark-surface-container-lowest border border-dark-outline-variant flex flex-col justify-between gap-2">
+            <span class="font-title text-title-md text-dark-on-surface" data-design-text-token="title-md">DSA patterns</span>
+            <span class="font-body text-body-sm text-dark-on-surface-variant" data-design-text-token="body-sm">Recognize, solve &amp; explain reasoning.</span>
+          </a>
+          <a href="#backend-eng" class="p-3.5 rounded-lg bg-dark-surface-container-lowest border border-dark-outline-variant flex flex-col justify-between gap-2">
+            <span class="font-title text-title-md text-dark-on-surface" data-design-text-token="title-md">Backend engineering</span>
+            <span class="font-body text-body-sm text-dark-on-surface-variant" data-design-text-token="body-sm">APIs, SQL, caching &amp; retries.</span>
+          </a>
+          <a href="#sys-design" class="p-3.5 rounded-lg bg-dark-surface-container-lowest border border-dark-outline-variant flex flex-col justify-between gap-2">
+            <span class="font-title text-title-md text-dark-on-surface" data-design-text-token="title-md">System design</span>
+            <span class="font-body text-body-sm text-dark-on-surface-variant" data-design-text-token="body-sm">Storage, failures &amp; trade-offs.</span>
+          </a>
+          <a href="#mock-interview" class="p-3.5 rounded-lg bg-dark-surface-container-lowest border border-dark-outline-variant flex flex-col justify-between gap-2">
+            <span class="font-title text-title-md text-dark-on-surface" data-design-text-token="title-md">Mock interview</span>
+            <span class="font-body text-body-sm text-dark-on-surface-variant" data-design-text-token="body-sm">Role scenarios aloud &amp; reflect.</span>
+          </a>
+        </div>
+      </section>
+
+      <!-- This Week & Daily Revision -->
+      <section aria-label="Weekly streak and daily revision" class="p-4 rounded-lg bg-dark-surface-container-lowest border border-dark-outline-variant flex flex-col gap-3.5">
+        <div class="flex items-center justify-between">
+          <span class="font-title text-title-md text-dark-on-surface" data-design-text-token="title-md">This week</span>
+          <span class="font-mono text-mono-sm text-dark-on-surface-variant tabular-nums" data-design-text-token="mono-sm">0 active days</span>
+        </div>
+
+        <div class="grid grid-cols-7 gap-1.5 text-center">
+          <div class="py-2 rounded bg-dark-surface-container-low flex flex-col items-center gap-0.5">
+            <span class="font-label text-label-sm text-dark-on-surface-variant" data-design-text-token="label-sm">Mon</span>
+            <span class="font-mono text-mono-sm text-dark-on-surface tabular-nums" data-design-text-token="mono-sm">28</span>
+          </div>
+          <div class="py-2 rounded bg-dark-secondary-container border border-dark-primary flex flex-col items-center gap-0.5">
+            <span class="font-label text-label-sm text-dark-on-secondary-container" data-design-text-token="label-sm">Tue</span>
+            <span class="font-mono text-mono-sm text-dark-on-secondary-container tabular-nums" data-design-text-token="mono-sm">29</span>
+          </div>
+          <div class="py-2 rounded bg-dark-surface-container-low flex flex-col items-center gap-0.5">
+            <span class="font-label text-label-sm text-dark-on-surface-variant" data-design-text-token="label-sm">Wed</span>
+            <span class="font-mono text-mono-sm text-dark-on-surface tabular-nums" data-design-text-token="mono-sm">30</span>
+          </div>
+          <div class="py-2 rounded bg-dark-surface-container-low flex flex-col items-center gap-0.5">
+            <span class="font-label text-label-sm text-dark-on-surface-variant" data-design-text-token="label-sm">Thu</span>
+            <span class="font-mono text-mono-sm text-dark-on-surface tabular-nums" data-design-text-token="mono-sm">31</span>
+          </div>
+          <div class="py-2 rounded bg-dark-surface-container-low flex flex-col items-center gap-0.5">
+            <span class="font-label text-label-sm text-dark-on-surface-variant" data-design-text-token="label-sm">Fri</span>
+            <span class="font-mono text-mono-sm text-dark-on-surface tabular-nums" data-design-text-token="mono-sm">1</span>
+          </div>
+          <div class="py-2 rounded bg-dark-surface-container-low flex flex-col items-center gap-0.5">
+            <span class="font-label text-label-sm text-dark-on-surface-variant" data-design-text-token="label-sm">Sat</span>
+            <span class="font-mono text-mono-sm text-dark-on-surface tabular-nums" data-design-text-token="mono-sm">2</span>
+          </div>
+          <div class="py-2 rounded bg-dark-surface-container-low flex flex-col items-center gap-0.5">
+            <span class="font-label text-label-sm text-dark-on-surface-variant" data-design-text-token="label-sm">Sun</span>
+            <span class="font-mono text-mono-sm text-dark-on-surface tabular-nums" data-design-text-token="mono-sm">3</span>
+          </div>
+        </div>
+
+        <a href="#analytics" class="flex items-center gap-2 text-dark-on-surface-variant pt-1">
+          <span class="material-symbols-outlined text-title-md text-dark-tertiary" aria-hidden="true">local_fire_department</span>
+          <span class="font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">0 day streak · 0 min in 7 days</span>
+        </a>
+
+        <a href="#revision" class="p-3 rounded-md bg-dark-surface-container-low border border-dark-outline-variant flex items-center justify-between gap-3">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <span class="material-symbols-outlined text-title-md text-dark-primary shrink-0" aria-hidden="true">monitor_heart</span>
+            <div class="flex flex-col min-w-0">
+              <span class="font-title text-title-md text-dark-on-surface truncate" data-design-text-token="title-md">Daily revision · 0 due</span>
+              <span class="font-body text-body-sm text-dark-on-surface-variant truncate" data-design-text-token="body-sm">Mark a node when you enqueue it</span>
+            </div>
+          </div>
+          <span class="material-symbols-outlined text-title-md text-dark-on-surface-variant shrink-0" aria-hidden="true">chevron_right</span>
+        </a>
+      </section>
+    </main>
+
+    <!-- Native Bottom Tab Bar (Aligned with Live DevOrbit Mobile Nav + Hub) -->
+    <nav aria-label="Bottom navigation" class="fixed bottom-0 inset-x-0 z-30 bg-dark-surface-container-lowest border-t border-dark-outline-variant px-2 pt-2 pb-4 grid grid-cols-5">
+      <a href="#today" aria-current="page" class="flex flex-col items-center gap-0.5 text-dark-primary py-1">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true" style="font-variation-settings: 'FILL' 1;">home</span>
+        <span class="font-label text-label-sm" data-design-text-token="label-sm">Today</span>
+      </a>
+      <a href="#plans" class="flex flex-col items-center gap-0.5 text-dark-on-surface-variant py-1">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">calendar_month</span>
+        <span class="font-label text-label-sm" data-design-text-token="label-sm">Plans</span>
+      </a>
+      <a href="#practice" class="flex flex-col items-center gap-0.5 text-dark-on-surface-variant py-1">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">code</span>
+        <span class="font-label text-label-sm" data-design-text-token="label-sm">Practice</span>
+      </a>
+      <a href="#reels" class="flex flex-col items-center gap-0.5 text-dark-on-surface-variant py-1">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">movie</span>
+        <span class="font-label text-label-sm" data-design-text-token="label-sm">Reels</span>
+      </a>
+      <a href="#more" class="flex flex-col items-center gap-0.5 text-dark-on-surface-variant py-1">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">more_horiz</span>
+        <span class="font-label text-label-sm" data-design-text-token="label-sm">More</span>
+      </a>
+    </nav>
+  </div>
+</body>
+</html>

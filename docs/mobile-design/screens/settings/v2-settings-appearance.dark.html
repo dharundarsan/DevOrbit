@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Appearance — DevOrbit — Dark</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" src="../../design-systems/devorbit-mobile/tailwind.config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    @media (prefers-reduced-motion: no-preference) {
+      .theme-ripple { transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), opacity 220ms ease; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .theme-ripple { transition: none !important; }
+    }
+  </style>
+</head>
+<body class="bg-background dark:bg-dark-background text-text-primary dark:text-dark-text-primary font-body antialiased">
+  <div class="min-h-screen flex flex-col bg-background dark:bg-dark-background max-w-[390px] mx-auto pb-8 relative overflow-hidden">
+    <header class="sticky top-0 z-20 bg-background/95 dark:bg-dark-background/95 backdrop-blur px-4 pt-4 pb-3 flex items-center gap-2.5 border-b border-outline/60 dark:border-dark-outline/60">
+      <a href="#settings" aria-label="Back to Settings" class="w-11 h-11 rounded-full bg-surface dark:bg-dark-surface border border-outline dark:border-dark-outline flex items-center justify-center text-text-primary dark:text-dark-text-primary shrink-0">
+        <span class="material-symbols-outlined text-section" aria-hidden="true">arrow_back</span>
+      </a>
+      <h1 class="font-headline text-screen-title text-text-primary dark:text-dark-text-primary truncate" data-design-text-token="screen-title">Appearance</h1>
+    </header>
+
+    <main class="flex-1 px-4 py-4 flex flex-col gap-5">
+      <p class="font-body text-label font-normal text-text-secondary dark:text-dark-text-secondary text-pretty" data-design-text-token="secondary">Choose how DevOrbit looks on this device. Transitions respect your system reduced-motion setting.</p>
+
+      <!-- Miniature Theme Previews -->
+      <section aria-label="Theme selection" class="grid grid-cols-3 gap-2.5">
+        <!-- Light -->
+        <button type="button" aria-pressed="false" onclick="selectTheme('light')" class="theme-ripple p-2.5 rounded-xl bg-surface dark:bg-dark-surface border border-outline dark:border-dark-outline flex flex-col items-center gap-2.5">
+          <div class="w-full h-24 rounded-md bg-background border border-outline p-2 flex flex-col justify-between">
+            <div class="w-8 h-2 rounded-full bg-primary"></div>
+            <div class="flex flex-col gap-1">
+              <div class="w-full h-4 rounded-sm bg-surface border border-outline"></div>
+              <div class="w-3/4 h-3 rounded-sm bg-primary-soft"></div>
+            </div>
+          </div>
+          <div class="flex items-center gap-1">
+            <span class="material-symbols-outlined text-card-title text-text-secondary dark:text-dark-text-secondary" aria-hidden="true">radio_button_unchecked</span>
+            <span class="font-label text-label text-text-primary dark:text-dark-text-primary" data-design-text-token="label">Light</span>
+          </div>
+        </button>
+
+        <!-- Dark -->
+        <button type="button" aria-pressed="true" onclick="selectTheme('dark')" class="theme-ripple p-2.5 rounded-xl bg-surface dark:bg-dark-surface border-2 border-primary dark:border-dark-primary flex flex-col items-center gap-2.5">
+          <div class="w-full h-24 rounded-md bg-dark-background border border-dark-outline p-2 flex flex-col justify-between">
+            <div class="w-8 h-2 rounded-full bg-dark-primary"></div>
+            <div class="flex flex-col gap-1">
+              <div class="w-full h-4 rounded-sm bg-dark-surface border border-dark-outline"></div>
+              <div class="w-3/4 h-3 rounded-sm bg-dark-primary-soft"></div>
+            </div>
+          </div>
+          <div class="flex items-center gap-1">
+            <span class="material-symbols-outlined text-card-title text-primary dark:text-dark-primary" style="font-variation-settings: 'FILL' 1;" aria-hidden="true">check_circle</span>
+            <span class="font-label text-label text-text-primary dark:text-dark-text-primary" data-design-text-token="label">Dark</span>
+          </div>
+        </button>
+
+        <!-- Follow System -->
+        <button type="button" aria-pressed="false" onclick="selectTheme('system')" class="theme-ripple p-2.5 rounded-xl bg-surface dark:bg-dark-surface border border-outline dark:border-dark-outline flex flex-col items-center gap-2.5">
+          <div class="w-full h-24 rounded-md overflow-hidden border border-outline dark:border-dark-outline grid grid-cols-2">
+            <div class="bg-background p-1.5 flex flex-col justify-between">
+              <div class="w-5 h-1.5 rounded-full bg-primary"></div>
+              <div class="w-full h-4 rounded-sm bg-surface border border-outline"></div>
+            </div>
+            <div class="bg-dark-background p-1.5 flex flex-col justify-between">
+              <div class="w-5 h-1.5 rounded-full bg-dark-primary"></div>
+              <div class="w-full h-4 rounded-sm bg-dark-surface border border-dark-outline"></div>
+            </div>
+          </div>
+          <div class="flex items-center gap-1">
+            <span class="material-symbols-outlined text-card-title text-text-secondary dark:text-dark-text-secondary" aria-hidden="true">radio_button_unchecked</span>
+            <span class="font-label text-label text-text-primary dark:text-dark-text-primary" data-design-text-token="label">System</span>
+          </div>
+        </button>
+      </section>
+
+      <!-- Motion & Accessibility Note -->
+      <section aria-label="Theme transition info" class="p-4 rounded-xl bg-surface dark:bg-dark-surface border border-outline dark:border-dark-outline flex items-start gap-3">
+        <span class="material-symbols-outlined text-section text-primary dark:text-dark-primary shrink-0" aria-hidden="true">animation</span>
+        <div class="flex flex-col gap-0.5">
+          <span class="font-title text-card-title text-text-primary dark:text-dark-text-primary" data-design-text-token="card-title">Circular Theme Transition</span>
+          <span class="font-body text-label font-normal text-text-secondary dark:text-dark-text-secondary text-pretty" data-design-text-token="secondary">Switching themes expands a brief 220ms color reveal from your tap point, automatically disabled when Reduced Motion is active.</span>
+        </div>
+      </section>
+    </main>
+  </div>
+  <script>
+    function selectTheme(mode) {
+      if (mode === 'dark') document.documentElement.classList.add('dark');
+      else if (mode === 'light') document.documentElement.classList.remove('dark');
+    }
+  </script>
+</body>
+</html>

@@ -1,24 +1,24 @@
 import ReadingReels from './ReadingReels';
-import ArticleReader from './ArticleReader';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { Action, Badge, Copy, Surface, layout as s } from './native-design';
+import ArticleReader, { positionKey } from './ArticleReader';
 import FeedView from './FeedView';
 import { articleOptions, selectFeedArticles } from '../../shared/feed.js';
-import React, { useRef, useState } from 'react';
-import { FlatList, Share, StyleSheet, View } from 'react-native';
+import React, { useEffect, useState } from 'react';
+import { View } from 'react-native';
 import { useIsFocused } from '@react-navigation/native';
 import { apiConfigured, openLink, query } from './api';
 import { useRemote, useWorkspace } from './state';
-import { useTheme } from './theme';
-import { Actions, Body, Button, Card, Empty, Hero, IconButton, Label, Muted, Notice, OrbitArt, Page, Pill, Progress, Remote, Row, SearchField, Section, Segments, Select, Title, useAction } from './ui';
+import { Button, DesignPage, Empty, Notice, Page, Progress, Remote, Row, SearchField, Segments, Title, useAction } from './ui';
 
 const availableSources = ['All sources', 'Hacker News', 'DEV Community', 'Heap Heap Hurray'];
-const modes = [['for-you', 'For you'], ['latest', 'Latest'], ['trending', 'Trending']];
 
 function useReaderFilters(route, defaultMode) {
   const { state, user } = useWorkspace();
   const focused = useIsFocused();
   const [mode, setMode] = useState(route.params?.mode ?? defaultMode);
   const [source, setSource] = useState(route.params?.source ?? 'All sources');
-  const [search, setSearch] = useState('');
+  const [search, setSearch] = useState(route.params?.q ?? '');
   const [submitted, setSubmitted] = useState(route.params?.q ?? '');
   const [cursors, setCursors] = useState(['']);
   const personal = mode === 'saved' || mode === 'read';
@@ -32,7 +32,7 @@ function useReaderFilters(route, defaultMode) {
 
 export function FeedScreen({ navigation, route }) {
   const f = useReaderFilters(route, 'latest');
-  return <FeedView navigation={navigation} filters={f} sources={availableSources} options={articleOptions} openLink={openLink}/>;
+  return <FeedView navigation={navigation} filters={f} sources={availableSources} options={articleOptions}/>;
 }
 
 export function EventsScreen({ navigation }) {
@@ -64,19 +64,52 @@ export function ReadingShelfScreen({ navigation }) {
   const local = entries.map(([id, item]) => item.story ?? latest.get(id)).filter(Boolean);
   const stories = user ? [...latest.values()] : local;
   if (view === 'read') stories.sort((a, b) => readAt(b.id).localeCompare(readAt(a.id)));
-  return <Page navigation={navigation} title="Reading" refresh={user ? result.refresh : undefined} refreshing={result.loading}>
-    <Title subtitle={view === 'read' ? 'Stories you’ve marked as read.' : 'Return to a story without searching for it again.'}>Reading shelf</Title>
-    <Segments items={[["saved", "Saved"], ["read", "Read"]]} value={view} onChange={value => { setView(value); setPages(['']); }} label="Reading shelf views" />
+  const [search, setSearch] = useState('');
+  const [positions, setPositions] = useState({});
+  const ids = stories.map(article => article.id).join(',');
+  useEffect(() => {
+    let active = true;
+    if (isFocused && ids) {
+      const keys = ids.split(',').map(id => positionKey(user?.id, id));
+      AsyncStorage.multiGet(keys).then(rows => {
+        if (active) setPositions(Object.fromEntries(rows));
+      }).catch(() => { if (active) setPositions({}); });
+    }
+    return () => { active = false; };
+  }, [ids, user?.id, isFocused]);
+  const filtered = stories.filter(article => [article.title, article.source, article.author, ...(article.topics || [])]
+    .join(' ').toLowerCase().includes(search.trim().toLowerCase()));
+  return <DesignPage navigation={navigation} title="Reading shelf" contentStyle={s.page}
+    refresh={user ? result.refresh : undefined} refreshing={result.loading}>
+    <Segments items={[['saved', 'Saved'], ['read', 'Read']]} value={view}
+      onChange={value => { setView(value); setPages(['']); setSearch(''); }} label="Reading shelf views" />
+    <SearchField placeholder="Search this page" value={search} onChangeText={setSearch} />
     {result.loading || result.error ? <Remote result={result}>{() => null}</Remote> : null}
-    {stories.map(article => <Row key={article.id} icon={view === 'read' ? 'done' : 'save'} title={article.title}
-      description={[view === 'read' && readAt(article.id) ? `Read ${new Date(readAt(article.id)).toLocaleDateString()}` : null, article.source, article.minutes ? `${article.minutes} min` : null].filter(Boolean).join(' · ')}
-      onPress={() => navigation.navigate('Article', { article })} />)}
-    {!stories.length && !result.loading && !result.error && <Empty icon="save" title={view === 'read' ? 'No stories marked as read' : 'No saved stories'} description="Open a story in Tech Feed or Reels to add it here." />}
-    {(pages.length > 1 || result.data?.cursor) && <Actions>
-      {pages.length > 1 && <Button variant="quiet" onPress={() => setPages(pages.slice(0, -1))}>Previous stories</Button>}
-      {result.data?.cursor && <Button variant="secondary" onPress={() => setPages([...pages, result.data.cursor])}>More stories</Button>}
-    </Actions>}
-  </Page>;
+    {filtered.map(article => {
+      const read = state.articles[article.id]?.read;
+      const percent = read ? 100 : Math.min(99, Math.round(100 * (Number(positions[positionKey(user?.id, article.id)]) || 0)));
+      return <Surface key={article.id}>
+        <View style={s.wrap}>
+          <Badge>{read ? 'Completed' : percent ? percent + '% read' : 'Unread'}</Badge>
+          <Copy kind="small" tone="secondary">{[article.source, article.minutes && article.minutes + ' min'].filter(Boolean).join(' · ')}</Copy>
+        </View>
+        <Copy kind="title">{article.title}</Copy>
+        {!!readAt(article.id) && <Copy kind="small">Read {new Date(readAt(article.id)).toLocaleDateString()}</Copy>}
+        {percent > 0 && <Progress value={percent} />}
+        <Action primary={!read} onPress={() => navigation.navigate('Article', { article })}>
+          {read ? 'Re-read' : percent ? 'Resume' : 'Read article'}
+        </Action>
+      </Surface>;
+    })}
+    {!filtered.length && !result.loading && !result.error && <>
+      <Empty icon="save" title={search ? 'No matching stories' : view === 'read' ? 'No stories marked as read' : 'No saved stories'}
+        description={search ? 'Try another title or source.' : 'Open a story in Tech Feed or Reels to add it here.'} />
+      <Action primary onPress={() => navigation.navigate('Feed')}>Explore Tech Feed</Action>
+      <Action onPress={() => navigation.navigate('Reels')}>Browse Reading Reels</Action>
+    </>}
+    {pages.length > 1 && <Action onPress={() => setPages(pages.slice(0, -1))}>Previous stories</Action>}
+    {result.data?.cursor && <Action onPress={() => setPages([...pages, result.data.cursor])}>More stories</Action>}
+  </DesignPage>;
 }
 
 export function ArticleScreen(props) {

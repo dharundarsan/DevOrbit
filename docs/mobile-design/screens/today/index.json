@@ -1,0 +1,72 @@
+{
+  "v3-b1-daily-focus": {
+    "role": "primary",
+    "light": "screens/today/v3-b1-daily-focus.light.html",
+    "dark": "screens/today/v3-b1-daily-focus.dark.html"
+  },
+  "v3-b1-focus-task": {
+    "role": "primary",
+    "light": "screens/today/v3-b1-focus-task.light.html",
+    "dark": "screens/today/v3-b1-focus-task.dark.html"
+  },
+  "v3-b1-interview-goal-sheet": {
+    "role": "primary",
+    "light": "screens/today/v3-b1-interview-goal-sheet.light.html",
+    "dark": "screens/today/v3-b1-interview-goal-sheet.dark.html"
+  },
+  "v3-b1-today-active": {
+    "role": "primary",
+    "light": "screens/today/v3-b1-today-active.light.html",
+    "dark": "screens/today/v3-b1-today-active.dark.html"
+  },
+  "v3-b1-today-no-plan": {
+    "role": "primary",
+    "light": "screens/today/v3-b1-today-no-plan.light.html",
+    "dark": "screens/today/v3-b1-today-no-plan.dark.html"
+  },
+  "v3-today": {
+    "role": "primary",
+    "light": "screens/today/v3-today.light.html",
+    "dark": "screens/today/v3-today.dark.html"
+  },
+  "v2-today-exit-confirm": {
+    "role": "supporting",
+    "light": "screens/today/v2-today-exit-confirm.light.html",
+    "dark": "screens/today/v2-today-exit-confirm.dark.html"
+  },
+  "v2-today-missed-day": {
+    "role": "supporting",
+    "light": "screens/today/v2-today-missed-day.light.html",
+    "dark": "screens/today/v2-today-missed-day.dark.html"
+  },
+  "v2-today-plan-completed": {
+    "role": "supporting",
+    "light": "screens/today/v2-today-plan-completed.light.html",
+    "dark": "screens/today/v2-today-plan-completed.dark.html"
+  },
+  "v2-today-practice-session": {
+    "role": "supporting",
+    "light": "screens/today/v2-today-practice-session.light.html",
+    "dark": "screens/today/v2-today-practice-session.dark.html"
+  },
+  "v2-today-reading-session": {
+    "role": "supporting",
+    "light": "screens/today/v2-today-reading-session.light.html",
+    "dark": "screens/today/v2-today-reading-session.dark.html"
+  },
+  "v2-today-reflection": {
+    "role": "supporting",
+    "light": "screens/today/v2-today-reflection.light.html",
+    "dark": "screens/today/v2-today-reflection.dark.html"
+  },
+  "v2-today-task-completed": {
+    "role": "supporting",
+    "light": "screens/today/v2-today-task-completed.light.html",
+    "dark": "screens/today/v2-today-task-completed.dark.html"
+  },
+  "v2-today-task-details": {
+    "role": "supporting",
+    "light": "screens/today/v2-today-task-details.light.html",
+    "dark": "screens/today/v2-today-task-details.dark.html"
+  }
+}

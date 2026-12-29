@@ -1,0 +1,12 @@
+{
+  "v3-b1-more-sheet": {
+    "role": "primary",
+    "light": "screens/navigation/v3-b1-more-sheet.light.html",
+    "dark": "screens/navigation/v3-b1-more-sheet.dark.html"
+  },
+  "v3-workspace-hub": {
+    "role": "primary",
+    "light": "screens/navigation/v3-workspace-hub.light.html",
+    "dark": "screens/navigation/v3-workspace-hub.dark.html"
+  }
+}

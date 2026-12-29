@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Direction B v2 — Today — Plan Reading Session</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" src="../../design-systems/devorbit-mobile/tailwind.config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-background text-text-primary font-body antialiased">
+  <div class="min-h-screen flex flex-col bg-background pb-24">
+    <!-- Minimal Immersive Reader Top Bar -->
+    <header class="sticky top-0 z-20 bg-background/95 backdrop-blur border-b border-outline">
+      <div class="px-4 pt-4 pb-2.5 flex items-center justify-between gap-2">
+        <a href="#focus-mode" aria-label="Back to focus mode" class="w-11 h-11 rounded-full bg-surface border border-outline flex items-center justify-center text-text-primary">
+          <span class="material-symbols-outlined text-section" aria-hidden="true">arrow_back</span>
+        </a>
+        <div class="flex flex-col items-center">
+          <span class="font-mono text-mono-sm text-text-secondary tabular-nums" data-design-text-token="mono-sm">LESSON 2 OF 5</span>
+          <span class="font-label text-label text-text-primary tabular-nums" data-design-text-token="label">65% read · 4m left</span>
+        </div>
+        <button type="button" id="save-note-top" aria-label="Save note" class="w-11 h-11 rounded-full bg-surface border border-outline flex items-center justify-center text-primary">
+          <span class="material-symbols-outlined text-section" aria-hidden="true">bookmark_add</span>
+        </button>
+      </div>
+      <!-- Reading Progress Bar -->
+      <div class="w-full h-1 bg-surface-elevated">
+        <div class="h-full bg-primary" style="width: 65%;"></div>
+      </div>
+    </header>
+
+    <main class="flex-1 px-4 py-5 flex flex-col gap-5 max-w-prose">
+      <div class="flex flex-col gap-1.5">
+        <span class="font-label text-label text-primary" data-design-text-token="label">30-Day Developer Edge · Day 12</span>
+        <h1 class="font-headline text-screen-title text-text-primary text-balance" data-design-text-token="screen-title">Hash Maps &amp; Constant-Time Lookups</h1>
+      </div>
+
+      <article class="flex flex-col gap-4 font-body text-body text-text-primary leading-relaxed">
+        <p class="text-pretty" data-design-text-token="body">A hash map stores key-value pairs by passing each key through a deterministic hash function to compute an array index. When the load factor stays below 0.75, lookups, insertions, and deletions run in O(1) average time.</p>
+
+        <!-- Highlighted Passage -->
+        <div class="p-3.5 rounded-xl bg-primary-soft border border-primary/25 flex flex-col gap-2">
+          <p class="font-body text-body text-text-primary text-pretty" data-design-text-token="body">Whenever you see a nested loop searching for a matching pair or complement, trading O(n) memory for a hash map drops time complexity from O(n²) to O(n).</p>
+          <div class="flex items-center gap-1.5 pt-1 flex-wrap">
+            <button type="button" id="highlight-btn" class="min-h-9 px-3 rounded-full bg-surface text-text-primary font-label text-label inline-flex items-center gap-1 border border-outline" data-design-text-token="label">
+              <span class="material-symbols-outlined text-card-title text-warning" aria-hidden="true">ink_highlighter</span>
+              <span>Highlighted</span>
+            </button>
+            <button type="button" id="note-btn" class="min-h-9 px-3 rounded-full bg-surface text-text-primary font-label text-label inline-flex items-center gap-1 border border-outline" data-design-text-token="label">
+              <span class="material-symbols-outlined text-card-title text-primary" aria-hidden="true">note_add</span>
+              <span>Save note</span>
+            </button>
+            <button type="button" class="min-h-9 px-3 rounded-full bg-primary text-on-primary font-label text-label inline-flex items-center gap-1" data-design-text-token="label">
+              <span class="material-symbols-outlined text-card-title" aria-hidden="true">auto_awesome</span>
+              <span>Ask AI Mentor</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="note-saved-toast" hidden role="status" class="px-3.5 py-2.5 rounded-xl bg-success-soft flex items-center gap-2">
+          <span class="material-symbols-outlined text-card-title text-success shrink-0" aria-hidden="true">check_circle</span>
+          <span class="font-body text-label font-normal text-success" data-design-text-token="secondary">Passage saved to your Knowledge Vault notes.</span>
+        </div>
+
+        <!-- Code Example -->
+        <section aria-label="Code example" class="rounded-xl bg-surface border border-outline overflow-hidden">
+          <div class="px-3.5 py-2 bg-surface-elevated border-b border-outline flex items-center justify-between">
+            <span class="font-mono text-mono-sm text-text-secondary" data-design-text-token="mono-sm">two_sum.py</span>
+            <span class="font-mono text-mono-sm text-primary" data-design-text-token="mono-sm">O(n) time · O(n) space</span>
+          </div>
+          <pre class="p-3.5 font-mono text-mono-sm text-text-primary overflow-x-auto leading-relaxed"><code>seen = {}
+for i, num in enumerate(nums):
+    need = target - num
+    if need in seen:
+        return [seen[need], i]
+    seen[num] = i</code></pre>
+        </section>
+
+        <p class="text-pretty text-text-secondary" data-design-text-token="body">Notice how storing the index after checking for the complement prevents pairing an element with itself.</p>
+      </article>
+    </main>
+
+    <!-- Sticky Bottom Complete Action -->
+    <div class="fixed bottom-0 inset-x-0 z-20 bg-surface border-t border-outline px-4 pt-3 pb-6">
+      <a href="#task-completed" class="w-full min-h-12 rounded-full bg-primary text-on-primary font-label text-body inline-flex items-center justify-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" data-design-text-token="body">
+        <span>Mark task complete</span>
+        <span class="material-symbols-outlined text-section" aria-hidden="true">check_circle</span>
+      </a>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var noteBtn = document.getElementById('note-btn');
+      var topBtn = document.getElementById('save-note-top');
+      var toast = document.getElementById('note-saved-toast');
+      function showToast() { toast.hidden = false; }
+      noteBtn.addEventListener('click', showToast);
+      topBtn.addEventListener('click', showToast);
+    })();
+  </script>
+</body>
+</html>

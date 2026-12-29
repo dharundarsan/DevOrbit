@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Direction B v2 — Library — Edit Resource</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="../../design-systems/devorbit-mobile/tailwind.config.js"></script>
+  <style>
+    .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+  </style>
+</head>
+<body class="bg-background dark:bg-dark-background text-text-primary dark:text-dark-text-primary font-body antialiased">
+  <div class="w-full max-w-[390px] mx-auto min-h-[844px] flex flex-col bg-background dark:bg-dark-background pb-24">
+    <header class="sticky top-0 z-20 bg-background/95 dark:bg-dark-background/95 backdrop-blur-md border-b border-outline dark:border-dark-outline px-4 pt-3 pb-3 flex items-center justify-between">
+      <button type="button" aria-label="Cancel editing" class="w-11 h-11 -ml-2 rounded-full flex items-center justify-center text-text-primary dark:text-dark-text-primary">
+        <span class="material-symbols-outlined text-[22px]">close</span>
+      </button>
+      <h1 class="text-card-title font-semibold text-text-primary dark:text-dark-text-primary" data-design-text-token="card-title">Edit Resource</h1>
+      <button type="button" aria-label="Delete resource" class="w-11 h-11 -mr-2 rounded-full flex items-center justify-center text-error dark:text-dark-error">
+        <span class="material-symbols-outlined text-[20px]">delete</span>
+      </button>
+    </header>
+
+    <main class="px-4 pt-4 space-y-5">
+      <section>
+        <label class="block text-label font-semibold text-text-primary dark:text-dark-text-primary mb-2" data-design-text-token="label">Format</label>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" class="min-h-[36px] px-3.5 rounded-full bg-primary dark:bg-dark-primary text-on-primary dark:text-dark-on-primary text-label font-medium" data-design-text-token="label">Book</button>
+          <button type="button" class="min-h-[36px] px-3.5 rounded-full bg-surface dark:bg-dark-surface border border-outline dark:border-dark-outline text-text-primary dark:text-dark-text-primary text-label font-medium" data-design-text-token="label">Documentation</button>
+          <button type="button" class="min-h-[36px] px-3.5 rounded-full bg-surface dark:bg-dark-surface border border-outline dark:border-dark-outline text-text-primary dark:text-dark-text-primary text-label font-medium" data-design-text-token="label">Video</button>
+          <button type="button" class="min-h-[36px] px-3.5 rounded-full bg-surface dark:bg-dark-surface border border-outline dark:border-dark-outline text-text-primary dark:text-dark-text-primary text-label font-medium" data-design-text-token="label">Article</button>
+        </div>
+      </section>
+
+      <section>
+        <label for="edit-title" class="block text-label font-semibold text-text-primary dark:text-dark-text-primary mb-1.5" data-design-text-token="label">Title</label>
+        <input id="edit-title" type="text" value="Designing Data-Intensive Applications" class="w-full min-h-[44px] px-3 rounded-md bg-surface dark:bg-dark-surface border border-outline dark:border-dark-outline text-body text-text-primary dark:text-dark-text-primary" />
+      </section>
+
+      <section>
+        <label for="edit-author" class="block text-label font-semibold text-text-primary dark:text-dark-text-primary mb-1.5" data-design-text-token="label">Author or Source</label>
+        <input id="edit-author" type="text" value="Martin Kleppmann · O'Reilly Media" class="w-full min-h-[44px] px-3 rounded-md bg-surface dark:bg-dark-surface border border-outline dark:border-dark-outline text-body text-text-primary dark:text-dark-text-primary" />
+      </section>
+
+      <section>
+        <label for="edit-url" class="block text-label font-semibold text-text-primary dark:text-dark-text-primary mb-1.5" data-design-text-token="label">Reference URL</label>
+        <input id="edit-url" type="url" value="https://dataintensive.net" class="w-full min-h-[44px] px-3 rounded-md bg-surface dark:bg-dark-surface border border-outline dark:border-dark-outline text-body text-text-primary dark:text-dark-text-primary" />
+      </section>
+
+      <section>
+        <label class="block text-label font-semibold text-text-primary dark:text-dark-text-primary mb-2" data-design-text-token="label">Reading Status</label>
+        <div class="grid grid-cols-3 gap-2">
+          <button type="button" class="min-h-[44px] rounded-md bg-surface dark:bg-dark-surface border border-outline dark:border-dark-outline text-label font-medium text-text-primary dark:text-dark-text-primary" data-design-text-token="label">Queued</button>
+          <button type="button" class="min-h-[44px] rounded-md bg-primary-soft dark:bg-dark-primary-soft border border-primary-border dark:border-dark-primary text-label font-semibold text-primary dark:text-dark-primary" data-design-text-token="label">Reading</button>
+          <button type="button" class="min-h-[44px] rounded-md bg-surface dark:bg-dark-surface border border-outline dark:border-dark-outline text-label font-medium text-text-primary dark:text-dark-text-primary" data-design-text-token="label">Completed</button>
+        </div>
+      </section>
+
+      <section class="grid grid-cols-2 gap-3">
+        <div>
+          <label for="edit-total" class="block text-label font-semibold text-text-primary dark:text-dark-text-primary mb-1.5" data-design-text-token="label">Total Pages</label>
+          <input id="edit-total" type="number" value="612" class="w-full min-h-[44px] px-3 rounded-md bg-surface dark:bg-dark-surface border border-outline dark:border-dark-outline text-body text-text-primary dark:text-dark-text-primary tabular-nums" />
+        </div>
+        <div>
+          <label for="edit-current" class="block text-label font-semibold text-text-primary dark:text-dark-text-primary mb-1.5" data-design-text-token="label">Current Page</label>
+          <input id="edit-current" type="number" value="380" class="w-full min-h-[44px] px-3 rounded-md bg-surface dark:bg-dark-surface border border-outline dark:border-dark-outline text-body text-text-primary dark:text-dark-text-primary tabular-nums" />
+        </div>
+      </section>
+
+      <section>
+        <label class="block text-label font-semibold text-text-primary dark:text-dark-text-primary mb-2" data-design-text-token="label">Tags</label>
+        <div class="flex flex-wrap gap-2">
+          <span class="min-h-8 px-3 rounded-full bg-primary-soft dark:bg-dark-primary-soft text-primary dark:text-dark-primary text-label font-medium inline-flex items-center gap-1" data-design-text-token="label">
+            <span>Distributed Systems</span>
+            <span class="material-symbols-outlined text-[16px]">close</span>
+          </span>
+          <span class="min-h-8 px-3 rounded-full bg-primary-soft dark:bg-dark-primary-soft text-primary dark:text-dark-primary text-label font-medium inline-flex items-center gap-1" data-design-text-token="label">
+            <span>Databases</span>
+            <span class="material-symbols-outlined text-[16px]">close</span>
+          </span>
+          <button type="button" class="min-h-8 px-3 rounded-full bg-surface dark:bg-dark-surface border border-dashed border-outline dark:border-dark-outline text-text-secondary dark:text-dark-text-secondary text-label font-medium inline-flex items-center gap-1" data-design-text-token="label">
+            <span class="material-symbols-outlined text-[16px]">add</span>
+            <span>Add tag</span>
+          </button>
+        </div>
+      </section>
+    </main>
+
+    <footer class="fixed bottom-0 left-0 right-0 max-w-[390px] mx-auto bg-surface/95 dark:bg-dark-surface/95 backdrop-blur-md border-t border-outline dark:border-dark-outline px-4 py-3">
+      <button type="button" class="w-full min-h-[48px] rounded-md bg-primary dark:bg-dark-primary text-on-primary dark:text-dark-on-primary text-card-title font-semibold" data-design-text-token="card-title">
+        Save Changes
+      </button>
+    </footer>
+  </div>
+</body>
+</html>

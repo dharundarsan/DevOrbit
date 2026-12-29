@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bv3 — Correction — Plans — No Active Plans — Dark</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" src="../../tailwind.config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&family=Geist:wght@400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+  </style>
+</head>
+<body class="bg-dark-surface text-dark-on-surface font-body antialiased">
+  <div class="min-h-screen flex flex-col bg-dark-surface pb-24">
+    <header class="sticky top-0 z-20 px-4 pt-3 pb-3 bg-dark-surface/95 backdrop-blur border-b border-dark-outline-variant flex items-center justify-between gap-2">
+      <a href="#back" aria-label="Back" class="w-11 h-11 rounded-full bg-dark-surface-container-low border border-dark-outline-variant text-dark-on-surface flex items-center justify-center shrink-0">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_back</span>
+      </a>
+      <h1 class="font-title text-title-md text-dark-on-surface truncate" data-design-text-token="title-md">My plans</h1>
+      <div class="w-11 h-11 shrink-0" aria-hidden="true"></div>
+    </header>
+    <main class="flex-1 px-4 py-6 flex flex-col gap-5">
+      <div class="grid grid-cols-3 gap-1 p-1 rounded-full bg-dark-surface-container-low border border-dark-outline-variant">
+        <span class="min-h-10 rounded-full bg-dark-surface-container-lowest text-dark-primary font-label text-label-sm flex items-center justify-center" data-design-text-token="label-sm">My plans</span>
+        <a href="#discover" class="min-h-10 rounded-full text-dark-on-surface-variant font-label text-label-sm flex items-center justify-center" data-design-text-token="label-sm">Discover</a>
+        <a href="#drafts" class="min-h-10 rounded-full text-dark-on-surface-variant font-label text-label-sm flex items-center justify-center" data-design-text-token="label-sm">Drafts</a>
+      </div>
+      <section class="p-6 rounded-xl bg-dark-surface-container-lowest border border-dark-outline-variant flex flex-col items-center text-center gap-3">
+        <span class="w-12 h-12 rounded-full bg-dark-secondary-container text-dark-on-secondary-container flex items-center justify-center">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">calendar_add_on</span>
+        </span>
+        <h2 class="font-title text-title-md text-dark-on-surface" data-design-text-token="title-md">No active learning plans</h2>
+        <p class="font-body text-body-sm text-dark-on-surface-variant" data-design-text-token="body-sm">Start a structured track or create a custom plan tailored to your 60 min/day schedule.</p>
+        <div class="w-full flex flex-col gap-2 pt-1">
+          <a href="#create-plan" class="min-h-11 rounded-md bg-dark-primary text-dark-on-primary font-label text-label-md flex items-center justify-center" data-design-text-token="label-md">Create learning plan</a>
+          <a href="#discover" class="min-h-11 rounded-md bg-dark-surface-container-low border border-dark-outline-variant text-dark-on-surface font-label text-label-md flex items-center justify-center" data-design-text-token="label-md">Browse Discover</a>
+        </div>
+      </section>
+    </main>
+<nav aria-label="Primary" class="fixed bottom-0 inset-x-0 z-20 bg-dark-surface-container-lowest border-t border-dark-outline-variant grid grid-cols-5 px-1 py-1.5"><a href="#today" class="flex flex-col items-center justify-center gap-0.5 min-h-11 text-dark-on-surface-variant"><span class="px-3 py-0.5 rounded-full  flex items-center justify-center"><span class="material-symbols-outlined text-title-md" aria-hidden="true">today</span></span><span class="font-label text-label-sm" data-design-text-token="label-sm">Today</span></a><a href="#plans" class="flex flex-col items-center justify-center gap-0.5 min-h-11 text-dark-primary"><span class="px-3 py-0.5 rounded-full bg-dark-secondary-container text-dark-on-secondary-container flex items-center justify-center"><span class="material-symbols-outlined text-title-md" aria-hidden="true">calendar_month</span></span><span class="font-label text-label-sm" data-design-text-token="label-sm">Plans</span></a><a href="#practice" class="flex flex-col items-center justify-center gap-0.5 min-h-11 text-dark-on-surface-variant"><span class="px-3 py-0.5 rounded-full  flex items-center justify-center"><span class="material-symbols-outlined text-title-md" aria-hidden="true">code</span></span><span class="font-label text-label-sm" data-design-text-token="label-sm">Practice</span></a><a href="#reels" class="flex flex-col items-center justify-center gap-0.5 min-h-11 text-dark-on-surface-variant"><span class="px-3 py-0.5 rounded-full  flex items-center justify-center"><span class="material-symbols-outlined text-title-md" aria-hidden="true">auto_stories</span></span><span class="font-label text-label-sm" data-design-text-token="label-sm">Reels</span></a><a href="#more" class="flex flex-col items-center justify-center gap-0.5 min-h-11 text-dark-on-surface-variant"><span class="px-3 py-0.5 rounded-full  flex items-center justify-center"><span class="material-symbols-outlined text-title-md" aria-hidden="true">menu</span></span><span class="font-label text-label-sm" data-design-text-token="label-sm">More</span></a></nav>
+  </div>
+</body>
+</html>

@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bv3 — Batch 2 — Plans — Discover Filters Sheet — Light</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" src="../../tailwind.config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&family=Geist:wght@400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-screen flex flex-col justify-end bg-light-on-surface/40">
+    <!-- Native Filter Bottom Sheet -->
+    <div role="dialog" aria-modal="true" aria-labelledby="filter-sheet-title" class="w-full rounded-t-lg bg-light-surface border-t border-light-outline-variant px-4 pt-3 pb-6 flex flex-col gap-4 max-h-[90vh] overflow-y-auto">
+      <div class="w-10 h-1 rounded-full bg-light-outline-variant mx-auto" aria-hidden="true"></div>
+
+      <div class="flex items-center justify-between gap-2">
+        <h1 id="filter-sheet-title" class="font-headline text-headline-md text-light-on-surface" data-design-text-token="headline-md">Filter learning plans</h1>
+        <button type="button" class="min-h-11 px-2 font-label text-label-md text-light-primary" data-design-text-token="label-md">Reset all</button>
+      </div>
+
+      <!-- Categories -->
+      <section class="flex flex-col gap-2">
+        <h2 class="font-label text-label-md text-light-on-surface-variant" data-design-text-token="label-md">Category</h2>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" class="min-h-11 px-3 rounded-full bg-light-surface-container-low border border-light-outline-variant text-light-on-surface font-label text-label-sm" data-design-text-token="label-sm">Balanced</button>
+          <button type="button" class="min-h-11 px-3 rounded-full bg-light-surface-container-low border border-light-outline-variant text-light-on-surface font-label text-label-sm" data-design-text-token="label-sm">Coding</button>
+          <button type="button" class="min-h-11 px-3 rounded-full bg-light-surface-container-low border border-light-outline-variant text-light-on-surface font-label text-label-sm" data-design-text-token="label-sm">Backend</button>
+          <button type="button" aria-pressed="true" class="min-h-11 px-3 rounded-full bg-light-primary text-light-on-primary font-label text-label-sm" data-design-text-token="label-sm">System design</button>
+          <button type="button" class="min-h-11 px-3 rounded-full bg-light-surface-container-low border border-light-outline-variant text-light-on-surface font-label text-label-sm" data-design-text-token="label-sm">Databases</button>
+          <button type="button" class="min-h-11 px-3 rounded-full bg-light-surface-container-low border border-light-outline-variant text-light-on-surface font-label text-label-sm" data-design-text-token="label-sm">AI</button>
+          <button type="button" class="min-h-11 px-3 rounded-full bg-light-surface-container-low border border-light-outline-variant text-light-on-surface font-label text-label-sm" data-design-text-token="label-sm">Open source</button>
+          <button type="button" class="min-h-11 px-3 rounded-full bg-light-surface-container-low border border-light-outline-variant text-light-on-surface font-label text-label-sm" data-design-text-token="label-sm">Reading</button>
+          <button type="button" class="min-h-11 px-3 rounded-full bg-light-surface-container-low border border-light-outline-variant text-light-on-surface font-label text-label-sm" data-design-text-token="label-sm">Custom</button>
+        </div>
+      </section>
+
+      <!-- Difficulty -->
+      <section class="flex flex-col gap-2">
+        <h2 class="font-label text-label-md text-light-on-surface-variant" data-design-text-token="label-md">Difficulty</h2>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" class="min-h-11 px-3 rounded-full bg-light-surface-container-low border border-light-outline-variant text-light-on-surface font-label text-label-sm" data-design-text-token="label-sm">Beginner</button>
+          <button type="button" class="min-h-11 px-3 rounded-full bg-light-surface-container-low border border-light-outline-variant text-light-on-surface font-label text-label-sm" data-design-text-token="label-sm">Beginner to intermediate</button>
+          <button type="button" aria-pressed="true" class="min-h-11 px-3 rounded-full bg-light-primary text-light-on-primary font-label text-label-sm" data-design-text-token="label-sm">Intermediate</button>
+          <button type="button" class="min-h-11 px-3 rounded-full bg-light-surface-container-low border border-light-outline-variant text-light-on-surface font-label text-label-sm" data-design-text-token="label-sm">Advanced</button>
+          <button type="button" class="min-h-11 px-3 rounded-full bg-light-surface-container-low border border-light-outline-variant text-light-on-surface font-label text-label-sm" data-design-text-token="label-sm">All levels</button>
+        </div>
+      </section>
+
+      <!-- Duration -->
+      <section class="flex flex-col gap-2">
+        <h2 class="font-label text-label-md text-light-on-surface-variant" data-design-text-token="label-md">Duration</h2>
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" class="min-h-11 px-3 rounded-md bg-light-surface-container-low border border-light-outline-variant text-light-on-surface font-label text-label-sm" data-design-text-token="label-sm">Up to 7 days</button>
+          <button type="button" class="min-h-11 px-3 rounded-md bg-light-surface-container-low border border-light-outline-variant text-light-on-surface font-label text-label-sm" data-design-text-token="label-sm">Up to 14 days</button>
+          <button type="button" class="min-h-11 px-3 rounded-md bg-light-surface-container-low border border-light-outline-variant text-light-on-surface font-label text-label-sm" data-design-text-token="label-sm">Up to 21 days</button>
+          <button type="button" aria-pressed="true" class="min-h-11 px-3 rounded-md bg-light-secondary-container border-2 border-light-primary text-light-on-secondary-container font-label text-label-sm" data-design-text-token="label-sm">Up to 30 days</button>
+        </div>
+      </section>
+
+      <!-- Daily Commitment -->
+      <section class="flex flex-col gap-2">
+        <h2 class="font-label text-label-md text-light-on-surface-variant" data-design-text-token="label-md">Daily commitment</h2>
+        <div class="grid grid-cols-3 gap-2">
+          <button type="button" class="min-h-11 px-3 rounded-md bg-light-surface-container-low border border-light-outline-variant text-light-on-surface font-mono text-mono-sm" data-design-text-token="mono-sm">30 min</button>
+          <button type="button" aria-pressed="true" class="min-h-11 px-3 rounded-md bg-light-secondary-container border-2 border-light-primary text-light-on-secondary-container font-mono text-mono-sm" data-design-text-token="mono-sm">60 min</button>
+          <button type="button" class="min-h-11 px-3 rounded-md bg-light-surface-container-low border border-light-outline-variant text-light-on-surface font-mono text-mono-sm" data-design-text-token="mono-sm">90 min</button>
+        </div>
+      </section>
+
+      <button type="button" class="w-full min-h-11 rounded-md bg-light-primary text-light-on-primary font-label text-label-lg" data-design-text-token="label-lg">Show 6 matching plans</button>
+    </div>
+  </div>
+</body>
+</html>

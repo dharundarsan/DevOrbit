@@ -1,0 +1,130 @@
+import assert from 'node:assert/strict';
+import { mkdir } from 'node:fs/promises';
+import { fileURLToPath } from 'node:url';
+import express from 'express';
+import { chromium } from 'playwright';
+import { newWorkspace } from '../../shared/model.js';
+
+
+const site = express();
+site.use(express.static(fileURLToPath(new URL('../dist/', import.meta.url))));
+const server = site.listen(0, '127.0.0.1');
+await new Promise(resolve => server.once('listening', resolve));
+const origin = 'http://127.0.0.1:' + server.address().port;
+const captures = fileURLToPath(new URL('../.expo/knowledge/', import.meta.url));
+await mkdir(captures, { recursive: true });
+const browser = await chromium.launch();
+const workspaceKey = 'devorbit-mobile.workspace.v1';
+const errors = [];
+try {
+  for (const mode of ['light', 'dark']) {
+    const page = await browser.newPage({ viewport: { width: 390, height: 844 }, hasTouch: true, serviceWorkers: 'block' });
+    page.setDefaultTimeout(5000);
+    page.on('pageerror', err => errors.push(err.message));
+    await page.context().route('**/*', route => new URL(route.request().url()).origin === origin ? route.continue() : route.abort());
+    const button = name => page.getByRole('button', { name, exact: typeof name === 'string' }).first();
+    const click = name => button(name).click();
+    const heading = name => page.getByRole('heading', { name, exact: true }).waitFor();
+    const see = text => page.getByText(text, { exact: true }).filter({ visible: true }).first().waitFor();
+    const state = () => page.evaluate(key => JSON.parse(localStorage.getItem(key)), workspaceKey);
+    const capture = async name => {
+      await page.getByTestId('startup-splash').waitFor({ state: 'hidden' });
+      await page.evaluate(() => document.fonts.ready);
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, name);
+      await page.screenshot({ path: captures + name + '-' + mode + '.png', animations: 'disabled' });
+    };
+    const seed = newWorkspace();
+    seed.repos = ['devorbit/storage-guide'];
+    await page.addInitScript(({ theme, seed, key }) => {
+      if (localStorage.getItem(key)) return;
+      localStorage.setItem(key, JSON.stringify(seed));
+      localStorage.setItem('devorbit-mobile.intro.v1', '1');
+      localStorage.setItem('devorbit-mobile.appearance.v1', theme);
+    }, { theme: mode, seed, key: workspaceKey });
+    const review = () => page.getByRole('tab', { name: 'Review', exact: true }).click();
+    await page.goto(origin);
+    await review();
+    const field = name => page.getByLabel(name, { exact: true });
+    await click(/^Knowledge Vault/);
+    await see('Your Knowledge Vault is empty');
+    await capture('empty');
+    const [picker] = await Promise.all([page.waitForEvent('filechooser'), click('Import Markdown')]);
+    await picker.setFiles({ name: 'locks.md', mimeType: 'text/markdown', buffer: Buffer.from('# Fencing tokens\nReject stale writes.') });
+    await heading('Note editor');
+    assert.equal(await field('Title').inputValue(), 'Fencing tokens');
+    assert.equal(await field('Explanation').inputValue(), 'Reject stale writes.');
+    assert.equal((await state()).notes.length, 0);
+    await field('Topic').fill('distributed, storage');
+    await capture('editor');
+    await click('Save note');
+    await click('#storage');
+    await button('Fencing tokens').waitFor();
+    await capture('vault');
+    await click('Send to Revision');
+    await heading('Send to Smart Revision');
+    assert.equal(await field('Answer').inputValue(), 'Reject stale writes.');
+    await field('Question').fill('How do fencing tokens prevent stale writes?');
+    await capture('revision');
+    await click('Create & queue flashcard');
+    await button('Fencing tokens').waitFor();
+    const linked = await state();
+    assert.equal(linked.cards[0].noteId, linked.notes[0].id);
+    await page.getByRole('tab', { name: 'Learn', exact: true }).click();
+    await click(/Learning Library/);
+    await click('+ Add');
+    await click(/Import storage-guide/);
+    assert.equal(await field('Resource URL').inputValue(), 'https://github.com/devorbit/storage-guide');
+    await field('Title').fill('Distributed storage');
+    await field('Chapters').fill('Locks, Logs');
+    await field('Progress or bookmark').fill('101%');
+    await click('+ Add to Learning Library');
+    await see('Enter progress from 0% to 100%.');
+    await field('Progress or bookmark').fill('64%');
+    await click('+ Add to Learning Library');
+    await field('Search library').fill('Distributed storage');
+    await click('Start reading');
+    await see('Reading now');
+    await capture('library');
+    await click('Edit progress');
+    await heading('Edit resource');
+    await capture('resource');
+    assert.equal(await field('Progress or bookmark').inputValue(), '64%');
+    await click('Save resource');
+    await click('Notes (0)');
+    await field('Note text').fill('One token per lock acquisition.');
+    await click('Save note');
+    await click('Smart Revision');
+    await button('In Revision').waitFor();
+    await click('Edit');
+    await field('Note text').fill('Use a monotonic token.');
+    await click('Save note');
+    await see('Use a monotonic token.');
+    await page.setViewportSize({ width: 320, height: 740 });
+    await capture('notes');
+    await click('Back');
+    await click('Complete');
+    await see('Completed');
+    await page.reload();
+    await review();
+    await click(/^Knowledge Vault/);
+    await field('Find a private note').fill('monotonic');
+    await see('Use a monotonic token.');
+    const saved = await state();
+    assert.equal(saved.resources.find(row => row.title === 'Distributed storage').status, 'Completed');
+    assert.equal(saved.libraryEntries.length, 1);
+    assert.equal(saved.libraryEntries[0].chapter, 'Locks');
+    assert.equal(saved.cards.find(row => row.noteId === 'library-' + saved.libraryEntries[0].id).back, 'Use a monotonic token.');
+    await capture('search');
+    await page.close();
+    console.log(mode + ' Markdown, Vault, revision, library progress, chapter sync and persistence passed.');
+  }
+  assert.deepEqual(errors, []);
+} catch (err) {
+  for (const ctx of browser.contexts()) for (const page of ctx.pages()) {
+    console.error((await page.locator('body').ariaSnapshot()).slice(-800), errors);
+  }
+  throw err;
+} finally {
+  await browser.close();
+  server.close();
+}

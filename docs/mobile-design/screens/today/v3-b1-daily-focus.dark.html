@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bv3 — Batch 1 — Daily Focus — Mode Overview — Dark</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" src="../../tailwind.config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&family=Geist:wght@400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+  </style>
+</head>
+<body class="bg-dark-surface text-dark-on-surface font-body antialiased">
+  <div class="min-h-screen flex flex-col bg-dark-surface pb-24">
+    <!-- Compact Native Top App Bar with Back to Plan -->
+    <header class="sticky top-0 z-20 px-4 pt-3 pb-3 bg-dark-surface/95 backdrop-blur border-b border-dark-outline-variant flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2 min-w-0">
+        <a href="#today" aria-label="Back to Today" class="w-11 h-11 rounded-full bg-dark-surface-container-low border border-dark-outline-variant text-dark-on-surface flex items-center justify-center shrink-0">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_back</span>
+        </a>
+        <div class="flex flex-col min-w-0">
+          <h1 class="font-headline text-headline-md text-dark-on-surface truncate" data-design-text-token="headline-md">Daily Focus</h1>
+          <span class="font-mono text-mono-sm text-dark-on-surface-variant" data-design-text-token="mono-sm">Independent of pinned plan</span>
+        </div>
+      </div>
+
+      <a href="#back-to-plan" class="min-h-11 px-3 rounded-full bg-dark-secondary-container text-dark-on-secondary-container font-label text-label-md inline-flex items-center gap-1 shrink-0" data-design-text-token="label-md">
+        <span class="material-symbols-outlined text-body-lg" aria-hidden="true">calendar_month</span>
+        <span>Back to plan</span>
+      </a>
+    </header>
+
+    <main class="flex-1 px-4 py-4 flex flex-col gap-5">
+      <!-- Remaining Learning Time Card -->
+      <section class="p-4 rounded-lg bg-dark-surface-container-lowest border border-dark-outline-variant flex items-center justify-between gap-3">
+        <div class="flex flex-col gap-0.5">
+          <span class="font-mono text-mono-sm text-dark-primary uppercase tracking-wider" data-design-text-token="mono-sm">Daily practice</span>
+          <h2 class="font-headline text-display-md-mobile text-dark-on-surface tabular-nums" data-design-text-token="display-md-mobile">65 min left</h2>
+          <span class="font-body text-body-sm text-dark-on-surface-variant" data-design-text-token="body-sm">Your pinned plan progress stays saved.</span>
+        </div>
+        <div class="w-12 h-12 rounded-full bg-dark-secondary-container text-dark-on-secondary-container flex items-center justify-center shrink-0">
+          <span class="material-symbols-outlined text-headline-md" aria-hidden="true">bolt</span>
+        </div>
+      </section>
+
+      <!-- Daily Focus Activities -->
+      <section aria-labelledby="focus-activities-heading" class="flex flex-col gap-2.5">
+        <h3 id="focus-activities-heading" class="font-title text-title-md text-dark-on-surface" data-design-text-token="title-md">Today's mix</h3>
+
+        <!-- Technical Reading -->
+        <a href="#task-reading" class="p-4 rounded-lg bg-dark-surface-container-lowest border border-dark-outline-variant flex items-center justify-between gap-3">
+          <div class="flex items-start gap-3 min-w-0">
+            <div class="w-10 h-10 rounded-md bg-dark-surface-container-low text-dark-primary flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">newspaper</span>
+            </div>
+            <div class="flex flex-col gap-0.5 min-w-0">
+              <span class="font-mono text-mono-sm text-dark-primary" data-design-text-token="mono-sm">Technical reading · 10 min</span>
+              <span class="font-title text-title-md text-dark-on-surface truncate" data-design-text-token="title-md">Read the daily tech digest</span>
+              <span class="font-body text-body-sm text-dark-on-surface-variant" data-design-text-token="body-sm">Tech Feed · 3 curated stories</span>
+            </div>
+          </div>
+          <span class="material-symbols-outlined text-title-md text-dark-on-surface-variant shrink-0" aria-hidden="true">chevron_right</span>
+        </a>
+
+        <!-- Engineering Deep Dive -->
+        <a href="#task-deep-dive" class="p-4 rounded-lg bg-dark-surface-container-lowest border border-dark-outline-variant flex items-center justify-between gap-3">
+          <div class="flex items-start gap-3 min-w-0">
+            <div class="w-10 h-10 rounded-md bg-dark-surface-container-low text-dark-primary flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">menu_book</span>
+            </div>
+            <div class="flex flex-col gap-0.5 min-w-0">
+              <span class="font-mono text-mono-sm text-dark-primary" data-design-text-token="mono-sm">Engineering deep dive · 15 min</span>
+              <span class="font-title text-title-md text-dark-on-surface truncate" data-design-text-token="title-md">Read an engineering deep dive</span>
+              <span class="font-body text-body-sm text-dark-on-surface-variant" data-design-text-token="body-sm">Engineering blogs · Write amplification</span>
+            </div>
+          </div>
+          <span class="material-symbols-outlined text-title-md text-dark-on-surface-variant shrink-0" aria-hidden="true">chevron_right</span>
+        </a>
+
+        <!-- Practice Activity -->
+        <a href="#task-practice" class="p-4 rounded-lg bg-dark-surface-container-lowest border-2 border-dark-primary flex items-center justify-between gap-3">
+          <div class="flex items-start gap-3 min-w-0">
+            <div class="w-10 h-10 rounded-md bg-dark-secondary-container text-dark-on-secondary-container flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">code</span>
+            </div>
+            <div class="flex flex-col gap-0.5 min-w-0">
+              <span class="font-mono text-mono-sm text-dark-primary" data-design-text-token="mono-sm">Practice activity · 25 min</span>
+              <span class="font-title text-title-md text-dark-on-surface truncate" data-design-text-token="title-md">Practice a coding problem</span>
+              <span class="font-body text-body-sm text-dark-on-surface-variant" data-design-text-token="body-sm">Two Sum II · Pattern drill</span>
+            </div>
+          </div>
+          <span class="material-symbols-outlined text-title-md text-dark-primary shrink-0" aria-hidden="true">play_arrow</span>
+        </a>
+
+        <!-- Review Activity -->
+        <a href="#task-review" class="p-4 rounded-lg bg-dark-surface-container-lowest border border-dark-outline-variant flex items-center justify-between gap-3">
+          <div class="flex items-start gap-3 min-w-0">
+            <div class="w-10 h-10 rounded-md bg-dark-surface-container-low text-dark-primary flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">monitor_heart</span>
+            </div>
+            <div class="flex flex-col gap-0.5 min-w-0">
+              <span class="font-mono text-mono-sm text-dark-primary" data-design-text-token="mono-sm">Review activity · 15 min</span>
+              <span class="font-title text-title-md text-dark-on-surface truncate" data-design-text-token="title-md">Study an engineering concept</span>
+              <span class="font-body text-body-sm text-dark-on-surface-variant" data-design-text-token="body-sm">Learning Roadmaps · Consistent hashing</span>
+            </div>
+          </div>
+          <span class="material-symbols-outlined text-title-md text-dark-on-surface-variant shrink-0" aria-hidden="true">chevron_right</span>
+        </a>
+      </section>
+    </main>
+
+    <!-- Primary Bottom Navigation -->
+    <nav aria-label="Bottom navigation" class="fixed bottom-0 inset-x-0 z-30 bg-dark-surface-container-lowest border-t border-dark-outline-variant px-2 pt-2 pb-4 grid grid-cols-5">
+      <a href="#today" aria-current="page" class="flex flex-col items-center gap-0.5 text-dark-primary py-1">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true" style="font-variation-settings: 'FILL' 1;">home</span>
+        <span class="font-label text-label-sm" data-design-text-token="label-sm">Today</span>
+      </a>
+      <a href="#plans" class="flex flex-col items-center gap-0.5 text-dark-on-surface-variant py-1">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">calendar_month</span>
+        <span class="font-label text-label-sm" data-design-text-token="label-sm">Plans</span>
+      </a>
+      <a href="#practice" class="flex flex-col items-center gap-0.5 text-dark-on-surface-variant py-1">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">code</span>
+        <span class="font-label text-label-sm" data-design-text-token="label-sm">Practice</span>
+      </a>
+      <a href="#reels" class="flex flex-col items-center gap-0.5 text-dark-on-surface-variant py-1">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">movie</span>
+        <span class="font-label text-label-sm" data-design-text-token="label-sm">Reels</span>
+      </a>
+      <a href="#more" class="flex flex-col items-center gap-0.5 text-dark-on-surface-variant py-1">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">more_horiz</span>
+        <span class="font-label text-label-sm" data-design-text-token="label-sm">More</span>
+      </a>
+    </nav>
+  </div>
+</body>
+</html>

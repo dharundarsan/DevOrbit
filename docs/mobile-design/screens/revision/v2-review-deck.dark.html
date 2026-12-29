@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Direction B v2 — Review — Flashcard Deck Details — Dark</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" src="../../design-systems/devorbit-mobile/tailwind.config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+  </style>
+</head>
+<body class="bg-dark-background text-dark-text-primary font-body antialiased">
+  <div class="min-h-screen flex flex-col bg-dark-background pb-28">
+    <header class="sticky top-0 z-20 bg-dark-background/95 backdrop-blur px-4 pt-4 pb-3 flex items-center justify-between gap-2 border-b border-dark-outline/60">
+      <a href="#library" aria-label="Back to library" class="w-11 h-11 rounded-full bg-dark-surface border border-dark-outline flex items-center justify-center text-dark-text-primary">
+        <span class="material-symbols-outlined text-section" aria-hidden="true">arrow_back</span>
+      </a>
+      <span class="font-title text-card-title text-dark-text-primary truncate" data-design-text-token="card-title">Deck details</span>
+      <a href="#create" aria-label="Add card to deck" class="w-11 h-11 rounded-full bg-dark-primary-soft text-dark-primary flex items-center justify-center shrink-0">
+        <span class="material-symbols-outlined text-section" aria-hidden="true">add</span>
+      </a>
+    </header>
+
+    <main class="flex-1 px-4 py-4 flex flex-col gap-5">
+      <!-- Deck Summary -->
+      <section aria-label="Deck summary" class="p-4 rounded-xl bg-dark-surface border border-dark-outline flex flex-col gap-3">
+        <div class="flex items-center justify-between gap-2">
+          <span class="px-2.5 py-0.5 rounded-full bg-dark-primary-soft text-dark-primary font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">6 due today</span>
+          <span class="font-mono text-mono-sm text-dark-text-secondary tabular-nums" data-design-text-token="mono-sm">42 cards</span>
+        </div>
+        <h1 class="font-headline text-screen-title text-dark-text-primary" data-design-text-token="screen-title">Data Structures &amp; Algorithms</h1>
+        <div class="h-2 rounded-full bg-dark-surface-elevated overflow-hidden">
+          <div class="h-full rounded-full bg-success" style="width: 88%;"></div>
+        </div>
+        <span class="font-body text-label font-normal text-dark-text-secondary" data-design-text-token="secondary">88% mastered · Next review tomorrow</span>
+      </section>
+
+      <!-- Cards in Deck -->
+      <section aria-label="Cards in deck" class="flex flex-col gap-2.5">
+        <h2 class="font-title text-section text-dark-text-primary" data-design-text-token="section">Cards (42)</h2>
+
+        <div class="p-4 rounded-xl bg-dark-surface border border-dark-outline flex flex-col gap-2">
+          <div class="flex items-start justify-between gap-2">
+            <span class="font-title text-card-title text-dark-text-primary text-pretty" data-design-text-token="card-title">What is the average lookup complexity of a hash map?</span>
+            <a href="#edit" aria-label="Edit card" class="w-9 h-9 rounded-full bg-dark-surface-elevated flex items-center justify-center text-dark-text-secondary shrink-0">
+              <span class="material-symbols-outlined text-card-title" aria-hidden="true">edit</span>
+            </a>
+          </div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="px-2 py-0.5 rounded-full bg-dark-primary-soft text-dark-primary font-mono text-mono-sm" data-design-text-token="mono-sm">Due</span>
+            <span class="px-2 py-0.5 rounded-full bg-dark-surface-elevated text-dark-text-secondary font-mono text-mono-sm" data-design-text-token="mono-sm">#hash-map</span>
+            <span class="px-2 py-0.5 rounded-full bg-dark-surface-elevated text-dark-text-secondary font-mono text-mono-sm" data-design-text-token="mono-sm">#complexity</span>
+          </div>
+        </div>
+
+        <div class="p-4 rounded-xl bg-dark-surface border border-dark-outline flex flex-col gap-2">
+          <div class="flex items-start justify-between gap-2">
+            <span class="font-title text-card-title text-dark-text-primary text-pretty" data-design-text-token="card-title">When do you use BFS vs DFS on a binary tree?</span>
+            <a href="#edit" aria-label="Edit card" class="w-9 h-9 rounded-full bg-dark-surface-elevated flex items-center justify-center text-dark-text-secondary shrink-0">
+              <span class="material-symbols-outlined text-card-title" aria-hidden="true">edit</span>
+            </a>
+          </div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="px-2 py-0.5 rounded-full bg-dark-success-soft text-dark-success font-mono text-mono-sm" data-design-text-token="mono-sm">In 5d</span>
+            <span class="px-2 py-0.5 rounded-full bg-dark-surface-elevated text-dark-text-secondary font-mono text-mono-sm" data-design-text-token="mono-sm">#trees</span>
+          </div>
+        </div>
+
+        <div class="p-4 rounded-xl bg-dark-surface border border-dark-outline flex flex-col gap-2">
+          <div class="flex items-start justify-between gap-2">
+            <span class="font-title text-card-title text-dark-text-primary text-pretty" data-design-text-token="card-title">Why is a monotonic stack useful for Next Greater Element?</span>
+            <a href="#edit" aria-label="Edit card" class="w-9 h-9 rounded-full bg-dark-surface-elevated flex items-center justify-center text-dark-text-secondary shrink-0">
+              <span class="material-symbols-outlined text-card-title" aria-hidden="true">edit</span>
+            </a>
+          </div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="px-2 py-0.5 rounded-full bg-dark-success-soft text-dark-success font-mono text-mono-sm" data-design-text-token="mono-sm">In 9d</span>
+            <span class="px-2 py-0.5 rounded-full bg-dark-surface-elevated text-dark-text-secondary font-mono text-mono-sm" data-design-text-token="mono-sm">#stack</span>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <div class="fixed bottom-0 inset-x-0 z-20 bg-dark-surface border-t border-dark-outline px-4 pt-3 pb-6">
+      <a href="#session" class="w-full min-h-12 rounded-full bg-dark-primary text-dark-on-primary font-label text-body inline-flex items-center justify-center gap-2" data-design-text-token="body">
+        <span>Review due cards (6)</span>
+        <span class="material-symbols-outlined text-section" aria-hidden="true">arrow_forward</span>
+      </a>
+    </div>
+  </div>
+</body>
+</html>

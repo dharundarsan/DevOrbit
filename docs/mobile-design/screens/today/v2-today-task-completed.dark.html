@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Direction B v2 — Today — Task Completed — Dark</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" src="../../design-systems/devorbit-mobile/tailwind.config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+  </style>
+</head>
+<body class="bg-dark-background text-dark-text-primary font-body antialiased">
+  <div class="min-h-screen flex flex-col justify-between bg-dark-background px-4 pt-6 pb-8">
+    <header class="flex items-center justify-between">
+      <span class="font-mono text-mono-sm text-dark-text-secondary" data-design-text-token="mono-sm">DAY 12 · 30-DAY DEVELOPER EDGE</span>
+      <a href="#today" aria-label="Close" class="w-11 h-11 rounded-full bg-dark-surface border border-dark-outline flex items-center justify-center text-dark-text-secondary">
+        <span class="material-symbols-outlined text-section" aria-hidden="true">close</span>
+      </a>
+    </header>
+
+    <main class="flex-1 flex flex-col justify-center gap-5 py-4">
+      <div class="flex flex-col items-center text-center gap-3">
+        <div class="w-16 h-16 rounded-2xl bg-dark-success-soft text-dark-success flex items-center justify-center">
+          <span class="material-symbols-outlined text-display" style="font-variation-settings: 'FILL' 1;" aria-hidden="true">check_circle</span>
+        </div>
+        <div class="flex flex-col gap-1">
+          <h1 class="font-headline text-screen-title text-dark-text-primary" data-design-text-token="screen-title">Task completed</h1>
+          <p class="font-body text-body text-dark-text-secondary" data-design-text-token="body">Solve Two Sum · 25m logged</p>
+        </div>
+      </div>
+
+      <!-- Updated Daily Progress -->
+      <section aria-label="Updated daily progress" class="p-4 rounded-xl bg-dark-surface border border-dark-outline flex flex-col gap-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <span class="font-title text-card-title text-dark-text-primary" data-design-text-token="card-title">Today's progress</span>
+          <span class="font-mono text-mono-sm text-dark-primary tabular-nums" data-design-text-token="mono-sm">3/5 done · 15m left</span>
+        </div>
+        <div class="w-full h-2.5 rounded-full bg-dark-surface-elevated overflow-hidden">
+          <div class="h-full rounded-full bg-dark-primary" style="width: 60%;"></div>
+        </div>
+      </section>
+
+      <!-- Next Recommended Task -->
+      <section aria-label="Next recommended task" class="p-4 rounded-xl bg-dark-primary-soft border border-dark-primary/20 flex items-center justify-between gap-3">
+        <div class="flex flex-col gap-0.5 min-w-0">
+          <span class="font-label text-label text-dark-primary" data-design-text-token="label">Up next · 10m</span>
+          <span class="font-title text-card-title text-dark-text-primary truncate" data-design-text-token="card-title">Review yesterday's flashcards</span>
+          <span class="font-body text-label font-normal text-dark-text-secondary" data-design-text-token="secondary">12 cards due · Spaced revision</span>
+        </div>
+        <span class="w-10 h-10 rounded-full bg-dark-surface text-dark-primary flex items-center justify-center shrink-0">
+          <span class="material-symbols-outlined text-section" aria-hidden="true">style</span>
+        </span>
+      </section>
+    </main>
+
+    <footer class="flex flex-col gap-2.5">
+      <a href="#focus-mode" class="w-full min-h-12 rounded-full bg-dark-primary text-dark-on-primary font-label text-body inline-flex items-center justify-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dark-primary" data-design-text-token="body">
+        <span>Continue learning</span>
+        <span class="material-symbols-outlined text-section" aria-hidden="true">arrow_forward</span>
+      </a>
+      <a href="#today" class="w-full min-h-11 rounded-full bg-dark-surface border border-dark-outline text-dark-text-primary font-label text-label inline-flex items-center justify-center" data-design-text-token="label">Back to Today</a>
+    </footer>
+  </div>
+</body>
+</html>

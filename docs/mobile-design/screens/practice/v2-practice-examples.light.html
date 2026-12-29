@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Direction B v2 — Practice — Examples & Constraints</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" src="../../design-systems/devorbit-mobile/tailwind.config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="bg-background text-text-primary font-body antialiased">
+  <div class="min-h-screen flex flex-col bg-background pb-10">
+    <header class="sticky top-0 z-20 bg-background/95 backdrop-blur px-4 pt-4 pb-3 flex flex-col gap-3 border-b border-outline/60">
+      <div class="flex items-center justify-between gap-2">
+        <a href="#problem" aria-label="Back to problem" class="w-11 h-11 rounded-full bg-surface border border-outline flex items-center justify-center text-text-primary">
+          <span class="material-symbols-outlined text-section" aria-hidden="true">arrow_back</span>
+        </a>
+        <span class="font-title text-card-title text-text-primary truncate" data-design-text-token="card-title">1. Two Sum</span>
+        <span class="w-11 h-11" aria-hidden="true"></span>
+      </div>
+
+      <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar" role="tablist" aria-label="Problem sections">
+        <a href="#problem" role="tab" aria-selected="false" class="min-h-9 px-3.5 rounded-full bg-surface border border-outline text-text-primary font-label text-label inline-flex items-center shrink-0" data-design-text-token="label">Description</a>
+        <button type="button" role="tab" aria-selected="true" class="min-h-9 px-3.5 rounded-full bg-primary text-on-primary font-label text-label shrink-0" data-design-text-token="label">Examples</button>
+        <a href="#solutions" role="tab" aria-selected="false" class="min-h-9 px-3.5 rounded-full bg-surface border border-outline text-text-primary font-label text-label inline-flex items-center shrink-0" data-design-text-token="label">Solutions</a>
+        <a href="#notes" role="tab" aria-selected="false" class="min-h-9 px-3.5 rounded-full bg-surface border border-outline text-text-primary font-label text-label inline-flex items-center shrink-0" data-design-text-token="label">Notes</a>
+        <a href="#history" role="tab" aria-selected="false" class="min-h-9 px-3.5 rounded-full bg-surface border border-outline text-text-primary font-label text-label inline-flex items-center shrink-0" data-design-text-token="label">History</a>
+      </div>
+    </header>
+
+    <main class="flex-1 px-4 py-4 flex flex-col gap-5">
+      <h1 class="font-headline text-screen-title text-text-primary" data-design-text-token="screen-title">Examples &amp; constraints</h1>
+
+      <!-- Examples -->
+      <section aria-label="Examples" class="flex flex-col gap-3">
+        <div class="p-4 rounded-xl bg-surface border border-outline flex flex-col gap-2">
+          <span class="font-mono text-mono-sm text-primary" data-design-text-token="mono-sm">EXAMPLE 1</span>
+          <pre class="p-3 rounded-lg bg-surface-elevated font-mono text-mono-sm text-text-primary overflow-x-auto leading-relaxed">Input: nums = [2, 7, 11, 15], target = 9
+Output: [0, 1]
+Explanation: nums[0] + nums[1] == 9, so return [0, 1].</pre>
+        </div>
+
+        <div class="p-4 rounded-xl bg-surface border border-outline flex flex-col gap-2">
+          <span class="font-mono text-mono-sm text-primary" data-design-text-token="mono-sm">EXAMPLE 2</span>
+          <pre class="p-3 rounded-lg bg-surface-elevated font-mono text-mono-sm text-text-primary overflow-x-auto leading-relaxed">Input: nums = [3, 2, 4], target = 6
+Output: [1, 2]</pre>
+        </div>
+
+        <div class="p-4 rounded-xl bg-surface border border-outline flex flex-col gap-2">
+          <span class="font-mono text-mono-sm text-primary" data-design-text-token="mono-sm">EXAMPLE 3</span>
+          <pre class="p-3 rounded-lg bg-surface-elevated font-mono text-mono-sm text-text-primary overflow-x-auto leading-relaxed">Input: nums = [3, 3], target = 6
+Output: [0, 1]</pre>
+        </div>
+      </section>
+
+      <!-- Constraints -->
+      <section aria-label="Constraints" class="p-4 rounded-xl bg-surface border border-outline flex flex-col gap-2.5">
+        <h2 class="font-title text-card-title text-text-primary" data-design-text-token="card-title">Constraints</h2>
+        <ul class="flex flex-col gap-2 font-mono text-mono-sm text-text-primary">
+          <li class="flex items-center gap-2">
+            <span class="w-1.5 h-1.5 rounded-full bg-primary shrink-0"></span>
+            <span>2 &lt;= nums.length &lt;= 10^4</span>
+          </li>
+          <li class="flex items-center gap-2">
+            <span class="w-1.5 h-1.5 rounded-full bg-primary shrink-0"></span>
+            <span>-10^9 &lt;= nums[i] &lt;= 10^9</span>
+          </li>
+          <li class="flex items-center gap-2">
+            <span class="w-1.5 h-1.5 rounded-full bg-primary shrink-0"></span>
+            <span>-10^9 &lt;= target &lt;= 10^9</span>
+          </li>
+          <li class="flex items-center gap-2">
+            <span class="w-1.5 h-1.5 rounded-full bg-primary shrink-0"></span>
+            <span>Only one valid answer exists.</span>
+          </li>
+        </ul>
+      </section>
+    </main>
+  </div>
+</body>
+</html>

@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Direction B v2: Sign In — DevOrbit</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" src="../../design-systems/devorbit-mobile/tailwind.config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+  </style>
+</head>
+<body class="bg-background text-text-primary font-body antialiased">
+  <div class="min-h-screen flex flex-col justify-between bg-background px-4 pt-4 pb-8">
+    <div class="flex flex-col gap-5">
+      <header class="flex items-center justify-between gap-2">
+        <a href="#welcome" aria-label="Back" class="w-11 h-11 rounded-full bg-surface border border-outline flex items-center justify-center text-text-primary">
+          <span class="material-symbols-outlined text-section" aria-hidden="true">arrow_back</span>
+        </a>
+        <div class="flex items-center gap-2">
+          <span class="w-8 h-8 rounded-lg bg-primary text-on-primary flex items-center justify-center">
+            <span class="material-symbols-outlined text-card-title" aria-hidden="true">orbit</span>
+          </span>
+          <span class="font-headline text-card-title text-text-primary" data-design-text-token="card-title">DevOrbit</span>
+        </div>
+        <span class="w-11 h-11" aria-hidden="true"></span>
+      </header>
+
+      <main class="flex flex-col gap-5">
+        <div class="flex flex-col gap-1">
+          <h1 class="font-headline text-screen-title text-text-primary" data-design-text-token="screen-title">Welcome back</h1>
+          <p class="font-body text-label font-normal text-text-secondary" data-design-text-token="secondary">Sign in to resume Day 12 of your learning plan.</p>
+        </div>
+
+        <div class="flex flex-col gap-2.5">
+          <button type="button" class="w-full min-h-11 px-4 rounded-xl bg-surface border border-outline text-text-primary font-label text-label inline-flex items-center justify-center gap-2.5" data-design-text-token="label">
+            <span class="material-symbols-outlined text-section text-text-primary" aria-hidden="true">terminal</span>
+            <span>Continue with GitHub</span>
+          </button>
+          <button type="button" class="w-full min-h-11 px-4 rounded-xl bg-surface border border-outline text-text-primary font-label text-label inline-flex items-center justify-center gap-2.5" data-design-text-token="label">
+            <span class="material-symbols-outlined text-section text-info" aria-hidden="true">account_circle</span>
+            <span>Continue with Google</span>
+          </button>
+        </div>
+
+        <div class="flex items-center gap-3">
+          <span class="flex-1 h-px bg-outline"></span>
+          <span class="font-mono text-mono-sm text-text-secondary" data-design-text-token="mono-sm">OR WITH EMAIL</span>
+          <span class="flex-1 h-px bg-outline"></span>
+        </div>
+
+        <form class="flex flex-col gap-4" onsubmit="return false;">
+          <div class="flex flex-col gap-1.5">
+            <label for="email" class="font-label text-label text-text-primary" data-design-text-token="label">Email address</label>
+            <input id="email" type="email" value="dharun@devorbit.dev" class="w-full min-h-11 px-3.5 rounded-xl bg-surface border border-outline text-body text-text-primary focus:border-primary focus:ring-primary" />
+          </div>
+
+          <div class="flex flex-col gap-1.5">
+            <div class="flex items-center justify-between">
+              <label for="password" class="font-label text-label text-text-primary" data-design-text-token="label">Password</label>
+              <a href="#forgot" class="font-label text-label text-primary" data-design-text-token="label">Forgot password?</a>
+            </div>
+            <div class="relative">
+              <input id="password" type="password" value="••••••••••••" class="w-full min-h-11 pl-3.5 pr-11 rounded-xl bg-surface border border-outline text-body text-text-primary focus:border-primary focus:ring-primary" />
+              <button type="button" id="toggle-pw" aria-label="Show password" class="absolute right-1 top-1/2 -translate-y-1/2 w-10 h-10 flex items-center justify-center text-text-secondary">
+                <span class="material-symbols-outlined text-section" aria-hidden="true">visibility</span>
+              </button>
+            </div>
+          </div>
+
+          <button type="submit" class="w-full min-h-12 rounded-full bg-primary text-on-primary font-label text-body inline-flex items-center justify-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" data-design-text-token="body">
+            <span>Sign in</span>
+            <span class="material-symbols-outlined text-section" aria-hidden="true">arrow_forward</span>
+          </button>
+        </form>
+      </main>
+    </div>
+
+    <footer class="pt-6 text-center">
+      <p class="font-body text-label font-normal text-text-secondary" data-design-text-token="secondary">
+        New to DevOrbit? <a href="#signup" class="font-label text-label text-primary" data-design-text-token="label">Create account</a>
+      </p>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      var pw = document.getElementById('password');
+      var btn = document.getElementById('toggle-pw');
+      btn.addEventListener('click', function () {
+        var hidden = pw.type === 'password';
+        pw.type = hidden ? 'text' : 'password';
+        btn.querySelector('span').textContent = hidden ? 'visibility_off' : 'visibility';
+        btn.setAttribute('aria-label', hidden ? 'Hide password' : 'Show password');
+      });
+    })();
+  </script>
+</body>
+</html>

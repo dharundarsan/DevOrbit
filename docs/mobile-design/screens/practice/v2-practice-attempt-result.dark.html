@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Direction B v2 — Practice — Attempt Result — Dark</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" src="../../design-systems/devorbit-mobile/tailwind.config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+  </style>
+</head>
+<body class="bg-dark-background text-dark-text-primary font-body antialiased">
+  <div class="min-h-screen flex flex-col bg-dark-background pb-10">
+    <header class="px-4 pt-4 pb-3 flex items-center justify-between">
+      <span class="w-11 h-11" aria-hidden="true"></span>
+      <span class="font-title text-card-title text-dark-text-primary" data-design-text-token="card-title">Attempt saved</span>
+      <a href="#explorer" aria-label="Close" class="w-11 h-11 rounded-full bg-dark-surface border border-dark-outline flex items-center justify-center text-dark-text-primary">
+        <span class="material-symbols-outlined text-section" aria-hidden="true">close</span>
+      </a>
+    </header>
+
+    <main class="flex-1 px-4 py-6 flex flex-col items-center justify-center gap-6">
+      <div class="w-16 h-16 rounded-full bg-dark-success-soft text-dark-success flex items-center justify-center">
+        <span class="material-symbols-outlined text-display" style="font-variation-settings: 'FILL' 1;" aria-hidden="true">check_circle</span>
+      </div>
+
+      <div class="flex flex-col items-center text-center gap-1.5">
+        <span class="font-mono text-mono-sm text-dark-success" data-design-text-token="mono-sm">SOLVED · 14 MIN</span>
+        <h1 class="font-headline text-display text-dark-text-primary" data-design-text-token="display">Two Sum logged</h1>
+        <p class="font-body text-body text-dark-text-secondary max-w-xs text-pretty" data-design-text-token="body">Your TypeScript v3 solution and notes have been saved to your attempt history.</p>
+      </div>
+
+      <div class="w-full p-4 rounded-xl bg-dark-surface border border-dark-outline flex flex-col gap-3">
+        <div class="flex items-center justify-between">
+          <span class="font-body text-label font-normal text-dark-text-secondary" data-design-text-token="secondary">Difficulty felt</span>
+          <span class="px-2.5 py-0.5 rounded-full bg-dark-primary-soft text-dark-primary font-label text-label" data-design-text-token="label">Moderate</span>
+        </div>
+        <div class="flex items-center justify-between">
+          <span class="font-body text-label font-normal text-dark-text-secondary" data-design-text-token="secondary">Next revision</span>
+          <span class="font-mono text-mono-sm text-dark-text-primary tabular-nums" data-design-text-token="mono-sm">In 3 days · Jan 1</span>
+        </div>
+        <div class="flex items-center justify-between">
+          <span class="font-body text-label font-normal text-dark-text-secondary" data-design-text-token="secondary">Blind 75 progress</span>
+          <span class="font-mono text-mono-sm text-dark-success tabular-nums" data-design-text-token="mono-sm">49 / 75 solved</span>
+        </div>
+      </div>
+
+      <div class="w-full flex flex-col gap-3">
+        <a href="#explorer" class="w-full min-h-12 rounded-full bg-dark-primary text-dark-on-primary font-label text-body inline-flex items-center justify-center gap-2" data-design-text-token="body">
+          <span>Next problem</span>
+          <span class="material-symbols-outlined text-section" aria-hidden="true">arrow_forward</span>
+        </a>
+        <a href="#attempt-history" class="w-full min-h-12 rounded-full bg-dark-surface border border-dark-outline text-dark-text-primary font-label text-label inline-flex items-center justify-center" data-design-text-token="label">View attempt history</a>
+      </div>
+    </main>
+  </div>
+</body>
+</html>

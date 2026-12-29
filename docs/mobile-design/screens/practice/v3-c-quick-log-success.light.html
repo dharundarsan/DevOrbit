@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bv3 — Correction — Quick Log — Successful Logging — Light</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" src="../../tailwind.config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&family=Geist:wght@400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-screen flex flex-col bg-light-surface pb-10">
+    <header class="sticky top-0 z-20 px-4 pt-3 pb-3 bg-light-surface/95 backdrop-blur border-b border-light-outline-variant flex items-center justify-between gap-2">
+      <a href="#back" aria-label="Back" class="w-11 h-11 rounded-full bg-light-surface-container-low border border-light-outline-variant text-light-on-surface flex items-center justify-center shrink-0">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_back</span>
+      </a>
+      <h1 class="font-title text-title-md text-light-on-surface truncate" data-design-text-token="title-md">Attempt logged</h1>
+      <div class="w-11 h-11 shrink-0" aria-hidden="true"></div>
+    </header>
+    <main class="flex-1 px-4 py-6 flex flex-col gap-5">
+      <section class="p-5 rounded-xl bg-success-container text-on-success-container flex flex-col gap-2">
+        <span class="material-symbols-outlined text-headline-md" aria-hidden="true">task_alt</span>
+        <h2 class="font-headline text-headline-sm" data-design-text-token="headline-sm">Valid Anagram logged</h2>
+        <p class="font-body text-body-sm" data-design-text-token="body-sm">Added to Problem Log · Enrolled in Daily Revision follow-up stage.</p>
+      </section>
+      <div class="flex flex-col gap-2">
+        <a href="#practice-overview" class="min-h-11 rounded-md bg-light-primary text-light-on-primary font-label text-label-md flex items-center justify-center" data-design-text-token="label-md">Back to Practice</a>
+        <a href="#quick-log" class="min-h-11 rounded-md bg-light-surface-container-low border border-light-outline-variant text-light-on-surface font-label text-label-md flex items-center justify-center" data-design-text-token="label-md">Log another problem</a>
+      </div>
+    </main>
+  </div>
+</body>
+</html>

@@ -11,15 +11,25 @@ await mkdir('output/reels-redesign',{recursive:true});
 try{
  for(const isNative of process.env.WEB_ONLY ? [false] : [false,true]){
   const page=await browser.newPage({viewport:{width:isNative?390:1440,height:1000}});const errors=[];page.on('pageerror',e=>errors.push(e.message));
-  if(!isNative){
+  if (isNative) {
+    // The production Expo bundle requires HTTPS. Map only the test origin to local static files.
+    await page.context().route('**/*', async route => {
+      const url = new URL(route.request().url());
+      if (url.origin !== 'https://reels.test' || url.pathname.startsWith('/api/')) return route.abort();
+      const response = await route.fetch({ url: 'http://127.0.0.1:' + native.address().port + url.pathname + url.search, maxRedirects: 0 });
+      return route.fulfill({ response });
+    });
+  }
   await page.route('**/api/v1/session',route=>route.fulfill({json:{user:null}}));
   await page.route('**/api/v1/config',route=>route.fulfill({json:{}}));
- }
   await page.route('**/api/v1/articles?*',r=>r.fulfill({json:{items:stories,sources:[],cursor:null}}));
   await page.route('**/api/v1/articles/*/preview',r=>r.fulfill({json:{html:'<p>Full-frame diffusion models can blur small product labels during denoise passes.</p><h2>How the pipeline works</h2><p>Compute the tightest region around the mask, run inference on the crop alone, and draw back onto the untouched base layer.</p><pre><code class="language-ts">const roi = expandBounds(mask.bounds, 32);\nctx.drawImage(result, roi.x, roi.y);</code></pre><p>This approach reduces memory use while preserving the rest of the image.</p>'}}));
-  if(isNative){await page.goto('http://127.0.0.1:'+native.address().port);await page.getByRole('button',{name:'Continue as guest',exact:true}).click();await page.getByText('Read the Tech Feed',{exact:true}).first().click();await page.getByRole('button',{name:'Reels',exact:true}).click();}
+  if(isNative){await page.goto('https://reels.test');await page.getByRole('button',{name:'Continue as guest',exact:true}).click();await page.getByText('Read the Tech Feed',{exact:true}).first().click();await page.getByRole('button',{name:'Reels',exact:true}).click();}
   else await page.goto('http://127.0.0.1:5395/app/reels');
-  await page.getByRole('heading',{name:stories[0].title,exact:true}).waitFor();
+  await page.getByRole('heading',{name:stories[0].title,exact:true}).waitFor().catch(async error => {
+    console.error(isNative ? 'Expo' : 'Web', errors, (await page.locator('body').innerText()).slice(-700));
+    throw error;
+  });
   await page.getByText('This approach reduces memory use while preserving the rest of the image.',{exact:true}).waitFor();
   assert.equal(await page.evaluate(()=>document.body.scrollWidth>innerWidth),false);
   await page.screenshot({path:'output/reels-redesign/'+(isNative?'mobile-app':'desktop')+'.png'});
@@ -30,7 +40,7 @@ try{
   if(isNative) await page.getByRole('button',{name:'Save to Vault',exact:true}).click();
   else await page.getByRole('dialog', { name: 'Practice this · 2 min' }).getByRole('button',{name:'Save to Vault',exact:true}).click();
   await page.getByText('Practice this · 2 min',{exact:true}).waitFor({state:'hidden'});
-  await page.getByRole('button',{name:'Mark read & Next →',exact:true}).click();
+  await page.getByRole('button',{name:isNative?'Mark read & Next':'Mark read & Next →',exact:true}).click();
   await page.getByRole('heading',{name:stories[1].title,exact:true}).waitFor();
   if(!isNative){await page.setViewportSize({width:390,height:884});await page.screenshot({path:'output/reels-redesign/mobile-web.png'});}
   else{await page.getByRole('button',{name:'Reading controls',exact:true}).click();await page.getByRole('button',{name:'Large',exact:true}).click();await page.getByRole('button',{name:'Close',exact:true}).click();}

@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bv3 — Batch 4 — Feed — Contextual Actions — Light</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" src="../../tailwind.config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&family=Geist:wght@400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-screen flex flex-col justify-between bg-light-surface relative">
+    <!-- Dimmed Article Context -->
+    <div class="px-4 pt-6 flex flex-col gap-3">
+      <h1 class="font-headline text-headline-md text-light-on-surface" data-design-text-token="headline-md">How Uber scales multi-region Kafka replication</h1>
+      <p class="font-body text-body-md text-light-on-surface" data-design-text-token="body-md">
+        <mark class="bg-light-secondary-container text-light-on-secondary-container px-1 rounded">Periodic offset-sync checkpoints map source offsets to target offsets deterministically</mark> without replaying duplicate events.
+      </p>
+    </div>
+
+    <!-- Native Text-Selection Action Sheet -->
+    <section aria-label="Text selection actions" class="rounded-t-2xl bg-light-surface-container-lowest border-t border-light-outline-variant p-4 pb-8 flex flex-col gap-3 shadow-lg">
+      <div class="w-10 h-1 rounded-full bg-light-outline-variant mx-auto"></div>
+      <div class="p-3 rounded-md bg-light-surface-container-low border border-light-outline-variant">
+        <span class="font-mono text-mono-sm text-light-on-surface-variant line-clamp-2" data-design-text-token="mono-sm">"Periodic offset-sync checkpoints map source offsets to target offsets deterministically"</span>
+      </div>
+
+      <!-- Pro Restriction State for Contextual AI -->
+      <div class="p-3.5 rounded-lg bg-light-secondary-container text-light-on-secondary-container flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2 min-w-0">
+          <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">lock</span>
+          <div class="flex flex-col min-w-0">
+            <span class="font-title text-title-md" data-design-text-token="title-md">Explain with AI (Pro)</span>
+            <span class="font-body text-body-sm" data-design-text-token="body-sm">Upgrade to DevOrbit Pro for inline explanations.</span>
+          </div>
+        </div>
+        <a href="#pro" class="min-h-11 px-3 rounded-md bg-light-primary text-light-on-primary font-label text-label-md inline-flex items-center shrink-0" data-design-text-token="label-md">Unlock</a>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2">
+        <button type="button" class="min-h-11 px-3 rounded-md bg-light-surface-container-low border border-light-outline-variant text-light-on-surface font-label text-label-md inline-flex items-center gap-2" data-design-text-token="label-md">
+          <span class="material-symbols-outlined text-body-lg text-light-primary" aria-hidden="true">border_color</span>
+          <span>Save highlight</span>
+        </button>
+        <button type="button" class="min-h-11 px-3 rounded-md bg-light-surface-container-low border border-light-outline-variant text-light-on-surface font-label text-label-md inline-flex items-center gap-2" data-design-text-token="label-md">
+          <span class="material-symbols-outlined text-body-lg text-light-primary" aria-hidden="true">note_add</span>
+          <span>Create note</span>
+        </button>
+        <a href="#practice" class="min-h-11 px-3 rounded-md bg-light-surface-container-low border border-light-outline-variant text-light-on-surface font-label text-label-md inline-flex items-center gap-2" data-design-text-token="label-md">
+          <span class="material-symbols-outlined text-body-lg text-light-primary" aria-hidden="true">bolt</span>
+          <span>Practice</span>
+        </a>
+        <button type="button" class="min-h-11 px-3 rounded-md bg-light-surface-container-low border border-light-outline-variant text-light-on-surface font-label text-label-md inline-flex items-center gap-2" data-design-text-token="label-md">
+          <span class="material-symbols-outlined text-body-lg text-light-primary" aria-hidden="true">content_copy</span>
+          <span>Copy text</span>
+        </button>
+      </div>
+    </section>
+  </div>
+</body>
+</html>

@@ -1,76 +1,247 @@
-import React, { useState } from 'react';
-import { Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import Svg, { Path, Defs, Pattern, Circle, Rect } from 'react-native-svg';
+import React, { useEffect, useState } from 'react';
+import { ScrollView, StyleSheet, View } from 'react-native';
+import Svg, { Path } from 'react-native-svg';
+import graph from '../../shared/roadmap-graph.json';
 import metadata from '../../shared/roadmap-design-meta.json';
-import mobileMetadata from '../../shared/roadmap-mobile-meta.json';
-import templates from '../../shared/roadmap-templates.json';
-import { engineeringPaths, pathActivities, pathSchedule, combinePathSchedule } from '../../shared/engineering-paths.js';
-import { addDays, localDay, planSchedule, assertPathPreviewDay } from '../../shared/model.js';
-import { roadmap, problems } from '../../shared/catalog.js';
+import { engineeringPaths, pathActivities } from '../../shared/engineering-paths.js';
+import { problems, roadmap } from '../../shared/catalog.js';
+import { practiceStatus, planDayAccess, planSchedule } from '../../shared/model.js';
+import { taskIdentity } from '../../shared/planning.js';
 import { useWorkspace } from './state';
-import { useAction } from './ui';
+import { Action, Badge, Copy, Surface, Tap, layout as s, useColors, useWorkspaceClock } from './native-design';
+import { DesignPage, Icon, IconButton, Notice, Progress, Row, SearchField, Segments, useAction } from './ui';
 import { openLink } from './api';
 
-const text=n=>typeof n==='string'?n:n.children.map(text).join('');
-const nodes=(n,test)=>typeof n==='string'?[]:[...(test(n)?[n]:[]),...n.children.flatMap(c=>nodes(c,test))];
-const tree=nodes(templates.mobile_learning_roadmaps_dsa_patterns,n=>n.tag==='svg')[0];
-const treeNodes=nodes(templates.mobile_learning_roadmaps_dsa_patterns,n=>n.tag==='button'&&n.attrs.style?.includes('left:'));
-const hours=n=>Number((n/60).toFixed(1))+' hrs';
-const shortModules=['API Contracts & Idempotency','Auth, Sessions & RBAC','Caching & Rate Limiting','Async Worker Queues','Concurrency & Backpressure','Capstone Order Service'];
-const icons={backend:'dns',systems:'hub',databases:'database',ai:'psychology',frontend:'web',cloud:'cloud',fundamentals:'memory',quality:'verified_user'};
-const meta=p=>mobileMetadata.find(m=>m.title===p.title)||metadata.find(m=>m.title===p.title)||{description:p.description,skills:[]};
-const Icon=({name,color='#d0bcff',size=16})=><Text style={{fontFamily:'MaterialSymbols',fontSize:size,lineHeight:size,color}}>{name}</Text>;
-function Control({children,onPress,selected,primary,style,disabled,label,icon}){return <Pressable accessibilityRole="button" accessibilityLabel={label||React.Children.toArray(children).filter(value=>typeof value==='string'||typeof value==='number').join('')} accessibilityState={{selected,disabled}} disabled={disabled} onPress={onPress} style={[s.button,selected&&s.chosen,primary&&s.primary,style]}>{icon&&<Icon name={icon} color={primary?'#3c0091':'#d0bcff'}/>}<Text style={[s.label,selected&&{color:'#c3adf7'},primary&&{color:'#3c0091'}]}>{children}</Text></Pressable>;}
+const hours = items => Number((items.reduce((sum, item) => sum + item.minutes, 0) / 60).toFixed(1)) + ' hrs';
+const groups = ['All paths', ...new Set(engineeringPaths.map(path => path.group))];
+const overview = path => metadata.find(item => item.title === path.title);
+const patternNames = graph.mobile.nodes.map(node => node.label === 'Sliding Win.' ? 'Sliding Window' : node.label);
+const dependencies = {
+  'Binary Search': ['Two Pointers', 'Stack'],
+  Trees: ['Binary Search', 'Linked List'],
+};
+const patterns = patternNames.map((name, i) => {
+  const [, description, parent] = roadmap.find(row => row[0] === name);
+  const { left, top, width } = graph.mobile.nodes[i].position;
+  return { name, description, parents: dependencies[name] || (parent ? [parent] : []),
+    left: parseInt(left, 10), top: parseInt(top, 10), width: parseInt(width, 10),
+    problems: problems.filter(item => item.topic === name) };
+});
 
-export default function RoadmapDesign({navigation}){
- const {state,act}=useWorkspace();const action=useAction();
- const [tab,setTab]=useState('DSA patterns'),[group,setGroup]=useState('All'),[path,setPath]=useState(null),[module,setModule]=useState(0),[pattern,setPattern]=useState('Two Pointers');
- const [adding,setAdding]=useState(false),[target,setTarget]=useState(''),[pace,setPace]=useState(60),[selected,setSelected]=useState([]),[split,setSplit]=useState(false),[reviewed,setReviewed]=useState(false),[editing,setEditing]=useState(false),[expanded,setExpanded]=useState(false);
- const [placement,setPlacement]=useState('after');
- const [previewNow,setPreviewNow]=useState(()=>new Date());
- const [previewExpanded,setPreviewExpanded]=useState(false);
- const entry=state.enrollments.find(e=>e.id===target);
- const openAdd=p=>{setPath(p);setPreviewNow(new Date());setPlacement('after');setAdding(true);setSelected(pathActivities(p).map(({id,title,minutes})=>({id,title,minutes})));setTarget(state.activePlan||'');setPace(60);setReviewed(false);setSplit(false);setEditing(false);};
- let days=[],issue='',offset=entry?.plan.days.length??0;if(path&&adding)try{days=pathSchedule(path,selected,pace,split);if(entry&&placement==='together'){const combined=combinePathSchedule(entry.plan.days,days,pace,split,planSchedule(entry,state.preferences.timezone,previewNow).currentDay);offset=combined.offset;days=combined.days.slice(offset);}}catch(e){issue=e.message;}
- if(entry&&!issue&&adding){if(planSchedule(entry,state.preferences.timezone,previewNow).currentDay>entry.plan.days.length)issue='This plan ended before today. Create a new plan.';else if(offset+days.length>90)issue='Combined schedule exceeds 90 days.';else if(entry.plan.sources.some(s=>s.name==='Engineering path: '+path.id))issue='Already added. Edit the activities in Plans.';}
- const start=entry?addDays(planSchedule(entry,state.preferences.timezone,previewNow).start,offset):localDay(previewNow,state.preferences.timezone);
- const previewDay=localDay(previewNow,entry?.timezone??state.preferences.timezone);
- const mobileOrder=[...mobileMetadata.map(m=>m.title),...metadata.map(m=>m.title),...engineeringPaths.map(p=>p.title)];
- const ordered=[...new Set(mobileOrder)].map(title=>engineeringPaths.find(p=>p.title===title)).filter(Boolean);
- const title=p=>pathActivities(p).reduce((n,t)=>n+t.minutes,0);
- const groupMap={'Core Systems':'Core Systems','Product & AI':'Product & AI',Infra:'Infra & Quality'};
- const update=(id,values)=>{setSelected(items=>items.map(t=>t.id===id?{...t,...values}:t));setReviewed(false);};
- const pathCard=p=><View key={p.id} style={s.card}>
-  <View style={s.row}><View style={s.tile}><Icon name={icons[p.id]} size={20}/></View><View style={{flex:1,gap:3}}><View style={s.row}><Text style={[s.title,{fontSize:16,lineHeight:24,flex:1}]}>{p.title}</Text><Text style={[s.badge,p.id==='systems'&&{color:'#fbbf24'},p.id==='ai'&&{color:'#4ade80'}]}>{p.id==='systems'?'Advanced':p.id==='ai'?'Popular':'Intermediate'}</Text></View><Text style={s.mono}>{p.modules.length} modules • {hours(title(p))}</Text></View></View>
-  <Text style={s.small}>{meta(p).description}</Text><View style={[s.row,s.divider]}><Control style={s.flex} onPress={()=>{setPath(p);setModule(0);}}>Syllabus</Control><Control primary style={s.flex} onPress={()=>openAdd(p)} icon="add">Add to plan</Control></View>
- </View>;
- return <SafeAreaView edges={['top','left','right']} style={s.screen}>
-  <View style={[s.header,path&&{height:61}]}>{path?<><Control label="Back to Engineering paths" icon="arrow_back" onPress={()=>setPath(null)} style={s.square}/><Text style={[s.title,{fontSize:16,lineHeight:24,flex:1}]}>{path.title}</Text><Control primary onPress={()=>openAdd(path)}>+ Add to plan</Control></>:<><View style={[s.tile,{width:32,height:32,backgroundColor:'#a078ff'}]}><Icon name="orbit" color="#14003b"/></View><Text style={[s.title,{fontSize:22,lineHeight:28,flex:1}]}>Roadmaps</Text><Control label="Search roadmaps" icon="search" style={s.round} onPress={()=>setExpanded(!expanded)}/></>}</View>
-  <ScrollView contentContainerStyle={s.content} key={path?.id||tab}>
-   {!path?<><View style={[s.row,s.tabs]}>{['DSA patterns','Engineering paths'].map(name=><Control key={name} style={[s.flex,{minHeight:32,borderWidth:0,backgroundColor:tab===name?'#513e7f':'transparent'}]} selected={tab===name} onPress={()=>setTab(name)}>{name}</Control>)}</View>
-    {expanded&&<TextInput style={s.input} accessibilityLabel="Search paths" placeholder="Search paths" placeholderTextColor="#958ea0" onChangeText={value=>setGroup(value?'Search:'+value:'All')}/>}
-    {tab==='Engineering paths'?<><ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{gap:8}}>{['All','Core Systems','Product & AI','Infra'].map(g=><Control key={g} selected={group===g} style={s.pill} onPress={()=>setGroup(g)}>{g==='All'?'All (8)':g}</Control>)}</ScrollView>{ordered.filter(p=>group==='All'||p.group===groupMap[group]||group.startsWith('Search:')&&p.title.toLowerCase().includes(group.slice(7).toLowerCase())).map(pathCard)}</>:<>
-     <View style={[s.card,{backgroundColor:'#0f0d15',padding:16}]}><View style={{height:310}}><Svg width="100%" height={310} viewBox="0 0 326 310" style={StyleSheet.absoluteFill}><Defs><Pattern id="roadmap-dots" width="20" height="20" patternUnits="userSpaceOnUse"><Circle cx="1" cy="1" r="1" fill="#494454"/></Pattern></Defs><Rect width="326" height="310" fill="url(#roadmap-dots)"/>{tree.children.filter(n=>typeof n!=='string'&&n.tag==='path').map((n,i)=><Path key={i} d={n.attrs.d} stroke={n.attrs.stroke} strokeWidth={Number(n.attrs['stroke-width'])} strokeDasharray={n.attrs['stroke-dasharray']}/>)}</Svg>{treeNodes.map((n,i)=>{const styles=Object.fromEntries(n.attrs.style.split(';').filter(v=>v.includes(':')).map(v=>{const[k,value]=v.split(':');return[k.trim(),parseFloat(value)];}));const name=text(n).trim();return <Control key={i} style={{position:'absolute',left:styles.left,top:styles.top,width:styles.width,height:36,paddingHorizontal:3,backgroundColor:pattern===name?'#513e7f':'#211e27'}} selected={pattern===name} onPress={()=>setPattern(name)}>{name}</Control>;})}</View></View>
-     <View style={[s.card,{borderColor:'#6f6187'}]}><View style={s.row}><Text style={[s.title,{fontSize:16,lineHeight:24,flex:1}]}>{pattern}</Text><Text style={s.mono}>{problems.filter(p=>p.topic===pattern).length} problems</Text></View><Text style={s.small}>{pattern==='Two Pointers'?'Converge opposite ends or fast/slow indices to turn O(n²) scans into linear time.':roadmap.find(r=>r[0]===pattern)?.[1]||'Explore this pattern through practice.'}</Text><View style={s.row}><Control primary style={s.flex} icon="bolt" onPress={()=>navigation.navigate('PracticeTracker',{topic:pattern})}>Practice</Control><Control style={s.flex} icon="event_note" onPress={()=>navigation.navigate('Plans')}>Add to Plan</Control></View></View>
-    </>}
-   </>:<>
-    <View style={s.card}><View style={s.row}><View style={s.tile}><Icon name={icons[path.id]}/></View><Text style={s.badge}>{path.level}</Text><Text style={[s.mono,{marginLeft:'auto'}]}>{path.modules.length} modules • {hours(title(path))}</Text></View><Text style={[s.small,{fontSize:14,lineHeight:16}]}>{path.id==='backend'?'Design resilient services: REST & gRPC contracts, stateless auth, Redis caching, rate limiting, and worker queues.':meta(path).description}</Text><View style={[s.row,s.divider]}><View style={s.stat}><Text style={s.small}>Pace</Text><Text style={s.label}>{Math.ceil(title(path)/60/7)} wks @ 1 hr/day</Text></View><View style={s.stat}><Text style={s.small}>Practice</Text><Text style={s.label}>{Math.max(0,path.modules.length-1)} labs + Capstone</Text></View></View></View>
-    <View style={s.row}><Text style={[s.title,{fontSize:16,lineHeight:24,flex:1}]}>Syllabus modules</Text><Text style={s.mono}>{path.modules.length} modules</Text></View>
-    {path.modules.map((m,i)=><View key={m.id} style={[s.module,{marginBottom:-6},i===0&&{marginTop:-8},module===i&&{borderColor:'#6f6187'}]}><Pressable accessibilityRole="button" accessibilityLabel={m.title} accessibilityState={{expanded:module===i}} onPress={()=>setModule(module===i?-1:i)} style={[s.row,{padding:14}]}><Text style={s.moduleBadge}>M{i+1}</Text><Text style={[s.label,{flex:1,fontSize:14,lineHeight:20}]}>{path.id==='backend'?shortModules[i]:m.title}</Text><Text style={s.mono}>{hours(m.activities.reduce((n,t)=>n+t.minutes,0))}</Text></Pressable>{module===i&&<View style={[s.divider,{padding:14,paddingTop:8,gap:6}]}>{(path.id==='backend'&&i===0?[m.activities[0],m.activities[2]]:m.activities).map(t=><Pressable key={t.id} accessibilityRole="button" onPress={()=>t.url?action.run(()=>openLink(t.url)):navigation.navigate('Vault')} style={[s.row,{paddingHorizontal:10,paddingVertical:6,backgroundColor:'#211e27',borderRadius:8}]}><Text style={[s.small,{flex:1}]}>{path.id==='backend'&&i===0?(t.kind==='Build'?'Lab: Idempotent webhook':'OpenAPI & Protobuf schemas'):t.title}</Text><Text style={s.mono}>{t.minutes}m</Text></Pressable>)}</View>}</View>)}
-   </>}
-  </ScrollView>
-  <Modal visible={adding} animationType="slide" onRequestClose={()=>setAdding(false)}><SafeAreaView style={s.screen}>
-   <View style={s.header}><Control style={s.square} icon="close" label="Close add path" onPress={()=>setAdding(false)}/><Text style={[s.label,{flex:1,fontSize:16}]}>Add to study plan</Text><Text style={s.mono}>{path?.modules.length} modules</Text></View>
-   {path&&<><ScrollView contentContainerStyle={s.content}>
-    <View style={[s.card,s.row]}><View style={s.tile}><Icon name={icons[path.id]}/></View><View><Text style={s.label}>{path.title}</Text><Text style={s.mono}>{hours(title(path))} • {path.level}</Text></View></View>
-    <Text style={s.label}>1. Target learning plan</Text>{[...state.enrollments.map(e=>({id:e.id,name:e.plan.title,note:(e.id===state.activePlan?'Active':'Enrolled')+' • '+Math.round(e.plan.days.flatMap(d=>d.tasks).reduce((n,t)=>n+t.minutes,0)/e.plan.days.length)+' mins/day'})),{id:'',name:'Create new plan',note:'New “'+path.title+'” track'}].map(e=><Pressable accessibilityRole="button" accessibilityLabel={e.name} key={e.id} onPress={()=>{setTarget(e.id);setReviewed(false);}} style={[s.target,target===e.id&&{backgroundColor:'#302441',borderColor:'#d0bcff'}]}><View style={{flex:1,gap:4}}><Text style={s.label}>{e.name}</Text><Text style={s.small}>{e.note}</Text></View><Icon name={target===e.id?'radio_button_checked':'radio_button_unchecked'}/></Pressable>)}
-    {entry&&<View style={{gap:8}}><Text style={s.label}>When to study this path</Text>{[['after','After the existing plan'],['together','Study both together']].map(([value,label])=><Control key={value} selected={placement===value} onPress={()=>{setPlacement(value);setReviewed(false);}}>{label}</Control>)}<Text style={s.small}>{placement==='together'?'Daily pace is the combined budget. Engineering activities fill spare time from today onward; remaining work extends the plan.':'Engineering activities start after the existing schedule.'}</Text></View>}<View style={s.row}><Text style={[s.label,s.flex]}>2. Daily study pace</Text><Text style={s.mono}>Finishes {addDays(start,Math.max(0,days.length-1))}</Text></View><View style={s.row}>{[30,60,90].map(n=><Control key={n} selected={pace===n} style={s.flex} onPress={()=>{setPace(n);setReviewed(false);}}>{n===60?'1 hr / day':n===90?'1.5h / day':'30m / day'}</Control>)}</View>
-    <View style={s.row}><Text style={[s.label,s.flex]}>3. Modules to include</Text><Text style={s.mono}>{path.modules.filter(m=>m.activities.some(t=>selected.some(a=>a.id===t.id))).length} / {path.modules.length}</Text></View>
-    {path.modules.map((m,i)=>{const checked=m.activities.every(t=>selected.some(a=>a.id===t.id));return <Pressable accessibilityRole="checkbox" accessibilityState={{checked}} accessibilityLabel={m.title} key={m.id} style={[s.row,s.module,{padding:10}]} onPress={()=>{setSelected(items=>checked?items.filter(t=>!m.activities.some(a=>a.id===t.id)):[...items.filter(t=>!m.activities.some(a=>a.id===t.id)),...m.activities.map(({id,title,minutes})=>({id,title,minutes}))]);setReviewed(false);}}><Icon name={checked?'check_circle':'radio_button_unchecked'}/><Text style={[s.small,s.flex]}>M{i+1}: {m.title}</Text><Text style={s.mono}>{hours(m.activities.reduce((n,t)=>n+t.minutes,0))}</Text></Pressable>;})}
-    <View style={s.card}><Text style={s.small}>Only your enrolled copy changes. Existing activities are kept. Added modules start {start}. The selected plan will be pinned to Today.</Text>{!!issue&&<Text style={s.error}>{issue}</Text>}<Control selected={split} onPress={()=>{setSplit(!split);setReviewed(false);}}>{split?'✓ Split long activities':'Split long activities'}</Control><Control onPress={()=>setEditing(!editing)}>Edit activities / exclusions</Control>{editing&&<><Control onPress={()=>{setSelected(items=>items.filter(t=>!pathActivities(path).find(a=>a.id===t.id)?.optional));setReviewed(false);}}>Exclude optional reflections</Control>{pathActivities(path).map(t=>{const item=selected.find(a=>a.id===t.id);return <View key={t.id} style={{gap:8}}><Control onPress={()=>{setSelected(items=>item?items.filter(a=>a.id!==t.id):[...items,{id:t.id,title:t.title,minutes:t.minutes}]);setReviewed(false);}}>{item?'✓ Included':'Excluded'} · {t.optional?'Optional':'Core'} · {t.title}</Control>{item&&<><TextInput style={s.input} accessibilityLabel={'Title '+t.id} value={item.title} maxLength={240} onChangeText={title=>update(t.id,{title})}/><TextInput style={s.input} accessibilityLabel={'Minutes '+t.id} keyboardType="number-pad" value={String(item.minutes)} onChangeText={n=>update(t.id,{minutes:Number(n)})}/></>}</View>;})}</>}<Text style={s.small}>{selected.length} activities • {days.length} sessions</Text><Control onPress={()=>setPreviewExpanded(!previewExpanded)}>Review scheduled days</Control>{previewExpanded&&days.map((day,i)=><View key={i} style={s.card}><Text style={s.label}>{addDays(start,i)} · {day.topic}</Text>{day.tasks.map((task,j)=><Text key={j} style={s.small}>{task.title} · {task.minutes} min</Text>)}</View>)}<Control selected={reviewed} onPress={()=>setReviewed(!reviewed)}>{reviewed?'✓ Schedule reviewed':'Review and accept schedule / exclusions'}</Control>{!!action.error&&<Text style={s.error}>{action.error}</Text>}</View>
-   </ScrollView><View style={s.dock}><Control primary icon="calendar_add_on" disabled={action.busy||!!issue||!reviewed||!selected.length} onPress={()=>action.run(async()=>{try{assertPathPreviewDay(previewDay,entry?.timezone??state.preferences.timezone);await act({type:'path-plan',pathId:path.id,pathVersion:path.version,target,previewDay,placement:entry?placement:'after',revision:entry?.editVersion??0,pace,activities:selected,split,reviewed});setAdding(false);navigation.navigate('Plans');}catch(e){setPreviewNow(new Date());setReviewed(false);throw e;}})}>Add {path.modules.filter(m=>m.activities.some(t=>selected.some(a=>a.id===t.id))).length} modules to plan</Control></View></>}
-  </SafeAreaView></Modal>
- </SafeAreaView>;
+function PatternGraph({ selected, select, done }) {
+  const c = useColors();
+  return <View style={{ height: graph.mobile.height }}>
+    <Svg pointerEvents="none" width="100%" height="100%" viewBox={graph.mobile.viewBox} preserveAspectRatio="none" style={StyleSheet.absoluteFill}>
+      {patterns.flatMap(node => node.parents.map(name => {
+        const parent = patterns.find(item => item.name === name);
+        const x = parent.left + parent.width / 2, y = parent.top + 44;
+        const end = node.left + node.width / 2, mid = (node.top + y) / 2;
+        return <Path key={name + node.name} d={`M${x} ${y} C${x} ${mid}, ${end} ${mid}, ${end} ${node.top}`}
+          fill="none" strokeWidth={2} stroke={selected === name || selected === node.name ? c.accent : c.edge} />;
+      }))}
+    </Svg>
+    {patterns.map(node => <Action compact key={node.name} accessibilityLabel={node.name} primary={selected === node.name}
+      accessibilityState={{ selected: selected === node.name }} onPress={() => select(node.name)}
+      style={{ position: 'absolute', top: node.top, left: node.left / 326 * 100 + '%', width: node.width / 326 * 100 + '%',
+        paddingHorizontal: 2, paddingVertical: 3, borderRadius: 10, ...(done(node) && { borderColor: c.success }) }}>
+      {node.name}
+    </Action>)}
+  </View>;
 }
-const s=StyleSheet.create({screen:{flex:1,backgroundColor:'#15121b'},header:{height:65,paddingHorizontal:16,flexDirection:'row',alignItems:'center',gap:8,borderBottomWidth:1,borderColor:'#494454'},content:{padding:16,gap:16,paddingBottom:28},row:{flexDirection:'row',alignItems:'center',gap:8},flex:{flex:1},tabs:{padding:4,borderWidth:1,borderColor:'#494454',borderRadius:12,backgroundColor:'#1d1a23'},button:{minHeight:36,paddingVertical:8,paddingHorizontal:12,borderWidth:1,borderColor:'#494454',borderRadius:8,backgroundColor:'#211e27',flexDirection:'row',alignItems:'center',justifyContent:'center',gap:6},chosen:{backgroundColor:'#513e7f',borderColor:'#d0bcff'},primary:{backgroundColor:'#d0bcff',borderColor:'#d0bcff'},square:{width:36,paddingHorizontal:0},round:{width:40,height:40,borderRadius:20,paddingHorizontal:0},pill:{borderRadius:24,minHeight:28,paddingVertical:5,paddingHorizontal:14},card:{padding:16,borderWidth:1,borderColor:'#494454',borderRadius:12,backgroundColor:'#1d1a23',gap:12},tile:{width:36,height:36,borderRadius:8,alignItems:'center',justifyContent:'center',backgroundColor:'#513e7f'},title:{fontFamily:'SpaceGrotesk',fontSize:22,lineHeight:28,color:'#e7e0ed'},label:{fontFamily:'GeistMedium',fontSize:12,lineHeight:16,color:'#e7e0ed'},small:{fontFamily:'Geist',fontSize:12,lineHeight:16,color:'#cbc3d7'},mono:{fontFamily:'SpaceMono',fontSize:11,lineHeight:16,color:'#d0bcff'},badge:{fontFamily:'GeistMedium',fontSize:10,lineHeight:14,color:'#cbc3d7',backgroundColor:'#211e27',paddingHorizontal:8,paddingVertical:2,borderRadius:8},divider:{borderTopWidth:1,borderColor:'#494454',paddingTop:10},stat:{flex:1,padding:8,gap:4,borderRadius:8,backgroundColor:'#211e27'},module:{borderWidth:1,borderColor:'#494454',borderRadius:12,backgroundColor:'#1d1a23',overflow:'hidden'},moduleBadge:{padding:4,lineHeight:16,borderRadius:8,backgroundColor:'#513e7f',color:'#c3adf7',fontFamily:'SpaceMono',fontSize:11},target:{padding:14,borderWidth:1,borderColor:'#494454',borderRadius:8,backgroundColor:'#1d1a23',flexDirection:'row',alignItems:'center',gap:10},input:{padding:12,borderWidth:1,borderColor:'#494454',borderRadius:8,backgroundColor:'#15121b',color:'#e7e0ed',fontFamily:'Geist',fontSize:12},error:{color:'#ffb4ab',fontFamily:'Geist',fontSize:12,lineHeight:18},dock:{padding:16,borderTopWidth:1,borderColor:'#494454',backgroundColor:'#15121b'}});
+
+function PatternDetails({ pattern, navigation }) {
+  const { state } = useWorkspace();
+  const { name, description, problems: related } = pattern;
+  const plan = {
+    title: name + ' practice', category: 'Coding', level: 'Beginner to intermediate', mode: 'flexible',
+    desc: description, goal: 'Solve the ' + name + ' problems and explain the approach.', sources: [],
+    days: related.map(item => ({ topic: name, tasks: [{ kind: 'Practice', title: item.title,
+      source: 'LeetCode', url: item.url, page: 'coding', minutes: item.difficulty === 'Easy' ? 20 : 35 }] })),
+  };
+  return <Surface featured>
+    <Copy heading kind="headline">{name}</Copy>
+    <Copy>{description}</Copy>
+    <Copy kind="small" tone="secondary">Prerequisites · {pattern.parents.join(' / ') || 'None'}</Copy>
+    {related.map(item => <Row key={item.id} title={item.title} icon="practice"
+      description={item.difficulty + ' · ' + practiceStatus(state.practice, item)}
+      onPress={() => navigation.navigate('Problem', { id: item.id, provider: 'leetcode' })} />)}
+    <Action primary icon="bolt" onPress={() => navigation.navigate('PracticeTracker', { topic: name })}>Practice {name}</Action>
+    <Action icon="plan" onPress={() => navigation.navigate('PlanEditor', { plan })}>Add to Learning Plan</Action>
+  </Surface>;
+}
+
+export default function RoadmapDesign({ navigation, initialPath }) {
+  const { state } = useWorkspace();
+  const [tab, setTab] = useState(initialPath ? 'paths' : 'dsa');
+  const [group, setGroup] = useState(groups[0]);
+  const [searching, setSearching] = useState(false);
+  const [query, setQuery] = useState('');
+  const [list, setList] = useState(true);
+  const [selected, select] = useState('Two Pointers');
+  useEffect(() => {
+    if (engineeringPaths.some(path => path.id === initialPath)) {
+      setTab('paths');
+      navigation.setParams({ path: null });
+      navigation.navigate('PathSyllabus', { path: initialPath });
+    }
+  }, [initialPath, navigation]);
+  const needle = query.trim().toLowerCase();
+  const visible = engineeringPaths.filter(path => (group === groups[0] || path.group === group) &&
+    [path.title, path.description, ...path.modules.map(item => item.title), ...(overview(path)?.skills ?? [])]
+      .join(' ').toLowerCase().includes(needle));
+  const done = node => node.problems.length > 0 && node.problems.every(item => practiceStatus(state.practice, item) === 'Solved');
+  const pattern = patterns.find(node => node.name === selected);
+  return <DesignPage navigation={navigation} title="Roadmaps" contentStyle={[s.page, { gap: 14 }]}
+    trailing={tab === 'dsa' ? <>
+      <IconButton name="map" label="Graph view" selected={!list} onPress={() => setList(false)} />
+      <IconButton name="list" label="List view" selected={list} onPress={() => setList(true)} />
+    </> : <IconButton name="search" label="Search roadmaps" selected={searching} onPress={() => { setSearching(!searching); setQuery(''); }} />}>
+    <Segments label="Roadmap type" items={[['dsa', 'DSA patterns'], ['paths', 'Engineering paths']]} value={tab} onChange={setTab} />
+    {tab === 'dsa' ? <>
+      {list ? <View style={s.stack}>
+        {patterns.map((node, i) => <React.Fragment key={node.name}>
+          <Tap accessibilityLabel={node.name} accessibilityState={{ selected: node === pattern }} onPress={() => select(node.name)} style={{ alignItems: 'stretch' }}>
+            <Surface featured={node === pattern} style={[s.row, { padding: 12 }]}>
+              <Copy kind="mono" tone="accent">{i + 1}.</Copy>
+              <View style={s.grow}>
+                <Copy kind="action">{node.name}</Copy>
+                <Copy kind="small" tone="secondary">{done(node) ? 'Done · ' : ''}Prereq · {node.parents.join(' / ') || 'None'}</Copy>
+              </View>
+              <Icon name={node === pattern ? 'down' : 'next'} />
+            </Surface>
+          </Tap>
+          {node === pattern && <PatternDetails pattern={pattern} navigation={navigation} />}
+        </React.Fragment>)}
+      </View> : <>
+        <PatternGraph selected={selected} select={select} done={done} />
+        <PatternDetails pattern={pattern} navigation={navigation} />
+      </>}
+    </> : <>
+      {searching && <SearchField placeholder="Search paths" value={query} onChangeText={setQuery} />}
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.row}>
+        {groups.map(value => <Action compact key={value} primary={group === value} accessibilityState={{ selected: group === value }}
+          onPress={() => setGroup(value)}>{value === 'Infra & Quality' ? 'Infrastructure & Quality' : value}</Action>)}
+      </ScrollView>
+      {!visible.length && <Copy>No paths match these filters.</Copy>}
+      {visible.map(path => <Surface key={path.id}>
+        <View style={s.wrap}><Badge>{path.group}</Badge><Copy kind="small" tone="secondary">{path.modules.length} modules · {hours(pathActivities(path))}</Copy></View>
+        <Copy heading kind="headline">{path.title}</Copy>
+        <Copy tone="secondary">{overview(path)?.description || path.description}</Copy>
+        <View style={s.wrap}>{overview(path)?.skills?.map(skill => <Badge key={skill}>{skill}</Badge>)}</View>
+        <View style={s.row}>
+          <Action style={s.grow} onPress={() => navigation.navigate('PathSyllabus', { path: path.id })}>Syllabus</Action>
+          <Action style={s.grow} primary onPress={() => navigation.navigate('PathSchedule', { path: path.id })}>Add to plan</Action>
+        </View>
+      </Surface>)}
+    </>}
+  </DesignPage>;
+}
+
+// Plan tasks retain their path source and scheduled title. Never infer completion from a shared URL.
+function scheduledTasks(state, path) {
+  const entries = state.enrollments.filter(entry => entry.plan.days.some(day => day.tasks.some(task => task.source === path.title)));
+  const entry = entries.find(item => item.id === state.activePlan) || entries[0];
+  if (!entry) return [];
+  return entry.plan.days.flatMap((day, d) => day.tasks.flatMap((task, i) => {
+    if (task.source !== path.title) return [];
+    const title = task.title.replace(/ · Continued session$/, '').replace(/ · Part \d+\/\d+$/, '');
+    const module = path.modules.find(item => item.activities.some(activity => activity.title === title))
+      || path.modules.find(item => item.title === day.topic);
+    return [{ entry, day: d, index: i, task, moduleId: module?.id, done: !!entry.done[d + ':' + i] }];
+  }));
+}
+
+export function PathSyllabus({ navigation, route }) {
+  const { state } = useWorkspace();
+  const path = engineeringPaths.find(item => item.id === route.params.path);
+  const [expanded, setExpanded] = useState(0);
+  const tasks = scheduledTasks(state, path);
+  return <DesignPage navigation={navigation} title="Path syllabus" backLabel="Back to Engineering paths" contentStyle={s.page}
+    dock={<Action primary accessibilityLabel="Add to plan" icon="plan" onPress={() => navigation.navigate('PathSchedule', { path: path.id })}>Add syllabus to Learning Plan</Action>}>
+    <Surface>
+      <View style={s.wrap}><Badge>{path.group}</Badge><Copy kind="small">{path.modules.length} modules · {hours(pathActivities(path))}</Copy></View>
+      <Copy heading kind="headline">{path.title}</Copy>
+      <Copy>{overview(path)?.description || path.description}</Copy>
+      <Copy kind="small" tone="secondary">{path.level} · {Math.ceil(pathActivities(path).reduce((sum, item) => sum + item.minutes, 0) / 420)} weeks at 1 hr/day</Copy>
+      <Copy kind="label">Prerequisites</Copy>
+      <Copy tone="secondary">{path.prerequisites.join(' · ')}</Copy>
+      {!!tasks.length && <>
+        <Copy kind="action">{tasks.filter(row => row.done).length} of {tasks.length} scheduled activities complete</Copy>
+        <Progress value={100 * tasks.filter(row => row.done).length / tasks.length} />
+        <Action onPress={() => navigation.navigate('PlanDetails', { enrollmentId: tasks[0].entry.id })}>Open plan · {tasks[0].entry.plan.title}</Action>
+      </>}
+    </Surface>
+    <Copy heading kind="title">Syllabus modules</Copy>
+    {path.modules.map((module, i) => <Surface key={module.id} featured={i === expanded}>
+      <Tap accessibilityLabel={module.title} accessibilityState={{ expanded: expanded === i }} style={s.row}
+        onPress={() => setExpanded(i === expanded ? -1 : i)}>
+        <View style={s.grow}>
+          <Copy kind="label" tone="accent">Module {i + 1} · {hours(module.activities)}</Copy>
+          <Copy kind="title">{module.title}</Copy>
+          <Copy tone="secondary" kind="small">{module.activities.length} activities · {module.activities.filter(item => item.url).length} linked</Copy>
+        </View>
+        <Icon name={expanded === i ? 'down' : 'next'} />
+      </Tap>
+      {expanded === i && <>
+        {!!module.description && <Copy>{module.description}</Copy>}
+        {module.activities.map(item => <Copy key={item.id} kind="small">{item.title} · {item.minutes} min</Copy>)}
+        <Action onPress={() => navigation.navigate('RoadmapTopic', { path: path.id, module: module.id })}>Topic details</Action>
+      </>}
+    </Surface>)}
+  </DesignPage>;
+}
+
+export function RoadmapTopic({ navigation, route }) {
+  const { state, act } = useWorkspace();
+  const now = useWorkspaceClock();
+  const action = useAction();
+  const path = engineeringPaths.find(item => item.id === route.params.path);
+  const module = path.modules.find(item => item.id === route.params.module);
+  const rows = scheduledTasks(state, path).filter(row => row.moduleId === module.id);
+  const done = rows.filter(row => row.done).length;
+  const open = url => action.run(() => openLink(url));
+  const note = state.notes.find(item => item.title === module.title && item.url === path.url);
+  return <DesignPage navigation={navigation} title="Topic details" contentStyle={s.page}>
+    <View style={s.stack}>
+      <Copy kind="mono" tone="accent">{path.title} · Module {path.modules.indexOf(module) + 1}</Copy>
+      <Copy heading kind="headline">{module.title}</Copy>
+      <Copy>{module.description || module.activities[0].title}</Copy>
+    </View>
+    <Surface>
+      <Copy kind="title">Learning resources</Copy>
+      {module.activities.map(item => <Row key={item.id} title={item.title} icon={item.url ? 'external' : 'pen'}
+        description={item.kind + ' · ' + item.minutes + ' min' + (item.optional ? ' · Optional' : '')}
+        onPress={() => item.url ? open(item.url) : navigation.navigate('Vault')} />)}
+    </Surface>
+    {!!action.error && <Notice error>{action.error}</Notice>}
+    <Surface>
+      <Copy kind="title">Scheduled activities</Copy>
+      {rows.length ? <>
+        <Copy>{done === rows.length ? 'Topic complete' : done + ' of ' + rows.length + ' complete'}</Copy>
+        <Progress value={100 * done / rows.length} />
+        {rows.map(({ entry, task, index, day, done: completed }) => {
+          const access = planDayAccess(entry.plan, day, planSchedule(entry, state.preferences.timezone, now).currentDay);
+          return <View key={taskIdentity(entry, day, index)} style={s.stack}>
+            <Copy kind="action">{task.title}</Copy>
+            <Copy kind="small" tone="secondary">Day {day + 1} · {task.minutes} min · {entry.plan.title}</Copy>
+            {access === 'editable' ? <Action primary={!completed} disabled={action.busy}
+              onPress={() => action.run(() => act({ type: 'plan-task', id: entry.id, day, task: index,
+                taskId: taskIdentity(entry, day, index), completed: !completed }))}>
+              {completed ? 'Reopen activity' : 'Mark activity complete'}
+            </Action> : <Copy>{completed ? 'Completed' : access === 'future' ? 'Scheduled for a future day' : 'Read-only'}</Copy>}
+          </View>;
+        })}
+      </> : <>
+        <Copy tone="secondary">Schedule this module to track your progress here.</Copy>
+        <Action primary onPress={() => navigation.navigate('PathSchedule', { path: path.id })}>Add to plan</Action>
+      </>}
+    </Surface>
+    <Surface>
+      <Copy kind="title">Notes</Copy>
+      {!!note && <Copy numberOfLines={5}>{note.body}</Copy>}
+      <Action icon="pen" onPress={() => navigation.navigate('Note', note ? { id: note.id } : {
+        draft: { title: module.title, tag: path.title, url: path.url },
+      })}>{note ? 'Edit topic note' : 'Write a topic note'}</Action>
+    </Surface>
+  </DesignPage>;
+}

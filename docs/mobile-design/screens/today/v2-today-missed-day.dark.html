@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Direction B v2 — Today — Missed Learning Day — Dark</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" src="../../design-systems/devorbit-mobile/tailwind.config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+  </style>
+</head>
+<body class="bg-dark-background text-dark-text-primary font-body antialiased">
+  <div class="min-h-screen flex flex-col justify-between bg-dark-background px-4 pt-4 pb-8">
+    <div class="flex flex-col gap-5">
+      <header class="flex items-center justify-between gap-2">
+        <a href="#today" aria-label="Back to Today" class="w-11 h-11 rounded-full bg-dark-surface border border-dark-outline flex items-center justify-center text-dark-text-primary">
+          <span class="material-symbols-outlined text-section" aria-hidden="true">arrow_back</span>
+        </a>
+        <span class="font-title text-card-title text-dark-text-primary" data-design-text-token="card-title">Catch up</span>
+        <span class="w-11 h-11" aria-hidden="true"></span>
+      </header>
+
+      <main class="flex flex-col gap-5">
+        <div class="flex items-start gap-3.5">
+          <div class="w-12 h-12 rounded-2xl bg-dark-warning-soft text-dark-text-primary flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-section text-dark-warning" aria-hidden="true">event_repeat</span>
+          </div>
+          <div class="flex flex-col gap-1">
+            <h1 class="font-headline text-screen-title text-dark-text-primary text-balance" data-design-text-token="screen-title">Pick up where you left off</h1>
+            <p class="font-body text-body text-dark-text-secondary text-pretty" data-design-text-token="body">Missing a day happens. Choose how you want to handle Day 11 so your schedule stays realistic.</p>
+          </div>
+        </div>
+
+        <!-- Missed Tasks Summary -->
+        <section aria-label="Missed tasks from Day 11" class="rounded-xl bg-dark-surface border border-dark-outline divide-y divide-dark-outline">
+          <div class="px-4 py-3 flex items-center justify-between gap-2 bg-dark-surface-elevated/60">
+            <span class="font-label text-label text-dark-text-primary" data-design-text-token="label">Day 11 · Two Pointers</span>
+            <span class="font-mono text-mono-sm text-dark-text-secondary tabular-nums" data-design-text-token="mono-sm">2 tasks · 25m</span>
+          </div>
+          <div class="px-4 py-3 flex items-center justify-between gap-3">
+            <span class="font-body text-body text-dark-text-primary truncate" data-design-text-token="body">Solve Valid Palindrome</span>
+            <span class="font-mono text-mono-sm text-dark-text-secondary shrink-0 tabular-nums" data-design-text-token="mono-sm">15m</span>
+          </div>
+          <div class="px-4 py-3 flex items-center justify-between gap-3">
+            <span class="font-body text-body text-dark-text-primary truncate" data-design-text-token="body">Review array pointer notes</span>
+            <span class="font-mono text-mono-sm text-dark-text-secondary shrink-0 tabular-nums" data-design-text-token="mono-sm">10m</span>
+          </div>
+        </section>
+
+        <!-- Catch-up Options -->
+        <section aria-label="Catch-up options" class="flex flex-col gap-2.5" role="radiogroup">
+          <span class="font-title text-card-title text-dark-text-primary" data-design-text-token="card-title">How would you like to catch up?</span>
+
+          <button type="button" role="radio" aria-checked="true" class="catchup-opt w-full text-left p-4 rounded-xl bg-dark-primary-soft/50 border-2 border-dark-primary flex items-center justify-between gap-3">
+            <div class="flex flex-col gap-0.5 min-w-0">
+              <span class="font-title text-card-title text-dark-text-primary" data-design-text-token="card-title">Shift schedule by 1 day</span>
+              <span class="font-body text-label font-normal text-dark-text-secondary text-pretty" data-design-text-token="secondary">Complete Day 11 today without overloading your 60m limit.</span>
+            </div>
+            <span class="catchup-radio w-6 h-6 rounded-full bg-dark-primary text-dark-on-primary flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-label font-normal" aria-hidden="true">check</span>
+            </span>
+          </button>
+
+          <button type="button" role="radio" aria-checked="false" class="catchup-opt w-full text-left p-4 rounded-xl bg-dark-surface border border-dark-outline flex items-center justify-between gap-3">
+            <div class="flex flex-col gap-0.5 min-w-0">
+              <span class="font-title text-card-title text-dark-text-primary" data-design-text-token="card-title">Merge into today (+25m)</span>
+              <span class="font-body text-label font-normal text-dark-text-secondary text-pretty" data-design-text-token="secondary">Add the 2 missed tasks to today's list to stay on your original end date.</span>
+            </div>
+            <span class="catchup-radio w-6 h-6 rounded-full border-2 border-dark-text-secondary/50 bg-dark-surface flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-label font-normal hidden" aria-hidden="true">check</span>
+            </span>
+          </button>
+
+          <button type="button" role="radio" aria-checked="false" class="catchup-opt w-full text-left p-4 rounded-xl bg-dark-surface border border-dark-outline flex items-center justify-between gap-3">
+            <div class="flex flex-col gap-0.5 min-w-0">
+              <span class="font-title text-card-title text-dark-text-primary" data-design-text-token="card-title">Skip Day 11 and move to Day 12</span>
+              <span class="font-body text-label font-normal text-dark-text-secondary text-pretty" data-design-text-token="secondary">Jump straight into Hash Maps &amp; Problem Solving.</span>
+            </div>
+            <span class="catchup-radio w-6 h-6 rounded-full border-2 border-dark-text-secondary/50 bg-dark-surface flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-label font-normal hidden" aria-hidden="true">check</span>
+            </span>
+          </button>
+        </section>
+      </main>
+    </div>
+
+    <footer class="pt-6">
+      <a href="#today" class="w-full min-h-12 rounded-full bg-dark-primary text-dark-on-primary font-label text-body inline-flex items-center justify-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dark-primary" data-design-text-token="body">
+        <span>Continue plan</span>
+        <span class="material-symbols-outlined text-section" aria-hidden="true">arrow_forward</span>
+      </a>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      var opts = document.querySelectorAll('.catchup-opt');
+      opts.forEach(function (opt) {
+        opt.addEventListener('click', function () {
+          opts.forEach(function (o) {
+            var active = o === opt;
+            o.setAttribute('aria-checked', String(active));
+            o.className = active
+              ? 'catchup-opt w-full text-left p-4 rounded-xl bg-dark-primary-soft/50 border-2 border-dark-primary flex items-center justify-between gap-3'
+              : 'catchup-opt w-full text-left p-4 rounded-xl bg-dark-surface border border-dark-outline flex items-center justify-between gap-3';
+            var radio = o.querySelector('.catchup-radio');
+            var icon = radio.querySelector('span');
+            if (active) {
+              radio.className = 'catchup-radio w-6 h-6 rounded-full bg-dark-primary text-dark-on-primary flex items-center justify-center shrink-0';
+              icon.classList.remove('hidden');
+            } else {
+              radio.className = 'catchup-radio w-6 h-6 rounded-full border-2 border-dark-text-secondary/50 bg-dark-surface flex items-center justify-center shrink-0';
+              icon.classList.add('hidden');
+            }
+          });
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

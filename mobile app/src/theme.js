@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
-import { useColorScheme } from 'react-native';
+import { AccessibilityInfo, Animated, Platform, useColorScheme, useWindowDimensions } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { setBackgroundColorAsync } from 'expo-system-ui';
 import { StartupSplash } from './startup';
@@ -70,11 +70,50 @@ export function ThemeProvider({ children }) {
   useEffect(() => {
     if (preference) void setBackgroundColorAsync(color.bg).catch(() => {});
   }, [color.bg, preference]);
-  const savePreference = async value => {
+  const [reduceMotion, setReduced] = useState(false);
+  const [systemReduced, setSystemReduced] = useState(true);
+  const [reveal, setReveal] = useState(null);
+  const { width, height } = useWindowDimensions();
+  const motionKey = 'devorbit-mobile.reduce-motion.v1';
+  useEffect(() => {
+    AsyncStorage.getItem(motionKey).then(value => setReduced(value === '1')).catch(() => {});
+    if (Platform.OS === 'web') {
+      const media = window.matchMedia('(prefers-reduced-motion: reduce)');
+      const update = () => setSystemReduced(media.matches);
+      update();
+      media.addEventListener('change', update);
+      return () => media.removeEventListener('change', update);
+    }
+    AccessibilityInfo.isReduceMotionEnabled().then(setSystemReduced).catch(() => {});
+    const listener = AccessibilityInfo.addEventListener('reduceMotionChanged', setSystemReduced);
+    return () => listener.remove();
+  }, []);
+  const saveMotion = async value => {
+    await AsyncStorage.setItem(motionKey, value ? '1' : '0');
+    setReduced(value);
+  };
+  const savePreference = async (value, point) => {
     if (!preferences.includes(value)) return;
     await AsyncStorage.setItem(key, value);
+    const next = value === 'system' ? systemMode : value;
+    if (next !== mode && point && !reduceMotion && !systemReduced) {
+      const x = point.pageX ?? width / 2;
+      const y = point.pageY ?? height / 2;
+      const radius = Math.ceil(Math.hypot(Math.max(x, width - x), Math.max(y, height - y)));
+      const scale = new Animated.Value(0);
+      const fade = new Animated.Value(1);
+      const driver = { useNativeDriver: Platform.OS !== 'web' };
+      setReveal({ left: x - radius, top: y - radius, width: radius * 2, height: radius * 2,
+        borderRadius: radius, transform: [{ scale }], opacity: fade, backgroundColor: stitchPalettes[next].bg });
+      await new Promise(resolve => requestAnimationFrame(resolve));
+      await new Promise(resolve => Animated.timing(scale, { ...driver, toValue: 1, duration: 155 }).start(resolve));
+      Animated.timing(fade, { ...driver, toValue: 0, duration: 65 }).start(() => setReveal(current => current?.opacity === fade ? null : current));
+    }
     setPreference(value);
   };
   if (!preference || (!fontsLoaded && !fontError)) return <StartupSplash />;
-  return <ThemeContext.Provider value={{ color, mode, systemMode, preference, savePreference }}>{children}</ThemeContext.Provider>;
+  return <ThemeContext.Provider value={{ color, mode, systemMode, preference, savePreference, reduceMotion, systemReduced, saveMotion }}>
+    {children}
+    {reveal && <Animated.View testID="theme-reveal" pointerEvents="none" style={[{ position: 'absolute', zIndex: 1000 }, reveal]} />}
+  </ThemeContext.Provider>;
 }

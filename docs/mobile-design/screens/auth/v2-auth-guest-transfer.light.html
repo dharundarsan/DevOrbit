@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Direction B v2 — Auth — Guest Progress Transfer</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" src="../../design-systems/devorbit-mobile/tailwind.config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+  </style>
+</head>
+<body class="bg-background text-text-primary font-body antialiased">
+  <div class="min-h-screen flex flex-col justify-between bg-background px-4 pt-4 pb-8">
+    <div class="flex flex-col gap-5">
+      <header class="flex items-center justify-between gap-2">
+        <a href="#signin" aria-label="Back" class="w-11 h-11 rounded-full bg-surface border border-outline flex items-center justify-center text-text-primary">
+          <span class="material-symbols-outlined text-section" aria-hidden="true">arrow_back</span>
+        </a>
+        <div class="flex items-center gap-2">
+          <span class="w-8 h-8 rounded-lg bg-primary text-on-primary flex items-center justify-center">
+            <span class="material-symbols-outlined text-card-title" aria-hidden="true">orbit</span>
+          </span>
+          <span class="font-headline text-card-title text-text-primary" data-design-text-token="card-title">DevOrbit</span>
+        </div>
+        <span class="w-11 h-11" aria-hidden="true"></span>
+      </header>
+
+      <main class="flex flex-col gap-4">
+        <div class="flex items-center gap-3">
+          <div class="w-12 h-12 rounded-2xl bg-primary-soft text-primary flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-section" aria-hidden="true">sync_alt</span>
+          </div>
+          <div class="flex flex-col gap-0.5">
+            <h1 class="font-headline text-screen-title text-text-primary text-balance" data-design-text-token="screen-title">Keep your guest progress?</h1>
+          </div>
+        </div>
+
+        <p class="font-body text-body text-text-secondary text-pretty" data-design-text-token="body">We found study data saved on this device from your guest session. Transfer it into <span class="text-text-primary font-medium">dharun@devorbit.dev</span> so nothing is lost.</p>
+
+        <!-- Guest Data Inventory -->
+        <section aria-label="Guest progress available to transfer" class="rounded-xl bg-surface border border-outline divide-y divide-outline">
+          <div class="px-4 py-3 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+              <span class="w-9 h-9 rounded-lg bg-primary-soft text-primary flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-card-title" aria-hidden="true">route</span>
+              </span>
+              <span class="font-title text-card-title text-text-primary" data-design-text-token="card-title">Learning plans</span>
+            </div>
+            <span class="font-mono text-mono-sm text-text-primary tabular-nums" data-design-text-token="mono-sm">1 active</span>
+          </div>
+
+          <div class="px-4 py-3 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+              <span class="w-9 h-9 rounded-lg bg-success-soft text-success flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-card-title" aria-hidden="true">task_alt</span>
+              </span>
+              <span class="font-title text-card-title text-text-primary" data-design-text-token="card-title">Completed tasks</span>
+            </div>
+            <span class="font-mono text-mono-sm text-text-primary tabular-nums" data-design-text-token="mono-sm">14 tasks</span>
+          </div>
+
+          <div class="px-4 py-3 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+              <span class="w-9 h-9 rounded-lg bg-info-soft text-info flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-card-title" aria-hidden="true">code</span>
+              </span>
+              <span class="font-title text-card-title text-text-primary" data-design-text-token="card-title">Practice attempts</span>
+            </div>
+            <span class="font-mono text-mono-sm text-text-primary tabular-nums" data-design-text-token="mono-sm">9 solutions</span>
+          </div>
+
+          <div class="px-4 py-3 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+              <span class="w-9 h-9 rounded-lg bg-warning-soft text-text-primary flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-card-title text-warning" aria-hidden="true">style</span>
+              </span>
+              <span class="font-title text-card-title text-text-primary" data-design-text-token="card-title">Flashcards &amp; notes</span>
+            </div>
+            <span class="font-mono text-mono-sm text-text-primary tabular-nums" data-design-text-token="mono-sm">18 cards · 6 notes</span>
+          </div>
+        </section>
+
+        <div class="rounded-xl bg-primary-soft/60 px-4 py-3 flex items-start gap-2.5">
+          <span class="material-symbols-outlined text-card-title text-primary shrink-0 mt-0.5" aria-hidden="true">merge</span>
+          <p class="font-body text-label font-normal text-text-primary text-pretty" data-design-text-token="secondary">Your guest plans, solved problems, flashcards, and vault notes will merge into your account without overwriting existing cloud items.</p>
+        </div>
+      </main>
+    </div>
+
+    <footer class="flex flex-col gap-2.5 pt-5">
+      <button type="button" class="w-full min-h-12 rounded-full bg-primary text-on-primary font-label text-body inline-flex items-center justify-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" data-design-text-token="body">
+        <span>Transfer guest progress</span>
+        <span class="material-symbols-outlined text-section" aria-hidden="true">arrow_forward</span>
+      </button>
+      <a href="#workspace" class="w-full min-h-11 rounded-full bg-surface border border-outline text-text-secondary font-label text-label inline-flex items-center justify-center" data-design-text-token="label">Skip and start fresh</a>
+    </footer>
+  </div>
+</body>
+</html>

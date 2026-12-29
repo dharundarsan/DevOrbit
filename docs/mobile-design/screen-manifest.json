@@ -1,0 +1,106 @@
+{
+  "projectId": "10412035106972586349",
+  "roles": {
+    "primary": 130,
+    "supporting": 97,
+    "reference-only": 5
+  },
+  "features": {
+    "analytics": {
+      "pairs": 4,
+      "index": "screens/analytics/index.json"
+    },
+    "arena": {
+      "pairs": 13,
+      "index": "screens/arena/index.json"
+    },
+    "auth": {
+      "pairs": 16,
+      "index": "screens/auth/index.json"
+    },
+    "community": {
+      "pairs": 9,
+      "index": "screens/community/index.json"
+    },
+    "feed": {
+      "pairs": 10,
+      "index": "screens/feed/index.json"
+    },
+    "github": {
+      "pairs": 3,
+      "index": "screens/github/index.json"
+    },
+    "intelligence": {
+      "pairs": 10,
+      "index": "screens/intelligence/index.json"
+    },
+    "leaderboard": {
+      "pairs": 1,
+      "index": "screens/leaderboard/index.json"
+    },
+    "library": {
+      "pairs": 8,
+      "index": "screens/library/index.json"
+    },
+    "mentor": {
+      "pairs": 14,
+      "index": "screens/mentor/index.json"
+    },
+    "navigation": {
+      "pairs": 2,
+      "index": "screens/navigation/index.json"
+    },
+    "notifications": {
+      "pairs": 3,
+      "index": "screens/notifications/index.json"
+    },
+    "plans": {
+      "pairs": 31,
+      "index": "screens/plans/index.json"
+    },
+    "practice": {
+      "pairs": 35,
+      "index": "screens/practice/index.json"
+    },
+    "profile": {
+      "pairs": 3,
+      "index": "screens/profile/index.json"
+    },
+    "projects": {
+      "pairs": 7,
+      "index": "screens/projects/index.json"
+    },
+    "reels": {
+      "pairs": 2,
+      "index": "screens/reels/index.json"
+    },
+    "revision": {
+      "pairs": 14,
+      "index": "screens/revision/index.json"
+    },
+    "roadmaps": {
+      "pairs": 6,
+      "index": "screens/roadmaps/index.json"
+    },
+    "search": {
+      "pairs": 4,
+      "index": "screens/search/index.json"
+    },
+    "settings": {
+      "pairs": 10,
+      "index": "screens/settings/index.json"
+    },
+    "system": {
+      "pairs": 7,
+      "index": "screens/system/index.json"
+    },
+    "today": {
+      "pairs": 14,
+      "index": "screens/today/index.json"
+    },
+    "vault": {
+      "pairs": 6,
+      "index": "screens/vault/index.json"
+    }
+  }
+}

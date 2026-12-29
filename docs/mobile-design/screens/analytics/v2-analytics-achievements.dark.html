@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Achievements — DevOrbit — Dark</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" src="../../design-systems/devorbit-mobile/tailwind.config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+  </style>
+</head>
+<body class="bg-background dark:bg-dark-background text-text-primary dark:text-dark-text-primary font-body antialiased">
+  <div class="min-h-screen flex flex-col bg-background dark:bg-dark-background max-w-[390px] mx-auto pb-8">
+    <header class="sticky top-0 z-20 bg-background/95 dark:bg-dark-background/95 backdrop-blur px-4 pt-4 pb-3 flex items-center justify-between gap-2 border-b border-outline/60 dark:border-dark-outline/60">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <a href="#analytics" aria-label="Back to Analytics" class="w-11 h-11 rounded-full bg-surface dark:bg-dark-surface border border-outline dark:border-dark-outline flex items-center justify-center text-text-primary dark:text-dark-text-primary shrink-0">
+          <span class="material-symbols-outlined text-section" aria-hidden="true">arrow_back</span>
+        </a>
+        <h1 class="font-headline text-screen-title text-text-primary dark:text-dark-text-primary truncate" data-design-text-token="screen-title">Achievements</h1>
+      </div>
+      <span class="px-2.5 py-1 rounded-full bg-primary-soft dark:bg-dark-primary-soft text-primary dark:text-dark-primary font-mono text-mono-sm tabular-nums shrink-0" data-design-text-token="mono-sm">9 / 16</span>
+    </header>
+
+    <main class="flex-1 px-4 py-4 flex flex-col gap-5">
+      <!-- Unlocked -->
+      <section aria-label="Unlocked achievements" class="flex flex-col gap-2.5">
+        <h2 class="font-headline text-section text-text-primary dark:text-dark-text-primary" data-design-text-token="section">Unlocked (9)</h2>
+        <div class="flex flex-col gap-2.5">
+          <article class="p-4 rounded-xl bg-surface dark:bg-dark-surface border border-outline dark:border-dark-outline flex items-center gap-3.5">
+            <div class="w-12 h-12 rounded-full bg-success-soft dark:bg-dark-success-soft text-success dark:text-dark-success flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-section" style="font-variation-settings: 'FILL' 1;" aria-hidden="true">local_fire_department</span>
+            </div>
+            <div class="flex flex-col gap-0.5 min-w-0 flex-1">
+              <h3 class="font-title text-card-title text-text-primary dark:text-dark-text-primary" data-design-text-token="card-title">Two-Week Streak</h3>
+              <span class="font-body text-label font-normal text-text-secondary dark:text-dark-text-secondary" data-design-text-token="secondary">Studied 14 consecutive days · Unlocked Dec 28</span>
+            </div>
+          </article>
+
+          <article class="p-4 rounded-xl bg-surface dark:bg-dark-surface border border-outline dark:border-dark-outline flex items-center gap-3.5">
+            <div class="w-12 h-12 rounded-full bg-primary-soft dark:bg-dark-primary-soft text-primary dark:text-dark-primary flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-section" style="font-variation-settings: 'FILL' 1;" aria-hidden="true">code</span>
+            </div>
+            <div class="flex flex-col gap-0.5 min-w-0 flex-1">
+              <h3 class="font-title text-card-title text-text-primary dark:text-dark-text-primary" data-design-text-token="card-title">Centurion Solver</h3>
+              <span class="font-body text-label font-normal text-text-secondary dark:text-dark-text-secondary" data-design-text-token="secondary">Solved 100+ coding problems · Unlocked Dec 10</span>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- In Progress -->
+      <section aria-label="In progress achievements" class="flex flex-col gap-2.5">
+        <h2 class="font-headline text-section text-text-primary dark:text-dark-text-primary" data-design-text-token="section">In Progress</h2>
+        <article class="p-4 rounded-xl bg-surface dark:bg-dark-surface border border-outline dark:border-dark-outline flex flex-col gap-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-10 h-10 rounded-full bg-surface-elevated dark:bg-dark-surface-elevated text-text-secondary dark:text-dark-text-secondary flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-section" aria-hidden="true">workspace_premium</span>
+              </div>
+              <div class="flex flex-col min-w-0">
+                <h3 class="font-title text-card-title text-text-primary dark:text-dark-text-primary" data-design-text-token="card-title">50 Hours Club</h3>
+                <span class="font-body text-label font-normal text-text-secondary dark:text-dark-text-secondary tabular-nums" data-design-text-token="secondary">42 / 50 hours studied</span>
+              </div>
+            </div>
+            <span class="font-mono text-mono-sm text-primary dark:text-dark-primary tabular-nums shrink-0" data-design-text-token="mono-sm">84%</span>
+          </div>
+          <div class="w-full h-2 rounded-full bg-surface-elevated dark:bg-dark-surface-elevated overflow-hidden">
+            <div class="h-full w-5/6 rounded-full bg-primary dark:bg-dark-primary"></div>
+          </div>
+        </article>
+      </section>
+    </main>
+  </div>
+</body>
+</html>

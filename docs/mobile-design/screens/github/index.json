@@ -1,0 +1,17 @@
+{
+  "v3-b4-github-collections": {
+    "role": "primary",
+    "light": "screens/github/v3-b4-github-collections.light.html",
+    "dark": "screens/github/v3-b4-github-collections.dark.html"
+  },
+  "v3-b4-github-details": {
+    "role": "primary",
+    "light": "screens/github/v3-b4-github-details.light.html",
+    "dark": "screens/github/v3-b4-github-details.dark.html"
+  },
+  "v3-b4-github-home": {
+    "role": "primary",
+    "light": "screens/github/v3-b4-github-home.light.html",
+    "dark": "screens/github/v3-b4-github-home.dark.html"
+  }
+}

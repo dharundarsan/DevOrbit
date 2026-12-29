@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Direction B v2 — Auth — Splash Screen</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" src="../../design-systems/devorbit-mobile/tailwind.config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    @keyframes splashSlide {
+      0% { transform: translateX(-100%); }
+      100% { transform: translateX(220%); }
+    }
+    .splash-bar {
+      animation: splashSlide 1.4s ease-in-out infinite;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .splash-bar { animation: none; transform: translateX(0); width: 60%; }
+    }
+  </style>
+</head>
+<body class="bg-background text-text-primary font-body antialiased">
+  <main class="min-h-screen flex flex-col items-center justify-between bg-background px-6 pt-12 pb-12">
+    <span class="h-6" aria-hidden="true"></span>
+
+    <div class="flex flex-col items-center gap-4">
+      <div class="w-20 h-20 rounded-2xl bg-primary text-on-primary flex items-center justify-center shadow-sm">
+        <span class="material-symbols-outlined text-display" aria-hidden="true">orbit</span>
+      </div>
+      <span class="font-headline text-display text-text-primary tracking-tight" data-design-text-token="display">DevOrbit</span>
+    </div>
+
+    <div class="flex flex-col items-center gap-2.5 w-full max-w-44" role="status" aria-label="Loading DevOrbit">
+      <div class="w-32 h-1 rounded-full bg-surface-elevated overflow-hidden">
+        <div class="h-full w-14 rounded-full bg-primary splash-bar"></div>
+      </div>
+      <span class="font-mono text-mono-sm text-text-secondary" data-design-text-token="mono-sm">Loading workspace</span>
+    </div>
+  </main>
+</body>
+</html>

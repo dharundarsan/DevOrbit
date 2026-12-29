@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bv3 — Batch 1 — Navigation — More Sheet — Light</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" src="../../tailwind.config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&family=Geist:wght@400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-screen flex flex-col justify-end bg-light-on-surface/40">
+    <!-- Native Bottom Sheet -->
+    <div role="dialog" aria-modal="true" aria-labelledby="more-sheet-title" class="w-full rounded-t-lg bg-light-surface border-t border-light-outline-variant px-4 pt-3 pb-8 flex flex-col gap-4 max-h-[90vh] overflow-y-auto">
+      <div class="w-10 h-1 rounded-full bg-light-outline-variant mx-auto" aria-hidden="true"></div>
+
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-full bg-light-secondary-container text-light-on-secondary-container font-title text-title-md flex items-center justify-center" data-design-text-token="title-md">A</div>
+          <div class="flex flex-col">
+            <h1 id="more-sheet-title" class="font-headline text-headline-md text-light-on-surface" data-design-text-token="headline-md">More destinations</h1>
+            <span class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Alex Rivera · Pro account</span>
+          </div>
+        </div>
+        <button type="button" aria-label="Close navigation sheet" class="w-11 h-11 rounded-full bg-light-surface-container-low border border-light-outline-variant text-light-on-surface-variant flex items-center justify-center">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">close</span>
+        </button>
+      </div>
+
+      <!-- QUICK ACCESS -->
+      <section aria-labelledby="nav-quick" class="flex flex-col gap-1.5">
+        <h2 id="nav-quick" class="font-mono text-mono-sm text-light-on-surface-variant uppercase tracking-wider px-1" data-design-text-token="mono-sm">Quick access</h2>
+        <div class="rounded-lg bg-light-surface-container-lowest border border-light-outline-variant divide-y divide-light-outline-variant">
+          <a href="#feed" class="px-3.5 py-3 min-h-11 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <span class="material-symbols-outlined text-title-md text-light-primary" aria-hidden="true">newspaper</span>
+              <span class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Tech Feed</span>
+            </div>
+            <span class="material-symbols-outlined text-title-md text-light-on-surface-variant" aria-hidden="true">chevron_right</span>
+          </a>
+          <a href="#revision" class="px-3.5 py-3 min-h-11 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <span class="material-symbols-outlined text-title-md text-light-primary" aria-hidden="true">monitor_heart</span>
+              <span class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Daily Revision</span>
+            </div>
+            <span class="px-2 py-0.5 rounded-full bg-light-secondary-container text-light-on-secondary-container font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">4 due</span>
+          </a>
+          <a href="#friends" class="px-3.5 py-3 min-h-11 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <span class="material-symbols-outlined text-title-md text-light-primary" aria-hidden="true">group</span>
+              <span class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Friends &amp; Developers</span>
+            </div>
+            <span class="material-symbols-outlined text-title-md text-light-on-surface-variant" aria-hidden="true">chevron_right</span>
+          </a>
+          <a href="#settings" class="px-3.5 py-3 min-h-11 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <span class="material-symbols-outlined text-title-md text-light-primary" aria-hidden="true">settings</span>
+              <span class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Settings</span>
+            </div>
+            <span class="material-symbols-outlined text-title-md text-light-on-surface-variant" aria-hidden="true">chevron_right</span>
+          </a>
+        </div>
+      </section>
+
+      <!-- LEARN & BUILD -->
+      <section aria-labelledby="nav-learn" class="flex flex-col gap-1.5">
+        <h2 id="nav-learn" class="font-mono text-mono-sm text-light-on-surface-variant uppercase tracking-wider px-1" data-design-text-token="mono-sm">Learn &amp; build</h2>
+        <div class="rounded-lg bg-light-surface-container-lowest border border-light-outline-variant divide-y divide-light-outline-variant">
+          <a href="#roadmaps" class="px-3.5 py-3 min-h-11 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <span class="material-symbols-outlined text-title-md text-light-primary" aria-hidden="true">layers</span>
+              <span class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Learning Roadmaps</span>
+            </div>
+            <span class="material-symbols-outlined text-title-md text-light-on-surface-variant" aria-hidden="true">chevron_right</span>
+          </a>
+          <a href="#library" class="px-3.5 py-3 min-h-11 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <span class="material-symbols-outlined text-title-md text-light-primary" aria-hidden="true">menu_book</span>
+              <span class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Learning Library</span>
+            </div>
+            <span class="material-symbols-outlined text-title-md text-light-on-surface-variant" aria-hidden="true">chevron_right</span>
+          </a>
+          <a href="#projects" class="px-3.5 py-3 min-h-11 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <span class="material-symbols-outlined text-title-md text-light-primary" aria-hidden="true">construction</span>
+              <span class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Build Projects</span>
+            </div>
+            <span class="material-symbols-outlined text-title-md text-light-on-surface-variant" aria-hidden="true">chevron_right</span>
+          </a>
+          <a href="#vault" class="px-3.5 py-3 min-h-11 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <span class="material-symbols-outlined text-title-md text-light-primary" aria-hidden="true">edit_note</span>
+              <span class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Knowledge Vault</span>
+            </div>
+            <span class="material-symbols-outlined text-title-md text-light-on-surface-variant" aria-hidden="true">chevron_right</span>
+          </a>
+          <a href="#mentor" class="px-3.5 py-3 min-h-11 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <span class="material-symbols-outlined text-title-md text-light-primary" aria-hidden="true">auto_awesome</span>
+              <span class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">AI Mentor</span>
+            </div>
+            <span class="material-symbols-outlined text-title-md text-light-on-surface-variant" aria-hidden="true">chevron_right</span>
+          </a>
+        </div>
+      </section>
+
+      <!-- DISCOVER -->
+      <section aria-labelledby="nav-discover" class="flex flex-col gap-1.5">
+        <h2 id="nav-discover" class="font-mono text-mono-sm text-light-on-surface-variant uppercase tracking-wider px-1" data-design-text-token="mono-sm">Discover</h2>
+        <div class="rounded-lg bg-light-surface-container-lowest border border-light-outline-variant">
+          <a href="#github" class="px-3.5 py-3 min-h-11 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <span class="material-symbols-outlined text-title-md text-light-primary" aria-hidden="true">account_tree</span>
+              <span class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">GitHub Explore</span>
+            </div>
+            <span class="material-symbols-outlined text-title-md text-light-on-surface-variant" aria-hidden="true">chevron_right</span>
+          </a>
+        </div>
+      </section>
+
+      <!-- COMMUNITY -->
+      <section aria-labelledby="nav-community" class="flex flex-col gap-1.5">
+        <h2 id="nav-community" class="font-mono text-mono-sm text-light-on-surface-variant uppercase tracking-wider px-1" data-design-text-token="mono-sm">Community</h2>
+        <div class="rounded-lg bg-light-surface-container-lowest border border-light-outline-variant divide-y divide-light-outline-variant">
+          <a href="#battles" class="px-3.5 py-3 min-h-11 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <span class="material-symbols-outlined text-title-md text-light-primary" aria-hidden="true">swords</span>
+              <span class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Battle Arena</span>
+            </div>
+            <span class="material-symbols-outlined text-title-md text-light-on-surface-variant" aria-hidden="true">chevron_right</span>
+          </a>
+          <a href="#leaderboard" class="px-3.5 py-3 min-h-11 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <span class="material-symbols-outlined text-title-md text-light-primary" aria-hidden="true">emoji_events</span>
+              <span class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Leaderboard</span>
+            </div>
+            <span class="material-symbols-outlined text-title-md text-light-on-surface-variant" aria-hidden="true">chevron_right</span>
+          </a>
+        </div>
+      </section>
+
+      <!-- PROGRESS & SETTINGS -->
+      <section aria-labelledby="nav-progress" class="flex flex-col gap-1.5">
+        <h2 id="nav-progress" class="font-mono text-mono-sm text-light-on-surface-variant uppercase tracking-wider px-1" data-design-text-token="mono-sm">Progress &amp; settings</h2>
+        <div class="rounded-lg bg-light-surface-container-lowest border border-light-outline-variant divide-y divide-light-outline-variant">
+          <a href="#analytics" class="px-3.5 py-3 min-h-11 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <span class="material-symbols-outlined text-title-md text-light-primary" aria-hidden="true">show_chart</span>
+              <span class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Growth Analytics</span>
+            </div>
+            <span class="material-symbols-outlined text-title-md text-light-on-surface-variant" aria-hidden="true">chevron_right</span>
+          </a>
+          <a href="#profile" class="px-3.5 py-3 min-h-11 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <span class="material-symbols-outlined text-title-md text-light-primary" aria-hidden="true">person</span>
+              <span class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Your Profile</span>
+            </div>
+            <span class="material-symbols-outlined text-title-md text-light-on-surface-variant" aria-hidden="true">chevron_right</span>
+          </a>
+          <a href="#intelligence" class="px-3.5 py-3 min-h-11 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <span class="material-symbols-outlined text-title-md text-light-primary" aria-hidden="true">auto_awesome</span>
+              <span class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Orbit Intelligence</span>
+            </div>
+            <span class="material-symbols-outlined text-title-md text-light-on-surface-variant" aria-hidden="true">chevron_right</span>
+          </a>
+        </div>
+      </section>
+    </div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Synchronization in Progress — DevOrbit</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" src="../../design-systems/devorbit-mobile/tailwind.config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+  </style>
+</head>
+<body class="bg-background dark:bg-dark-background text-text-primary dark:text-dark-text-primary font-body antialiased">
+  <div class="min-h-screen flex flex-col bg-background dark:bg-dark-background max-w-[390px] mx-auto pb-8">
+    <header class="sticky top-0 z-20 bg-background/95 dark:bg-dark-background/95 backdrop-blur px-4 pt-4 pb-3 flex items-center justify-between gap-2 border-b border-outline/60 dark:border-dark-outline/60">
+      <h1 class="font-headline text-screen-title text-text-primary dark:text-dark-text-primary" data-design-text-token="screen-title">Practice</h1>
+      <span class="px-2.5 py-1 rounded-full bg-info-soft dark:bg-dark-info-soft text-text-primary dark:text-dark-info font-label text-label" data-design-text-token="label">Syncing...</span>
+    </header>
+
+    <main class="flex-1 px-4 py-4 flex flex-col gap-5">
+      <!-- Sync Progress Banner -->
+      <section aria-label="Sync progress" class="p-4 rounded-xl bg-info-soft dark:bg-dark-info-soft border border-info/30 dark:border-dark-info/40 flex flex-col gap-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5">
+            <span class="material-symbols-outlined text-section text-info dark:text-dark-info shrink-0" aria-hidden="true">sync</span>
+            <span class="font-title text-card-title text-text-primary dark:text-dark-text-primary" data-design-text-token="card-title">Syncing LeetCode &amp; GitHub</span>
+          </div>
+          <span class="font-mono text-mono-sm text-text-primary dark:text-dark-info tabular-nums" data-design-text-token="mono-sm">65%</span>
+        </div>
+        <div class="w-full h-2 rounded-full bg-surface dark:bg-dark-surface overflow-hidden">
+          <div class="h-full w-2/3 rounded-full bg-info dark:bg-dark-info"></div>
+        </div>
+        <span class="font-body text-label font-normal text-text-secondary dark:text-dark-text-secondary" data-design-text-token="secondary">Your existing progress remains safe while we fetch recent submissions.</span>
+      </section>
+
+      <!-- Layout-Matched Loading Skeletons -->
+      <section aria-label="Loading problems" class="flex flex-col gap-3">
+        <div class="p-4 rounded-xl bg-surface dark:bg-dark-surface border border-outline dark:border-dark-outline flex flex-col gap-2.5">
+          <div class="w-2/3 h-4 rounded bg-surface-elevated dark:bg-dark-surface-elevated"></div>
+          <div class="w-1/2 h-3 rounded bg-surface-elevated dark:bg-dark-surface-elevated"></div>
+        </div>
+        <div class="p-4 rounded-xl bg-surface dark:bg-dark-surface border border-outline dark:border-dark-outline flex flex-col gap-2.5">
+          <div class="w-3/4 h-4 rounded bg-surface-elevated dark:bg-dark-surface-elevated"></div>
+          <div class="w-2/5 h-3 rounded bg-surface-elevated dark:bg-dark-surface-elevated"></div>
+        </div>
+        <div class="p-4 rounded-xl bg-surface dark:bg-dark-surface border border-outline dark:border-dark-outline flex flex-col gap-2.5">
+          <div class="w-1/2 h-4 rounded bg-surface-elevated dark:bg-dark-surface-elevated"></div>
+          <div class="w-1/3 h-3 rounded bg-surface-elevated dark:bg-dark-surface-elevated"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+</body>
+</html>

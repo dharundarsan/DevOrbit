@@ -1,0 +1,42 @@
+{
+  "v3-b4-library-form": {
+    "role": "primary",
+    "light": "screens/library/v3-b4-library-form.light.html",
+    "dark": "screens/library/v3-b4-library-form.dark.html"
+  },
+  "v3-b4-library-home": {
+    "role": "primary",
+    "light": "screens/library/v3-b4-library-home.light.html",
+    "dark": "screens/library/v3-b4-library-home.dark.html"
+  },
+  "v2-library-details": {
+    "role": "supporting",
+    "light": "screens/library/v2-library-details.light.html",
+    "dark": "screens/library/v2-library-details.dark.html"
+  },
+  "v2-library-edit": {
+    "role": "supporting",
+    "light": "screens/library/v2-library-edit.light.html",
+    "dark": "screens/library/v2-library-edit.dark.html"
+  },
+  "v2-library-import": {
+    "role": "supporting",
+    "light": "screens/library/v2-library-import.light.html",
+    "dark": "screens/library/v2-library-import.dark.html"
+  },
+  "v2-library-notes": {
+    "role": "supporting",
+    "light": "screens/library/v2-library-notes.light.html",
+    "dark": "screens/library/v2-library-notes.dark.html"
+  },
+  "v2-library-progress": {
+    "role": "supporting",
+    "light": "screens/library/v2-library-progress.light.html",
+    "dark": "screens/library/v2-library-progress.dark.html"
+  },
+  "v2-library-search": {
+    "role": "supporting",
+    "light": "screens/library/v2-library-search.light.html",
+    "dark": "screens/library/v2-library-search.dark.html"
+  }
+}

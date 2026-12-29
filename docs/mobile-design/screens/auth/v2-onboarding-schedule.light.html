@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Direction B v2: Daily Commitment — DevOrbit</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" src="../../design-systems/devorbit-mobile/tailwind.config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+  </style>
+</head>
+<body class="bg-background text-text-primary font-body antialiased">
+  <div class="min-h-screen flex flex-col justify-between bg-background px-4 pt-4 pb-8">
+    <div class="flex flex-col gap-5">
+      <header class="flex items-center justify-between gap-3">
+        <a href="#goal" aria-label="Back" class="w-11 h-11 rounded-full bg-surface border border-outline flex items-center justify-center text-text-primary shrink-0">
+          <span class="material-symbols-outlined text-section" aria-hidden="true">arrow_back</span>
+        </a>
+        <div class="flex-1 grid grid-cols-3 gap-1.5" aria-label="Step 2 of 3">
+          <span class="h-1.5 rounded-full bg-primary"></span>
+          <span class="h-1.5 rounded-full bg-primary"></span>
+          <span class="h-1.5 rounded-full bg-outline"></span>
+        </div>
+        <a href="#skip" class="min-h-11 px-2 inline-flex items-center font-label text-label text-text-secondary shrink-0" data-design-text-token="label">Skip</a>
+      </header>
+
+      <main class="flex flex-col gap-5">
+        <div class="flex flex-col gap-1.5">
+          <span class="font-mono text-mono-sm text-primary" data-design-text-token="mono-sm">STEP 2 OF 3</span>
+          <h1 class="font-headline text-screen-title text-text-primary text-balance" data-design-text-token="screen-title">Set your daily pace</h1>
+          <p class="font-body text-label font-normal text-text-secondary text-pretty" data-design-text-token="secondary">Pick a realistic daily window so your plan stays achievable on busy days.</p>
+        </div>
+
+        <section aria-label="Daily time commitment" class="grid grid-cols-2 gap-3">
+          <button type="button" class="p-4 rounded-xl bg-surface border border-outline flex flex-col gap-1 text-left">
+            <span class="font-headline text-section text-text-primary tabular-nums" data-design-text-token="section">15 min</span>
+            <span class="font-body text-label font-normal text-text-secondary" data-design-text-token="secondary">Quick habit</span>
+          </button>
+
+          <button type="button" class="p-4 rounded-xl bg-primary-soft border-2 border-primary flex flex-col gap-1 text-left">
+            <div class="flex items-center justify-between w-full">
+              <span class="font-headline text-section text-primary tabular-nums" data-design-text-token="section">30 min</span>
+              <span class="material-symbols-outlined text-card-title text-primary" aria-hidden="true" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+            </div>
+            <span class="font-body text-label font-normal text-primary" data-design-text-token="secondary">Steady progress</span>
+          </button>
+
+          <button type="button" class="p-4 rounded-xl bg-surface border border-outline flex flex-col gap-1 text-left">
+            <span class="font-headline text-section text-text-primary tabular-nums" data-design-text-token="section">45 min</span>
+            <span class="font-body text-label font-normal text-text-secondary" data-design-text-token="secondary">Focused sprint</span>
+          </button>
+
+          <button type="button" class="p-4 rounded-xl bg-surface border border-outline flex flex-col gap-1 text-left">
+            <span class="font-headline text-section text-text-primary tabular-nums" data-design-text-token="section">60+ min</span>
+            <span class="font-body text-label font-normal text-text-secondary" data-design-text-token="secondary">Deep study</span>
+          </button>
+        </section>
+
+        <section aria-label="Daily focus mode" class="flex flex-col gap-2">
+          <h2 class="font-label text-label text-text-primary" data-design-text-token="label">Daily focus mode</h2>
+          <div class="rounded-xl bg-surface border border-outline divide-y divide-outline">
+            <button type="button" class="w-full p-4 flex items-center justify-between gap-3 bg-primary-soft/50 text-left">
+              <div class="flex flex-col">
+                <span class="font-title text-card-title text-text-primary" data-design-text-token="card-title">Interview prep</span>
+                <span class="font-body text-label font-normal text-text-secondary" data-design-text-token="secondary">Prioritizes coding problems &amp; recall</span>
+              </div>
+              <span class="material-symbols-outlined text-section text-primary shrink-0" aria-hidden="true">radio_button_checked</span>
+            </button>
+            <button type="button" class="w-full p-4 flex items-center justify-between gap-3 text-left">
+              <div class="flex flex-col">
+                <span class="font-title text-card-title text-text-primary" data-design-text-token="card-title">Balanced</span>
+                <span class="font-body text-label font-normal text-text-secondary" data-design-text-token="secondary">Equal mix of reading, code &amp; cards</span>
+              </div>
+              <span class="material-symbols-outlined text-section text-text-secondary shrink-0" aria-hidden="true">radio_button_unchecked</span>
+            </button>
+            <button type="button" class="w-full p-4 flex items-center justify-between gap-3 text-left">
+              <div class="flex flex-col">
+                <span class="font-title text-card-title text-text-primary" data-design-text-token="card-title">Deep drill</span>
+                <span class="font-body text-label font-normal text-text-secondary" data-design-text-token="secondary">Longer problem-solving sessions</span>
+              </div>
+              <span class="material-symbols-outlined text-section text-text-secondary shrink-0" aria-hidden="true">radio_button_unchecked</span>
+            </button>
+          </div>
+        </section>
+
+        <section aria-label="Study reminder" class="p-4 rounded-xl bg-surface border border-outline flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <span class="w-10 h-10 rounded-full bg-primary-soft text-primary flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-section" aria-hidden="true">notifications_active</span>
+            </span>
+            <div class="flex flex-col min-w-0">
+              <span class="font-title text-card-title text-text-primary" data-design-text-token="card-title">Morning reminder</span>
+              <span class="font-mono text-mono-sm text-text-secondary tabular-nums" data-design-text-token="mono-sm">Daily at 08:00 AM</span>
+            </div>
+          </div>
+          <span class="w-12 h-7 rounded-full bg-primary p-1 flex items-center justify-end shrink-0" aria-hidden="true">
+            <span class="w-5 h-5 rounded-full bg-surface"></span>
+          </span>
+        </section>
+      </main>
+    </div>
+
+    <footer class="pt-6">
+      <a href="#plan" class="w-full min-h-12 rounded-full bg-primary text-on-primary font-label text-body inline-flex items-center justify-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" data-design-text-token="body">
+        <span>Build my plan</span>
+        <span class="material-symbols-outlined text-section" aria-hidden="true">arrow_forward</span>
+      </a>
+    </footer>
+  </div>
+</body>
+</html>

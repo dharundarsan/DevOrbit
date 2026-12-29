@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bv3 — Batch 5 — Intelligence — Command &amp; Result — Light</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" src="../../tailwind.config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&family=Geist:wght@400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-screen flex flex-col bg-light-surface pb-10">
+    <header class="sticky top-0 z-20 px-4 pt-3 pb-3 bg-light-surface/95 backdrop-blur border-b border-light-outline-variant flex items-center justify-between gap-2">
+      <a href="#intel-home" aria-label="Back to Orbit Intelligence" class="w-11 h-11 rounded-full bg-light-surface-container-low border border-light-outline-variant text-light-on-surface flex items-center justify-center shrink-0">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_back</span>
+      </a>
+      <h1 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Orbit Command</h1>
+      <div class="w-11 h-11 shrink-0" aria-hidden="true"></div>
+    </header>
+
+    <main class="flex-1 px-4 py-4 flex flex-col gap-4">
+      <!-- Request Input + Processing Mode -->
+      <section class="p-4 rounded-lg bg-light-surface-container-lowest border border-light-outline-variant flex flex-col gap-3">
+        <label class="flex flex-col gap-1">
+          <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">What do you want to do?</span>
+          <input type="text" value="I have 15 minutes today." class="w-full min-h-11 px-3 rounded bg-light-surface-container-low border-2 border-light-primary font-body text-body-md text-light-on-surface">
+        </label>
+
+        <div class="flex flex-wrap gap-1.5">
+          <button type="button" class="px-2.5 py-1 rounded-full bg-light-surface-container-low border border-light-outline-variant font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Find my notes about retries</button>
+          <button type="button" class="px-2.5 py-1 rounded-full bg-light-surface-container-low border border-light-outline-variant font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">I want to compete with a friend</button>
+        </div>
+
+        <div class="flex items-center justify-between gap-2 pt-1">
+          <span class="font-mono text-mono-sm text-light-on-surface-variant" data-design-text-token="mono-sm">Mode: Local rules (private)</span>
+          <button type="button" class="min-h-11 px-4 rounded-md bg-light-primary text-light-on-primary font-label text-label-md" data-design-text-token="label-md">Find my next step</button>
+        </div>
+      </section>
+
+      <!-- 03. Orbit Command Result -->
+      <section aria-label="Recommended destination" class="p-4 rounded-lg bg-light-surface-container-lowest border-2 border-light-primary flex flex-col gap-3">
+        <div class="flex items-center justify-between">
+          <span class="px-2.5 py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-sm" data-design-text-token="label-sm">Recommended destination</span>
+          <span class="font-mono text-mono-sm text-light-primary" data-design-text-token="mono-sm">Local mode</span>
+        </div>
+        <h2 class="font-headline text-headline-md text-light-on-surface" data-design-text-token="headline-md">Daily Revision · Mixed Queue (3 of 5)</h2>
+        <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Reason: You have 5 items due (~14 min total), and starting with 3 of 5 fits cleanly inside your 15-minute window.</p>
+        <div class="p-3 rounded-md bg-light-surface-container-low font-mono text-mono-sm text-light-on-surface" data-design-text-token="mono-sm">
+          Next action: Review 146. LRU Cache + 2 flashcards
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" class="min-h-11 rounded-md bg-light-surface-container-low border border-light-outline-variant text-light-on-surface font-label text-label-md" data-design-text-token="label-md">Refine request</button>
+          <a href="#mixed-queue" class="min-h-11 rounded-md bg-light-primary text-light-on-primary font-label text-label-md inline-flex items-center justify-center" data-design-text-token="label-md">Navigate there</a>
+        </div>
+      </section>
+
+      <!-- Privacy Notice -->
+      <p class="px-1 font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Local rules evaluate your command on-device. Switch to optional Clef processing in Decision Lab only when you want semantic workspace matching.</p>
+    </main>
+  </div>
+</body>
+</html>
