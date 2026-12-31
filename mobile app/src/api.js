@@ -50,7 +50,7 @@ async function eraseChunks(key, previous) {
 export let auth = null;
 let redirectOrigin = '';
 
-export async function connectAPI() {
+export async function connectAPI(onFailure) {
   if (!apiConfigured) return {};
   const native = Platform.OS !== 'web' && origin.startsWith('https://');
   const configKey = `devorbit-mobile.api-config.v1:${origin}`;
@@ -58,7 +58,8 @@ export async function connectAPI() {
   try {
     config = await request('/config', { timeoutMs: 5500 });
     if (native) await AsyncStorage.setItem(configKey, JSON.stringify(config)).catch(() => {});
-  } catch {
+  } catch (error) {
+    onFailure?.(error);
     if (native) config = await AsyncStorage.getItem(configKey).then(value => JSON.parse(value || '{}')).catch(() => null);
   }
   const { url, publishableKey, redirectOrigin: configuredRedirect } = config?.nativeAuth ?? {};
@@ -111,7 +112,8 @@ export async function request(path, { method = 'GET', data, accessToken, signal,
     return body;
   } catch (error) {
     if (error instanceof RequestError || signal?.aborted) throw error;
-    throw new RequestError('Could not reach DevOrbit. Check your connection and try again.', 503);
+    if (timeout.signal.aborted) throw new RequestError('DevOrbit took too long to respond. Try again.', 408);
+    throw new RequestError('Could not reach DevOrbit. Check your connection and try again.', 0);
   } finally {
     clearTimeout(timer);
     signal?.removeEventListener('abort', stop);

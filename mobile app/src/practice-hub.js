@@ -1,3 +1,4 @@
+import { destination } from './workspace-links';
 import React, { useRef, useState } from 'react';
 import { ScrollView, View } from 'react-native';
 import { curatedPlans } from '../../shared/catalog.js';
@@ -224,14 +225,14 @@ export function NativePracticeHub({ navigation }) {
     {section === 'overview' && <>
       {!quick && <QuickLog rows={rows} navigation={navigation} onLogged={reset} />}
       <View style={s.row}>
-        <Tap style={[s.grow, { alignItems: 'stretch' }]} onPress={() => navigation.getParent()?.navigate('Review', { screen: 'ReviewHome' })}>
+        <Tap style={[s.grow, { alignItems: 'stretch' }]} onPress={() => navigation.navigate('ReviewHome')}>
           <Surface><Icon name="review" /><Copy kind="label">Due for revision</Copy><Copy kind="headline">{due.length} due</Copy><Copy tone="accent" kind="label">Start review →</Copy></Surface>
         </Tap>
         <Tap style={[s.grow, { alignItems: 'stretch' }]} onPress={tracker}>
           <Surface><Icon name="chart" /><Copy kind="label">Tracker stats</Copy><Copy kind="headline">{solved} solved</Copy><Copy tone="accent" kind="label">View tracker →</Copy></Surface>
         </Tap>
       </View>
-      {plan || <Action icon="plan" onPress={() => navigation.navigate('Plans')}>Explore practice plans</Action>}
+      {plan || <Action icon="plan" onPress={() => destination(navigation, 'Plans')}>Explore practice plans</Action>}
       <View style={s.row}><Copy heading kind="title" style={s.grow}>Suggested quick drills</Copy>
         <Action compact onPress={() => change('drills')}>All 4 modes</Action></View>
       {drills.slice(0, 2).map(item => <Row key={item.id} icon="watch" title={item.title}

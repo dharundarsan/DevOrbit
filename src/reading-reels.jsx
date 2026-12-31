@@ -2,7 +2,7 @@ import { Alert, Box, Button as MuiButton, Link as MuiLink, ToggleButton, Typogra
 import { useEffect, useState } from 'react';
 import { Link as RouterLink } from 'react-router-dom';
 import { articleBlocks, readerTakeaways, articleTextRuns } from '../shared/article-reader.js';
-import { articleOptions, readMinutes, storyDate, practiceNote } from '../shared/feed.js';
+import { articleOptions, readingLabel, storyDate, practiceNote } from '../shared/feed.js';
 import { ReaderPractice } from './article-reader.jsx';
 import { useApp, useRemote } from './ui.jsx';
 import './reading-reels.css';
@@ -121,7 +121,7 @@ export default function ReadingReels({
     {remote.error && <Alert severity="error">{remote.error} <MuiButton type="button" onClick={remote.refresh}>Retry</MuiButton></Alert>}
     {!article ? <Typography component="p" variant="inherit">{remote.loading ? 'Loading stories…' : 'No stories in this view. Change your filters or save an article.'}</Typography> : <Box className="rr-grid">
       <Box component="article" className="rr-paper" aria-label="Reel reader" key={article.id}>
-        <Box className="rr-session"><Box component="span">Session: {Math.floor(seconds / 60)} min · {current + 1} of {items.length}</Box><Box component="span">{!article.minutes && '~'}{readMinutes(article)} min read</Box></Box>
+        <Box className="rr-session"><Box component="span">Session: {Math.floor(seconds / 60)} min · {current + 1} of {items.length}</Box><Box component="span">{article.minutes ? readingLabel(article) + ' read' : ''}</Box></Box>
         <Box component="header"><Box className="rr-meta"><Box component="span">{article.source}</Box><Typography component="small" variant="inherit">{[article.author, storyDate(article)].filter(Boolean).join(' • ')}</Typography></Box><Typography component="h2" variant="inherit">{article.title}</Typography></Box>
         {blocks[0]?.type === 'paragraph' && <Box className="ar-prose rr-prose"><>{blocks.slice(0, 1).map((block, index) => {
               const content = <>{articleTextRuns(block.runs).map((run, i) => run.url ? <MuiLink key={i} href={run.url} target="_blank" rel="noopener noreferrer"><Typography component={run.code ? 'code' : 'span'} variant="inherit" sx={{
@@ -185,7 +185,7 @@ export default function ReadingReels({
             textAlign: "left",
             gap: 0.75,
             mt: 1.25
-          }}><Typography component="small" variant="inherit">{current + offset + 2} / {items.length} · {item.source} · {readMinutes(item)} min</Typography><Typography component="strong" variant="inherit">{item.title}</Typography></MuiButton>)}{current === items.length - 1 && <Typography component="p" variant="inherit">You’ve reached the end of this queue.</Typography>}</Box></Box>
+          }}><Typography component="small" variant="inherit">{current + offset + 2} / {items.length} · {item.source}{item.minutes ? ' · ' + readingLabel(item) : ''}</Typography><Typography component="strong" variant="inherit">{item.title}</Typography></MuiButton>)}{current === items.length - 1 && <Typography component="p" variant="inherit">You’ve reached the end of this queue.</Typography>}</Box></Box>
     </Box>}
   </Box>;
 }

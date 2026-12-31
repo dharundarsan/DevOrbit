@@ -6,7 +6,7 @@ Batch 0A prepared the local design references. The native app already contains s
 | --- | --- |
 | v3 inventory, supporting v2 selection, source cache and hashes | Verified at initial import |
 | Light and dark file presence, v3 content and sizes | Verified at initial import |
-| Navigation and component mapping | Draft for engineering review |
+| Navigation and component mapping | Native tab and screen routes updated through Batch 21. Component mapping remains a design reference. |
 | [Batch 0B architecture and dependency audit](architecture-audit.md) | Complete. Recommendations addressed below. |
 | Batch 0C dependency alignment and baseline | Complete. Ready for Batch 1. |
 | Batch 1 native foundation | React Native primitives with existing StitchTheme, Page, Field and Sheet. No new dependencies. |
@@ -25,6 +25,77 @@ Batch 0A prepared the local design references. The native app already contains s
 | Batch 13 Battle Arena, invitations, active battles, results and history | Implemented in both appearances. Live two-device QA pending. |
 | Batch 14 Community, friend requests, public profiles and leaderboard | Implemented in both appearances. Live account and device QA pending. |
 | Batch 15 Personal profile, editing, settings and privacy | Implemented in both appearances. Device and account QA pending. |
+| Batch 16 Workspace search, notifications and inbox states | Implemented in both appearances. Device and live account QA pending. |
+| Batch 17 Authentication, onboarding and account recovery | Implemented in both appearances. Native provider and device QA pending. |
+| Batch 18 System states, offline feedback, permissions, session expiry and unsaved changes | Implemented in both appearances. Native permission and real session lifecycle QA pending. |
+| Batch 19 Workspace Hub, More sheet and navigation | Implemented in both appearances. Device back gestures, insets and push links pending. |
+| Batch 20 Orbit Intelligence and Orbit Command | Implemented in both appearances. Includes local matching and native destinations. |
+| Batch 21 Decision Lab | Implemented in both appearances. Authenticated provider behavior verified with fixtures. |
+| Batch 22 Mobile audit, accessibility and release readiness | Preview checks passed in both appearances. Store submission on hold pending device, dependency and signing checks. |
+| Batch 23 Production hardening and Android permissions | Internal APK verified. Connected phone retained its older installation. Candidate device validation pending. |
+
+## Batch 23 verification
+
+- Both npm audits returned zero findings after scoped overrides for Expo fingerprinting and SVG CSS selection. Dependency tree, lockfile dry run, Expo compatibility and all 20 Doctor checks passed. See [release readiness](release-readiness.md) for override maintenance.
+- All 25 mobile suites passed, including the new dependency test. Web, Android and iOS Expo exports passed. Verified the 464-file design cache and checked the diff for whitespace errors.
+- Windows Android ARM64 release assembly and vital lint passed with SDK CMake 3.31.6. The packaged APK passed signature, identity, backup, network policy and permission checks. The distribution guard correctly rejected the debug certificate.
+- The attached Android 16 A142 had the old tabs. Verified cold launch, Search and system Back on that version only. Honored the install-only-if-absent constraint. No device data was cleared.
+
+## Batch 22 verification
+
+- Android ARM64 release assembly and vital lint passed. Verified the packaged manifest and Android Debug signature. This build is for internal testing only.
+
+- [Release review and walkthrough](release-readiness.md) covers remaining gates. Checked 225 literal navigation calls across 48 mobile source files against the route inventory. Sampled pixel brightness, contrast range and dimensions for 176 paired preview captures. This checks for blank or unchanged captures, not text contrast compliance.
+- Fixed the tab list, visible control names in Reels, Workspace and Settings, plan touch targets and reduced motion for stacks and sheets. The new `npm run test:accessibility` passed all 18 screen and theme combinations at 320 × 700, including keyboard opening, Escape dismissal and focus restoration.
+- All 24 mobile suites passed on a fresh web export. Android and iOS Expo bundle exports, Expo Doctor (20/20), dependency compatibility and tree checks, 107 shared tests, local MongoDB integration and the 464-file design cache passed.
+- Added axe-core 4.14.1 for tests only. The production dependency audit still reports two high and six moderate findings. No Android device was attached. Physical device, iOS archive, production signing and live account checks remain open.
+
+## Batches 19–21 regression checks
+
+Expo dependency check, fresh web export, Android and iOS bundle exports, all 23 mobile preview suites, 107 shared tests, local MongoDB integration and design cache verification passed. The cache contains 464 HTML files in 232 theme pairs. Native bundles were exported without launching on physical devices.
+
+## Batch 21 verification
+
+- The lab uses the corrected v3 consent, recommendation, clarification and fallback states. Its threshold and outage controls are interactive. The reference board is excluded from navigation.
+- Live Clef requires configuration, sign-in and explicit consent for each request, including retries. Only the task, request text and consent are sent. Local matching and simulated outages make no provider calls. The lab keeps up to 12 decisions in memory and supports clearing them.
+- `npm run test:intelligence` passed in both themes with isolated guest and signed-in fixtures. Checked opt-out, payload, threshold changes and equality, ambiguous results, malformed probabilities, provider failure, retry and history. Live credentials and a real provider were not used.
+
+## Batch 20 verification
+
+- More → Orbit Intelligence opens a native workspace summary with shortcuts to Mentor, topic suggestions, Orbit Command and Decision Lab. Local rules use shared decision definitions and workspace data.
+- Tested time-based plan task selection, ambiguous requests, Mentor mode selection and Vault topic filters in both themes. Checked the narrow layout at 320 px. Checked all 19 supported destinations against the shared options and verified that unknown choices have no automatic destination.
+
+## Batch 19 verification
+
+- The corrected v3 tabs are Today, Plans, Practice, Reels and More. More opens the grouped sheet with a fixed Open workspace action. The hub and search share destination labels and routes. Profile and Daily Revision remain accessible through More.
+- `npm run test:navigation` passed in both themes, including sheet dismissal, tab selection and retained drafts, theme switching, search, notifications, back navigation and narrow layouts. Preview captures are under `mobile app/.expo/navigation` and `mobile app/.expo/intelligence`.
+- Verify native safe areas, large text, VoiceOver and TalkBack, system back, notification links and real account transitions on devices.
+
+## Batch 18 verification
+
+- The [seven cached system pairs](screens/system/index.json) are supporting v2 designs. Applied Direction B v3 tokens and adapted each state to existing APIs. No new dependencies or backend changes.
+- Today and shared request errors distinguish connectivity failures from server responses. Guests can open local Vault notes and flashcards and retry the connection. Account writes still require a connection. No offline account queue or automatic upload was added.
+- Practice sync shows indeterminate activity while the existing request runs. Notes and flashcards confirm successful saves. Problem bookmarks support Undo. Push registration in learning availability and daily revision now asks for confirmation before invoking the device permission API.
+- A rejected authenticated session offers a retry while the account is still loaded. Starting a fresh sign-in closes the previous workspace. Unsaved edits are held in memory only. Explicit sign-out and password recovery remain separate.
+- Navigation guards cover note editors and details, flashcards, resources, projects, profile editing and study availability. Plan and solution editors share the discard prompt. These guards cover route removal, not OS termination.
+- Run `npm run build:web`, `npm run test:system` and `npm run test:practice-details` in `mobile app`. Isolated previews cover offline startup and retry, server errors, local access, unsaved edits, feedback, undo, push consent and cancellation, sync failure and retry, and routing from expiry to sign-in. Captures in `.expo/system/` cover both appearances at 390px and session expiry at 320px.
+- All 21 mobile preview suites, web, Android and iOS exports, Expo compatibility, design cache verification, 104 shared tests, local MongoDB integration and Git whitespace checks passed. Check OS permission denial and re-enabling, push delivery, real token expiry, device back gestures, offline transitions and screen readers on hardware.
+
+## Batch 17 verification
+
+- The [authentication cache](screens/auth/index.json) contains 16 supporting v2 pairs only. The app uses their layouts with Direction B v3 tokens, including the React Native startup splash.
+- Goal, experience, pace and focus create an editable copy of a curated plan. Experience sets the suggested difficulty label. Pace and focus redistribute task minutes. The optional 08:00 reminder is offered when no study windows exist and persists only on save. Skip goes to the guest workspace. The blank editor is still available.
+- Sign-in keeps configured OAuth providers. Email registration retains consent and the ten-character password minimum. Changing an unverified address starts registration again. Verification and recovery support resending. Invalid callbacks have a retry route. Reset success requires local sign-out. Guest import shows eligible counts and preserves the device copy.
+- Run `npm run build:web` and `npm run test:auth` from `mobile app`. The suite verifies guest onboarding and saved plan data on the web export. An isolated preview tests authentication screens, sign-out retry and guest transfer using local fixtures. Captures in `.expo/auth/` include 390px and 320px layouts.
+- All 20 mobile preview suites, 104 shared tests, local MongoDB integration, Expo compatibility, design cache verification and web, Android and iOS exports passed. Device checks remain for OAuth, email delivery, cold and warm deep links, secure storage, autofill, keyboards, screen readers and reminder delivery.
+
+## Batch 16 verification
+
+- The cached [search](screens/search/index.json) and [notification](screens/notifications/index.json) layouts are supporting v2 pairs only. Both screens use Direction B v3 tokens and the existing native navigation.
+- Search groups local results by feature. All and Articles can query the existing article API after a debounce. Other categories stay local. Up to six submitted or selected searches are stored on-device per workspace, with individual removal and Clear all.
+- The inbox groups requests, accepted friendships and battle invites by workspace day. Read filters and Mark all read use existing notification data. Plan reminders keep their existing controls. Notification settings opens Preferences. No new event types or push delivery were added.
+- From `mobile app`, run `npm run build:web` and `npm run test:inbox`. The suite uses a local guest export and isolated account fixtures. Captures in `.expo/inbox/` cover both appearances at 390px and the empty inbox at 320px.
+- All 19 mobile preview suites, 104 shared tests, local MongoDB integration, Expo compatibility, cache verification and web, Android and iOS exports passed. Physical keyboard and touch behavior on devices, screen readers and live account delivery still need verification.
 
 ## Batch 15 verification
 
@@ -162,7 +233,7 @@ Batch 0A prepared the local design references. The native app already contains s
 - All 37 focused shared tests passed across reader, Library, planning, practice and revision. Cache verification passed for 464 HTML files across 24 features with 130 primary, 97 supporting and 5 reference-only light/dark pairs.
 - Android and iOS bundle exports passed. Native builds and device runs remain unverified, including authentication, notifications, safe areas, keyboard, screen readers and offline recovery. Browser fixtures do not validate live integrations.
 
-**Recommended next batch** — Workspace search, notifications and inbox states using the cached supporting references in both appearances.
+**Recommended next batch** — Validate the hardened candidate on an approved test device, including TalkBack, VoiceOver, import/export, push and account recovery. Verify distribution signing before submission.
 
 ## Decisions to carry into implementation
 
@@ -173,3 +244,21 @@ Batch 0A prepared the local design references. The native app already contains s
 - Treat v2 as supporting content only. In particular, ignore its obsolete main navigation. Apply v3 tokens even when only v2 content exists.
 - Keep the Library persistence check in the smoke suite. Record implementation and device checks by feature here.
 
+
+## Orbit Radar phases 1 and 2 · 31 December 2026
+
+- Native Tech Feed now uses dynamic publishers, categories, technology tags, region and content type. For You ranks the guest pool locally and honors account ordering from the API. Topic import, preferred publishers, muted topics, partial-source notices, reset and missing metadata states use the existing native components.
+- Verified Expo web export followed by article-reader, Reels and smoke suites. Light and dark reader tests covered category and region selection, empty results, reset, guest topic persistence, bookmarks, practice and reader return. Both Reels themes passed. Mongo integration verified the web preference write and mobile bearer session read.
+- Remaining checks include physical Android and iOS builds, screen readers, device offline recovery and live publisher rollout. No new publishers enabled. See [operations](../orbit-radar-operations.md).
+
+## GitHub Open Source Radar · 31 December 2026
+
+- Added Radar alongside Discover and Saved & Collections using the v3 GitHub screen and native theme components. For you, 24h growth, 7d growth and Following share the web ranking and observation rules. Native repository details, study notes, collections, Library and Project actions remain available.
+- Expo web export, GitHub light/dark tests, combined browser workflows, guest smoke and reader regressions passed. Covered first observation, missing history, signed growth, release links, cached status, follow persistence after reload, unfollow, narrow layouts and search fallback. Mongo integration verified web-to-mobile account isolation.
+- Physical iOS and Android builds, opening the external GitHub app and production scheduler cadence remain unverified. See [operations](../orbit-radar-operations.md#github-open-source-radar).
+
+## Story intelligence and enrichment · 31 December 2026
+
+- The native Tech Feed and reader now show local active-plan matches, expandable coverage and independent links to related articles. When policy permits, the reader shows an attributed AI-selected excerpt, why it matters and an optional learning action. The existing contextual AI action sheet remains separate.
+- Expo web export and focused reader tests passed in light and dark modes. Verified opening related coverage, returning to the feed, reviewing a shared brief, saving highlights, Pro selection questions, Smart Revision, bookmarks and practice. Native Reels and guest smoke passed. Cross-client contextual AI and credit tests used fixtures.
+- Physical iOS/Android, live model selection quality and production publisher rights remain unverified. Shared AI defaults off. See [operations](../orbit-radar-operations.md#story-intelligence-and-enrichment).

@@ -2,7 +2,6 @@ import React, { createContext, useContext, useEffect, useState } from 'react';
 import { AccessibilityInfo, Animated, Platform, useColorScheme, useWindowDimensions } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { setBackgroundColorAsync } from 'expo-system-ui';
-import { StartupSplash } from './startup';
 import { useFonts } from 'expo-font';
 
 const artwork = {
@@ -70,13 +69,13 @@ export function ThemeProvider({ children }) {
   useEffect(() => {
     if (preference) void setBackgroundColorAsync(color.bg).catch(() => {});
   }, [color.bg, preference]);
-  const [reduceMotion, setReduced] = useState(false);
-  const [systemReduced, setSystemReduced] = useState(true);
+  const [reduceMotion, setReduced] = useState(null);
+  const [systemReduced, setSystemReduced] = useState(null);
   const [reveal, setReveal] = useState(null);
   const { width, height } = useWindowDimensions();
   const motionKey = 'devorbit-mobile.reduce-motion.v1';
   useEffect(() => {
-    AsyncStorage.getItem(motionKey).then(value => setReduced(value === '1')).catch(() => {});
+    AsyncStorage.getItem(motionKey).then(value => setReduced(value === '1')).catch(() => setReduced(false));
     if (Platform.OS === 'web') {
       const media = window.matchMedia('(prefers-reduced-motion: reduce)');
       const update = () => setSystemReduced(media.matches);
@@ -84,7 +83,7 @@ export function ThemeProvider({ children }) {
       media.addEventListener('change', update);
       return () => media.removeEventListener('change', update);
     }
-    AccessibilityInfo.isReduceMotionEnabled().then(setSystemReduced).catch(() => {});
+    AccessibilityInfo.isReduceMotionEnabled().then(setSystemReduced).catch(() => setSystemReduced(true));
     const listener = AccessibilityInfo.addEventListener('reduceMotionChanged', setSystemReduced);
     return () => listener.remove();
   }, []);
@@ -111,7 +110,8 @@ export function ThemeProvider({ children }) {
     }
     setPreference(value);
   };
-  if (!preference || (!fontsLoaded && !fontError)) return <StartupSplash />;
+  // Keep the native launch surface until the first themed frame can be painted.
+  if (!preference || (!fontsLoaded && !fontError) || reduceMotion === null || systemReduced === null) return null;
   return <ThemeContext.Provider value={{ color, mode, systemMode, preference, savePreference, reduceMotion, systemReduced, saveMotion }}>
     {children}
     {reveal && <Animated.View testID="theme-reveal" pointerEvents="none" style={[{ position: 'absolute', zIndex: 1000 }, reveal]} />}

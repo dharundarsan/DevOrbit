@@ -7,9 +7,10 @@ import { planProgress, planTaskProblem, summarize } from '../../shared/model.js'
 import { planSessionFocus, taskIdentity } from '../../shared/planning.js';
 import { useWorkspace } from './state';
 import { StitchTheme } from './theme';
-import { destination, HeaderTools } from './learning';
+import { HeaderTools } from './learning';
+import { destination } from './workspace-links';
 import { MobilePlanReminder } from './planning';
-import { Icon, Notice, Page, Row, Sheet, useAction } from './ui';
+import { Icon, Notice, RequestFailure, Page, Row, Sheet, useAction } from './ui';
 import { Action, Badge, Copy, layout as s, radius, Surface, Tap, useColors, useWorkspaceClock } from './native-design';
 import { InterviewGoal, Preparation } from './interview-goal';
 
@@ -17,7 +18,7 @@ function Recommended({ navigation }) {
   return <View style={s.stack}>
     <View style={s.row}>
       <Copy kind="title" heading style={s.grow}>Recommended learning tracks</Copy>
-      <Tap onPress={() => navigation.navigate('Plans', { tab: 'discover' })}><Copy kind="label" tone="accent">Find a plan →</Copy></Tap>
+      <Tap onPress={() => destination(navigation, 'Plans', { tab: 'discover' })}><Copy kind="label" tone="accent">Find a plan →</Copy></Tap>
     </View>
     {['dsa21', 'backend28', 'balanced30'].map(id => curatedPlans.find(plan => plan.id === id)).filter(Boolean).map(plan =>
       <Surface key={plan.id} style={s.row}>
@@ -75,8 +76,8 @@ function PlanOverview({ journey, select, navigation, today }) {
             <Copy kind="small" tone="secondary">{item.plan.days.length} days · Day {planSessionFocus(state, item).day + 1} · {planProgress(item).percent}% complete</Copy>
           </Surface>
         </Tap>)}
-      <Action onPress={() => { setPicker(false); navigation.navigate('Plans'); }}>Manage plans</Action>
-      <Action onPress={() => { setPicker(false); navigation.navigate('Plans', { tab: 'discover' }); }}>Explore plans</Action>
+      <Action onPress={() => { setPicker(false); destination(navigation, 'Plans'); }}>Manage plans</Action>
+      <Action onPress={() => { setPicker(false); destination(navigation, 'Plans', { tab: 'discover' }); }}>Explore plans</Action>
       {action.error && <Notice error>{action.error}</Notice>}
     </Sheet>}
     <Surface featured>
@@ -143,7 +144,8 @@ function PlanOverview({ journey, select, navigation, today }) {
 }
 
 export function TodayScreen({ navigation }) {
-  const { state, user, transfer } = useWorkspace();
+  const { state, user, transfer, connectionError, reconnect } = useWorkspace();
+  const connection = useAction();
   const c = useColors();
   const now = useWorkspaceClock();
   const [selection, setSelection] = useState(null);
@@ -159,8 +161,11 @@ export function TodayScreen({ navigation }) {
   return <StitchTheme><Page main design title="Today" scrollRef={scroll} contentStyle={s.page} trailing={<>
     <HeaderTools navigation={navigation} />
     <Tap accessibilityLabel="Account and settings" style={{ backgroundColor: c.container, borderRadius: radius.full }}
-      onPress={() => navigation.getParent()?.navigate('Profile')}><Copy kind="title" tone="onContainer">{name?.[0]?.toUpperCase() || 'G'}</Copy></Tap>
+      onPress={() => navigation.navigate('ProfileHome')}><Copy kind="title" tone="onContainer">{name?.[0]?.toUpperCase() || 'G'}</Copy></Tap>
   </>}>
+    {!!connectionError && <RequestFailure busy={connection.busy} retry="Retry connection" result={{
+      error: connection.error || connectionError.message, status: connectionError.status, refresh: () => connection.run(reconnect),
+    }} />}
     <MobilePlanReminder navigation={navigation} />
     <View style={s.row} testID="today-greeting">
       <View style={s.grow}><Copy kind="label" tone="secondary">{date}</Copy>
@@ -173,7 +178,7 @@ export function TodayScreen({ navigation }) {
         <View style={s.row}><Icon name="plan" /><Copy kind="label" tone="accent">No active plan pinned</Copy></View>
         <Copy heading kind="headline">Choose a learning path</Copy>
         <Copy tone="secondary">Pin a curated sprint or build your own schedule—or jump straight into Daily Focus.</Copy>
-        <Action primary icon="arrow" onPress={() => navigation.navigate('Plans')}>Explore plans</Action>
+        <Action primary icon="arrow" onPress={() => destination(navigation, 'Plans')}>Explore plans</Action>
         <Action icon="bolt" onPress={focus}>Start Daily Focus instead</Action>
       </Surface>
       <Recommended navigation={navigation} />

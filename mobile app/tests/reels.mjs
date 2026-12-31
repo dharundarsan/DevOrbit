@@ -68,13 +68,14 @@ try {
       const heading = name => page.getByRole('heading', { name, exact: true }).waitFor();
       const workspace = () => page.evaluate(() => JSON.parse(localStorage.getItem('devorbit-mobile.workspace.v1')));
       await click('Reels');
+      await page.getByRole('tab', { name: 'Reels', selected: true }).waitFor();
       await heading(stories[0].title);
       const paragraph = page.getByText(text, { exact: true }).first();
       await paragraph.waitFor();
       await capture('home');
-      await click('Increase text size');
+      await click('A+ Increase text size');
       assert.equal(await paragraph.evaluate(node => getComputedStyle(node).fontSize), '19px');
-      await click('Decrease text size');
+      await click('A− Decrease text size');
       await click('Queue (2)');
       await heading('Reading queue');
       await page.getByText('2 remaining · 12 min').waitFor();
@@ -116,7 +117,7 @@ try {
       await heading(stories[3].title);
       await click('Mark read & Next');
       await button('Queue complete').waitFor();
-      await click('Reading controls');
+      await click(/^Tech Reels .*Session /);
       await page.getByText('4 stories read this session').waitFor();
       await button('Large').waitFor();
       await capture('controls');

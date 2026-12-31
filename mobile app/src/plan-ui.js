@@ -8,7 +8,7 @@ import { Body, Card, Icon, Muted, Progress } from './ui';
 export function PlanTabs({ items, value, onChange, pills = false, wrapLabels = false }) {
   const { color } = useTheme();
   return <View accessibilityLabel="Plan views" style={{ flexDirection: 'row', gap: pills ? 8 : 4, padding: pills ? 0 : 4, borderWidth: pills ? 0 : 1, borderColor: color.edge, borderRadius: 12, backgroundColor: pills ? 'transparent' : color.panel }}>
-    {items.map(([id, label]) => <Pressable key={id} accessibilityRole="button" accessibilityState={{ selected: value === id }} onPress={() => onChange(id)} style={{ flex: pills ? 0 : 1, alignItems: 'center', justifyContent: 'center', paddingVertical: 8, paddingHorizontal: wrapLabels ? 3 : 10, minHeight: wrapLabels ? 44 : undefined, borderRadius: pills ? 999 : 8, borderWidth: pills ? 1 : 0, borderColor: value === id ? color.accentSoft : color.edge, backgroundColor: value === id ? color.accentSoft : 'transparent' }}>
+    {items.map(([id, label]) => <Pressable key={id} accessibilityRole="button" accessibilityState={{ selected: value === id }} onPress={() => onChange(id)} style={{ flex: pills ? 0 : 1, alignItems: 'center', justifyContent: 'center', paddingVertical: 8, paddingHorizontal: wrapLabels ? 3 : 10, minHeight: 44, borderRadius: pills ? 999 : 8, borderWidth: pills ? 1 : 0, borderColor: value === id ? color.accentSoft : color.edge, backgroundColor: value === id ? color.accentSoft : 'transparent' }}>
       <Text numberOfLines={wrapLabels ? undefined : 1} style={{ textAlign: 'center', fontSize: 12, fontFamily: 'GeistMedium', color: value === id ? color.accent : color.secondary }}>{label}</Text>
     </Pressable>)}
   </View>;
@@ -24,7 +24,7 @@ export function PlanHeading({ title, detail, icon = 'plan', badge, onPress }) {
   const heading = <Body style={{ fontSize: 16, fontFamily: 'SpaceGrotesk', fontWeight: '400', lineHeight: 22 }}>{title}</Body>;
   return <View style={{ flexDirection: 'row', gap: 12, alignItems: 'flex-start' }}>
     {icon && <View style={{ width: 38, height: 38, borderRadius: 9, backgroundColor: color.accentSoft, alignItems: 'center', justifyContent: 'center' }}><Icon name={icon} size={21} /></View>}
-    <View style={{ flex: 1, gap: 5 }}>{onPress ? <Pressable accessibilityRole="button" accessibilityLabel={title} onPress={onPress}>{heading}</Pressable> : heading}{detail && <Muted style={{ fontSize: 12 }}>{detail}</Muted>}</View>
+    <View style={{ flex: 1, gap: 5 }}>{onPress ? <Pressable accessibilityRole="button" accessibilityLabel={title} onPress={onPress} style={{ minHeight: 44, justifyContent: 'center' }}>{heading}</Pressable> : heading}{detail && <Muted style={{ fontSize: 12 }}>{detail}</Muted>}</View>
     {badge && <Text style={{ fontSize: 10, fontFamily: 'GeistMedium', color: color.accent, backgroundColor: color.accentSoft, borderRadius: 5, padding: 5 }}>{badge}</Text>}
   </View>;
 }

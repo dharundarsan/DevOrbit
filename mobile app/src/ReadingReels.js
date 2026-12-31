@@ -3,11 +3,11 @@ import { AppState, Modal, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useIsFocused } from '@react-navigation/native';
 import { articleBlocks, readerTakeaways, readerPracticeNote } from '../../shared/article-reader.js';
-import { articleOptions, feedModes, readMinutes, practiceNote } from '../../shared/feed.js';
+import { articleOptions, feedModes, readingLabel, readMinutes, practiceNote } from '../../shared/feed.js';
 import { useRemote, useWorkspace } from './state';
 import { openLink } from './api';
 import { Prose } from './ArticleReader';
-import { StitchTheme } from './theme';
+import { StitchTheme, useTheme } from './theme';
 import { Action, Badge, Copy, Surface, Tap, radius, layout as s, useColors } from './native-design';
 import { DesignPage, Field, Icon, IconButton, Notice, Segments, Sheet, useAction } from './ui';
 
@@ -31,9 +31,10 @@ function SessionClock() {
 function ReadingQueue({ current, remaining, excerpt, onClose, onChoose, more, openOriginal }) {
   const action = useAction();
   const minutes = remaining.reduce((sum, item) => sum + readMinutes(item), 0);
-  return <Modal animationType="slide" onRequestClose={onClose}>
+  const { reduceMotion, systemReduced } = useTheme();
+  return <Modal animationType={reduceMotion || systemReduced ? 'none' : 'slide'} onRequestClose={onClose}>
     <DesignPage navigation={{ canGoBack: () => true, goBack: onClose }} title="Reading queue" contentStyle={s.page}>
-      <Copy kind="mono" tone="accent">{remaining.length} remaining · {minutes} min</Copy>
+      <Copy kind="mono" tone="accent">{remaining.length} remaining{minutes ? ' · ' + minutes + ' min' : ''}</Copy>
       <Surface featured={excerpt}>
         <Copy kind="label" tone="accent">{excerpt ? 'Excerpt-only story' : 'Currently reading'}</Copy>
         <Copy kind="title">{current.title}</Copy>
@@ -46,7 +47,7 @@ function ReadingQueue({ current, remaining, excerpt, onClose, onChoose, more, op
       {remaining.map((item, i) => <Surface key={item.id}>
         <Tap accessibilityLabel={'Read ' + item.title} style={s.row} onPress={() => onChoose(item)}>
           <View style={s.grow}>
-            <Copy kind="label" tone="secondary">{item.number} · {item.source} · {readMinutes(item)} min{item.truncated ? ' · Excerpt' : ''}</Copy>
+            <Copy kind="label" tone="secondary">{item.number} · {item.source}{item.minutes ? ' · ' + readingLabel(item) : ''}{item.truncated ? ' · Excerpt' : ''}</Copy>
             <Copy kind="title">{item.title}</Copy>
           </View>
           <Icon name={i ? 'next' : 'watch'} />
@@ -120,14 +121,14 @@ export default function ReadingReels({ navigation, filters: f }) {
   return <StitchTheme><SafeAreaView edges={['top', 'left', 'right']} style={{ flex: 1, backgroundColor: c.bg }}>
     <View style={[s.row, { padding: 8, borderBottomWidth: 1, borderColor: c.edge }]}>
       <IconButton name="back" label="Back" onPress={back} />
-      <Tap accessibilityLabel="Reading controls" style={[s.grow, { alignItems: 'flex-start' }]} onPress={() => setPanel('controls')}>
+      <Tap accessibilityHint="Opens reading controls" style={[s.grow, { alignItems: 'flex-start' }]} onPress={() => setPanel('controls')}>
         <Copy heading kind="title">Tech Reels · {article ? index + 1 : 0} / {articles.length}</Copy>
         <SessionClock />
       </Tap>
-      <Tap accessibilityLabel="Decrease text size" disabled={size === sizes[0]} onPress={() => setSize(sizes[sizes.indexOf(size) - 1])}>
+      <Tap accessibilityLabel="A− Decrease text size" disabled={size === sizes[0]} onPress={() => setSize(sizes[sizes.indexOf(size) - 1])}>
         <Copy kind="action">A−</Copy>
       </Tap>
-      <Tap accessibilityLabel="Increase text size" disabled={size === sizes.at(-1)} onPress={() => setSize(sizes[sizes.indexOf(size) + 1])}>
+      <Tap accessibilityLabel="A+ Increase text size" disabled={size === sizes.at(-1)} onPress={() => setSize(sizes[sizes.indexOf(size) + 1])}>
         <Copy kind="title">A+</Copy>
       </Tap>
     </View>
@@ -142,7 +143,7 @@ export default function ReadingReels({ navigation, filters: f }) {
         <View style={s.row}>
           <View style={[s.wrap, s.grow]}>
             <Badge>{article.source}</Badge>
-            <Copy kind="small" tone="secondary">{!article.minutes && '~'}{readMinutes(article)} min read</Copy>
+            <Copy kind="small" tone="secondary">{article.minutes ? readingLabel(article) + ' read' : ''}</Copy>
           </View>
           <IconButton name="save" selected={!!record.saved} label={record.saved ? 'Remove bookmark' : 'Save article'} onPress={toggleBookmark} />
         </View>
@@ -161,7 +162,7 @@ export default function ReadingReels({ navigation, filters: f }) {
         <Action icon="book" onPress={() => navigation.navigate('Article', { article })}>Open Article Reader</Action>
         {!!remaining.length && <Surface>
           <Tap accessibilityLabel="Next story" style={{ alignItems: 'stretch' }} onPress={() => choose(remaining[0])}>
-            <Copy kind="label" tone="accent">Up next · {readMinutes(remaining[0])} min</Copy>
+            <Copy kind="label" tone="accent">Up next{remaining[0].minutes ? ' · ' + readingLabel(remaining[0]) : ''}</Copy>
             <Copy kind="title">{remaining[0].title}</Copy>
           </Tap>
         </Surface>}

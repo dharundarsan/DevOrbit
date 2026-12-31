@@ -1,3 +1,4 @@
+import { openMore } from './open-more.mjs';
 import assert from 'node:assert/strict';
 import express from 'express';
 import { chromium } from 'playwright';
@@ -65,7 +66,7 @@ try {
     try {
       await page.goto(origin);
       await click('Continue as guest');
-      await page.getByRole('tab', { name: 'Profile', exact: true }).click();
+      await openMore(page, 'Your Profile');
       await click('Battle Arena');
       await see('Join the developer community');
       await click('Tech quiz');

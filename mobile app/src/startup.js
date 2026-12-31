@@ -1,79 +1,100 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { AccessibilityInfo, Animated, Easing, Image, Platform, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { Animated, Easing, Platform, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import Svg, { Path } from 'react-native-svg';
 import { StatusBar } from 'expo-status-bar';
-import { LinearGradient } from 'expo-linear-gradient';
 import * as SplashScreen from 'expo-splash-screen';
+import { frames, launchDuration, layers, logoPath, momentum } from '../../shared/momentum.js';
 
-// Keep the OS launch screen until a branded React view has actually been laid out.
 if (Platform.OS !== 'web') void SplashScreen.preventAutoHideAsync().catch(() => {});
 export function hideNativeSplash() {
   if (Platform.OS !== 'web') void SplashScreen.hideAsync().catch(() => {});
 }
 
-export function StartupSplash({ visible = true }) {
+export function MomentumMark({ width, color }) {
+  return <Svg width={width} height={width * .72} viewBox="0 0 100 72" accessible={false}>
+    <Path d={logoPath} fill={color} />
+  </Svg>;
+}
+
+const inputRange = frames.map(frame => frame.offset);
+const driver = { useNativeDriver: Platform.OS !== 'web' };
+
+export function StartupSplash({ visible, mode, reduced, failed }) {
   const { width, height } = useWindowDimensions();
-  const [mounted, setMounted] = useState(true);
-  const [reduceMotion, setReduceMotion] = useState(true);
-  const rotation = useRef(new Animated.Value(0)).current;
-  const pulse = useRef(new Animated.Value(0)).current;
+  const unit = Math.min(width, height, 520) / 100;
+  const size = unit * 25;
+  const colors = momentum[mode];
+  const progress = useRef(new Animated.Value(reduced ? 1 : 0)).current;
   const opacity = useRef(new Animated.Value(1)).current;
+  const [finished, setFinished] = useState(reduced);
+  const [mounted, setMounted] = useState(true);
+  const motion = useMemo(() => {
+    const value = fn => progress.interpolate({ inputRange, outputRange: frames.map(fn) });
+    return {
+      mark: { transform: [{ translateY: value(f => -7.2 * unit * f.shift) }] },
+      title: { opacity: value(f => f.title), transform: [
+        { translateY: value(f => unit * (11.2 + 3 * (1 - f.title))) },
+      ] },
+      parts: layers.map(({ name }) => ({
+        opacity: value(f => f[name].opacity ?? 1),
+        transform: [
+          { translateX: value(f => size * f[name].x / 100) },
+          { translateY: value(f => size * f[name].y / 100) },
+          { scale: value(f => f[name].scale ?? 1) },
+        ],
+      })),
+    };
+  }, [progress, size, unit]);
+
   useEffect(() => {
-    let active = true;
-    AccessibilityInfo.isReduceMotionEnabled().then(value => { if (active) setReduceMotion(value); }).catch(() => {});
-    const subscription = AccessibilityInfo.addEventListener('reduceMotionChanged', setReduceMotion);
-    return () => { active = false; subscription.remove(); };
-  }, []);
+    if (finished) return;
+    if (reduced) {
+      progress.setValue(1);
+      setFinished(true);
+      return;
+    }
+    const animation = Animated.timing(progress, { ...driver, toValue: 1, duration: launchDuration, easing: Easing.linear });
+    animation.start(result => { if (result.finished) setFinished(true); });
+    // A suspended animation clock must not keep the workspace covered.
+    const timeout = setTimeout(() => {
+      progress.setValue(1);
+      setFinished(true);
+    }, launchDuration + 150);
+    return () => { clearTimeout(timeout); animation.stop(); };
+  }, [progress, finished, reduced]);
   useEffect(() => {
-    if (!mounted || reduceMotion) return;
-    const animation = Animated.parallel([
-      Animated.loop(Animated.timing(rotation, { toValue: 1, duration: 4000, easing: Easing.linear, useNativeDriver: true })),
-      Animated.loop(Animated.sequence([
-        Animated.timing(pulse, { toValue: 1, duration: 1100, useNativeDriver: true }),
-        Animated.timing(pulse, { toValue: 0, duration: 1100, useNativeDriver: true }),
-      ])),
-    ]);
-    animation.start();
-    return () => { animation.stop(); rotation.setValue(0); pulse.setValue(0); };
-  }, [mounted, reduceMotion, rotation, pulse]);
-  useEffect(() => {
-    if (visible) { setMounted(true); opacity.setValue(1); return; }
-    const animation = Animated.timing(opacity, { toValue: 0, duration: reduceMotion ? 0 : 220, useNativeDriver: true });
-    animation.start(({ finished }) => { if (finished) setMounted(false); });
-    return () => animation.stop();
-  }, [visible, opacity, reduceMotion]);
-  if (!mounted) return null;
-  return <Animated.View testID="startup-splash" accessibilityRole="progressbar" accessibilityLabel="DevOrbit is opening your workspace" style={[styles.screen, { width, height, opacity }]}
-    onLayout={hideNativeSplash}>
-    <StatusBar style="light" />
-    <LinearGradient colors={['#211335', '#110C1E', '#110C1E']} style={StyleSheet.absoluteFill} />
-    <View style={styles.content}>
-      <View style={styles.art} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-        <Animated.View style={[styles.halo, { opacity: pulse.interpolate({ inputRange: [0, 1], outputRange: [0.2, 0.45] }), transform: [{ scale: pulse.interpolate({ inputRange: [0, 1], outputRange: [0.92, 1.08] }) }] }]} />
-        <View style={[styles.orbit, styles.outer]} />
-        <Animated.View style={[styles.orbit, { transform: [{ rotate: rotation.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '360deg'] }) }] }]}><View style={styles.satellite} /></Animated.View>
-        <Image source={require('../assets/icon.png')} style={styles.logo} accessibilityIgnoresInvertColors />
-      </View>
-      <Text style={styles.name}>DevOrbit</Text>
-      <Text style={styles.tagline}>Learn. Practice. Build.</Text>
-      <View style={styles.loading}><View style={styles.dot} /><Text style={styles.status}>Opening your workspace…</Text></View>
-    </View>
-    <Text style={styles.footer}>Your entire developer universe.</Text>
+    if (visible) {
+      opacity.setValue(1);
+      setMounted(true);
+      return;
+    }
+    if (!finished) return;
+    if (reduced || Platform.OS === 'web') {
+      setMounted(false);
+      return;
+    }
+    const fade = Animated.timing(opacity, { ...driver, toValue: 0, duration: 120 });
+    fade.start(result => { if (result.finished) setMounted(false); });
+    return () => fade.stop();
+  }, [visible, finished, reduced, opacity]);
+  if (!mounted || failed) return null;
+  return <Animated.View testID="startup-splash" accessible accessibilityRole="progressbar"
+    accessibilityLabel="DevOrbit is opening your workspace" accessibilityViewIsModal
+    style={[StyleSheet.absoluteFill, styles.center, { zIndex: 50, backgroundColor: colors.background, opacity }]}>
+    <StatusBar style={mode === 'dark' ? 'light' : 'dark'} />
+    <Animated.View style={[{ width: size, height: size * .72 }, motion.mark]}>
+      {finished ? <MomentumMark width={size} color={colors.mark} /> : layers.map(({ name, path }, index) =>
+        <Animated.View key={name} style={[StyleSheet.absoluteFill, motion.parts[index]]}>
+          <Svg width={size} height={size * .72} viewBox="0 0 100 72" accessible={false}>
+            <Path d={path} fill={name === 'arrow' ? colors.background : colors.mark} />
+          </Svg>
+        </Animated.View>)}
+    </Animated.View>
+    <Animated.View style={[StyleSheet.absoluteFill, styles.center, motion.title]}>
+      <Text allowFontScaling={false} style={{ color: colors.ink, fontFamily: 'SpaceGroteskBold',
+        fontSize: unit * 9.4, letterSpacing: -unit * .44, includeFontPadding: false }}>DevOrbit</Text>
+    </Animated.View>
   </Animated.View>;
 }
 
-const styles = StyleSheet.create({
-  screen: { position: 'absolute', top: 0, left: 0, zIndex: 50, backgroundColor: '#110C1E', alignItems: 'center', justifyContent: 'center' },
-  content: { alignItems: 'center', paddingHorizontal: 24 },
-  art: { width: 206, height: 206, alignItems: 'center', justifyContent: 'center', marginBottom: 26 },
-  halo: { position: 'absolute', width: 156, height: 156, borderRadius: 78, backgroundColor: '#8052BC' },
-  orbit: { position: 'absolute', width: 190, height: 190, borderRadius: 95, borderWidth: 1, borderColor: '#674687' },
-  outer: { width: 206, height: 206, borderRadius: 103, borderColor: '#342341' },
-  satellite: { position: 'absolute', width: 10, height: 10, borderRadius: 5, backgroundColor: '#DFBAFF', top: -5, left: 89 },
-  logo: { width: 106, height: 106, borderRadius: 27 },
-  name: { color: '#FBF8FF', fontSize: 36, fontWeight: '800', letterSpacing: -1 },
-  tagline: { color: '#C5B5D9', fontSize: 15, marginTop: 10, letterSpacing: 1 },
-  loading: { flexDirection: 'row', alignItems: 'center', gap: 9, marginTop: 46 },
-  dot: { width: 5, height: 5, borderRadius: 3, backgroundColor: '#CCA1FF' },
-  status: { fontSize: 13, color: '#C5B5D9' },
-  footer: { position: 'absolute', bottom: '7%', color: '#A696BF', fontSize: 12, textAlign: 'center', paddingHorizontal: 20 },
-});
+const styles = StyleSheet.create({ center: { alignItems: 'center', justifyContent: 'center' } });

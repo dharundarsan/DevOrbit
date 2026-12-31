@@ -148,6 +148,8 @@ export const articleReactionSchema = z.object({ id: z.string().regex(/^[a-f0-9]{
 export const actionSchema = z.discriminatedUnion('type', [
   ...mentorActions,
   withType('path-plan', pathPlanAction),
+  withType('feed-preferences', { topics: z.array(required(120)).max(50),
+    sources: z.array(required(100)).max(30), muted: z.array(required(100)).max(50) }),
   withType('preferences', { values: prefsSchema }),
   withType('learning-routine', { values: learningRoutineSchema }),
   withType('plan-edit-day', { id, revision: z.number().int().nonnegative(), day: z.number().int().min(0).max(89),
@@ -185,6 +187,7 @@ export const actionSchema = z.discriminatedUnion('type', [
   withType('library-entry-delete', { id }),
   withType('repo', { name: repoName, saved: boolean, addCollections: collectionNames, removeCollections: collectionNames, pinned: boolean.optional(), note: z.string().trim().max(1000).optional() }),
   withType('repo-collection', { name: required(60) }),
+  withType('repo-follow', { repoId: z.number().int().positive(), name: z.string().regex(/^[a-z0-9-]{1,39}\/(?!\.{1,2}$)[a-z0-9_.-]{1,100}$/i), enabled: boolean }),
   withType('repo-pin', { name: repoName, pinned: boolean }),
 ]);
 
@@ -487,6 +490,9 @@ export function applyAction(current, input, options = {}) {
       break;
     }
     case 'mentor-session-delete': state.mentorSessions = (state.mentorSessions ?? []).filter(item => item.id !== action.id); break;
+    case 'feed-preferences':
+      state.preferences.feed = { topics: action.topics, sources: action.sources, muted: action.muted };
+      break;
     case 'preferences': state.preferences = { ...state.preferences, ...action.values }; break;
     case 'path-plan': {
       const path = engineeringPaths.find(item => item.id === action.pathId && item.version === action.pathVersion);
@@ -962,6 +968,15 @@ export function applyAction(current, input, options = {}) {
       for(const entry of state.libraryEntries??[])if(entry.resourceId===action.id){state.notes=state.notes.filter(n=>n.id!=='library-'+entry.id);state.cards=state.cards.filter(c=>c.id!=='recall-'+entry.id);}
       state.libraryEntries=(state.libraryEntries??[]).filter(e=>e.resourceId!==action.id);
       break;
+    case 'repo-follow': {
+      const follows = (state.repoFollows ?? []).filter(item => item.repoId !== action.repoId);
+      if (action.enabled) {
+        if (follows.length >= 20) throw new AppError(409, 'You can follow up to 20 repositories.');
+        follows.push({ repoId: action.repoId, name: action.name });
+      }
+      state.repoFollows = follows;
+      break;
+    }
     case 'repo-collection': {
       const collections = state.repoCollections ??= [];
       if (!collections.some(item => item.name.toLowerCase() === action.name.toLowerCase())) {

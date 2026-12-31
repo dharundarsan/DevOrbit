@@ -1,3 +1,4 @@
+import { openMore } from './open-more.mjs';
 import assert from 'node:assert/strict';
 import { mkdir } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
@@ -41,7 +42,7 @@ try {
       localStorage.setItem('devorbit-mobile.intro.v1', '1');
       localStorage.setItem('devorbit-mobile.appearance.v1', theme);
     }, { theme: mode, seed, key: workspaceKey });
-    const review = () => page.getByRole('tab', { name: 'Review', exact: true }).click();
+    const review = () => openMore(page, 'Daily Revision');
     await page.goto(origin);
     await review();
     const field = name => page.getByLabel(name, { exact: true });
@@ -69,7 +70,7 @@ try {
     await button('Fencing tokens').waitFor();
     const linked = await state();
     assert.equal(linked.cards[0].noteId, linked.notes[0].id);
-    await page.getByRole('tab', { name: 'Learn', exact: true }).click();
+    await openMore(page);
     await click(/Learning Library/);
     await click('+ Add');
     await click(/Import storage-guide/);

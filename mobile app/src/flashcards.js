@@ -1,3 +1,4 @@
+import { useEditorExit } from './SystemStates';
 import React, { useState } from 'react';
 import { View } from 'react-native';
 import { addDays, localDay } from '../../shared/model.js';
@@ -38,22 +39,25 @@ export function FlashcardLibraryScreen({ navigation }) {
 }
 
 export function FlashcardScreen({ navigation, route }) {
-  const { state, act } = useWorkspace();
+  const { state, act, setFeedback } = useWorkspace();
   const card = state.cards.find(item => item.id === route.params?.id);
   const note = state.notes.find(item => item.id === (card?.noteId ?? route.params?.noteId));
   const fromVault = note && !card;
   const [form, setForm] = useState({ front: card?.front ?? note?.title ?? '', back: card?.back ?? note?.body?.slice(0, 6000) ?? '',
     topic: card?.topic ?? note?.tag ?? route.params?.topic ?? '' });
   const action = useAction();
+  const editor = useEditorExit(navigation, form, 'this flashcard', action.busy);
   const field = (key, label, maxLength, multiline = false) => <Field label={label} value={form[key]} maxLength={maxLength}
     multiline={multiline} onChangeText={value => setForm(current => ({ ...current, [key]: value }))} />;
   const save = () => action.run(async () => {
     if (!form.front.trim() || !form.back.trim()) throw new Error('Enter both a question and an answer.');
     await act({ type: 'card', id: card?.id, item: { ...form, noteId: note?.id || card?.noteId } });
-    navigation.goBack();
+    setFeedback?.({ message: 'Flashcard saved' });
+    editor.finish();
   });
   return <DesignPage navigation={navigation} title={card ? 'Edit flashcard' : fromVault ? 'Send to Smart Revision' : 'Create flashcard'} contentStyle={s.page}
     dock={<Action primary icon="check" disabled={action.busy} onPress={save}>{card ? 'Save changes' : fromVault ? 'Create & queue flashcard' : 'Save flashcard'}</Action>}>
+    {editor.prompt}
     {fromVault && <Surface featured>
       <Copy kind="mono" tone="accent">SOURCE · KNOWLEDGE VAULT</Copy>
       <Copy kind="title">{note.title}</Copy>
@@ -68,7 +72,7 @@ export function FlashcardScreen({ navigation, route }) {
       {action.error && <Notice error>{action.error}</Notice>}
     </Surface>
     {card && <Confirm title="Delete flashcard" message="This removes the card and its review history." onConfirm={async () => {
-      await act({ type: 'card-delete', id: card.id }); navigation.goBack();
+      await act({ type: 'card-delete', id: card.id }); editor.finish();
     }} />}
   </DesignPage>;
 }

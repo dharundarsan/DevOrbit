@@ -1,3 +1,4 @@
+import { openMore } from './open-more.mjs';
 import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
 import { mkdir } from 'node:fs/promises';
@@ -91,7 +92,7 @@ try {
   await button(/^Reopen Read about Hash maps/).click();
   await visible(/1\/4 done/);
 
-  await tab('Learn').click();
+  await openMore(page);
   await button(/Reading shelf/).click();
   await heading('Reading shelf').waitFor();
   await button('Read').click();
@@ -113,7 +114,7 @@ try {
   const savedResource = page.getByTestId(/^library-resource-/).filter({ hasText: resource.title });
   await savedResource.getByText(resource.type, { exact: true }).waitFor();
   await button('Back').click();
-  await button(/Learning plans/).click();
+  await button('Plans').click();
   await button('Drafts').click();
   await button('Choose JSON file').click();
   const [filePicker] = await Promise.all([page.waitForEvent('filechooser'), button('Choose plan JSON').click()]);
@@ -145,7 +146,7 @@ try {
   await button('Save version').click();
   await page.getByLabel('Solution code').waitFor();
 
-  await tab('Review').click();
+  await openMore(page, 'Daily Revision');
   await button('Add to queue').click();
   await button('Start revision').click();
   await heading('Two Sum').waitFor();
@@ -189,7 +190,7 @@ try {
   await button(/Code, trade-offs, or source/).click();
   assert.equal(await page.getByLabel('Code example', { exact: true }).inputValue(), 'return getResult(requestId);');
 
-  await tab('Profile').click();
+  await openMore(page, 'Your Profile');
   await button(/Build Projects/).click();
   await button('New project').click();
   await page.getByRole('textbox', { name: 'Project title', exact: true }).fill('Retry notebook');
@@ -202,7 +203,7 @@ try {
   await page.reload();
   await button('Continue your plan').waitFor();
   await appearance(light);
-  await tab('Learn').click();
+  await openMore(page);
   await button(/Learning Library/).click();
   await savedResource.getByText(resource.title, { exact: true }).waitFor();
   const persisted = await page.evaluate(() => JSON.parse(localStorage.getItem('devorbit-mobile.workspace.v1')).resources);
@@ -210,7 +211,7 @@ try {
   assert.equal(matches.length, 1);
   assert.equal(matches[0].url, resource.url);
   assert.equal(matches[0].type, resource.type);
-  await tab('Profile').click();
+  await openMore(page, 'Your Profile');
   await button(/Build Projects/).click();
   await button(/Retry notebook/).waitFor();
   await button('Back').click();

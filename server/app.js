@@ -1,3 +1,4 @@
+import { readRadar } from './github-radar.js';
 import express from 'express';
 import {resourceMetadata} from './library-metadata.js';
 import {savedResourceImports} from '../shared/learning-library.js';
@@ -150,19 +151,21 @@ api.post('/workspace/actions', async (req, res) => {
 
 api.get('/articles', async (req, res) => {
   const mode = req.query.mode;
-  const user = ['saved', 'read'].includes(mode) ? await identity(req, res, false) : null;
+  const user = ['saved', 'read', 'for-you'].includes(mode) ? await identity(req, res, false) : null;
   const workspace = user ? await readWorkspace(user.id) : null;
   const ids = Object.entries(workspace?.articles ?? {}).filter(([, item]) => item[mode]).map(([id]) => id);
   if (workspace && mode === 'read' && req.query.order === 'activity') {
     const readAt = id => workspace.events[`read:${id}`]?.at ?? '';
     ids.sort((a, b) => readAt(b).localeCompare(readAt(a)));
   }
-  res.json(await listArticles(req.query, ids));
+  res.set('Cache-Control', 'private, no-store');
+  res.json(await listArticles(req.query, ids, workspace));
 });
 api.get('/articles/:id/preview', async (req, res) => {
   const id = validate(z.string().regex(/^[a-f0-9]{28}$/), req.params.id);
   const preview = await articlePreview(id);
-  if (preview.html) res.set('Cache-Control', 'public, max-age=300');
+  if (preview.article?.brief) res.set('Cache-Control', 'no-store');
+  else if (preview.html) res.set('Cache-Control', 'public, max-age=300');
   res.json(preview);
 });
 api.get('/articles/:id/open', async (req, res) => {
@@ -175,6 +178,11 @@ api.get('/articles/:id/open', async (req, res) => {
   if (user) await mutateWorkspace(user.id, { type: 'article-open', id }, { rankable: true });
   if (req.query.format === 'json') return res.json({ url });
   res.redirect(303, url);
+});
+api.get('/github/radar', async (req, res) => {
+  const user = await identity(req, res, false);
+  res.set('Cache-Control', 'private, no-store');
+  res.json(await readRadar(user ? await readWorkspace(user.id) : null));
 });
 api.get('/github', async (req, res) => res.json(await searchGitHub(req.query)));
 api.post('/mentor', async (req, res) => {

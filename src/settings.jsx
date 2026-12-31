@@ -1,3 +1,4 @@
+import { logoPath, momentum } from '../shared/momentum.js';
 import { InputAdornment, TextField, Alert, Box, Checkbox, IconButton, Button as MuiButton, Chip as MuiChip, Icon as MuiIcon, Link as MuiLink, Paper, Skeleton, Typography, FormControlLabel, List, ListItem, ListItemButton } from '@mui/material';
 import { useEffect, useState } from 'react';
 import { Link as RouterLink, Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom';
@@ -53,7 +54,7 @@ export function AccountScreen({
   }[params.get('auth')];
   return <Box className="auth-layout" component="main">
     <Box className="auth-intro">
-      <Box className="brand-row"><MuiLink component={RouterLink} to="/app/today" underline="none" aria-label="DevOrbit home" className="brand"> <Box component="img" className="brand-mark" src="/devorbit.svg" alt="" width={39} height={39} /><Box component="span"><Typography component="b" variant="inherit">DevOrbit</Typography></Box></MuiLink><IconButton type="button" aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"} title={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"} onClick={changeTheme}><MuiIcon aria-hidden="true" sx={{
+      <Box className="brand-row"><MuiLink component={RouterLink} to="/app/today" underline="none" aria-label="DevOrbit home" className="brand"> <Box component="svg" className="brand-mark" viewBox="0 0 100 72" aria-hidden="true" width={39} height={39}><path d={logoPath} fill={momentum[theme].mark} /></Box><Box component="span"><Typography component="b" variant="inherit">DevOrbit</Typography></Box></MuiLink><IconButton type="button" aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"} title={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"} onClick={changeTheme}><MuiIcon aria-hidden="true" sx={{
             fontSize: 18
           }}>{theme === "dark" ? "light_mode" : "dark_mode"}</MuiIcon></IconButton></Box>
       <Box className="auth-art"><Typography component="h1" variant="inherit">{brandTagline}</Typography><Typography component="p" variant="inherit">Learn, practice, build, and connect with other developers in one workspace.</Typography></Box>

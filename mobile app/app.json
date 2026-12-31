@@ -6,7 +6,7 @@
     "scheme": "devorbit",
     "orientation": "portrait",
     "userInterfaceStyle": "automatic",
-    "backgroundColor": "#110C1E",
+    "backgroundColor": "#100E17",
     "icon": "./assets/icon.png",
     "ios": {
       "bundleIdentifier": "com.devorbit.mobile",
@@ -14,8 +14,16 @@
     },
     "android": {
       "package": "com.devorbit.mobile",
+      "allowBackup": false,
+      "blockedPermissions": [
+        "android.permission.SYSTEM_ALERT_WINDOW",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE",
+        "android.permission.USE_BIOMETRIC",
+        "android.permission.USE_FINGERPRINT"
+      ],
       "adaptiveIcon": {
-        "backgroundColor": "#110C1E",
+        "backgroundColor": "#6735D8",
         "foregroundImage": "./assets/adaptive-icon.png"
       }
     },
@@ -24,7 +32,13 @@
       "favicon": "./assets/icon.png"
     },
     "plugins": [
-      ["expo-splash-screen", { "backgroundColor": "#110C1E", "image": "./assets/icon.png", "imageWidth": 106, "resizeMode": "contain" }],
+      ["expo-splash-screen", {
+        "backgroundColor": "#FCFAFF",
+        "image": "./assets/splash-light.png",
+        "imageWidth": 104,
+        "resizeMode": "contain",
+        "dark": { "backgroundColor": "#100E17", "image": "./assets/splash-dark.png" }
+      }],
       "expo-secure-store",
       "expo-web-browser",
       "expo-sharing",

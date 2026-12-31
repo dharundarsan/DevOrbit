@@ -8,7 +8,7 @@ import { Action, Badge, Copy, Surface, Tap, layout as s, useColors, useWorkspace
 import { HeaderTools } from './learning';
 import { mixedEntries, reviewCounts } from './review-session';
 import { exportJSON, pickJSON } from './files';
-import { disableRevisionPush, enableRevisionPush, useRevisionPushStatus } from './revision-push';
+import { PushControl } from './SystemStates';
 import { useWorkspace } from './state';
 import { Actions, Body, Button, Empty, Field, Icon, Muted, Notice, DesignPage as Page, Row, Section, Segments, Sheet, useAction } from './ui';
 
@@ -55,7 +55,7 @@ export function ReviewScreen({ navigation }) {
   const digest = state.revision?.digest ?? defaultRevisionDigest;
   const c = useColors();
   const activeDays = data.week.filter(date => data.active.has(date)).length;
-  return <Page main title="Daily revision" contentStyle={[s.page, { gap: 16 }]} trailing={<HeaderTools navigation={navigation} />}
+  return <Page navigation={navigation} title="Daily revision" contentStyle={[s.page, { gap: 16 }]} trailing={<HeaderTools navigation={navigation} />}
     refresh={user ? () => refresh.run(refreshAccount) : undefined} refreshing={refresh.busy}>
     <View style={s.row}>
       <Copy kind="label" tone="secondary" style={s.grow}>{new Date(day + 'T12:00:00Z').toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' })}</Copy>
@@ -280,12 +280,11 @@ function ProblemForm({ item, onClose, onSave }) {
 }
 
 export function DigestSheet({ onClose }) {
-  const { state, act, api, accountId, config } = useWorkspace();
+  const { state, act, config } = useWorkspace();
   const digest = state.revision?.digest ?? defaultRevisionDigest;
   const [enabled, setEnabled] = useState(digest.enabled ? 'On' : 'Off');
   const [time, setTime] = useState(digest.time);
   const [status, setStatus] = useState('');
-  const [pushEnabled, setPushEnabled] = useRevisionPushStatus(accountId);
   const action = useAction();
   return <Sheet title="Daily reminder" onClose={() => { if (!action.busy) onClose(); }}>
     <Muted>Combine due reviews and new suggestions in one daily digest.</Muted>
@@ -295,12 +294,7 @@ export function DigestSheet({ onClose }) {
       await act({ type: 'revision-digest', enabled: enabled === 'On', time: time.trim() });
       setStatus('Daily reminder preferences saved.');
     })}>Save reminder</Button>
-    {config.revisionPush ? <Button variant="secondary" disabled={action.busy} onPress={() => action.run(async () => {
-      if (pushEnabled) await disableRevisionPush(api, accountId);
-      else await enableRevisionPush(api, accountId);
-      setPushEnabled(!pushEnabled);
-      setStatus(pushEnabled ? 'Push disabled on this device.' : 'Push enabled on this device.');
-    })}>{pushEnabled ? 'Disable push on this device' : 'Enable push on this device'}</Button> : <Muted>Mobile push delivery is unavailable on this server.</Muted>}
+    {config.revisionPush ? <PushControl disabled={action.busy} /> : <Muted>Mobile push delivery is unavailable on this server.</Muted>}
     {status && <Notice>{status}</Notice>}
     {action.error && <Notice error>{action.error}</Notice>}
   </Sheet>;

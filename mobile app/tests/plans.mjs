@@ -78,8 +78,7 @@ try {
     entry.done['1:0'] = entry.startedAt;
     await page.evaluate(([key, data]) => localStorage.setItem(key, JSON.stringify(data)), [workspaceKey, seeded]);
     await page.reload();
-    await page.getByRole('tab', { name: 'Learn', exact: true }).click();
-    await click(/Learning plans/);
+    await page.getByRole('tab', { name: 'Plans', exact: true }).click();
     await see('Pinned · Catch-up');
     await capture('mine');
     await click('View schedule');

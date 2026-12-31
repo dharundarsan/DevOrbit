@@ -1,3 +1,4 @@
+import { openMore } from './open-more.mjs';
 import assert from 'node:assert/strict';
 import express from 'express';
 import { chromium } from 'playwright';
@@ -32,6 +33,10 @@ try {
       description: 'A library for building fast, reliable and evolvable network services.', updatedAt: '2026-12-22T00:00:00Z' };
     const requests = [];
     await page.route(origin + '/api/v1/config', route => route.fulfill({ json: {} }));
+    await page.route(origin + '/api/v1/github/radar', route => route.fulfill({ json: {
+      status: 'cached', updatedAt: '2026-12-30T12:00:00Z', items: [{ ...repo, id: 42, firstObservation: true,
+        observedAt: '2026-12-30T12:00:00Z', release: { tag: 'v1', publishedAt: '2026-12-26', url: 'https://github.com/cloudflare/pingora/releases/tag/v1' } }]
+    } }));
     await page.route(origin + '/api/v1/github?*', route => {
       const params = Object.fromEntries(new URL(route.request().url()).searchParams);
       requests.push(params);
@@ -54,11 +59,21 @@ try {
       const field = name => page.getByLabel(name, { exact: true }).first();
       const state = () => page.evaluate(() => JSON.parse(localStorage.getItem('devorbit-mobile.workspace.v1')));
       const open = async () => {
-        await page.getByRole('tab', { name: 'Learn', exact: true }).click();
+        await openMore(page);
         await page.getByRole('button', { name: /^GitHub Explore/ }).first().click();
         await button('Discover').waitFor();
       };
       await open();
+      await click('Radar');
+      await page.getByText('Recently discovered').waitFor();
+      await page.getByText(/Cached results/).waitFor();
+      await click('Follow ' + repo.name);
+      await click('Following');
+      await button('Unfollow ' + repo.name).waitFor();
+      await capture('radar');
+      await click('24h growth');
+      await page.getByText(/No comparable snapshots/).waitFor();
+      await click('Discover');
       await click('System Design');
       await click('Lang: All');
       await click('Rust');
@@ -111,6 +126,7 @@ try {
       await page.getByText('In “Async Rust”').waitFor();
       await page.getByText('Trace connection pooling').waitFor();
       const persisted = await state();
+      assert.equal(persisted.repoFollows[0].repoId, 42);
       assert.deepEqual(persisted.pinnedRepos, [repo.name]);
       assert.deepEqual(persisted.repoCollections.map(c => c.repos), [[repo.name], [repo.name]]);
       await capture('collections');

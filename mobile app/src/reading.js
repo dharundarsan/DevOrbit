@@ -1,3 +1,4 @@
+import { destination } from './workspace-links';
 import ReadingReels from './ReadingReels';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Action, Badge, Copy, Surface, layout as s } from './native-design';
@@ -20,19 +21,26 @@ function useReaderFilters(route, defaultMode) {
   const [source, setSource] = useState(route.params?.source ?? 'All sources');
   const [search, setSearch] = useState(route.params?.q ?? '');
   const [submitted, setSubmitted] = useState(route.params?.q ?? '');
+  const [filters, setFilters] = useState({});
+  const [page, setPage] = useState(0);
   const [cursors, setCursors] = useState(['']);
   const personal = mode === 'saved' || mode === 'read';
-  const result = useRemote(query('/articles', { mode: personal && !user ? 'latest' : mode, source: source === 'All sources' ? '' : source, q: submitted, cursor: cursors.at(-1), order: mode === 'read' ? 'activity' : '' }), { enabled: focused, interval: defaultMode === 'latest' && !personal && cursors.length === 1 ? 15 * 60000 : 0 });
-  const articles = selectFeedArticles(state, result.data?.items ?? [], { mode, source, query: submitted, guest: !user });
+  const reset = () => { setPage(0); setCursors(['']); };
+  const result = useRemote(query('/articles', { ...filters, ...(defaultMode === 'latest' && { coverage: 'grouped' }),
+    pagination: !user && mode === 'for-you' && defaultMode === 'latest' ? 'pool' : 'stable', mode: personal && !user ? 'latest' : mode, source: source === 'All sources' ? '' : source, q: submitted, cursor: cursors.at(-1), order: mode === 'read' ? 'activity' : '' }), { enabled: focused, interval: defaultMode === 'latest' && !personal && cursors.length === 1 ? 15 * 60000 : 0 });
+  const articles = selectFeedArticles(state, result.data?.items ?? [], { mode, source, query: submitted, guest: !user, filters });
   const feedResult = !user && personal && !result.data ? { ...result, data: { items: [], sources: [], cursor: null } } : result;
-  return { mode, setMode: value => { setMode(value); setSource('All sources'); setSearch(''); setSubmitted(''); setCursors(['']); }, source, setSource: value => { setSource(value); setCursors(['']); }, search, setSearch,
-    submit: () => { setSubmitted(search.trim()); setCursors(['']); }, submitted, articles, result: feedResult,
+  return { mode, filters, page, setPage, reset,
+    setFilter: (key, value) => { setFilters({ ...filters, [key]: value }); reset(); },
+    clear: () => { setFilters({}); setSearch(''); setSubmitted(''); setSource('All sources'); reset(); },
+    setMode: value => { setMode(value); setFilters({}); setSource('All sources'); setSearch(''); setSubmitted(''); reset(); }, source, setSource: value => { setSource(value); reset(); }, search, setSearch,
+    submit: () => { setSubmitted(search.trim()); reset(); }, submitted, articles, result: feedResult,
     next: () => { if (result.data?.cursor) setCursors([...cursors, result.data.cursor]); }, back: () => setCursors(cursors.slice(0, -1)), previous: cursors.length > 1 };
 }
 
 export function FeedScreen({ navigation, route }) {
   const f = useReaderFilters(route, 'latest');
-  return <FeedView navigation={navigation} filters={f} sources={availableSources} options={articleOptions}/>;
+  return <FeedView navigation={navigation} filters={f} sources={f.result.data?.sources?.length ? ['All sources', ...f.result.data.sources.map(s => s.name)] : availableSources} options={articleOptions}/>;
 }
 
 export function EventsScreen({ navigation }) {
@@ -105,7 +113,7 @@ export function ReadingShelfScreen({ navigation }) {
       <Empty icon="save" title={search ? 'No matching stories' : view === 'read' ? 'No stories marked as read' : 'No saved stories'}
         description={search ? 'Try another title or source.' : 'Open a story in Tech Feed or Reels to add it here.'} />
       <Action primary onPress={() => navigation.navigate('Feed')}>Explore Tech Feed</Action>
-      <Action onPress={() => navigation.navigate('Reels')}>Browse Reading Reels</Action>
+      <Action onPress={() => destination(navigation, 'Reels')}>Browse Reading Reels</Action>
     </>}
     {pages.length > 1 && <Action onPress={() => setPages(pages.slice(0, -1))}>Previous stories</Action>}
     {result.data?.cursor && <Action onPress={() => setPages([...pages, result.data.cursor])}>More stories</Action>}
@@ -117,6 +125,12 @@ export function ArticleScreen(props) {
 }
 
 export function ReelsScreen({ navigation, route }) {
+  // A feed handoff starts its own queue. Returning to an unchanged tab keeps the current reel.
+  const { mode, source, q } = route.params ?? {};
+  return <ReelsQueue key={JSON.stringify([mode, source, q])} navigation={navigation} route={route} />;
+}
+
+function ReelsQueue({ navigation, route }) {
   const filters = useReaderFilters(route, 'trending');
   return <ReadingReels navigation={navigation} filters={filters}/>;
 }

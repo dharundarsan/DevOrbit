@@ -1,3 +1,4 @@
+import { openMore } from './open-more.mjs';
 import assert from 'node:assert/strict';
 import { mkdir, readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
@@ -42,7 +43,7 @@ try {
       localStorage.setItem('devorbit-mobile.appearance.v1', theme);
     }, { theme: mode, seed, key: workspaceKey });
     const open = async () => {
-      await page.getByRole('tab', { name: 'Profile', exact: true }).click();
+      await openMore(page, 'Your Profile');
       await click(/^Growth Analytics/);
       await heading('Growth Analytics');
     };

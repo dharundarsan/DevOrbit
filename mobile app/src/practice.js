@@ -1,3 +1,4 @@
+import { DiscardSheet, SyncStatus } from './SystemStates';
 import RoadmapDesign from './RoadmapDesign';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Platform, ScrollView, Text, View } from 'react-native';
@@ -11,7 +12,7 @@ import { localDay, practiceStatus, solutionCodeLimit, statuses } from '../../sha
 import { neetcodeCapture } from '../../shared/practice.js';
 import { openLink, query } from './api';
 import { pickJSON } from './files';
-import { destination } from './learning';
+import { destination } from './workspace-links';
 import { useRemote, useWorkspace } from './state';
 import { useTheme } from './theme';
 import { Actions, Body, Button, Empty, Field, IconButton, Muted, Notice, DesignPage as Page, Pill, Remote, Row, SearchField, Section, Segments, Select, Sheet, Title, useAction } from './ui';
@@ -98,7 +99,7 @@ export function PracticeTrackerScreen({ navigation, route }) {
 }
 
 export function ProblemScreen({ navigation, route }) {
-  const { state, act } = useWorkspace();
+  const { state, act, setFeedback } = useWorkspace();
   const id = route.params?.id;
   const problem = lookupProblem(state, id);
   const status = practiceStatus(state.practice, problem);
@@ -124,7 +125,11 @@ export function ProblemScreen({ navigation, route }) {
     navigation.navigate('AttemptHistory', { id });
   });
   return <Page contentStyle={s.page} navigation={navigation} title="Problem" trailing={<IconButton name="save" label={record?.saved ? 'Remove saved problem' : 'Save problem'} selected={Boolean(record?.saved)}
-    onPress={() => action.run(() => act({ type: 'problem-save', id, saved: !record?.saved }))} />}
+    onPress={() => action.run(async () => {
+      const saved = !record?.saved;
+      await act({ type: 'problem-save', id, saved });
+      setFeedback?.({ message: saved ? 'Problem bookmarked' : 'Bookmark removed', undo: { type: 'problem-save', id, saved: !saved } });
+    })} />}
     dock={problem.personal ? <Action primary onPress={() => setEditing(true)}>Update reflection</Action> : <Button icon="plus" onPress={() => { action.setError(''); setAttemptOpen(true); }}>Log attempt</Button>}>
     <View style={s.stack}>
       <View style={s.wrap}>{problem.difficulty && <Badge>{problem.difficulty}</Badge>}<Copy kind="label" tone="accent">{reflection?.pattern || problem.topic}</Copy></View>
@@ -309,11 +314,9 @@ export function SolutionEditScreen({ navigation, route }) {
   })}>Save version</Button>}>
     <Copy heading kind="headline">{lookupProblem(state, id).title}</Copy>
     <Copy kind="label" tone="accent">{dirty ? 'Unsaved changes' : template ? 'Save a new copy · original preserved' : 'New solution version'}</Copy>
-    {exit && <Sheet title="Unsaved changes" onClose={() => setExit(null)}>
-      <Copy>Discard your solution edits?</Copy>
-      <Action primary onPress={() => setExit(null)}>Keep editing</Action>
-      <Button variant="danger" onPress={() => navigation.dispatch(exit)}>Discard changes</Button>
-    </Sheet>}
+    {exit && <DiscardSheet onClose={() => setExit(null)} onDiscard={() => navigation.dispatch(exit)}>
+      Discard your solution edits?
+    </DiscardSheet>}
     {field('language', 'Language', { maxLength: 40 })}{field('complexity', 'Time and space complexity', { maxLength: 250 })}
     {field('code', 'Your code', { multiline: true, spellCheck: false, autoCorrect: false, maxLength: solutionCodeLimit, style: { fontFamily: codeFont, minHeight: 240, lineHeight: 21, textAlignVertical: 'top' } })}
     <Copy kind="mono" tone="secondary">{form.code.split('\n').length} lines · {form.code.length}/{solutionCodeLimit} characters</Copy>
@@ -361,6 +364,7 @@ export function PracticeSyncScreen({ navigation }) {
       <Copy kind="label" tone="accent">LEETCODE PUBLIC PROFILE</Copy>
       <Copy heading kind="headline">{syncing ? 'Synchronizing…' : syncError ? 'Synchronization failed' : message ? 'Synchronization complete' :
         linked?.handle ? 'Connected @' + linked.handle : 'Connect your LeetCode username'}</Copy>
+      {syncing && !captureOpen && <SyncStatus>Fetching recent LeetCode submissions…</SyncStatus>}
       <Copy tone="secondary">Import public stats and recent submissions without sharing your password or cookies.</Copy>
       {user && !linked?.handle && <>
         <Field label="Public LeetCode username" value={handle} onChangeText={setHandle} autoCorrect={false} maxLength={80} />
@@ -389,6 +393,7 @@ export function PracticeSyncScreen({ navigation }) {
     </Section>
     {captureOpen && <Sheet title="Import NeetCode capture" onClose={() => { if (!action.busy) closeCapture(); }} dock={<Button icon="upload" busy={action.busy} disabled={!user || !selection}
       onPress={() => sync(selection.capture)}>Import and sync</Button>}>
+      {syncing && <SyncStatus>Importing NeetCode progress…</SyncStatus>}
       <Body>Choose a sanitized HAR file with response content. Preview the records before syncing them to your account.</Body>
       {!user && <Notice icon="lock">Sign in before choosing a capture.</Notice>}
       {selection && <><Notice icon="done">{selection.name} selected</Notice><Muted>{selection.capture.length} solved or saved problems</Muted></>}

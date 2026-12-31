@@ -1,5 +1,8 @@
+import { MomentumMark } from './startup';
 import React, { useRef, useState } from 'react';
 import { ActivityIndicator, KeyboardAvoidingView, Modal, Platform, Pressable, RefreshControl, ScrollView, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
+import { NavigationContext } from '@react-navigation/native';
+import { useWorkspace } from './state';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
 import * as Icons from 'lucide-react-native';
@@ -11,13 +14,13 @@ function useUI() {
 }
 
 const iconMap = {
-  list: Icons.List, bolt: Icons.Zap, archive: Icons.Archive, home: Icons.House, learn: Icons.BookOpen, practice: Icons.CodeXml, review: Icons.Layers, profile: Icons.UserRound,
+  offline: Icons.CloudOff, server: Icons.ServerCrash, list: Icons.List, bolt: Icons.Zap, archive: Icons.Archive, home: Icons.House, learn: Icons.BookOpen, practice: Icons.CodeXml, review: Icons.Layers, profile: Icons.UserRound,
   orbit: Icons.Orbit, back: Icons.ChevronLeft, next: Icons.ChevronRight, down: Icons.ChevronDown, arrow: Icons.ArrowRight,
   search: Icons.Search, bell: Icons.Bell, plus: Icons.Plus, check: Icons.Check, circle: Icons.Circle, done: Icons.CircleCheck,
   plan: Icons.CalendarDays, book: Icons.BookOpen, tray: Icons.Inbox, watch: Icons.Play, pen: Icons.NotebookPen,
   fire: Icons.Flame, time: Icons.Clock3, feed: Icons.Newspaper, map: Icons.Route, library: Icons.LibraryBig,
   repo: Icons.GitBranch, mentor: Icons.Sparkles, people: Icons.UsersRound, close: Icons.X, save: Icons.Bookmark,
-  share: Icons.Share2, heart: Icons.Heart, link: Icons.Link2, external: Icons.ExternalLink, hide: Icons.EyeOff,
+  share: Icons.Share2, heart: Icons.Heart, link: Icons.Link2, external: Icons.ExternalLink, show: Icons.Eye, hide: Icons.EyeOff,
   code: Icons.CodeXml, terminal: Icons.Terminal, clip: Icons.ClipboardList, filter: Icons.SlidersHorizontal,
   settings: Icons.Settings2, trophy: Icons.Trophy, battle: Icons.Swords, bug: Icons.Bug, design: Icons.Network,
   shield: Icons.ShieldCheck, star: Icons.Star, alert: Icons.CircleAlert, history: Icons.History,
@@ -36,7 +39,7 @@ export const Icon = ({ name, size = 20, tint, ...rest }) => {
 export function Brand({ small = false }) {
   const { color, styles } = useUI();
   return <View style={styles.brand}>
-    <LinearGradient colors={color.brand} style={[styles.brandIcon, small && { width: 34, height: 34 }]}><Icon name="orbit" size={small ? 20 : 25} tint={color.brandInk} /></LinearGradient>
+    <MomentumMark width={small ? 34 : 42} color={color.accent} />
     <Text style={[styles.brandText, small && { fontSize: 20 }]}>DevOrbit</Text>
   </View>;
 }
@@ -90,14 +93,17 @@ export const Actions = ({ children }) => <View style={actionsStyle}>{children}</
 
 export const DesignPage = props => <StitchTheme><Page {...props} design /></StitchTheme>;
 
+export const WorkspaceBarVisible = React.createContext(false);
+
 export function Page({ children, navigation, backLabel = 'Back', title, trailing, main = false, dock, scroll = true, scrollRef, refresh, refreshing = false, design = false, surface, subtitle, titleStyle, contentStyle }) {
   const { color, styles } = useUI();
-  const edges = main ? ['top', 'left', 'right'] : ['top', 'bottom', 'left', 'right'];
+  const hasBar = React.useContext(WorkspaceBarVisible);
+  const edges = main || hasBar ? ['top', 'left', 'right'] : ['top', 'bottom', 'left', 'right'];
   return <SafeAreaView style={[styles.page,surface&&{backgroundColor:surface}]} edges={edges}>
     {!surface&&<LinearGradient pointerEvents="none" colors={[color.pageTint, color.bg, color.bg]} locations={[0, 0.42, 1]} style={StyleSheet.absoluteFill} />}
     <View style={[styles.header,surface&&{backgroundColor:surface,borderBottomColor:'#494454'}]}>
       {main && !design ? <Brand small /> : <View style={styles.navStart}>
-        {design && (!navigation || !navigation.canGoBack()) && <View style={{ width: 32, height: 32, borderRadius: 8, backgroundColor: color.accent, alignItems: 'center', justifyContent: 'center', marginRight: 8 }}><Icon name="orbit" size={20} tint={color.accentInk} /></View>}
+        {design && (!navigation || !navigation.canGoBack()) && <View style={{ marginRight: 8 }}><MomentumMark width={32} color={color.accent} /></View>}
         {navigation?.canGoBack() && <IconButton name="back" label={backLabel} onPress={() => navigation.goBack()} />}
         {subtitle?<View style={{flexShrink:1}}><Text accessibilityRole={design ? 'header' : undefined} numberOfLines={1} style={[styles.navTitle,titleStyle]}>{title}</Text><Text style={{fontFamily:'SpaceMono',fontSize:11,color:'#cbc3d7'}}>{subtitle}</Text></View>:<Text accessibilityRole={design ? 'header' : undefined} numberOfLines={1} style={[styles.navTitle,titleStyle]}>{title}</Text>}
       </View>}
@@ -242,22 +248,49 @@ export function Empty({ title, description, icon = 'tray', children }) {
   </Card>;
 }
 
+export function RequestFailure({ result, busy = false, retry = 'Retry' }) {
+  const { state, accountId } = useWorkspace();
+  const navigation = React.useContext(NavigationContext);
+  const offline = result.status === 0;
+  const local = offline && !accountId && navigation && state;
+  return <Card>
+    <Icon name={offline ? 'offline' : 'server'} size={28} />
+    <Title compact>{offline ? 'Connection unavailable' : result.status >= 500 ? 'Couldn’t load this right now' : 'Unable to load'}</Title>
+    <Body accessibilityRole="alert" accessibilityLiveRegion="polite">{result.error}</Body>
+    {offline && <Muted>{accountId ? 'Reconnect before saving changes to your account.' : 'Guest progress is stored on this device.'}</Muted>}
+    <Button icon="repeat" busy={busy} onPress={result.refresh}>{retry}</Button>
+    {local && <>
+      <Label>Available offline</Label>
+      <Row icon="review" title="Flashcards" trailing={String(state.cards.length)} onPress={() => navigation.navigate('Flashcards')} />
+      <Row icon="pen" title="Knowledge Vault" trailing={String(state.notes.length)} onPress={() => navigation.navigate('Vault')} />
+    </>}
+  </Card>;
+}
+
 export function Remote({ result, children }) {
   const { color } = useUI();
   return <>
-    {result.error ? <><Notice error>{result.error}</Notice><Button variant="quiet" icon="repeat" onPress={result.refresh}>Retry</Button></> : null}
+    {!!result.error && <RequestFailure result={result} />}
     {result.data ? children(result.data) : result.loading ? <ActivityIndicator accessibilityLabel="Loading" color={color.accent} style={{ marginVertical: 20 }} /> : null}
   </>;
 }
 
-export function Sheet({ title, onClose, children, dock }) {
+export function Sheet({ title, onClose, children, dock, leading, subtitle }) {
   const { styles } = useUI();
-  return <Modal animationType="slide" transparent onRequestClose={onClose} statusBarTranslucent>
+  const { reduceMotion, systemReduced } = useTheme();
+  return <Modal animationType={reduceMotion || systemReduced ? 'none' : 'slide'} transparent onRequestClose={onClose} statusBarTranslucent>
     <KeyboardAvoidingView style={styles.sheetShade} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <Pressable style={styles.expand} onPress={onClose} accessibilityRole="button" accessibilityLabel="Dismiss sheet" />
       <SafeAreaView edges={['bottom', 'left', 'right']} style={styles.sheet} accessibilityViewIsModal>
         <View style={styles.handle} />
-        <View style={styles.sheetHead}><Text accessibilityRole="header" style={styles.sectionTitle}>{title}</Text><IconButton name="close" label="Close" onPress={onClose} /></View>
+        <View style={[styles.sheetHead, { gap: 10 }, leading && { paddingTop: 8, paddingBottom: 14 }]}>
+          {leading}
+          <View style={{ flex: 1 }}>
+            <Text accessibilityRole="header" style={styles.sectionTitle}>{title}</Text>
+            {!!subtitle && <Muted numberOfLines={1}>{subtitle}</Muted>}
+          </View>
+          <IconButton name="close" label="Close" onPress={onClose} />
+        </View>
         <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingHorizontal: 18, paddingBottom: 14, gap: 11 }}>{children}</ScrollView>
         {dock && <View style={styles.dock}>{dock}</View>}
       </SafeAreaView>
@@ -313,7 +346,7 @@ const createStyles = color => StyleSheet.create({
   navStart: { flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: 3 },
   navTitle: { flexShrink: 1, color: color.secondary, fontSize: 15, fontWeight: '600' },
   headerActions: { flexDirection: 'row', alignItems: 'center' },
-  brand: { flexDirection: 'row', gap: 9, alignItems: 'center' }, brandIcon: { width: 42, height: 42, borderRadius: 13, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: color.brandBorder },
+  brand: { flexDirection: 'row', gap: 9, alignItems: 'center' },
   brandText: { color: color.text, fontSize: 25, letterSpacing: -0.7, fontWeight: '800' },
   iconButton: { width: 46, height: 46, borderRadius: 14, alignItems: 'center', justifyContent: 'center' }, iconPressed: { backgroundColor: color.accentSoft },
   content: { paddingHorizontal: 18, paddingTop: 6, paddingBottom: 26, gap: 13, width: '100%', maxWidth: 760, alignSelf: 'center' },

@@ -127,6 +127,59 @@ try {
   {
     const { database } = await import('../server/store.js');
     const db = await database();
+    const now = Date.now();
+    const candidates = Array.from({ length: 30 }, (_, index) => ({
+      id: (index + 1).toString(16).padStart(28, '0'), source: 'DEV Community', sources: ['DEV Community'],
+      title: index === 29 ? 'React Native for IndiaAI' : 'Notes ' + index, topics: [], popularity: null,
+      timestamp: new Date(now - index * 60000).toISOString(), url: 'https://example.test/' + index
+    }));
+    candidates[0].title = 'Example releases version 8.0 with faster queries';
+    candidates[1].title = 'Example ships version 8.0 with faster queries';
+    await db.collection('feed_cache').insertOne({ _id: 'public-news', checkedAt: now,
+      events: { status: 'live', nextDue: now + 900000, items: [] }, groups: ['hn','dev','heap'].map(key => ({
+        key, status: 'live', nextDue: now + 900000, items: key === 'dev' ? candidates : []
+      })) });
+    const repoFollow = { type: 'repo-follow', repoId: 72, name: 'sample/engine', enabled: true };
+    await call('a', '/workspace/actions', repoFollow);
+    await db.collection('feed_cache').insertOne({ _id: 'github-radar', status: 'live', nextDue: now + 900000, items: [] });
+    await db.collection('repository_snapshots').insertOne({ repoId: 72, id: 72, bucket: 1, observedAt: new Date(now), name: repoFollow.name });
+    const following = await mobile('/github/radar');
+    assert.equal(following.headers.get('cache-control'), 'private, no-store');
+    assert.equal((await following.json()).items[0].name, repoFollow.name);
+    assert.deepEqual((await call('guest', '/github/radar')).items, []);
+    assert.deepEqual((await call('b', '/github/radar')).items, []);
+    await call('a', '/workspace/actions', { ...repoFollow, enabled: false });
+    assert.deepEqual((await call('a', '/github/radar')).items, []);
+    const choices = { topics: ['React Native'], muted: [], sources: [] };
+    await call('a', '/workspace/actions', { type: 'feed-preferences', ...choices });
+    assert.deepEqual((await (await mobile('/workspace')).json()).preferences.feed, choices);
+    assert.equal((await call('b', '/workspace')).preferences.feed, undefined);
+    const path = '/articles?mode=for-you&pagination=stable';
+    const ranked = await (await mobile(path)).json();
+    assert.equal(ranked.items[0].id, candidates.at(-1).id);
+    assert.equal(ranked.items.length, 20);
+    const next = await call('a', path + '&cursor=' + ranked.cursor);
+    assert.equal(new Set([...ranked.items, ...next.items].map(item => item.id)).size, 30);
+    assert.equal(next.cursor, null);
+    assert.equal((await call('a', path + '&region=india&cursor=' + ranked.cursor)).restarted, true);
+    const guest = await call('guest', '/articles?mode=for-you&pagination=pool');
+    assert.equal(guest.ranked, false);
+    assert.equal(guest.items.length, 30);
+    const grouped = await call('guest', '/articles?mode=for-you&pagination=pool&coverage=grouped');
+    assert.equal(grouped.items.length, 29);
+    assert.equal(grouped.items[0].related[0].id, candidates[1].id);
+    assert.equal(grouped.items[0].brief, undefined);
+    const preview = await call('guest', '/articles/' + candidates[1].id + '/preview');
+    assert.equal(preview.article.related[0].id, candidates[0].id);
+    const { listArticles } = await import('../server/content.js');
+    for (const mode of ['read','saved']) {
+      const result = await listArticles({ mode, coverage: 'grouped' }, [candidates[0].id, candidates[1].id]);
+      assert.equal(result.items.length, 2);
+      assert.equal(result.items[0].storyId, result.items[1].storyId);
+    }
+    const filtered = await call('guest', '/articles?category=Mobile%20Development&source=dev&region=india&tag=React%20Native&contentType=article');
+    assert.equal(filtered.items.length, 1);
+    await call('guest', '/articles?region=unknown', undefined, 'GET', 400);
     const id = 'a'.repeat(28);
     await db.collection('articles').insertOne({ _id: id, title: 'Reaction test', url: 'https://example.test/story' });
     const batch = { type: 'article-reactions', owner: a.id, changes: [

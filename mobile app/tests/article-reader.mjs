@@ -1,3 +1,4 @@
+import { openMore } from './open-more.mjs';
 import assert from 'node:assert/strict';
 import express from 'express';
 import { chromium } from 'playwright';
@@ -33,14 +34,19 @@ const article = { id: 'a'.repeat(28), title: 'A redirect is not the resource', s
   author: 'Eric Gitangu', timestamp: '2026-12-25T00:00:00Z', minutes: 4, topics: ['webdev', 'architecture', 'seo'],
   description: 'Keep redirects for legacy traffic, but always emit canonical resource URLs in internal links and og:image tags.',
   url: 'https://example.com/canonical-resource' };
+const additional = { ...article, id: 'b'.repeat(28), title: 'Community notes on redirects', source: 'Hacker News', timestampKind: 'discussion' };
+article.related = [additional];
+article.brief = { sourceArticleIds: [article.id], publisher: article.source, category: 'Frontend Development', tags: ['webdev'],
+  summary: 'Redirects may change how a crawler discovers the preferred URL.', developerImpact: 'Links can affect navigation.',
+  learningSuggestion: 'Check an internal link.', provider: 'Cloudflare Workers AI' };
 const html = '<p>This is a design note about a bug every link on a page can carry at once while every human still clicks through fine.</p>' +
   '<p>Browsers follow a 301 or 308 redirect transparently. Crawlers, social unfurlers, and static link audits do not—so pointing internal cards or og:image metadata at an alias breaks previews and triggers false 404 reports.</p>' +
   '<pre><code class="language-ts">export const canonicalUrl = (slug: string) =&gt;\n  "https://devorbit.app/articles/" + slug;</code></pre>' +
   '<p>Resolve every internal link helper to the canonical slug in CI before shipping to production.</p>';
 await page.route('**/api/v1/article-ai/access', route => route.fulfill({ json: { pro: false } }));
 await page.route('**/api/v1/config', route => route.fulfill({ json: {} }));
-await page.route('**/api/v1/articles?*', route => route.fulfill({ json: { items: [article], cursor: null, sources: [] } }));
-await page.route('**/api/v1/articles/*/preview', route => route.fulfill({ json: { article, html } }));
+await page.route('**/api/v1/articles?*', route => route.fulfill({ json: { items: [{ ...article, categories: ['Frontend Development'], region: 'global', contentType: 'article' }], cursor: null, sources: [{ name: 'DEV Community', status: 'cached' }] } }));
+await page.route('**/api/v1/articles/*/preview', route => route.fulfill({ json: { article: route.request().url().includes(additional.id) ? additional : article, html } }));
 await page.context().route('https://example.com/**', route => route.fulfill({ contentType: 'text/html', body: '<p>Original article</p>' }));
 const button = name => page.getByRole('button', { name, exact: true }).first();
 const captures = fileURLToPath(new URL('../.expo/article-reader/', import.meta.url));
@@ -57,7 +63,21 @@ try {
   await page.getByText('Read the Tech Feed', { exact: true }).first().click();
   await button('Read article: ' + article.title).waitFor();
   await capture('feed');
-  const footer = page.getByRole('tab', { name: 'Feed', exact: true });
+  await button('Related coverage (1)').click();
+  await button('Read coverage: ' + additional.title).click();
+  await page.getByRole('heading', { name: additional.title, exact: true }).waitFor();
+  await button('Back to Tech Feed').click();
+  await button('Read article: ' + article.title).waitFor();
+  await button('Filters').click();
+  await page.getByText('All · Category', { exact: true }).click();
+  await page.getByText('Frontend Development', { exact: true }).last().click();
+  await page.getByText('All · Region', { exact: true }).click();
+  await page.getByText('india', { exact: true }).last().click();
+  await button('Apply filters').click();
+  await page.getByText('Nothing here yet', { exact: true }).waitFor();
+  await button('Clear filters').click();
+  await button('Read article: ' + article.title).waitFor();
+  const footer = page.getByRole('tab', { name: 'More', exact: true });
   assert.equal(await footer.evaluate(node => getComputedStyle(node.parentElement.parentElement).backgroundColor),
     mode === 'light' ? 'rgb(254, 247, 255)' : 'rgb(21, 18, 27)');
   await button('Trending').click();
@@ -75,6 +95,8 @@ try {
     assert((await button(name).boundingBox()).width >= 40, name + ' should retain its touch target');
   }
   assert.equal(await page.evaluate(() => document.body.scrollWidth > innerWidth), false);
+  await page.getByText('Why it matters', { exact: true }).waitFor();
+  await page.getByText(article.brief.learningSuggestion).waitFor();
   await capture('reader');
   const paragraph = page.getByText(/^This is a design note/).first();
   await paragraph.click();
@@ -159,7 +181,7 @@ try {
   await button('Sprint').click();
   await button('End sprint').click();
   await button('Back').click();
-  await page.getByRole('tab', { name: 'Learn', exact: true }).click();
+  await openMore(page);
   await page.getByRole('button', { name: /Learning Library/ }).first().click();
   await button('+ Add').click();
   await page.getByRole('button', { name: /Import A redirect/ }).click();

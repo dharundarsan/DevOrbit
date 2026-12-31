@@ -65,7 +65,6 @@
 .tf-pills { flex-wrap: wrap }
 .tf-summary { padding: 10px 14px; border: 1px solid #6f6187; border-radius: 12px; margin-bottom: 16px; font-size: 12px }
 .tech-stream .tf-phone { display: none }
-.feed-page .feed-brand-mark { flex: none; width: 32px; height: 32px; padding: 6px; border-radius: 8px; color: #14003b; background: #a078ff }
 .tf-rail .tf-source code { text-transform: capitalize }
 .tech-stream .reel-sheet-panel { background: var(--low); border-color: var(--edge); color: var(--ink) }
 .tf-study { display: grid; gap: 16px }

@@ -1,6 +1,6 @@
 # DevOrbit Mobile
 
-An Expo React Native app for Android and iOS. The mobile design uses purple accents and orbital artwork in both themes. Dark is the default. Open **Profile → Settings → Appearance** to switch to Light or Match system. The choice is stored on the device. Today, Learn, Practice, Review, and Profile keep separate navigation stacks.
+An Expo React Native app for Android and iOS. The mobile design uses purple accents and orbital artwork in both themes. Dark is the default. Open **More → Settings → Appearance** to switch to Light or Match system. The choice is stored on the device. Today, Plans, Practice, Reels and More keep separate navigation stacks. Tap **More → Open workspace** for the full directory, search, notifications and the theme shortcut. **More → Orbit Intelligence** opens Orbit Command and Decision Lab. Local rules are the default. Live Clef requires a configured server, sign-in and consent for each request.
 
 See [screen coverage](SCREEN-COVERAGE.md) for the app path to each of the 83 designs in the mobile PDF.
 
@@ -34,7 +34,7 @@ In **Review**, use **Today’s smart revision** to queue practice suggestions or
 1. Configure Android FCM and iOS APNs credentials on the Expo project and create a native build. For Android, set `GOOGLE_SERVICES_JSON` to the path of the Firebase services file locally, or upload the file to the matching EAS environment under that name. [Expo push setup](https://docs.expo.dev/push-notifications/push-notifications-setup/) · [EAS file variables](https://docs.expo.dev/eas/environment-variables/manage/)
 2. Set `CRON_SECRET` on the API host. Set `EXPO_ACCESS_TOKEN` if the Expo project requires authenticated push requests.
 3. Configure your scheduler to send `GET /api/v1/revision/dispatch` with `Authorization: Bearer <CRON_SECRET>` every minute for learning-window reminders (every 15 minutes is sufficient for the standalone revision digest). The endpoint handles both plan reminders and revision digests and checks delivery receipts.
-4. In the native app, sign in and select **Review → Daily reminder → Enable push on this device**. The digest defaults to 9:00 p.m. in the workspace timezone.
+4. In the native app, sign in and select **More → Daily Revision → Daily reminder → Enable push on this device → Allow**. The digest defaults to 9:00 p.m. in the workspace timezone.
 
 ### Plans, availability and Flexible editing
 
@@ -58,7 +58,29 @@ The native launch screen uses DevOrbit's existing icon on the dark plum backgrou
 npm run check
 npm run build:web
 npm run test:smoke
+npm run test:accessibility
+npm run test:dependencies
 npx expo export --platform android --platform ios --output-dir .expo/native-export
 ```
 
 The browser smoke suite uses the repository's Playwright and Express dependencies. Install those from the repository root and run `npx playwright install chromium` before running the suite. Run `npm test` and `npm run test:mongo` from the repository root to check shared workspace behavior and the account API. The mobile app imports the root `shared` directory for plans, problem catalogs, and validated workspace actions.
+
+The accessibility suite runs against the fresh web export with local fixtures. It checks nine guest screens in both themes at 320 × 700, keyboard dismissal and focus return, horizontal overflow and selected axe rules. Screenshots and findings are in `.expo/audit`. For release checks and native accessibility gaps, see [Batch 22](../docs/mobile-design/release-readiness.md).
+
+### Android release checks on Windows
+
+Use Java 17, the Android SDK and SDK CMake 3.31.6. Set `JAVA_HOME` and `ANDROID_HOME`. Regenerate the local Android project after changing Expo configuration. Preserve manual native edits before running prebuild. Run Metro exports separately from Gradle to avoid cache conflicts.
+
+```powershell
+npx expo prebuild --platform android --no-install
+Push-Location android
+try {
+  .\gradlew.bat :app:assembleRelease -PreactNativeArchitectures=arm64-v8a --init-script ../scripts/windows-cmake.gradle --max-workers=2
+  if ($LASTEXITCODE) { throw 'Android assembly failed' }
+} finally { Pop-Location }
+.\scripts\check-android.ps1
+```
+
+The init script limits native object paths for Windows Ninja. This local ARM64 build uses the Android debug certificate. For a separately signed APK, run `.\scripts\check-android.ps1 -Apk <file> -RequireReleaseKey` to reject the standard Android debug certificate. Verify the actual release certificate against the approved key separately.
+
+Android backup is disabled in the app configuration. Export important guest data before uninstalling or clearing storage. The app imports through the system file picker and shares exports from its cache. Reassess the permission list before adding biometric authentication or direct storage access.

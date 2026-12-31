@@ -1,3 +1,4 @@
+import StoryContext from './StoryContext';
 import ContextualAI from './ContextualAI';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, AppState, Pressable, ScrollView, Text, View } from 'react-native';
@@ -6,7 +7,7 @@ import { useIsFocused } from '@react-navigation/native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Clipboard from 'expo-clipboard';
 import { articleBlocks, readerPracticeNote } from '../../shared/article-reader.js';
-import { articleOptions, readMinutes, storyDate } from '../../shared/feed.js';
+import { articleOptions, readingLabel, storyDate } from '../../shared/feed.js';
 import { aiNote } from '../../shared/contextual-ai.js';
 import { openLink } from './api';
 import { useRemote, useWorkspace } from './state';
@@ -141,7 +142,7 @@ export default function ArticleReader({ navigation, route }) {
       <IconButton name="back" label="Back to Tech Feed" onPress={() => navigation.goBack()} />
       <View style={s.grow}>
         <Copy numberOfLines={1} kind="action">{article.source}</Copy>
-        <Copy kind="small" tone="secondary">{percent}% read · {readMinutes(article)} min</Copy>
+        <Copy kind="small" tone="secondary">{percent}% read{article.minutes ? ' · ' + readingLabel(article) : ''}</Copy>
       </View>
       <IconButton name="save" label={record.saved ? 'Remove bookmark' : 'Save article'} selected={!!record.saved}
         onPress={() => mark('saved')} />
@@ -157,6 +158,7 @@ export default function ArticleReader({ navigation, route }) {
         <Copy heading kind="display">{article.title}</Copy>
         {!!article.author && <Copy tone="secondary">By {article.author}</Copy>}
       </View>
+      <StoryContext article={preview.data?.article || { ...article, brief: undefined }} state={state} navigation={navigation} reader />
       {preview.data?.fromDiscussion && <Copy tone="secondary">From the Hacker News discussion. Open the original for the linked article.</Copy>}
       {preview.loading && !blocks.length ? <ActivityIndicator accessibilityLabel="Loading article" color={c.accent} /> :
         blocks.length ? <Prose blocks={blocks} colors={c} open={open} selection={selection} onSelect={select} /> :

@@ -261,8 +261,20 @@ A repository license has not been selected yet. Until a license is added, do not
   <em>Small, consistent learning habits. Stronger engineering skills.</em>
 </div>
 
+## Story intelligence
+
+Tech Feed groups related coverage within the current snapshot. Expand a story to open each publisher’s article or community discussion independently. Saved and Read keep individual entries. Plan matches run locally on web and mobile, even with AI switched off.
+
+Shared AI excerpts require a separate publisher review and daily budget. Interactive reader questions retain their existing Pro and credit checks. See [story intelligence operations](docs/orbit-radar-operations.md#story-intelligence-and-enrichment).
+
+## GitHub Open Source Radar
+
+In **GitHub Explore → Radar**, browse public projects matched to your stack and learning interests, compare observed star gains and losses, or view followed releases. Use **Follow releases** on live search results or Radar cards. Saving a study note or pinning a collection stays independent. Guests follow locally within the shared pool. Sign in to request background checks for other public projects.
+
+The existing daily job also refreshes Radar. GitHub credentials are optional. See the [operations guide](docs/orbit-radar-operations.md#github-open-source-radar) for observation timing, quotas, retention and validation.
+
 ## Daily Tech Feed sync
 
 Set production MONGODB_URI and CRON_SECRET (a long random secret) in Vercel and redeploy. The daily job calls GET /api/feed-sync at 02:00 UTC with the Vercel bearer token. In Observability → Schedules, run daily-feed-sync and check the execution history. Verify each source in /api/v1/articles?mode=latest. The job needs MongoDB so web and mobile readers can share the snapshot even after a cold start.
 
-Opening the feed also refreshes a snapshot older than 15 minutes. When a provider fails, its last successful stories stay available with a cached label. Readers can retry after three minutes. The first feed page checks automatically every 15 minutes. Other pages and Reels keep the reading position stable. Local development without MongoDB uses an in-memory cache that resets when the server restarts.
+Tech Feed checks the first page every 15 minutes. Only due providers refresh. Failed requests keep the previous stories and retry on a later check after backoff. A MongoDB lease coordinates instances. Local development without MongoDB uses a process cache. See [Orbit Radar operations](docs/orbit-radar-operations.md) for the source review gate, configuration, tests and rollback.

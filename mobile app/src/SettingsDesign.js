@@ -1,3 +1,4 @@
+import { MomentumMark } from './startup';
 import React, { useState } from 'react';
 import { View } from 'react-native';
 import { useIsFocused } from '@react-navigation/native';
@@ -5,7 +6,7 @@ import appConfig from '../app.json';
 import { checkoutPreviewNotice, creditPacks, planFeatures, settingsMobileFeatures, settingsMobileMission, settingsMobileVision, workspaceFeatures } from '../../shared/settings.js';
 import { durationLabel, routineSummary } from '../../shared/planning.js';
 import { useRemote, useWorkspace } from './state';
-import { auth, fromAuth, openLink } from './api';
+import { openLink } from './api';
 import { exportJSON } from './files';
 import { disableRevisionPush } from './revision-push';
 import { DigestSheet } from './revision';
@@ -37,7 +38,7 @@ function Home({ navigation, access }) {
       </Surface>
     </Tap>
     <Surface style={{ gap: 4 }}>
-      {sections.map(([name, icon, detail, screen]) => <Tap key={name} accessibilityLabel={name}
+      {sections.map(([name, icon, detail, screen]) => <Tap key={name}
         onPress={() => navigation.navigate(screen)} style={[s.row, { paddingVertical: 14 }]}>
         <Icon name={icon} />
         <View style={s.grow}><Copy kind="title">{name}</Copy><Copy kind="small" tone="secondary">{detail}</Copy></View>
@@ -102,14 +103,13 @@ function Preferences({ navigation }) {
 }
 
 function Account({ navigation }) {
-  const { user, transfer, state, config, api, refreshAccount } = useWorkspace();
+  const { user, transfer, state, config, api, signOutLocal } = useWorkspace();
   const [panel, setPanel] = useState('');
   const [confirmation, setConfirmation] = useState('');
   const action = useAction();
   const close = () => { if (!action.busy) { setPanel(''); setConfirmation(''); action.setError(''); } };
   const signOut = async () => {
-    fromAuth(await auth.signOut({ scope: 'local' }));
-    await refreshAccount();
+    await signOutLocal();
     navigation.getParent('AppStack')?.reset({ routes: [{ name: 'Workspace' }] });
   };
   return <>
@@ -260,6 +260,7 @@ function Plans({ access, navigation }) {
 }
 
 function About({ navigation }) {
+  const { color } = useTheme();
   const [dialog, setDialog] = useState('');
   const [feedback, setFeedback] = useState('');
   const action = useAction();
@@ -271,7 +272,7 @@ function About({ navigation }) {
   };
   return <>
     <Surface>
-      <Icon name="orbit" size={36} />
+      <MomentumMark width={42} color={color.accent} />
       <Copy heading kind="headline">DevOrbit</Copy>
       <Copy kind="mono" tone="accent">Version {version}</Copy>
       <Copy>Study plans, coding practice, technical reading and spaced revision in one workspace.</Copy>

@@ -1,3 +1,4 @@
+import { openMore } from './open-more.mjs';
 import assert from 'node:assert/strict';
 import { mkdir } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
@@ -50,7 +51,7 @@ try {
       localStorage.setItem('devorbit-mobile.intro.v1', '1');
       localStorage.setItem('devorbit-mobile.appearance.v1', theme);
     }, { theme: mode, seed, key: workspaceKey });
-    const review = () => page.getByRole('tab', { name: 'Review', exact: true }).click();
+    const review = () => openMore(page, 'Daily Revision');
     await page.goto(origin);
     await review();
     await heading('5 items due today');

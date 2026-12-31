@@ -4,7 +4,7 @@ import { focusTasks, problems } from '../../shared/catalog.js';
 import { homeJourney } from '../../shared/home.js';
 import { localDay, practiceStatus, summarize } from '../../shared/model.js';
 import { useWorkspace } from './state';
-import { destination } from './learning';
+import { destination } from './workspace-links';
 import { DesignPage, Field, Icon, Notice, useAction } from './ui';
 import { Action, Copy, layout as s, radius, Surface, Tap, useColors, useWorkspaceClock } from './native-design';
 
@@ -56,7 +56,7 @@ export function DailyFocusScreen({ navigation }) {
         </Tap>;
       })}
     </View>
-    {!pinned && <Action icon="plan" onPress={() => navigation.navigate('Plans')}>Explore plans</Action>}
+    {!pinned && <Action icon="plan" onPress={() => destination(navigation, 'Plans')}>Explore plans</Action>}
   </DesignPage>;
 }
 

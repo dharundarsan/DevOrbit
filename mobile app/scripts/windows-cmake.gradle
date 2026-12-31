@@ -1,0 +1,9 @@
+// Keep generated React Native object paths within Ninja's Windows path limit.
+gradle.beforeProject { project ->
+    if (project.path == ':app' && System.getProperty('os.name').startsWith('Windows')) {
+        project.pluginManager.withPlugin('com.android.application') {
+            project.android.externalNativeBuild.cmake.version = '3.31.6'
+            project.android.defaultConfig.externalNativeBuild.cmake.arguments('-DCMAKE_OBJECT_PATH_MAX=240')
+        }
+    }
+}

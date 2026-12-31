@@ -2,10 +2,10 @@
   "source": "mobile app/src/App.js",
   "currentTabs": [
     "Today",
-    "Learn",
+    "Plans",
     "Practice",
-    "Review",
-    "Profile"
+    "Reels",
+    "More"
   ],
   "targetTabs": [
     "Today",
@@ -29,7 +29,9 @@
       "mentor"
     ],
     "discover": [
-      "github"
+      "github",
+      "ReadingShelf",
+      "Events"
     ],
     "community": [
       "arena",
@@ -43,9 +45,13 @@
   },
   "existingRoutesByFeature": {
     "today": [
-      "Today"
+      "Today",
+      "TodayHome",
+      "DailyFocus",
+      "FocusTask"
     ],
     "plans": [
+      "PlansTab",
       "Plans",
       "PlanDetails",
       "PlanAvailability",
@@ -58,6 +64,7 @@
     ],
     "practice": [
       "Practice",
+      "PracticeHome",
       "PracticeTracker",
       "Problem",
       "AttemptHistory",
@@ -66,7 +73,10 @@
       "PracticeSync"
     ],
     "revision": [
-      "Review",
+      "ReviewHome",
+      "DailyRead",
+      "RevisionActivity",
+      "MixedQueue",
       "SmartRevisionSession",
       "ReviewSession",
       "ReviewHistory",
@@ -79,11 +89,13 @@
       "ReadingShelf"
     ],
     "reels": [
+      "ReelsTab",
       "Reels"
     ],
     "navigation": [
       "Workspace",
-      "Learn"
+      "WorkspaceHub",
+      "More"
     ],
     "auth": [
       "Welcome",
@@ -105,7 +117,8 @@
     ],
     "library": [
       "Library",
-      "Resource"
+      "Resource",
+      "LibraryNotes"
     ],
     "vault": [
       "Vault",
@@ -113,7 +126,10 @@
       "NoteDetails"
     ],
     "roadmaps": [
-      "Roadmaps"
+      "Roadmaps",
+      "PathSyllabus",
+      "PathSchedule",
+      "RoadmapTopic"
     ],
     "projects": [
       "Projects",
@@ -125,10 +141,12 @@
       "MentorAnswer"
     ],
     "analytics": [
-      "Analytics"
+      "Analytics",
+      "AnalyticsDetails"
     ],
     "github": [
-      "GitHub"
+      "GitHub",
+      "Repository"
     ],
     "community": [
       "Community",
@@ -138,7 +156,10 @@
     ],
     "arena": [
       "Arena",
-      "Battle"
+      "Battle",
+      "BattleInvite",
+      "MatchHistory",
+      "AnswerReview"
     ],
     "leaderboard": [
       "Leaderboard"
@@ -150,15 +171,27 @@
       "Notifications"
     ],
     "profile": [
-      "Profile",
+      "ProfileHome",
       "EditProfile"
     ],
-    "intelligence": [],
-    "system": []
+    "intelligence": [
+      "Intelligence",
+      "OrbitCommand",
+      "DecisionLab"
+    ],
+    "system": [
+      "LinkFailure"
+    ]
   },
   "gaps": [
-    "More sheet and Orbit Intelligence have no matching standalone route in the inspected native navigator.",
-    "Plans and Reels currently live in nested stacks. Preserve existing deep links when promoting them to tabs.",
+    "Verify physical back gestures and push notification routing on Android and iOS.",
     "Shared system and feedback states belong to their owning flows."
-  ]
+  ],
+  "tabRoutes": {
+    "Today": "TodayHome",
+    "PlansTab": "Plans",
+    "Practice": "PracticeHome",
+    "ReelsTab": "Reels",
+    "More": "WorkspaceHub"
+  }
 }

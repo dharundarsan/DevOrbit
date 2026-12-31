@@ -60,6 +60,9 @@ try {
   onboarding.on('pageerror', error => errors.push(error.message));
   await onboarding.goto(`http://127.0.0.1:${server.address().port}`);
   await onboarding.getByRole('button', { name: 'Choose a learning goal', exact: true }).click();
+  await onboarding.getByRole('button', { name: 'Continue', exact: true }).click();
+  await onboarding.getByRole('button', { name: 'Preview plan', exact: true }).click();
+  await onboarding.getByText('30-Day Developer Edge', { exact: true }).waitFor();
   await onboarding.getByRole('button', { name: 'Create my plan', exact: true }).click();
   await onboarding.getByLabel('Learning goal', { exact: true }).waitFor();
   assert.equal(await onboarding.getByLabel('Learning goal', { exact: true }).inputValue(), 'Prepare for interviews');

@@ -79,6 +79,12 @@ try {
     await capture('problem');
     await click('Save problem');
     await button('Remove saved problem').waitFor();
+    await click('Undo');
+    await button('Save problem').waitFor();
+    await see('Bookmark change undone');
+    await click('Save problem');
+    await button('Remove saved problem').waitFor();
+    await click('Dismiss feedback');
     await click(/^Solution versions/);
     await click('New solution version');
     await fill('Your code', 'return 1;');

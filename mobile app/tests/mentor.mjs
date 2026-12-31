@@ -1,3 +1,4 @@
+import { openMore } from './open-more.mjs';
 import assert from 'node:assert/strict';
 import express from 'express';
 import { chromium } from 'playwright';
@@ -48,7 +49,7 @@ try {
     try {
       await page.goto(origin);
       await click('Continue as guest');
-      await page.getByRole('tab', { name: 'Learn', exact: true }).click();
+      await openMore(page);
       await page.getByRole('button', { name: /^AI Mentor/ }).first().click();
       await click('Explain a pattern');
       await consent.click();

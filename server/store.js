@@ -11,6 +11,9 @@ export async function database() {
     connection = client.connect().then(async () => {
       const db = client.db(process.env.MONGODB_DB || 'devgrowth');
       await Promise.all([
+        db.collection('article_enrichments').createIndex({ expiresAt: 1 }, { expireAfterSeconds: 0 }),
+        db.collection('repository_snapshots').createIndex({ repoId: 1, bucket: 1 }, { unique: true }),
+        db.collection('repository_snapshots').createIndex({ observedAt: 1 }, { expireAfterSeconds: 30 * 86400 }),
         db.collection('profiles').createIndex({ handle: 1 }, { unique: true }),
         db.collection('publications').createIndex({ owner: 1, enrollmentId: 1 }, { unique: true }),
         db.collection('publications').createIndex({ visible: 1, publishedAt: -1 }),

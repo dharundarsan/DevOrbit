@@ -1,5 +1,7 @@
+import { useEditorExit } from './SystemStates';
 import React, { useEffect, useState } from 'react';
 import { ScrollView, View, useWindowDimensions } from 'react-native';
+import { localDecision } from '../../shared/intelligence.js';
 import { safeURL } from '../../shared/model.js';
 import { openLink } from './api';
 import { exportJSON, pickMarkdown } from './files';
@@ -9,15 +11,16 @@ import { Action, Badge, Copy, Surface, Tap, layout as s } from './native-design'
 
 const tags = note => (note.tag || '').split(',').map(tag => tag.trim().replace(/^#/, '')).filter(Boolean);
 
-export function VaultScreen({ navigation }) {
+export function VaultScreen({ navigation, route }) {
   const { width } = useWindowDimensions();
   const { state } = useWorkspace();
+  const [area, setArea] = useState(route?.params?.area);
   const [query, setQuery] = useState('');
   const [topic, setTopic] = useState('');
   const action = useAction();
   const topics = [...new Set(state.notes.flatMap(tags))];
   const selected = topics.includes(topic) ? topic : '';
-  const notes = state.notes.filter(note => (!selected || tags(note).includes(selected)) &&
+  const notes = state.notes.filter(note => (!area || localDecision('topics', [note.tag, note.title, note.body].join(' ')).choice === area) && (!selected || tags(note).includes(selected)) &&
     [note.title, note.tag, note.body, note.example, note.why, note.url].join(' ').toLowerCase().includes(query.trim().toLowerCase()))
     .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
   const open = params => {
@@ -48,6 +51,7 @@ export function VaultScreen({ navigation }) {
         <View style={s.wrap}>{importNote}
           <Action compact icon="download" onPress={() => action.run(() => exportJSON('devorbit-notes.json', state.notes))}>Export notes</Action>
         </View>
+        {!!area && <Action compact icon="close" onPress={() => setArea(null)}>Clear {area} filter</Action>}
         <SearchField placeholder="Find a private note" value={query} onChangeText={setQuery} />
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.row}>
           {['', ...topics].map(tag => <Action compact key={tag} primary={selected === tag} accessibilityState={{ selected: selected === tag }}
@@ -72,11 +76,12 @@ export function VaultScreen({ navigation }) {
 }
 
 export function NoteScreen({ navigation, route }) {
-  const { state, act } = useWorkspace();
+  const { state, act, setFeedback } = useWorkspace();
   const note = state.notes.find(item => item.id === route.params?.id);
   const fields = { title: '', tag: '', body: '', example: '', why: '', url: '' };
   const [item, setItem] = useState(() => Object.fromEntries(Object.entries(fields).map(([key, value]) => [key, note?.[key] ?? route.params?.draft?.[key] ?? value])));
   const action = useAction();
+  const editor = useEditorExit(navigation, item, item.title.trim() || 'this note', action.busy);
   useEffect(() => {
     if (!route.params?.details) return;
     setItem(previous => ({ ...previous, ...route.params.details }));
@@ -85,8 +90,10 @@ export function NoteScreen({ navigation, route }) {
   const field = (key, label, args) => <Field key={key} label={label} value={item[key]} onChangeText={value => setItem(previous => ({ ...previous, [key]: value }))} {...args} />;
   return <DesignPage contentStyle={s.page} navigation={navigation} title="Note editor" dock={<Action primary icon="check" disabled={action.busy} onPress={() => action.run(async () => {
     if (!item.title.trim() || !item.body.trim()) throw new Error('Enter a title and explanation.');
-    await act({ type: 'note', id: note?.id, item: { ...item, category: note?.category } }); navigation.goBack();
+    await act({ type: 'note', id: note?.id, item: { ...item, category: note?.category } }); setFeedback?.({ message: 'Note saved' });
+    editor.finish();
   })}>Save note</Action>}>
+    {editor.prompt}
     <Surface>
     <Copy kind="title">{note ? 'Edit private note' : 'New private note'}</Copy>
       {field('title', 'Title', { maxLength: 120 })}
@@ -102,7 +109,7 @@ export function NoteScreen({ navigation, route }) {
     </Surface>
     {note && <>
       <Row icon="review" title="Make a flashcard" description="Start with this note’s title and explanation" onPress={() => navigation.navigate('Flashcard', { noteId: note.id })} />
-      <Confirm title="Delete note" message="This removes the note and unlinks its flashcards." onConfirm={async () => { await act({ type: 'note-delete', id: note.id }); navigation.goBack(); }} />
+      <Confirm title="Delete note" message="This removes the note and unlinks its flashcards." onConfirm={async () => { await act({ type: 'note-delete', id: note.id }); editor.finish(); }} />
     </>}
     {action.error && <Notice error>{action.error}</Notice>}
   </DesignPage>;
@@ -110,13 +117,15 @@ export function NoteScreen({ navigation, route }) {
 
 export function NoteDetailsScreen({ navigation, route }) {
   const [details, setDetails] = useState(route.params);
+  const editor = useEditorExit(navigation, details, 'these note details', false);
   const action = useAction();
   const field = (name, label, props) => <Field label={label} value={details[name]} onChangeText={value => setDetails(current => ({ ...current, [name]: value }))} {...props} />;
   return <DesignPage contentStyle={s.page} navigation={navigation} title="Note details" dock={<Action primary icon="check" onPress={() => action.run(() => {
     const url = details.url.trim();
     if (url && !safeURL(url)) throw new Error('Enter a valid HTTP or HTTPS source link.');
-    navigation.popTo('Note', { details: { ...details, url } }, { merge: true });
+    editor.finish(() => navigation.popTo('Note', { details: { ...details, url } }, { merge: true }));
   })}>Save details</Action>}>
+    {editor.prompt}
     <Surface>
     {field('example', 'Code example', { multiline: true, maxLength: 10000 })}
     {field('why', 'Use cases and trade-offs', { multiline: true, maxLength: 3000 })}

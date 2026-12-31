@@ -1,5 +1,7 @@
 import { useMediaQuery, AppBar, Breadcrumbs, Container, CssBaseline, DialogContent, Divider, InputAdornment, List, ListItem, ListItemIcon, ListItemText, ListSubheader, Menu, MenuItem, Stack, TextField, BottomNavigation, BottomNavigationAction, ListItemButton, DialogActions, DialogTitle, Avatar, Badge, Dialog, Popover, Snackbar, StyledEngineProvider, ThemeProvider, Alert, Box, IconButton, Button as MuiButton, Icon as MuiIcon, Link as MuiLink, Skeleton, Typography } from '@mui/material';
-import { StrictMode, Suspense, lazy, useCallback, useEffect, useEffectEvent, useMemo, useRef, useState } from 'react';
+import { animateMomentum } from './momentum.js';
+import { layers, momentum, logoPath } from '../shared/momentum.js';
+import { useLayoutEffect, StrictMode, Suspense, lazy, useCallback, useEffect, useEffectEvent, useMemo, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { flushSync } from 'react-dom';
 import { BrowserRouter, Link as RouterLink, Navigate, NavLink, Outlet, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
@@ -107,6 +109,17 @@ function App() {
   const stateRef = useRef(state);
   const [user, setUser] = useState(null);
   const [ready, setReady] = useState(false);
+  const launchRef = useRef(null);
+  const [launching, setLaunching] = useState(true);
+  const reduceMotion = useMediaQuery('(prefers-reduced-motion: reduce)', { noSsr: true });
+  useLayoutEffect(() => {
+    if (!launching) return;
+    if (reduceMotion || !launchRef.current?.animate) {
+      setLaunching(false);
+      return;
+    }
+    return animateMomentum(launchRef.current, () => setLaunching(false));
+  }, [launching, reduceMotion]);
   const [problem, setProblem] = useState('');
   const [pending, setPending] = useState(false);
   const [toast, notify] = useState('');
@@ -473,6 +486,26 @@ function App() {
   };
   const inApp = location.pathname.startsWith('/app');
   return <ThemeProvider theme={workspaceThemes[theme]}><AppContext.Provider value={context}><CssBaseline enableColorScheme />
+    {(!ready || (launching && !problem)) && <Stack ref={launchRef} role="status"
+      aria-label="Opening your workspace" data-testid="startup-splash" sx={{
+        position: 'fixed', inset: 0, zIndex: 'tooltip', overflow: 'hidden',
+        bgcolor: momentum[theme].background, color: momentum[theme].ink,
+        alignItems: 'center', justifyContent: 'center',
+        flexDirection: { xs: 'column', sm: 'row' },
+        gap: { xs: 'min(4.7vw, 24px)', sm: 'min(2.6vw, 44px)' },
+      }}>
+      <Box component="svg" viewBox="0 0 100 72" aria-hidden="true"
+        sx={{ overflow: 'visible', width: { xs: 'min(25vw, 130px)', sm: 'min(12vw, 200px)' } }}>
+        {!launching ? <path d={logoPath} fill={momentum[theme].mark} /> : layers.map(({ name, path }) => <path key={name} d={path} style={{ transformOrigin: '50% 50%' }}
+          fill={name === 'arrow' ? momentum[theme].background : momentum[theme].mark} />)}
+      </Box>
+      <Typography component="span" data-wordmark="" sx={{
+        fontFamily: '"Space Grotesk", sans-serif', fontWeight: 700, lineHeight: 1,
+        fontSize: { xs: 'min(9.4vw, 49px)', sm: 'min(8.25vw, 137px)' },
+        letterSpacing: '-.047em', WebkitTextStroke: '.021em currentColor',
+      }}>DevOrbit</Typography>
+    </Stack>}
+    <Box sx={{ display: 'contents' }} inert={launching && !problem}>
     <Suspense fallback={<Stack spacing={2} sx={{
         minHeight: '100dvh',
         justifyContent: 'center',
@@ -485,7 +518,7 @@ function App() {
           gap: 1.5,
           color: 'text.primary',
           pb: 2.5
-        }}> <Box component="img" className="brand-mark" src="/devorbit.svg" alt="" width={39} height={39} /><Box component="span"><Typography component="span" sx={{
+        }}> <Box component="svg" className="brand-mark" viewBox="0 0 100 72" aria-hidden="true" width={39} height={39}><path d={logoPath} fill={momentum[theme].mark} /></Box><Box component="span"><Typography component="span" sx={{
               display: 'block',
               fontSize: 19,
               fontWeight: 750,
@@ -497,7 +530,7 @@ function App() {
               color: 'text.secondary',
               mt: 0.5
             }}>{brandTagline}</Typography>}</Box></MuiLink><Skeleton variant="rounded" animation="wave" height={70} role="status" aria-label="Loading" /></Stack>}>
-    {!ready ? <Stack spacing={2} sx={{
+    {!ready ? null : problem ? <Stack spacing={2} sx={{
           minHeight: '100dvh',
           justifyContent: 'center',
           width: 'min(100%, 480px)',
@@ -509,30 +542,7 @@ function App() {
             gap: 1.5,
             color: 'text.primary',
             pb: 2.5
-          }}> <Box component="img" className="brand-mark" src="/devorbit.svg" alt="" width={39} height={39} /><Box component="span"><Typography component="span" sx={{
-                display: 'block',
-                fontSize: 19,
-                fontWeight: 750,
-                letterSpacing: '-.04em',
-                lineHeight: 1.2
-              }}>DevOrbit</Typography>{<Typography component="span" sx={{
-                display: 'block',
-                fontSize: 10,
-                color: 'text.secondary',
-                mt: 0.5
-              }}>{brandTagline}</Typography>}</Box></MuiLink><Skeleton variant="rounded" animation="wave" height={70} role="status" aria-label="Loading" /><Box component="span">Opening your workspace…</Box></Stack> : problem ? <Stack spacing={2} sx={{
-          minHeight: '100dvh',
-          justifyContent: 'center',
-          width: 'min(100%, 480px)',
-          mx: 'auto',
-          p: 3
-        }}><MuiLink component={RouterLink} to="/app/today" underline="none" aria-label="DevOrbit home" sx={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: 1.5,
-            color: 'text.primary',
-            pb: 2.5
-          }}> <Box component="img" className="brand-mark" src="/devorbit.svg" alt="" width={39} height={39} /><Box component="span"><Typography component="span" sx={{
+          }}> <Box component="svg" className="brand-mark" viewBox="0 0 100 72" aria-hidden="true" width={39} height={39}><path d={logoPath} fill={momentum[theme].mark} /></Box><Box component="span"><Typography component="span" sx={{
                 display: 'block',
                 fontSize: 19,
                 fontWeight: 750,
@@ -600,7 +610,7 @@ function App() {
               color: 'text.primary',
               flexShrink: 0
             }}>
-            <Box component="img" src="/devorbit.svg" alt="" width={39} height={39} />
+            <Box component="svg" viewBox="0 0 100 72" aria-hidden="true" width={39} height={39}><path d={logoPath} fill={momentum[theme].mark} /></Box>
             {!collapsed && <Box><Typography sx={{
                   fontWeight: 750,
                   fontSize: 19
@@ -717,7 +727,7 @@ function App() {
                 gap: 1.25,
                 color: 'text.primary',
                 whiteSpace: 'nowrap'
-              }}>{(feedPage ? <MuiIcon baseClassName="material-symbols-outlined" className="feed-brand-mark" aria-hidden="true">{'orbit'}</MuiIcon> : undefined) ?? <Box component="img" className="brand-mark" src="/devorbit.svg" alt="" width={39} height={39} />}<Box component="span"><Typography component="span" sx={{
+              }}><Box component="svg" className="brand-mark" viewBox="0 0 100 72" aria-hidden="true" width={39} height={39}><path d={logoPath} fill={momentum[theme].mark} /></Box><Box component="span"><Typography component="span" sx={{
                     display: 'block',
                     fontSize: 19,
                     fontWeight: 750,
@@ -1117,7 +1127,7 @@ function App() {
                 gap: 1.5,
                 color: 'text.primary',
                 pb: 2.5
-              }}> <Box component="img" className="brand-mark" src="/devorbit.svg" alt="" width={39} height={39} /><Box component="span"><Typography component="span" sx={{
+              }}> <Box component="svg" className="brand-mark" viewBox="0 0 100 72" aria-hidden="true" width={39} height={39}><path d={logoPath} fill={momentum[theme].mark} /></Box><Box component="span"><Typography component="span" sx={{
                     display: 'block',
                     fontSize: 19,
                     fontWeight: 750,
@@ -1141,6 +1151,7 @@ function App() {
         <Route path="*" element={<Navigate to="/app/today" replace />} />
       </Routes>}
     </Suspense>
+    </Box>
     <Dialog open={showSearch} onClose={() => setShowSearch(false)} fullWidth maxWidth="sm" aria-labelledby="workspace-search-title" slotProps={{
         paper: {
           'aria-label': 'Search workspace'

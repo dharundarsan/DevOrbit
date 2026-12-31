@@ -1,3 +1,4 @@
+import { logoPath, momentum } from '../shared/momentum.js';
 import { Chip as MuiChip, Avatar, ToggleButton, ToggleButtonGroup, DialogTitle, IconButton, Tabs, Tab, Dialog as MuiDialog, Alert, Box, LinearProgress, Button as MuiButton, Icon as MuiIcon, Paper, Typography, TextField, List, ListItem } from '@mui/material';
 import { useEffect, useRef, useState } from 'react';
 import { Link as RouterLink, useSearchParams } from 'react-router-dom';
@@ -683,6 +684,7 @@ function Checkout({
         }}><Typography component="strong" variant="inherit">Due today</Typography><Box component="span" className="st-price">${pack ? creditPacks.find(([count]) => count === pack)?.[1] + '.00' : '0.00'}</Box></Box><Typography component="p" variant="inherit">{pack ? 'Credit packs are available with an active Pro subscription.' : `After your trial, the selected plan is $${cycle === 'Annual' ? '96.00/year' : '12.00/month'}. Cancel anytime in Settings.`}</Typography><MuiButton variant="contained" type="button" onClick={() => setNotice(checkoutPreviewNotice)}><MuiIcon baseClassName="material-symbols-outlined" className="st-symbol" aria-hidden="true">{'auto_awesome'}</MuiIcon>{pack ? 'Add credit pack' : 'Start 7-day free trial'}</MuiButton>{notice && <Alert role="status" severity="info">{notice}</Alert>}</Paper></Box></Box>;
 }
 function About() {
+  const { theme } = useApp();
   const [dialog, setDialog] = useState('');
   const [feedback, setFeedback] = useState('');
   const [copied, setCopied] = useState(false);
@@ -701,7 +703,7 @@ function About() {
         xs: 2,
         md: 3
       }
-    }}><Box component="img" src="/devorbit.svg" width={48} height={48} alt="" /><Box><Box sx={{
+    }}><Box component="svg" className="brand-mark" viewBox="0 0 100 72" aria-hidden="true" width={48} height={48}><path d={logoPath} fill={momentum[theme].mark} /></Box><Box><Box sx={{
           display: "flex",
           alignItems: "center",
           gap: 1,

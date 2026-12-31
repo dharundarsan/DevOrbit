@@ -552,8 +552,15 @@
       "get": {
         "summary": "List live or archived articles with source status",
         "operationId": "getArticles",
+        "description": "Optional account session for saved, read and personalized pages. Returns items, cursor, sources with freshness and rateLimited, facets, asOf, ranked and restarted. A stale stable cursor restarts at the first page.",
         "security": [],
         "parameters": [
+          { "name": "coverage", "in": "query", "description": "Omit for legacy listing. all attaches coverage without collapsing. grouped collapses related results before paging except in Saved and Read.", "schema": { "type": "string", "enum": ["grouped", "all"] } },
+          { "name": "category", "in": "query", "schema": { "type": "string", "maxLength": 80 } },
+          { "name": "tag", "in": "query", "schema": { "type": "string", "maxLength": 100 } },
+          { "name": "contentType", "in": "query", "schema": { "type": "string", "maxLength": 40 } },
+          { "name": "region", "in": "query", "schema": { "type": "string", "enum": ["global", "india"] } },
+          { "name": "pagination", "in": "query", "description": "Omit for legacy ID cursors. Use stable for snapshot-bound pages or pool for local guest For You ranking.", "schema": { "type": "string", "enum": ["stable", "pool"] } },
           {
             "name": "mode",
             "in": "query",
@@ -595,7 +602,11 @@
         ],
         "responses": {
           "200": {
-            "description": "Successful response"
+            "description": "Articles and source status",
+            "content": { "application/json": { "schema": { "type": "object", "properties": {
+              "items": { "type": "array", "items": { "$ref": "#/components/schemas/RadarArticle" } },
+              "cursor": { "type": ["string", "null"] }, "sources": { "type": "array", "items": { "type": "object" } }
+            } } } }
           },
           "default": {
             "description": "API error",
@@ -632,6 +643,7 @@
                   "type": "object",
                   "required": ["html"],
                   "properties": {
+                    "article": { "oneOf": [{ "$ref": "#/components/schemas/RadarArticle" }, { "type": "null" }] },
                     "html": { "type": "string", "maxLength": 12000 },
                     "fromDiscussion": { "type": "boolean" }
                   }
@@ -689,6 +701,43 @@
               }
             }
           }
+        }
+      }
+    },
+    "/github/radar": {
+      "get": {
+        "summary": "List public repository observations and the current account's followed projects",
+        "operationId": "getGithubRadar",
+        "security": [],
+        "description": "Optional account session. A private response combines shared public discovery with observations for that account's follows. Only actual comparisons produce growth. The server refreshes due observations at most once per six-hour interval after success.",
+        "responses": {
+          "200": {
+            "description": "Current, partial or cached Radar observations",
+            "content": { "application/json": { "schema": {
+              "type": "object",
+              "properties": {
+                "status": { "type": "string", "enum": ["live", "partial", "cached", "rate-limited", "unavailable", "refreshing"] },
+                "updatedAt": { "type": ["string", "null"], "format": "date-time" },
+                "items": { "type": "array", "items": { "type": "object", "properties": {
+                  "id": { "type": "integer" }, "name": { "type": "string" }, "url": { "type": "string", "format": "uri" },
+                  "stars": { "type": "integer" }, "forks": { "type": ["integer", "null"] },
+                  "language": { "type": ["string", "null"] }, "license": { "type": ["string", "null"] },
+                  "topics": { "type": "array", "items": { "type": "string" } },
+                  "updatedAt": { "type": ["string", "null"], "format": "date-time", "description": "Last push" },
+                  "observedAt": { "type": "string", "format": "date-time" },
+                  "firstObservation": { "type": "boolean" }, "cached": { "type": "boolean" },
+                  "followedOnly": { "type": "boolean" }, "archived": { "type": "boolean" },
+                  "day": { "$ref": "#/components/schemas/StarGrowth" }, "week": { "$ref": "#/components/schemas/StarGrowth" },
+                  "releaseCheckedAt": { "type": "string", "format": "date-time" },
+                  "release": { "type": ["object", "null"], "properties": {
+                    "id": { "type": "integer" }, "tag": { "type": "string" }, "url": { "type": "string", "format": "uri" },
+                    "publishedAt": { "type": "string", "format": "date-time" }
+                  } }
+                } } }
+              }
+            } } }
+          },
+          "503": { "description": "Radar storage unavailable" }
         }
       }
     },
@@ -1517,8 +1566,36 @@
           "memory": { "type": "string" }
         }
       },
+      "RadarArticle": {
+        "type": "object",
+        "description": "Original article metadata. Related items keep separate reader and archive identities. The optional brief is an attributed AI selection from permitted evidence.",
+        "properties": {
+          "id": { "type": "string" }, "title": { "type": "string" }, "url": { "type": "string" },
+          "source": { "type": "string" }, "storyId": { "type": "string", "description": "Snapshot grouping key. Use article id for durable links." },
+          "related": { "type": "array", "maxItems": 7, "items": {
+            "type": "object", "properties": {
+              "id": { "type": "string" }, "title": { "type": "string" }, "url": { "type": "string" },
+              "source": { "type": "string" }, "timestamp": { "type": "string" }, "timestampKind": { "type": "string" }
+            }
+          } },
+          "brief": { "type": "object", "properties": {
+            "summary": { "type": "string" }, "developerImpact": { "type": "string" }, "learningSuggestion": { "type": "string" },
+            "category": { "type": "string" }, "tags": { "type": "array", "items": { "type": "string" } },
+            "sourceArticleIds": { "type": "array", "minItems": 1, "maxItems": 1, "items": { "type": "string" } },
+            "publisher": { "type": "string" }, "provider": { "type": "string" }, "confidence": { "const": "supported" }
+          } }
+        }
+      },
+      "StarGrowth": {
+        "type": ["object", "null"],
+        "properties": {
+          "delta": { "type": "integer" }, "percent": { "type": ["number", "null"] },
+          "hours": { "type": "number" }, "from": { "type": "string", "format": "date-time" }
+        }
+      },
       "WorkspaceAction": {
         "type": "object",
+        "description": "For feed-preferences provide all three lists (topics, sources, muted). Empty lists clear the corresponding choices.",
         "required": [
           "type"
         ],
@@ -1527,6 +1604,7 @@
             "type": "string",
             "enum": [
               "preferences",
+              "feed-preferences",
               "guest-import",
               "connector",
               "leetcode-sync",
@@ -1568,6 +1646,7 @@
               "resource",
               "resource-delete",
               "repo",
+              "repo-follow",
               "repo-pin"
             ]
           },
@@ -1583,6 +1662,9 @@
             "format": "uuid",
             "description": "The current session user ID. Required for article-reactions and guest-import."
           },
+          "topics": { "type": "array", "maxItems": 50, "items": { "type": "string", "minLength": 1, "maxLength": 120 } },
+          "sources": { "type": "array", "maxItems": 30, "items": { "type": "string", "minLength": 1, "maxLength": 100 } },
+          "muted": { "type": "array", "maxItems": 50, "items": { "type": "string", "minLength": 1, "maxLength": 100 } },
           "progress": {
             "type": "object",
             "description": "Guest plan snapshots, notes, and personal practice history to copy. Required for guest-import.",
@@ -1629,8 +1711,10 @@
           "name": {
             "type": "string",
             "maxLength": 200,
-            "description": "GitHub repository full name for repo and repo-pin."
+            "description": "GitHub repository full name for repo, repo-pin and repo-follow."
           },
+          "repoId": { "type": "integer", "minimum": 1, "description": "Numeric public GitHub ID for repo-follow. Include name and enabled." },
+          "enabled": { "type": "boolean", "description": "For repo-follow, true monitors releases and false removes the follow." },
           "saved": {
             "type": "boolean",
             "description": "For repo, false removes the repository from Saved and all collections."

@@ -20,6 +20,8 @@ const body = '<p>Browsers can follow redirects while crawlers and link audits ne
   '<pre><code class="language-ts">export const canonicalUrl = (slug: string) =&gt;\n  "https://example.com/articles/" + slug;</code></pre>' +
   '<p>Check the helper before shipping to production.</p><script>window.readerInjection = true</script>';
 await page.addInitScript(state => localStorage.setItem('devgrowth-guest-v1', JSON.stringify(state)), newWorkspace('UTC'));
+await page.route('**/api/v1/config', route => route.fulfill({ json: {} }));
+await page.route('**/api/v1/article-ai/access', route => route.fulfill({ json: { pro: false } }));
 await page.route('**/api/v1/session', route => route.fulfill({ json: { user: null } }));
 await page.route('**/api/v1/articles?*', route => route.fulfill({ json: { items: stories, sources: [], cursor: null } }));
 await page.route('**/api/v1/articles/*/preview', route => {
@@ -27,7 +29,7 @@ await page.route('**/api/v1/articles/*/preview', route => {
   return route.fulfill({ json: { article: stories.find(story => story.id === id) || null, html: id === 'f'.repeat(28) ? '' : body } });
 });
 await page.context().route('https://example.com/**', route => route.fulfill({ contentType: 'text/html', body: '<p>Original source</p>' }));
-await mkdir('output/article-reader', { recursive: true });
+await mkdir('tmp/article-reader', { recursive: true });
 try {
   await page.goto('http://127.0.0.1:5397/app/feed');
   await page.getByRole('button', { name: 'Trending', exact: true }).click();
@@ -61,7 +63,7 @@ try {
   await page.locator('.article-card').first().getByRole('link', { name: 'Read', exact: true }).click();
   await reader.getByRole('heading', { name: stories[0].title }).waitFor();
   await page.evaluate(() => document.fonts.ready);
-  await page.screenshot({ path: 'output/article-reader/desktop.png' });
+  await page.screenshot({ path: 'tmp/article-reader/desktop.png' });
   await page.getByRole('complementary', { name: 'Reading companion' }).getByRole('link').first().click();
   await reader.getByRole('heading', { name: stories[1].title }).waitFor();
   await page.reload();
@@ -102,7 +104,7 @@ try {
     if (width === 390) {
       await page.getByRole('button', { name: 'Mark read', exact: true }).waitFor();
       assert.equal(await page.locator('.bottom-nav').isVisible(), false);
-      await page.screenshot({ path: 'output/article-reader/mobile-web.png' });
+      await page.screenshot({ path: 'tmp/article-reader/mobile-web.png' });
     }
   }
   await page.goto('http://127.0.0.1:5397/app/feed/' + 'f'.repeat(28));

@@ -1,3 +1,4 @@
+import { useEditorExit } from './SystemStates';
 import React, { useEffect, useRef, useState } from 'react';
 import { View } from 'react-native';
 import { DesignPage, Field, Select, Notice, Confirm, Row, useAction } from './ui';
@@ -19,6 +20,7 @@ export default function LibraryAdd({ navigation, route }) {
   const [fetching, setFetching] = useState(false);
   const controller = useRef(null);
   const action = useAction();
+  const editor = useEditorExit(navigation, form, form.title.trim() || 'this resource', action.busy);
   const { setError } = action;
   const remote = useRemote('/library/imports', { enabled: !!user && !id });
   const items = user ? remote.data?.items ?? [] : savedResourceImports(state);
@@ -38,7 +40,7 @@ export default function LibraryAdd({ navigation, route }) {
     const item = { ...resourceDraftItem(form), bookmark, minutes: resource?.minutes ?? 0,
       chapters: resource?.chapters?.join(', ') === form.chapters ? resource.chapters : form.chapters.split(',').map(value => value.trim()).filter(Boolean) };
     await act({ type: 'resource', id, item });
-    navigation.goBack();
+    editor.finish();
   });
   const fetchDetails = async () => {
     if (!apiConfigured) return setError('Connect to the DevOrbit API to fetch details, or enter them yourself.');
@@ -73,6 +75,7 @@ export default function LibraryAdd({ navigation, route }) {
           accessibilityLabel={id ? 'Save resource' : '+ Add to Learning Library'}>Save resource</Action>
       </View>
     </View>}>
+    {editor.prompt}
     <View style={s.stack}>
       <Copy kind="label">Format</Copy>
       <View style={s.wrap}>{resourceFormats.map((format, index) => <Action key={format} compact
@@ -100,7 +103,7 @@ export default function LibraryAdd({ navigation, route }) {
       {id && !!form.url && <Action icon="external" onPress={() => action.run(() => openLink(form.url))}>Open link</Action>}
     </Surface>
     {id && !id.startsWith('curated-') && <Confirm title="Delete resource" message="Remove this resource, its chapter entries and their synced Vault notes and revision cards?"
-      onConfirm={async () => { await act({ type: 'resource-delete', id }); navigation.goBack(); }} />}
+      onConfirm={async () => { await act({ type: 'resource-delete', id }); editor.finish(); }} />}
     {!id && <Surface>
       <Copy kind="title">Import from saved</Copy>
       {remote.loading && <Copy>Loading saved items…</Copy>}

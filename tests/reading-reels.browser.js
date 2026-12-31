@@ -7,7 +7,7 @@ const vite=await createServer({server:{port:5395,host:'127.0.0.1',hmr:false,ws:f
 const site=express();site.use(express.static('mobile app/dist'));const native=site.listen(0,'127.0.0.1');await new Promise(r=>native.once('listening',r));
 const browser=await chromium.launch();
 const stories=['ROI-Cropped AI Erasing + Alpha-Safe 4K Upscaling in One Canvas','Running an AI agent team by exception'].map((title,i)=>({id:String(i+1).repeat(28),title,source:'DEV Community',author:'Example author',topics:['ai','canvas'],url:'https://example.com/story-'+i,minutes:4,description:'Crop to the affected region to preserve typography and reduce memory use.',timestamp:'2026-12-25T00:00:00Z'}));
-await mkdir('output/reels-redesign',{recursive:true});
+await mkdir('tmp/reels-redesign',{recursive:true});
 try{
  for(const isNative of process.env.WEB_ONLY ? [false] : [false,true]){
   const page=await browser.newPage({viewport:{width:isNative?390:1440,height:1000}});const errors=[];page.on('pageerror',e=>errors.push(e.message));
@@ -32,7 +32,7 @@ try{
   });
   await page.getByText('This approach reduces memory use while preserving the rest of the image.',{exact:true}).waitFor();
   assert.equal(await page.evaluate(()=>document.body.scrollWidth>innerWidth),false);
-  await page.screenshot({path:'output/reels-redesign/'+(isNative?'mobile-app':'desktop')+'.png'});
+  await page.screenshot({path:'tmp/reels-redesign/'+(isNative?'mobile-app':'desktop')+'.png'});
   if(!isNative){await page.getByRole('button',{name:'Increase text size'}).click();await page.getByRole('button',{name:'⛶ Focus',exact:true}).click();await page.getByRole('button',{name:'⛶ Focus',exact:true}).click();await page.getByRole('button',{name:'Save quote',exact:true}).click();}
   await page.getByRole('button',{name:/Practice/}).first().click();
   await page.getByLabel(isNative?'How would you apply this idea?':'How would you apply this idea in a project?').fill('Use a cropped region for inference.');
@@ -42,8 +42,8 @@ try{
   await page.getByText('Practice this · 2 min',{exact:true}).waitFor({state:'hidden'});
   await page.getByRole('button',{name:isNative?'Mark read & Next':'Mark read & Next →',exact:true}).click();
   await page.getByRole('heading',{name:stories[1].title,exact:true}).waitFor();
-  if(!isNative){await page.setViewportSize({width:390,height:884});await page.screenshot({path:'output/reels-redesign/mobile-web.png'});}
-  else{await page.getByRole('button',{name:'Reading controls',exact:true}).click();await page.getByRole('button',{name:'Large',exact:true}).click();await page.getByRole('button',{name:'Close',exact:true}).click();}
+  if(!isNative){await page.setViewportSize({width:390,height:884});await page.screenshot({path:'tmp/reels-redesign/mobile-web.png'});}
+  else{await page.getByRole('button',{name:/^Tech Reels .*Session /}).click();await page.getByRole('button',{name:'Large',exact:true}).click();await page.getByRole('button',{name:'Close',exact:true}).click();}
   assert.deepEqual(errors,[]);await page.close();
  }
  console.log('Reels rendering, code blocks, text controls, queue advancement and responsive bounds passed.');

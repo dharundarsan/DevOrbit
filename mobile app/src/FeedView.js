@@ -1,7 +1,10 @@
+import StoryContext from './StoryContext';
 import React, { useEffect, useRef, useState } from 'react';
 import { ScrollView, View } from 'react-native';
-import { feedModes, feedSummary, rankFeed, readMinutes, storyDate, studyCard, practiceNote } from '../../shared/feed.js';
+import { feedModes, feedSummary, displayFeed, readingLabel, storyDate, studyCard, practiceNote } from '../../shared/feed.js';
+import { feedFacets, filterLabels } from '../../shared/feed-taxonomy.js';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { destination } from './workspace-links';
 import { useWorkspace } from './state';
 import { Action, Badge, Copy, Surface, Tap, layout as s } from './native-design';
 import { Body, Button, DesignPage, Empty, Field, IconButton, Progress, Sheet, Notice, Remote, SearchField, Select, useAction } from './ui';
@@ -22,16 +25,17 @@ function FeedStory({ article, mode, rank, match, navigation, options, action }) 
   return <Surface>
     <View style={s.wrap}>
       {trending && <Badge>#{rank}</Badge>}
-      <Copy kind="label" tone="secondary">{article.source} · {!article.minutes && '~'}{readMinutes(article)} min</Copy>
+      <Copy kind="label" tone="secondary">{[article.source, readingLabel(article)].filter(Boolean).join(' · ')}</Copy>
       {!!(match || article.topics?.[0]) && <Badge>{match ? 'Matched · ' + match : article.topics[0]}</Badge>}
       {record.read && <Copy kind="label" tone="success">Read</Copy>}
     </View>
     <Tap style={{ alignItems: 'stretch', gap: 8 }} onPress={read} accessibilityLabel={article.title}>
       <Copy heading kind="title">{article.title}</Copy>
-      {!!article.description && <Copy numberOfLines={3} tone="secondary">{article.description}</Copy>}
-      {(saved || history || !!article.author) && <Copy kind="small" tone="secondary">{[article.author, storyDate(article)].filter(Boolean).join(' · ')}</Copy>}
+      {!article.brief && !!article.description && <Copy numberOfLines={3} tone="secondary">{article.description}</Copy>}
+      <Copy kind="small" tone="secondary">{[article.categories?.[0], article.contentType, article.author, storyDate(article), article.sources?.length > 1 && article.sources.join(' + ')].filter(Boolean).join(' · ')}</Copy>
     </Tap>
-    {trending && <Copy kind="mono" tone="accent">{article.popularity ?? 0} {article.source === 'Hacker News' ? 'points' : 'reactions'}</Copy>}
+    <StoryContext article={article} state={state} navigation={navigation} />
+    {trending && article.popularity != null && <Copy kind="mono" tone="accent">{article.popularity} {article.source === 'Hacker News' ? 'points' : 'reactions'}</Copy>}
     <View style={s.wrap}>
       <Action compact accessibilityLabel={record.saved ? 'Remove bookmark' : 'Save article'}
         accessibilityState={{ selected: !!record.saved }} disabled={action.busy} onPress={() => action.run(mark)}>
@@ -77,13 +81,15 @@ function Timer({ onStop }) {
 }
 
 export default function MobileFeed({ navigation, filters: f, sources, options }) {
-  const { state, user } = useWorkspace();
+  const { state, user, act } = useWorkspace();
   const action = useAction();
   const [filter, showFilter] = useState(false);
   const [tuning, setTuning] = useState(false);
   const preferenceKey = 'feed-topics:' + (user?.id || 'guest');
   const [preferences, setPreferences] = useState({ key: '', topics: [] });
-  const weights = preferences.key === preferenceKey ? preferences.topics : [];
+  const localTopics = preferences.key === preferenceKey ? preferences.topics : [];
+  const choices = state.preferences.feed ?? { topics: user ? [] : localTopics, sources: [], muted: [] };
+  const weights = choices.topics;
   useEffect(() => {
     let current = true;
     AsyncStorage.getItem(preferenceKey).then(value => {
@@ -92,17 +98,23 @@ export default function MobileFeed({ navigation, filters: f, sources, options })
     }).catch(() => { if (current) setPreferences({ key: preferenceKey, topics: [] }); });
     return () => { current = false; };
   }, [preferenceKey]);
-  const changeWeight = topic => action.run(async () => {
-    const topics = weights.includes(topic) ? weights.filter(name => name !== topic) : [...weights, topic];
-    await AsyncStorage.setItem(preferenceKey, JSON.stringify(topics));
-    setPreferences({ key: preferenceKey, topics });
+  const updateChoices = patch => action.run(async () => {
+    const values = { ...choices, ...patch };
+    await act({ type: 'feed-preferences', ...values });
+    if (!user) await AsyncStorage.setItem(preferenceKey, JSON.stringify(values.topics));
+    f.reset();
+    if (user) f.result.refresh();
   });
+  const toggle = (key, value) => updateChoices({ [key]: choices[key].includes(value)
+    ? choices[key].filter(item => item !== value) : [...choices[key], value] });
   const [sprint, setSprint] = useState(false);
   const list = useRef(null);
   const tabs = useRef(null);
   const summary = feedSummary(state, f.articles);
   const personalized = f.mode === 'for-you';
-  const ordered = rankFeed(f.articles, personalized ? summary.interests : [], personalized ? weights : []);
+  const { rows: ordered, more } = displayFeed(f.articles, state, f.mode, f.result.data, choices, f.page);
+  const facets = f.result.data?.facets ?? feedFacets(f.articles);
+  const selected = [f.source !== 'All sources' && f.source, ...Object.values(f.filters)].filter(Boolean);
   const switchTab = mode => {
     f.setMode(mode);
     setSprint(false);
@@ -116,7 +128,7 @@ export default function MobileFeed({ navigation, filters: f, sources, options })
   return <DesignPage title="Tech Feed" navigation={navigation} scrollRef={list} refresh={f.result.refresh}
     refreshing={f.result.loading} contentStyle={[s.page, { gap: 14 }]} trailing={<>
       <IconButton name="search" label="Search feed" selected={filter} onPress={() => showFilter(!filter)} />
-      <Action compact primary onPress={() => navigation.navigate('Reels', { mode: f.mode, source: f.source, q: f.submitted })}>Reels</Action>
+      <Action compact primary onPress={() => destination(navigation, 'Reels', { mode: f.mode, source: f.source, q: f.submitted })}>Reels</Action>
     </>}>
     <ScrollView horizontal ref={tabs} showsHorizontalScrollIndicator={false} contentContainerStyle={s.row}>
       {feedModes.map(([id, label]) => {
@@ -126,18 +138,31 @@ export default function MobileFeed({ navigation, filters: f, sources, options })
           onPress={() => switchTab(id)}>{selected && count !== null ? label + ' (' + count + ')' : label}</Action>;
       })}
     </ScrollView>
+    <View style={s.wrap}>
+      <Action compact primary={filter} onPress={() => showFilter(!filter)}>Filters</Action>
+      {selected.map((name, index) => <Badge key={index}>{name}</Badge>)}
+      {!!selected.length && <Action compact onPress={f.clear}>Clear filters</Action>}
+    </View>
     {filter && <Surface>
       <SearchField placeholder="Search stories or topics" value={f.search} onChangeText={f.setSearch} onSubmitEditing={f.submit} />
       <Select label="Source" value={f.source} items={sources} onChange={f.setSource} />
-      <Action primary onPress={f.submit}>Search</Action>
+      {Object.entries(filterLabels).map(([key, label]) => <Select key={key} label={label}
+        items={['', ...(facets[key] ?? [])]} format={value => value || 'All · ' + label}
+        value={f.filters[key] ?? ''} onChange={value => f.setFilter(key, value)} />)}
+      <View style={s.wrap}>
+        <Action primary onPress={() => { f.submit(); showFilter(false); }}>Apply filters</Action>
+        <Action onPress={f.clear}>Reset</Action>
+      </View>
       <View style={s.wrap}>
         <Action compact onPress={() => navigation.navigate('ReadingShelf')}>Reading shelf</Action>
         <Action compact onPress={() => navigation.navigate('Events')}>Community events</Action>
       </View>
-      {f.result.data?.sources?.map(item => <Copy key={item.name} kind="small" tone="secondary">{item.name} · {item.status}</Copy>)}
+      {f.result.data?.sources?.map(item => <Copy key={item.name} kind="small" tone="secondary">{item.name} · {item.rateLimited ? 'rate limited · ' : ''}{item.status}{item.updatedAt && ' · ' + new Date(item.updatedAt).toLocaleString()}</Copy>)}
     </Surface>}
     {!!action.error && <Notice error>{action.error}</Notice>}
     <Remote result={f.result}>{data => <>
+      {data.restarted && <Notice>Feed changed. Showing the first page.</Notice>}
+      {data.sources?.some(item => item.status !== 'live') && <Notice>Some publishers are unavailable. Showing available stories and cached updates.</Notice>}
       {(personalized || f.mode === 'latest') && <Surface>
         <View style={s.row}>
           <Copy kind="action" style={s.grow}>Daily goal · {summary.today} / 3 articles</Copy>
@@ -157,17 +182,28 @@ export default function MobileFeed({ navigation, filters: f, sources, options })
       </View>}
       {personalized && tuning && <View style={s.wrap}>{[...new Set([...weights, ...summary.interests, ...summary.topics.map(([topic]) => topic)])].map(topic =>
         <Action compact key={topic} primary={weights.includes(topic)} accessibilityState={{ selected: weights.includes(topic) }}
-          onPress={() => changeWeight(topic)}>{topic}</Action>)}</View>}
+          onPress={() => toggle('topics', topic)}>{topic}</Action>)}</View>}
+      {personalized && tuning && <Surface>
+        {user && !state.preferences.feed && !!localTopics.length && <Action onPress={() => updateChoices({ topics: localTopics.slice(0, 50) })}>Import device topics</Action>}
+        <Select label="Prioritize publishers" value="" items={sources.slice(1)}
+          format={value => value ? (choices.sources.includes(value) ? '✓ ' : '') + value : choices.sources.join(', ') || 'Choose publishers'}
+          onChange={name => toggle('sources', name)} />
+        <Select label="Mute topics" value="" items={[...new Set([...choices.muted, ...(facets.tag || [])])]}
+          format={value => value ? (choices.muted.includes(value) ? '✓ ' : '') + value : choices.muted.join(', ') || 'Choose topics'}
+          onChange={name => toggle('muted', name)} />
+      </Surface>}
       {f.mode === 'saved' && !sprint && <View style={s.row}>
-        <Copy kind="label" style={s.grow}>{summary.saved} saved · ~{summary.minutes} min total</Copy>
+        <Copy kind="label" style={s.grow}>{summary.saved} saved{summary.timed > 0 && ' · ' + summary.minutes + ' min for ' + summary.timed + ' timed reads'}</Copy>
         <Action compact disabled={!ordered.length} onPress={() => setSprint(true)}>Sprint</Action>
       </View>}
       {sprint && <Timer onStop={() => setSprint(false)} />}
       {ordered.map(({ article, match }, index) => <FeedStory key={article.id} article={article} navigation={navigation}
         options={options} action={action} mode={f.mode} match={match} rank={index + 1} />)}
       {!ordered.length && <Empty icon="feed" title="Nothing here yet" description="Change filters or save a story to revisit it." />}
+      {f.page > 0 && <Action onPress={() => f.setPage(f.page - 1)}>Previous articles</Action>}
+      {more && <Action onPress={() => f.setPage(f.page + 1)}>More articles</Action>}
       {f.previous && <Action onPress={f.back}>Previous articles</Action>}
-      {data.cursor && <Action onPress={f.next}>More articles</Action>}
+      {!more && data.cursor && <Action onPress={f.next}>More articles</Action>}
     </>}</Remote>
   </DesignPage>;
 }

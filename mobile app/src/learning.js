@@ -1,11 +1,13 @@
+import { destination } from './workspace-links';
+import { DiscardSheet } from './SystemStates';
 import React, { useEffect, useState } from 'react';
 import { ScrollView, View } from 'react-native';
 import { useIsFocused, usePreventRemove } from '@react-navigation/native';
-import { curatedPlans, problems, roadmap } from '../../shared/catalog.js';
+import { curatedPlans, roadmap } from '../../shared/catalog.js';
 import { addDays, categories, kinds, levels, pages, planDayAccess, planModes, planProgress, planSchedule, planSchema, planTaskProblem, summarize, validate } from '../../shared/model.js';
 import { useRemote, useWorkspace } from './state';
 import { exportJSON, pickJSON } from './files';
-import { apiConfigured, openLink, query } from './api';
+import { openLink } from './api';
 import { Actions, Body, Button, Card, Confirm, Empty, Field, Hero, Icon, IconButton, Metrics, Muted, Notice, Page, DesignPage, Pill, Progress, Remote, Row, SearchField, Section, Segments, Select, Sheet, Title, useAction } from './ui';
 import { planSessionFocus, routineFor, routineSummary, taskIdentity } from '../../shared/planning.js';
 import { MobileRoutineFields, Session } from './planning';
@@ -20,65 +22,10 @@ const featureNames = {
   today: 'Today', plans: 'Learning plans', feed: 'Tech Feed', reels: 'Tech Reels', coding: 'Practice', roadmaps: 'Roadmaps',
   projects: 'Projects', vault: 'Knowledge Vault', revision: 'Daily Revision', library: 'Learning Library', github: 'GitHub Explore', mentor: 'AI Mentor',
 };
-const rootTabs = { TodayHome: 'Today', PracticeHome: 'Practice', ReviewHome: 'Review' };
-export function destination(navigation, name, params) {
-  const tab = rootTabs[name];
-  if (tab) navigation.getParent()?.navigate(tab, { screen: name, params });
-  else navigation.navigate(name, params);
-}
-
 export const HeaderTools = ({ navigation }) => <>
   <IconButton name="search" label="Search workspace" onPress={() => navigation.navigate('Search')} />
   <IconButton name="bell" label="Notifications" onPress={() => navigation.navigate('Notifications')} />
 </>;
-
-const learnLinks = [
-  ['Plans', 'plan', 'Learning plans', 'Browse, build, and share schedules'], ['Feed', 'feed', 'Tech Feed', 'Engineering stories from curated sources'],
-  ['Reels', 'watch', 'Tech Reels', 'Short reads one story at a time'], ['ReadingShelf', 'save', 'Reading shelf', 'Revisit saved stories and reading history'],
-  ['Events', 'plan', 'Community events', 'Upcoming developer events'], ['Roadmaps', 'map', 'Learning Roadmaps', 'Choose the next skill and its prerequisites'],
-  ['Library', 'library', 'Learning Library', 'Keep the references worth revisiting'], ['GitHub', 'repo', 'GitHub Explore', 'Find references and pin repositories'],
-  ['Mentor', 'mentor', 'AI Mentor', 'Get a focused hint or explanation'], ['Community', 'people', 'Developer community', 'Find peers and shared plans'],
-];
-
-export function LearnScreen({ navigation }) {
-  const { state } = useWorkspace();
-  const entry = state.enrollments.find(item => item.id === state.activePlan);
-  return <Page main trailing={<HeaderTools navigation={navigation} />}>
-    <Title subtitle="Follow a plan, explore a topic, or save something to read.">Learn</Title>
-    <Hero title={entry?.plan.title || 'Find your next learning path'} label={entry ? 'Active plan' : 'Structured learning'} icon="map"
-      description={entry ? `${planProgress(entry).percent}% complete` : `${curatedPlans.length} curated plans with daily tasks.`}>
-      <Button icon="arrow" onPress={() => entry ? navigation.navigate('PlanDetails', { enrollmentId: entry.id }) : navigation.navigate('Plans')}>{entry ? 'Resume plan' : 'Browse plans'}</Button>
-    </Hero>
-    <Section title="Explore">{learnLinks.map(([route, icon, title, description]) => <Row key={route} icon={icon} title={title} description={description} onPress={() => navigation.navigate(route)} />)}</Section>
-  </Page>;
-}
-
-export function SearchScreen({ navigation }) {
-  const [text, setText] = useState('');
-  const [search, setSearch] = useState('');
-  const { state } = useWorkspace();
-  const term = text.trim().toLowerCase();
-  useEffect(() => {
-    const timer = setTimeout(() => setSearch(term), 350);
-    return () => clearTimeout(timer);
-  }, [term]);
-  const stories = useRemote(apiConfigured && search.length > 1 ? query('/articles', { q: search, mode: 'latest' }) : null);
-  const listings = [
-    ...learnLinks.map(([route, icon, title, description]) => ({ id: route, route, icon, title, description })),
-    { id: 'Practice', route: 'PracticeHome', icon: 'practice', title: 'Practice', description: 'Problems, attempts, and solutions' },
-    { id: 'Review', route: 'ReviewHome', icon: 'review', title: 'Daily Revision', description: 'Due flashcards and review history' },
-    { id: 'Vault', route: 'Vault', icon: 'pen', title: 'Knowledge Vault', description: 'Private notes' },
-    ...state.notes.map(note => ({ id: note.id, route: 'Note', icon: 'pen', title: note.title, description: note.tag || 'Private note', params: { id: note.id } })),
-    ...curatedPlans.map(plan => ({ id: plan.id, route: 'PlanDetails', icon: 'plan', title: plan.title, description: plan.category, params: { planId: plan.id } })),
-    ...(term ? problems.map(problem => ({ id: problem.id, route: 'Problem', icon: 'code', title: problem.title, description: `${problem.topic} · ${problem.difficulty}`, params: { id: problem.id } })) : []),
-  ].filter(item => !term || `${item.title} ${item.description}`.toLowerCase().includes(term)).slice(0, term ? 20 : 8);
-  return <Page navigation={navigation} title="Search"><Title compact>Find in DevOrbit</Title><SearchField placeholder="Search stories, problems, and notes" value={text} onChangeText={setText} />
-    {listings.length ? listings.map(item => <Row key={item.id} icon={item.icon} title={item.title} description={item.description} onPress={() => destination(navigation, item.route, item.params)} />)
-      : !stories.loading && !stories.data?.items.length && <Empty icon="search" title="No matches" description="Try a different search term." />}
-    {search === term && search.length > 1 && <Remote result={stories}>{data => data.items.length ? <Section title="Articles">{data.items.slice(0, 6).map(article => <Row
-      key={article.id} icon="feed" title={article.title} description={article.source} onPress={() => navigation.navigate('Article', { article })} />)}</Section> : null}</Remote>}
-  </Page>;
-}
 
 const choices = [['mine', 'My plans'], ['discover', 'Discover'], ['drafts', 'Drafts']];
 const minutesFor = day => day.tasks.reduce((total, task) => total + task.minutes, 0);
@@ -176,7 +123,8 @@ export function PlansScreen({ navigation, route }) {
       {state.enrollments.some(item => item.completedAt) && <Section title="Completed plans">{render(state.enrollments.filter(item => item.completedAt), 'mine')}</Section>}
       <Section title="Recommended next" action={<Button variant="quiet" onPress={() => setTab('discover')}>See all {curatedPlans.length}</Button>}><ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 12 }}>{curatedPlans.filter(plan => ['System design', 'Databases', 'AI'].includes(plan.category) && !state.enrollments.some(entry => entry.plan.id === plan.id)).slice(0, 2).map(plan => <View key={plan.id} style={{ width: 256 }}>{render([plan], 'recommended')}</View>)}</ScrollView></Section>
     </>}
-    {['discover', 'community'].includes(tab) && <><SearchField value={filter} onChangeText={setFilter} placeholder="Search learning tracks" /><PlanTabs wrapLabels items={['All categories', 'Coding', 'Backend', 'AI'].map(value => [value, value === 'All categories' ? 'All tracks' : value])} value={category} onChange={setCategory} />{tab === 'community' ? <Remote result={community}>{list => render(list, tab)}</Remote> : render(curatedPlans, tab)}<Button variant="quiet" icon="people" onPress={() => setTab(tab === 'community' ? 'discover' : 'community')}>{tab === 'community' ? 'Browse curated tracks' : 'Explore community plans'}</Button></>}
+    {['discover', 'community'].includes(tab) && <><SearchField value={filter} onChangeText={setFilter} placeholder="Search learning tracks" /><PlanTabs wrapLabels items={['All categories', 'Coding', 'Backend', 'AI'].map(value => [value, value === 'All categories' ? 'All tracks' : value])} value={category} onChange={setCategory} />{tab === 'community' ? <><Remote result={community}>{list => render(list, tab)}</Remote>
+      {!!community.error && <Action icon="plan" onPress={() => setTab('mine')}>Open my plans</Action>}</> : render(curatedPlans, tab)}<Button variant="quiet" icon="people" onPress={() => setTab(tab === 'community' ? 'discover' : 'community')}>{tab === 'community' ? 'Browse curated tracks' : 'Explore community plans'}</Button></>}
     {tab === 'drafts' && <>
       <PlanSurface><PlanHeading icon="upload" title="Import a DevOrbit plan" detail="Load a .json schedule from your files" /><Button icon="folder" onPress={() => navigation.navigate('PlanImport')}>Choose JSON file</Button><Actions><Button variant="quiet" icon="download" onPress={template}>Template</Button><Button variant="quiet" onPress={() => navigation.navigate('PlanImport')}>Preview</Button></Actions></PlanSurface>
       <Section title={`Private drafts (${state.drafts.length})`} action={<Button variant="quiet" icon="plus" onPress={() => navigation.navigate('PlanEditor')}>New draft</Button>}>{render(state.drafts, 'drafts')}</Section>
@@ -461,7 +409,7 @@ export function PlanEditorScreen({ navigation, route }) {
   const draft = state.drafts.find(item => item.id === route.params?.id);
   const [plan, setPlan] = useState(() => structuredClone(draft ?? route.params?.plan ?? { ...emptyPlan(), goal: route.params?.initialGoal ?? '' }));
   const [day, setDay] = useState(0);
-  const [routine, setRoutine] = useState(() => structuredClone(routineFor(state)));
+  const [routine, setRoutine] = useState(() => structuredClone(route.params?.initialRoutine ?? routineFor(state)));
   const action = useAction();
   const [stage, setStage] = useState(0);
   const [pendingExit, setPendingExit] = useState(null);
@@ -560,11 +508,9 @@ export function PlanEditorScreen({ navigation, route }) {
     <Section title="Live card preview"><PlanSurface highlighted><PlanHeading title={plan.title || 'Your learning plan'} detail={`${plan.category} · ${plan.level}`} /><Body>{plan.goal || 'Set a goal and build your daily practice.'}</Body><Muted>{`${plan.days.length} days · ${Math.round(plan.days.reduce((sum, day) => sum + day.tasks.reduce((total, task) => total + Number(task.minutes || 0), 0), 0) / plan.days.length)} min/day · ${plan.days.flatMap(day => day.tasks).length} tasks`}</Muted></PlanSurface></Section>
     </>}
     {draft && <Confirm title="Delete draft" message="Delete this private draft from your workspace?" onConfirm={async () => { await act({ type: 'draft-delete', id: draft.id }); setLeave(() => () => navigation.goBack()); }} />}
-    {pendingExit && <Sheet title="Unsaved changes" onClose={() => setPendingExit(null)}>
-      <Copy>Leaving now will discard your edits to {plan.title || 'this plan'}.</Copy>
-      <Action primary onPress={() => setPendingExit(null)}>Keep editing</Action>
-      <Button variant="danger" onPress={() => navigation.dispatch(pendingExit)}>Discard changes</Button>
-    </Sheet>}
+    {pendingExit && <DiscardSheet onClose={() => setPendingExit(null)} onDiscard={() => navigation.dispatch(pendingExit)}>
+      Leaving now will discard your edits to {plan.title || 'this plan'}.
+    </DiscardSheet>}
   </DesignPage>;
 }
 

@@ -24,6 +24,13 @@
     "test:mentor": "node -e \"require('node:fs').mkdirSync('.expo/mentor',{recursive:true})\" && expo export:embed --entry-file tests/mentor-preview.js --platform web --dev false --bundle-output .expo/mentor/preview.js --assets-dest .expo/mentor --max-workers 1 && node tests/mentor.mjs",
     "test:arena": "node -e \"require('node:fs').mkdirSync('.expo/arena',{recursive:true})\" && expo export:embed --entry-file tests/arena-preview.js --platform web --dev false --bundle-output .expo/arena/preview.js --assets-dest .expo/arena --max-workers 1 && node tests/arena.mjs",
     "test:community": "node -e \"require('node:fs').mkdirSync('.expo/community',{recursive:true})\" && expo export:embed --entry-file tests/community-preview.js --platform web --dev false --bundle-output .expo/community/preview.js --assets-dest .expo/community --max-workers 1 && node tests/community.mjs",
+    "test:inbox": "node -e \"require('node:fs').mkdirSync('.expo/inbox',{recursive:true})\" && expo export:embed --entry-file tests/inbox-preview.js --platform web --dev false --bundle-output .expo/inbox/preview.js --assets-dest .expo/inbox --max-workers 1 && node tests/inbox.mjs",
+    "test:auth": "node -e \"require('node:fs').mkdirSync('.expo/auth',{recursive:true})\" && expo export:embed --entry-file tests/auth-preview.js --platform web --dev false --bundle-output .expo/auth/preview.js --assets-dest .expo/auth --max-workers 1 && node tests/auth.mjs",
+    "test:system": "node -e \"require('node:fs').mkdirSync('.expo/system',{recursive:true})\" && expo export:embed --entry-file tests/system-preview.js --platform web --dev false --bundle-output .expo/system/preview.js --assets-dest .expo/system --max-workers 1 && node tests/system.mjs",
+    "test:intelligence": "node -e \"require('node:fs').mkdirSync('.expo/intelligence',{recursive:true})\" && expo export:embed --entry-file tests/intelligence-preview.js --platform web --dev false --bundle-output .expo/intelligence/preview.js --assets-dest .expo/intelligence --max-workers 1 && node tests/intelligence.mjs",
+    "test:dependencies": "node -e \"require('node:fs').mkdirSync('.expo/svg',{recursive:true})\" && expo export:embed --entry-file tests/svg-preview.js --platform web --dev false --bundle-output .expo/svg/preview.js --assets-dest .expo/svg --max-workers 1 && node tests/dependencies.mjs",
+    "test:accessibility": "node tests/accessibility.mjs",
+    "test:navigation": "node tests/navigation.mjs",
     "test:profile": "node -e \"require('node:fs').mkdirSync('.expo/profile',{recursive:true})\" && expo export:embed --entry-file tests/profile-preview.js --platform web --dev false --bundle-output .expo/profile/preview.js --assets-dest .expo/profile --max-workers 1 && node tests/profile.mjs",
     "test:analytics": "node tests/analytics.mjs",
     "test:github": "node tests/github.mjs",
@@ -67,5 +74,16 @@
     "react-native-url-polyfill": "^4.0.0",
     "react-native-web": "^0.21.4",
     "zod": "^4.6.7"
+  },
+  "overrides": {
+    "@expo/fingerprint@0.22.0": {
+      "minimatch": "11.0.31"
+    },
+    "react-native-svg@15.16.0": {
+      "css-select": "7.0.0"
+    }
+  },
+  "devDependencies": {
+    "axe-core": "^4.14.1"
   }
 }

@@ -1,3 +1,4 @@
+import { openMore } from './open-more.mjs';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { newWorkspace } from '../../shared/model.js';
@@ -61,11 +62,11 @@ try {
       await page.goto(origin);
       await click('Continue as guest');
       const open = async () => {
-        await page.getByRole('tab', { name: 'Profile', exact: true }).click();
+        await openMore(page, 'Your Profile');
         await click('Settings');
       };
       await open();
-      await click('Preferences');
+      await click(/^Preferences /);
       await field('Default session minutes').fill('2');
       await click('Save preferences');
       await see('Enter a whole number from 5 to 1,440 minutes.');
@@ -88,7 +89,7 @@ try {
       assert.equal(await page.evaluate(() => window.reveals), 0);
       await page.reload();
       await open();
-      await click('Preferences');
+      await click(/^Preferences /);
       await see('Instant theme transitions');
       assert.equal(await field('Default session minutes').inputValue(), '45');
       assert.equal(await field('Primary learning goals').inputValue(), 'Distributed storage');
@@ -103,14 +104,14 @@ try {
       await page.emulateMedia({ reducedMotion: 'no-preference' });
       await see('Theme colors spread from your tap.');
       await click('Back');
-      await click('Connectors');
+      await click(/^Connectors /);
       await field('GitHub handle').fill('@alex-dev');
       await click('Connect profile');
       await see('Profile saved.');
       await click('Disconnect');
       await see('Profile disconnected.');
       await click('Back');
-      await click('Account');
+      await click(/^Account /);
       const download = page.waitForEvent('download');
       await click('Export account data (JSON)');
       const file = await download;
@@ -169,7 +170,7 @@ try {
       assert.ok(await field('UPI ID').isDisabled() || !await field('UPI ID').isEditable());
       await click('Close');
       await click('Back');
-      await click('Account');
+      await click(/^Account /);
       await see('alex@example.test');
       await capture('account');
       await click('Sign out');
@@ -185,7 +186,7 @@ try {
       await click('Keep account');
       await click('Back');
       for (const [title, name] of [['Preferences', 'preferences'], ['Connectors', 'connectors'], ['About DevOrbit', 'about']]) {
-        await click(title);
+        await click(new RegExp('^' + title + ' '));
         await page.getByRole('heading', { name: title, exact: true }).first().waitFor();
         await capture(name);
         await click('Back');

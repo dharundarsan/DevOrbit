@@ -1,8 +1,9 @@
+import Story from './story.jsx';
 import { Chip, Alert, Dialog, Box, IconButton, Button as MuiButton, Icon as MuiIcon, Link as MuiLink, ToggleButton, Typography, TextField, List, ListItem } from '@mui/material';
 import ContextualAI from './contextual-ai.jsx';
 import { useEffect, useEffectEvent, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Link as RouterLink, useLocation, useNavigate } from 'react-router-dom';
-import { articleOptions, readMinutes, storyDate } from '../shared/feed.js';
+import { articleOptions, readingLabel, storyDate } from '../shared/feed.js';
 import { articleBlocks, readerPracticeNote, readerTakeaways, articleTextRuns } from '../shared/article-reader.js';
 import { safeURL } from '../shared/model.js';
 import { useApp, useRemote } from './ui.jsx';
@@ -167,7 +168,7 @@ export default function ArticleReader({
       <Box className="ar-back-area"><MuiButton type="button" onClick={back} aria-label="Back to Tech Feed"><MuiIcon aria-hidden="true" sx={{
             fontSize: 16
           }}>{'arrow_back'}</MuiIcon><Box component="span">Back to Tech Feed</Box></MuiButton><Box component="span" className="ar-context">Tech Feed / Article Reader</Box></Box>
-      <Typography component="code" variant="inherit" className="ar-mobile">{article && <>{!article.minutes && '~'}{readMinutes(article)} min read</>}</Typography>
+      <Typography component="code" variant="inherit" className="ar-mobile">{article && <>{article.minutes ? readingLabel(article) + ' read' : ''}</>}</Typography>
       <Box className="ar-top-actions"><Typography component="code" variant="inherit" className="ar-desktop ar-selection-hint">Highlight any text to ask AI</Typography>{save}{source}</Box>
     </Box>
     {!article ? <Box className="ar-missing" role="status"><Typography component="h1" variant="inherit" ref={title} tabIndex={-1}>{remote.loading ? 'Loading article…' : 'Article unavailable'}</Typography>
@@ -177,11 +178,12 @@ export default function ArticleReader({
         <Box component="article" className="ar-paper" aria-label="Article reader">
           <Box component="header" className="ar-article-header">
             <Box className="ar-meta"><Box><Chip size="small" label={article.source} color={article.source === 'Hacker News' ? 'warning' : 'default'} /><Box component="span" className="ar-desktop">{[article.author, storyDate(article)].filter(Boolean).join(' • ')}</Box></Box>
-              <Typography component="code" variant="inherit" className="ar-desktop">{!article.minutes && '~'}{readMinutes(article)} min read</Typography><Box component="span" className="ar-mobile">{storyDate(article)}</Box></Box>
+              <Typography component="code" variant="inherit" className="ar-desktop">{article.minutes ? readingLabel(article) + ' read' : ''}</Typography><Box component="span" className="ar-mobile">{storyDate(article)}</Box></Box>
             <Typography component="h1" variant="inherit" ref={title} tabIndex={-1}>{article.title}</Typography>
             <Box className="ar-tags ar-desktop">{article.topics?.map(topic => <Box component="span" key={topic}>{topic}</Box>)}</Box>
             <Typography component="p" variant="inherit" className="ar-mobile ar-author">{[article.author && 'By ' + article.author, article.topics?.join(', ')].filter(Boolean).join(' • ')}</Typography>
           </Box>
+          <Story article={remote.data?.article || { ...article, brief: undefined }} state={state} reader />
           <Box component="section" className="ar-callout ar-mobile ar-selection-hint"><Typography component="p" variant="inherit">Select text or tap a paragraph to ask DevOrbit AI</Typography></Box>
           <Box className="ar-prose" ref={prose}>
             {remote.data?.fromDiscussion && <Box component="aside" className="ar-preview-notice">This excerpt is from the Hacker News discussion. Open the original for the linked article.</Box>}
@@ -226,7 +228,7 @@ export default function ArticleReader({
               queue,
               fromFeed: location.state?.fromFeed
             }}>
-            <Typography component="code" variant="inherit" className={item.source === 'Hacker News' ? 'hn' : undefined}>{item.source} • {!item.minutes && '~'}{readMinutes(item)} min</Typography><Box component="span">{item.title}</Box></MuiLink>)}
+            <Typography component="code" variant="inherit" className={item.source === 'Hacker News' ? 'hn' : undefined}>{item.source}{item.minutes ? ' • ' + readingLabel(item) : ''}</Typography><Box component="span">{item.title}</Box></MuiLink>)}
             {!next.length && <Typography component="p" variant="inherit">You’re up to date with this reading queue. Return to Tech Feed for more stories.</Typography>}</Box>
         </Box>
       </Box>

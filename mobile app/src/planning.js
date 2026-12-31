@@ -6,7 +6,7 @@ import { activeLearningWindow, buildPlanSession, durationLabel, learningReminder
 import { WorkspaceHeader } from './plan-ui';
 import { Action, Badge, Copy, Surface, layout as styles } from './native-design';
 import { useWorkspace } from './state';
-import { enableRevisionPush, disableRevisionPush, useRevisionPushStatus } from './revision-push';
+import { PushControl, useEditorExit } from './SystemStates';
 import { Actions, Body, Button, Card, Empty, Field, Muted, Notice, DesignPage as Page, Row, Section, Segments, Select, ThemeSwitch, Title, useAction } from './ui';
 
 const days = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'];
@@ -37,15 +37,16 @@ export function MobileRoutineFields({ value, onChange, compact = false }) {
 }
 
 export function PlanAvailabilityScreen({ navigation }) {
-  const { state, act, api, user, config } = useWorkspace();
+  const { state, act, user, config } = useWorkspace();
   const [value, setValue] = useState(() => structuredClone(routineFor(state)));
-  const [push, setPush] = useRevisionPushStatus(user?.id);
   const action = useAction();
-  return <Page navigation={navigation} title="Learning availability" contentStyle={styles.page} dock={<Button busy={action.busy} onPress={() => action.run(async () => { await act({ type: 'learning-routine', values: value }); navigation.goBack(); })}>Save availability</Button>}>
+  const editor = useEditorExit(navigation, value, 'your study windows', action.busy);
+  return <Page navigation={navigation} title="Learning availability" contentStyle={styles.page} dock={<Button busy={action.busy} onPress={() => action.run(async () => { await act({ type: 'learning-routine', values: value }); editor.finish(); })}>Save availability</Button>}>
+    {editor.prompt}
     <Surface featured><Copy kind="label" tone="accent">Shared across all active plans</Copy><Copy heading kind="title">Weekly capacity</Copy><Title compact subtitle={routineSummary(state, value).next}>{`${Math.round(routineSummary(state, value).minutes / 6) / 10} hrs / week`}</Title><Muted>{`Across ${routineSummary(state, value).windows} study windows · ${state.preferences.timezone}`}</Muted></Surface>
     <Section title="Study windows"><MobileRoutineFields compact value={value} onChange={setValue} /></Section>
     <Muted>Times use {state.preferences.timezone}. Change timezone in Settings.</Muted>
-    {user && config.revisionPush ? <Row icon="bell" title="Mobile push" description="Uses your existing DevOrbit notification registration" trailing={<ThemeSwitch accessibilityLabel="Mobile learning push" value={push} disabled={action.busy} onValueChange={enabled => action.run(async () => { await (enabled ? enableRevisionPush : disableRevisionPush)(api, user.id); setPush(enabled); })} />} /> : <Muted>{user ? 'Background push is unavailable on this server. Your reminder still appears in the app.' : 'Reminders appear in the app. Sign in to enable background push.'}</Muted>}
+    {user && config.revisionPush ? <PushControl asSwitch disabled={action.busy} /> : <Muted>{user ? 'Background push is unavailable on this server. Your reminder still appears in the app.' : 'Reminders appear in the app. Sign in to enable background push.'}</Muted>}
     {action.error && <Notice error>{action.error}</Notice>}
   </Page>;
 }

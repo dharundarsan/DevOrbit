@@ -1,3 +1,4 @@
+import { useEditorExit } from './SystemStates';
 import React, { useState } from 'react';
 import { ScrollView, View } from 'react-native';
 import { randomUUID } from 'expo-crypto';
@@ -209,6 +210,7 @@ export function ProjectEditor({ navigation, route }) {
   const [custom, setCustom] = useState('');
   const [message, setMessage] = useState('');
   const action = useAction();
+  const editor = useEditorExit(navigation, [draft, estimate, custom], draft.title.trim() || 'this project', action.busy);
   const busy = pending || action.busy;
   const change = (key, value) => setDraft(previous => ({ ...previous, [key]: value }));
   const stacks = draft.techStack;
@@ -223,8 +225,7 @@ export function ProjectEditor({ navigation, route }) {
     if (techStack.length > 16) throw new Error('Choose up to 16 technologies.');
     const item = { ...draft, url: evidence(draft.url), techStack, estimatedHours: hours(estimate, 10000) };
     const result = await act({ type: 'project', id: existing?.id, item });
-    if (existing) navigation.goBack();
-    else navigation.replace('Project', { id: result.id });
+    editor.finish(() => existing ? navigation.goBack() : navigation.replace('Project', { id: result.id }));
   });
   if (route.params?.id && !existing) return <MissingProject navigation={navigation} />;
   return <DesignPage title={existing ? 'Edit project' : 'Create project'} navigation={navigation} contentStyle={s.page}
@@ -235,6 +236,7 @@ export function ProjectEditor({ navigation, route }) {
         <Action primary style={s.grow} disabled={busy} onPress={save}>Save project</Action>
       </View>
     </View>}>
+    {editor.prompt}
     <Surface>
       <Field label="Project title" maxLength={120} value={draft.title} onChangeText={value => change('title', value)}
         placeholder="What are you building?" />
