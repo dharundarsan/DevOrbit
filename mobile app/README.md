@@ -52,7 +52,9 @@ Battle Arena uses the API's Tech Quiz, Bug Hunt, and System Design modes. A judg
 
 ### Startup experience
 
-The native launch screen uses DevOrbit's existing icon on the dark plum background. It hands off to an orbit animation while appearance preferences and workspace/account state load, then fades into the app. Reduced-motion preferences disable the looping animation. Startup errors show the existing retry controls. The native splash is configured through `expo-splash-screen` in `app.json`; rebuild the Android/iOS app to include that native configuration. Expo Go does not reproduce the full standalone launch screen; verify cold launches on a release build. [Expo splash screen guidance](https://docs.expo.dev/develop/user-interface/splash-screen-and-app-icon/).
+The OS displays a static Momentum symbol using the system appearance. Once fonts and preferences load, the app uses the saved appearance for the 1.05-second animation and holds the final logo if the workspace is still loading. Reduced motion shows the settled logo immediately. Startup errors expose the retry controls. Changes to `expo-splash-screen` or the launcher icon require a native rebuild. Check the handoff on a release build, especially when the app appearance differs from the OS.
+
+The web and mobile apps share the logo path, colors and motion curves in `shared/momentum.js`. From the repository root, run `node scripts/momentum-assets.mjs` after editing the path or palette. Run `npm run build`, `npm --prefix "mobile app" run build:web` and `node tests/momentum.browser.js` to exercise both exports with local guest fixtures. Screenshots go to `tmp/momentum-check`.
 
 ```sh
 npm run check

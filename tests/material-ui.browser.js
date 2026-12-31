@@ -46,6 +46,8 @@ async function fixture(width) {
 try {
   const tablet = await fixture(768);
   await tablet.page.goto(new URL('/app/plans', origin).href);
+  // The workspace mounts behind the launch surface before it can receive keyboard focus.
+  await tablet.page.getByTestId('startup-splash').waitFor({ state: 'hidden' });
   await tablet.page.getByRole('heading', { name: 'Learning plans', exact: true }).waitFor();
   await tablet.page.getByRole('button', { name: 'Create plan', exact: true }).waitFor();
   assert.equal(await tablet.page.getByRole('link', { name: 'Create plan', exact: true }).count(), 0);
@@ -173,6 +175,7 @@ try {
       assert.equal(await account.evaluate(node => node === document.activeElement), true);
 
       await page.goto(new URL('/app/settings', origin).href);
+      await page.getByTestId('startup-splash').waitFor({ state: 'hidden' });
       const connectors = page.getByRole('tab', { name: 'Connectors', exact: true });
       await connectors.focus();
       await page.keyboard.press('ArrowLeft');

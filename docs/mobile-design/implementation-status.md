@@ -33,6 +33,13 @@ Batch 0A prepared the local design references. The native app already contains s
 | Batch 21 Decision Lab | Implemented in both appearances. Authenticated provider behavior verified with fixtures. |
 | Batch 22 Mobile audit, accessibility and release readiness | Preview checks passed in both appearances. Store submission on hold pending device, dependency and signing checks. |
 | Batch 23 Production hardening and Android permissions | Internal APK verified. Connected phone retained its older installation. Candidate device validation pending. |
+| Momentum identity and startup | Implemented for web and mobile in light and dark modes. Native cold-launch review pending. |
+
+## Momentum startup verification
+
+- The web and Expo apps share the Momentum mark, palette and 1,050 ms timeline. Native OS launch screens use static light and dark assets. The app then applies its saved theme and respects reduced motion. The launcher and browser favicon use the new symbol.
+- Both web exports and both native bundle exports passed. All eight startup checks in `tests/momentum.browser.js` passed. They cover light, dark, animated and reduced-motion states in the browser and Expo preview with delayed guest fixtures. The MUI browser suite and mobile smoke, navigation, accessibility, authentication, system, profile and Today suites passed. The design cache verified successfully.
+- Android ARM64 assembly and artifact checks passed. Verified both launch backgrounds and logo resources in the APK. The internal APK uses the Android debug certificate. No installation or deployment was performed. Verify the native launch handoff on Android and iOS, including different OS and saved app appearances.
 
 ## Batch 23 verification
 
