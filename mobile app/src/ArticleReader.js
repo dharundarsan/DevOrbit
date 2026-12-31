@@ -158,6 +158,7 @@ export default function ArticleReader({ navigation, route }) {
         <Copy heading kind="display">{article.title}</Copy>
         {!!article.author && <Copy tone="secondary">By {article.author}</Copy>}
       </View>
+      {route.params.ask && <Notice>{blocks.length || preview.loading ? 'Tap a paragraph or code snippet to ask AI about it.' : 'No readable passage is available for AI. Open the original for details.'}</Notice>}
       <StoryContext article={preview.data?.article || { ...article, brief: undefined }} state={state} navigation={navigation} reader />
       {preview.data?.fromDiscussion && <Copy tone="secondary">From the Hacker News discussion. Open the original for the linked article.</Copy>}
       {preview.loading && !blocks.length ? <ActivityIndicator accessibilityLabel="Loading article" color={c.accent} /> :

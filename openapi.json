@@ -1776,8 +1776,18 @@
               "Article explanation",
               "DSA hints",
               "Code reviewer",
+              "System design",
               "Revision assistant"
             ]
+          },
+          "gemini": {
+            "type": "object",
+            "description": "Use a personal key for this request only. Owner must match the authenticated account.",
+            "required": ["owner", "key"],
+            "properties": {
+              "owner": { "type": "string" },
+              "key": { "type": "string", "writeOnly": true, "pattern": "^[A-Za-z0-9_-]{20,256}$" }
+            }
           },
           "prompt": {
             "type": "string",

@@ -105,6 +105,7 @@ export const timezoneSchema = required(80).refine(value => {
   try { new Intl.DateTimeFormat('en', { timeZone: value }); return true; }
   catch { return false; }
 }, 'Choose an IANA timezone.');
+const briefingTime = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/);
 const prefsSchema = z.object({
   timezone: timezoneSchema,
   dailyMinutes: z.number().int().min(5).max(1440),
@@ -148,6 +149,8 @@ export const articleReactionSchema = z.object({ id: z.string().regex(/^[a-f0-9]{
 export const actionSchema = z.discriminatedUnion('type', [
   ...mentorActions,
   withType('path-plan', pathPlanAction),
+  withType('briefing-preferences', { enabled: boolean, time: briefingTime, quietStart: briefingTime,
+    quietEnd: briefingTime, topics: z.array(required(80)).max(12) }),
   withType('feed-preferences', { topics: z.array(required(120)).max(50),
     sources: z.array(required(100)).max(30), muted: z.array(required(100)).max(50) }),
   withType('preferences', { values: prefsSchema }),
@@ -490,6 +493,10 @@ export function applyAction(current, input, options = {}) {
       break;
     }
     case 'mentor-session-delete': state.mentorSessions = (state.mentorSessions ?? []).filter(item => item.id !== action.id); break;
+    case 'briefing-preferences':
+      state.preferences.briefing = { enabled: action.enabled, time: action.time, quietStart: action.quietStart,
+        quietEnd: action.quietEnd, topics: action.topics };
+      break;
     case 'feed-preferences':
       state.preferences.feed = { topics: action.topics, sources: action.sources, muted: action.muted };
       break;

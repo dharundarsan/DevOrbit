@@ -183,6 +183,7 @@ export default function ArticleReader({
             <Box className="ar-tags ar-desktop">{article.topics?.map(topic => <Box component="span" key={topic}>{topic}</Box>)}</Box>
             <Typography component="p" variant="inherit" className="ar-mobile ar-author">{[article.author && 'By ' + article.author, article.topics?.join(', ')].filter(Boolean).join(' • ')}</Typography>
           </Box>
+          {location.state?.ask && <Alert severity="info">{blocks.length || remote.loading ? 'Select a paragraph or code snippet to ask AI about it.' : 'No readable passage is available for AI. Open the original for details.'}</Alert>}
           <Story article={remote.data?.article || { ...article, brief: undefined }} state={state} reader />
           <Box component="section" className="ar-callout ar-mobile ar-selection-hint"><Typography component="p" variant="inherit">Select text or tap a paragraph to ask DevOrbit AI</Typography></Box>
           <Box className="ar-prose" ref={prose}>

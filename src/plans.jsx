@@ -363,6 +363,11 @@ export function Today() {
           }}>{'code'}</MuiIcon><Box component="span"><Typography component="strong" variant="inherit">Practice a problem</Typography><Typography component="small" variant="inherit">{summary.solved} solved</Typography></Box><MuiIcon aria-hidden="true" sx={{
             fontSize: 16
           }}>{'chevron_right'}</MuiIcon></MuiLink>
+        <MuiLink component={RouterLink} underline="none" className="shortcut" to="/app/feed?view=briefing">
+          <MuiIcon aria-hidden="true" sx={{ fontSize: 18 }}>newspaper</MuiIcon>
+          <Box component="span"><Typography component="strong" variant="inherit">Daily Tech Briefing</Typography>
+          <Typography component="small" variant="inherit">Updates for your stack and plans</Typography></Box>
+          <MuiIcon aria-hidden="true" sx={{ fontSize: 16 }}>chevron_right</MuiIcon></MuiLink>
         <MuiLink component={RouterLink} underline="none" className="shortcut" to="/app/feed"><MuiIcon aria-hidden="true" sx={{
             fontSize: 18
           }}>{'newspaper'}</MuiIcon><Box component="span"><Typography component="strong" variant="inherit">Tech Feed</Typography><Typography component="small" variant="inherit">{summary.articles} articles read</Typography></Box><MuiIcon aria-hidden="true" sx={{

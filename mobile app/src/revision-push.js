@@ -12,7 +12,7 @@ let deviceQueue = Promise.resolve();
 
 if (Platform.OS !== 'web') {
   Notifications.setNotificationHandler({ handleNotification: async notification => {
-    const isRevision = ['smart-revision', 'learning-plan'].includes(notification.request.content.data?.kind);
+    const isRevision = ['smart-revision', 'learning-plan', 'daily-briefing'].includes(notification.request.content.data?.kind);
     return { shouldShowBanner: isRevision, shouldShowList: isRevision, shouldPlaySound: isRevision, shouldSetBadge: false };
   } });
 }
@@ -101,7 +101,7 @@ export function listenForRevisionPush(callback) {
   if (Platform.OS === 'web') return undefined;
   const handle = response => {
     const data = response?.notification.request.content.data;
-    if (['smart-revision', 'learning-plan'].includes(data?.kind)) {
+    if (['smart-revision', 'learning-plan', 'daily-briefing'].includes(data?.kind)) {
       callback({ ...data, action: response.actionIdentifier });
       Notifications.clearLastNotificationResponse();
     }
@@ -112,6 +112,7 @@ export function listenForRevisionPush(callback) {
 }
 
 async function registerPlanActions() {
+  if (Platform.OS === 'android') await Notifications.setNotificationChannelAsync('daily-briefing', { name: 'Daily Tech Briefing', importance: Notifications.AndroidImportance.DEFAULT });
   if (Platform.OS === 'android') await Notifications.setNotificationChannelAsync('learning-plans', { name: 'Learning plans', importance: Notifications.AndroidImportance.DEFAULT });
   return Notifications.setNotificationCategoryAsync('learningPlan', [
     { identifier: 'snoozePlan', buttonTitle: 'In 15 min', options: { opensAppToForeground: true } },

@@ -191,6 +191,7 @@ export function TodayScreen({ navigation }) {
       {plans.filter(item => item !== entry).map(item => <Row key={item.id} icon="plan" title={item.plan.title}
         description={planProgress(item).completedDays + ' days complete'} onPress={() => navigation.navigate('PlanDetails', { enrollmentId: item.id })} />)}
       <Row icon="practice" title="Practice a problem" description={stats.solved + ' solved'} onPress={() => destination(navigation, 'PracticeHome')} />
+      <Row icon="feed" title="Daily Tech Briefing" description="Updates for your stack and plans" onPress={() => navigation.navigate('Briefing')} />
       <Row icon="feed" title="Read the Tech Feed" description={stats.articles + ' articles read'} onPress={() => navigation.navigate('Feed')} />
       <Row icon="review" title={'Daily revision · ' + (stats.revisionDue + stats.due) + ' due'}
         description={state.events[readingKey(stats.day)] ? 'Daily read complete' : '2 min read · ' + dailyReading(state, stats.day).title}

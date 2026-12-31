@@ -59,7 +59,7 @@ export function PushControl({ asSwitch = false, disabled = false }) {
     {asking ? <Surface>
       <Icon name="bell" size={28} />
       <Copy heading kind="headline">Enable study reminders?</Copy>
-      <Copy tone="secondary">Allow DevOrbit to send scheduled study and revision reminders to this device. You can turn them off in Settings.</Copy>
+      <Copy tone="secondary">Allow DevOrbit to send enabled study, revision and briefing reminders to this device. You can turn them off in Settings.</Copy>
       <Action primary disabled={busy} onPress={() => change(true)}>{action.busy ? 'Enabling…' : 'Allow'}</Action>
       {Platform.OS !== 'web' && !!action.error && <Action disabled={busy} onPress={() => action.run(() => Linking.openSettings())}>Open device settings</Action>}
       <Action disabled={busy} onPress={() => { setAsking(false); action.setError(''); }}>Not now</Action>

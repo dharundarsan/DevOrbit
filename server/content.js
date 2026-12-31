@@ -1,5 +1,6 @@
 import { clusterArticles, coverage, groupPage } from './feed/clustering.js';
 import { dailyLimit, readEnrichment, runEnrichment } from './feed/enrichment.js';
+import { geminiAnswer } from './gemini.js';
 import { mentorConfigured, workersAnswer } from './workers-ai.js';
 import { createHash } from 'node:crypto';
 import { z } from 'zod';
@@ -257,6 +258,12 @@ async function storyContext(unique) {
   return membership;
 }
 
+export async function snapshotStories(groups, includeBriefs = true) {
+  const unique = mergedArticles(groups);
+  const membership = includeBriefs ? await storyContext(unique) : clusterArticles([...unique.values()]);
+  return groupPage([...unique.values()], membership, false);
+}
+
 const filters = z.object({
   coverage: z.enum(['grouped','all']).optional(),
   mode: z.enum(['', 'latest','trending','for-you','saved','read']).optional(),
@@ -364,12 +371,19 @@ export { searchGitHub } from './github.js';
 
 export { mentorConfigured };
 
-export async function askMentor(payload, {systemInstructions=[],promptLimit=6000,signal}={}) {
-  if (!mentorConfigured()) throw new AppError(503, 'Cloudflare Workers AI is not configured.');
+export async function askMentor(payload, {systemInstructions=[],promptLimit=6000,signal,userId}={}) {
   const input = validate(z.object({
     prompt: required(promptLimit), mode: z.enum(['Technical tutor', 'Article explanation', 'DSA hints', 'Code reviewer', 'Revision assistant', 'System design']),
     consent: z.literal(true),
+    gemini: z.object({
+      owner: z.string().min(1),
+      key: z.string().trim().regex(/^[A-Za-z0-9_-]{20,256}$/, 'Check your Gemini API key.'),
+    }).optional(),
   }), payload);
+  if (input.gemini && input.gemini.owner !== userId) {
+    throw new AppError(403, 'Account changed. Reload Mentor and enter your own key.');
+  }
+  if (!input.gemini && !mentorConfigured()) throw new AppError(503, 'Cloudflare Workers AI is not configured.');
   const instructions = [
     'You are the DevOrbit learning mentor. Selected teaching mode: ' + input.mode + '.',
     'Use Markdown to format the answer. Use inline code for complexity notation such as `O(n)`.',
@@ -378,5 +392,6 @@ export async function askMentor(payload, {systemInstructions=[],promptLimit=6000
     'In System design mode clarify requirements, scale and failure cases before suggesting a design. Explain the trade-offs at the learner\'s stated level.',
     ...systemInstructions,
   ].join(' ');
+  if (input.gemini) return geminiAnswer(input.gemini.key, instructions, input.prompt, signal);
   return workersAnswer(instructions, input.prompt, signal);
 }

@@ -1,5 +1,8 @@
-import React, { useEffect, useMemo, useState } from 'react';
-import { AppState, Modal, ScrollView, View } from 'react-native';
+import StoryContext from './StoryContext';
+import { reelContext, muteTopic, visibleReels } from '../../shared/briefing.js';
+import { studyCard, storyDate } from '../../shared/feed.js';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { AppState, Modal, ScrollView, Share, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useIsFocused } from '@react-navigation/native';
 import { articleBlocks, readerTakeaways, readerPracticeNote } from '../../shared/article-reader.js';
@@ -69,12 +72,18 @@ export default function ReadingReels({ navigation, filters: f }) {
   const [application, setApplication] = useState('');
   const [tradeoff, setTradeoff] = useState('');
   const [quotes, setQuotes] = useState([]);
-  const articles = f.articles;
+  const [requested, requestPreview] = useState('');
+  const touch = useRef(null);
+  const scroll = useRef(0);
+  const articles = visibleReels(f.articles, state, f.mode);
   const index = Math.max(0, articles.findIndex(item => item.id === current));
   const article = articles[index];
-  const preview = useRemote(article ? '/articles/' + encodeURIComponent(article.id) + '/preview' : null, { enabled: focused });
+  const preview = useRemote(article && requested === article.id ? '/articles/' + encodeURIComponent(article.id) + '/preview' : null, { enabled: focused });
   const blocks = useMemo(() => articleBlocks(preview.data?.html, article?.url), [preview.data?.html, article?.url]);
-  const takeaway = article && readerTakeaways(article, blocks)[0];
+  const context = article && reelContext(article, state);
+  const takeaway = context?.takeaway || (blocks.length ? readerTakeaways(article, blocks)[0] : '');
+  const card = article && studyCard(article);
+  const added = card && state.cards.some(row => row.front === card.item.front);
   const record = state.articles[article?.id] || {};
   const excerpt = !!(preview.error || preview.data?.truncated || preview.data?.fromDiscussion || (!preview.loading && !blocks.length));
   // Keep skipped stories available after the end of the current page.
@@ -82,7 +91,7 @@ export default function ReadingReels({ navigation, filters: f }) {
   const remaining = [...numbered.slice(index + 1), ...numbered.slice(0, index)]
     .filter(item => !completed.includes(item.id));
   // Guest saved/read sets already include all locally stored stories.
-  const more = !!f.result.data?.cursor && !(!user && ['saved', 'read'].includes(f.mode) && articles.length);
+  const more = f.hasMore || !!f.result.data?.cursor && !(!user && ['saved', 'read'].includes(f.mode) && articles.length);
   const finished = article && completed.includes(article.id) && !remaining.length && !more;
   const close = () => setPanel('');
   const choose = item => {
@@ -90,11 +99,17 @@ export default function ReadingReels({ navigation, filters: f }) {
     setCurrent(item.id);
   };
   useEffect(() => {
+    requestPreview('');
+    scroll.current = 0;
     setApplication('');
     setTradeoff('');
     action.setError('');
     close();
   }, [article?.id]);
+  const skip = () => {
+    if (remaining.length) choose(remaining[0]);
+    else if (more) { setCurrent(null); f.next(); }
+  };
   const next = () => action.run(async () => {
     if (!record.read) await act({ type: 'article', id: article.id, value: 'read', enabled: true }, articleOptions(article));
     setCompleted(value => [...new Set([...value, article.id])]);
@@ -132,7 +147,14 @@ export default function ReadingReels({ navigation, filters: f }) {
         <Copy kind="title">A+</Copy>
       </Tap>
     </View>
-    <ScrollView key={article?.id || 'empty'} contentContainerStyle={[s.page, { gap: 16 }]}>
+    <ScrollView scrollEventThrottle={16} onScroll={event => { scroll.current = event.nativeEvent.contentOffset.y; }}
+      onTouchStart={event => { touch.current = { y: event.nativeEvent.pageY, x: event.nativeEvent.pageX, scroll: scroll.current }; }}
+      onTouchEnd={event => {
+        const start = touch.current;
+        if (!start || Math.abs(scroll.current - start.scroll) > 8 || Math.abs(start.x - event.nativeEvent.pageX) > 60) return;
+        if (start.y - event.nativeEvent.pageY > 90) skip();
+        if (event.nativeEvent.pageY - start.y > 90 && index > 0) choose(articles[index - 1]);
+      }} key={article?.id || 'empty'} contentContainerStyle={[s.page, { gap: 16 }]}>
       {!article ? <>
         <Copy heading kind="headline">{f.result.loading ? 'Loading stories…' : 'No stories in this view.'}</Copy>
         {!!f.result.error && <Notice error>{f.result.error}</Notice>}
@@ -148,16 +170,29 @@ export default function ReadingReels({ navigation, filters: f }) {
           <IconButton name="save" selected={!!record.saved} label={record.saved ? 'Remove bookmark' : 'Save article'} onPress={toggleBookmark} />
         </View>
         <Copy heading kind="display">{article.title}</Copy>
-        {!!takeaway && <Surface style={{ backgroundColor: c.raised }}>
+        <Copy kind="small" tone="secondary">{[article.categories?.[0], storyDate(article), ...(article.topics || []).slice(0, 3)].filter(Boolean).join(' · ')}</Copy>
+        <StoryContext article={article} navigation={navigation} state={state} />
+        {!!context.brief && <Copy>Why it matters · {context.impact}</Copy>}
+        {!!takeaway && !context.brief && <Surface style={{ backgroundColor: c.raised }}>
           <Copy kind="caption" tone="accent">KEY TAKEAWAY</Copy>
           <Copy selectable style={bodyStyle}>{takeaway}</Copy>
         </Surface>}
+        {requested !== article.id ? <Action compact onPress={() => requestPreview(article.id)}>Load excerpt</Action> : <>
         {preview.data?.fromDiscussion && <Copy tone="secondary">From the Hacker News discussion</Copy>}
         {preview.loading && !blocks.length ? <Copy>Loading article…</Copy> : blocks.length ?
           <Prose blocks={blocks[0]?.type === 'paragraph' && blocks[0].text === takeaway ? blocks.slice(1) : blocks} colors={c} fontSize={size} open={url => action.run(() => openLink(url))} /> :
           article.description !== takeaway && <Copy selectable style={bodyStyle}>{article.description || 'Open the original to read this story.'}</Copy>}
         {excerpt && <Copy tone="secondary">Available excerpt. Open the original for the full article.</Copy>}
         {!!preview.error && <Action compact onPress={preview.refresh}>Retry preview</Action>}
+        </>}
+        <View style={s.wrap}>
+          <Action compact onPress={() => action.run(() => act({ type: 'article', id: article.id, value: 'liked', enabled: !record.liked }))}>{record.liked ? 'Liked' : 'Like'}</Action>
+          <Action compact onPress={() => action.run(() => Share.share({ message: article.title + ' ' + article.url }))}>Share</Action>
+          <Action compact onPress={() => navigation.navigate('Article', { article, ask: true })}>Ask AI</Action>
+          <Action compact disabled={action.busy || added} onPress={() => action.run(() => act(card))}>{added ? 'In Smart Revision' : 'Add to Smart Revision'}</Action>
+          {!!context.topic && !['saved','read'].includes(f.mode) && <Action compact onPress={() => action.run(() => act(muteTopic(state, context.topic)))}>Mute {context.topic}</Action>}
+          <Action compact disabled={!remaining.length && !more} onPress={skip}>Skip</Action>
+        </View>
         <Action icon="external" onPress={original}>Open original source</Action>
         <Action icon="book" onPress={() => navigation.navigate('Article', { article })}>Open Article Reader</Action>
         {!!remaining.length && <Surface>
@@ -171,7 +206,7 @@ export default function ReadingReels({ navigation, filters: f }) {
     {article && <View style={[s.stack, { backgroundColor: c.panel, borderTopWidth: 1, borderColor: c.edge, padding: 10 }]}>
       {!!action.error && panel !== 'practice' && <Notice error>{action.error}</Notice>}
       <View style={s.row}>
-        <Action compact style={toolStyle} disabled={action.busy || !takeaway || savedQuote} onPress={saveQuote}>
+        <Action compact style={toolStyle} disabled={action.busy || !takeaway || savedQuote || (context.brief && context.brief.sourceArticleIds[0] !== article.id)} onPress={saveQuote}>
           {savedQuote ? 'Quote saved' : 'Save quote'}
         </Action>
         <Action compact style={toolStyle} accessibilityLabel="Save reel to Vault" onPress={() => navigation.navigate('Note', { draft: {

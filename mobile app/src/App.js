@@ -1,3 +1,4 @@
+import { BriefingScreen } from './Briefing';
 import React, { useCallback, useEffect, useRef } from 'react';
 import { Modal, Pressable, Text, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { getFocusedRouteNameFromRoute, DarkTheme, DefaultTheme, NavigationContainer, useNavigationContainerRef } from '@react-navigation/native';
@@ -52,7 +53,7 @@ const work = {
   DailyFocus: DailyFocusScreen, FocusTask: FocusTaskScreen,
   PlanAvailability: PlanAvailabilityScreen, PlanEditDay: PlanEditDayScreen, PlanSession: PlanDetailsScreen,
   Plans: PlansScreen, PlanDetails: PlanDetailsScreen, PlanEditor: PlanEditorScreen, PlanImport: PlanImportScreen, PlanReader: PlanReaderScreen, Publish: PublishScreen,
-  Feed: FeedScreen, Reels: ReelsScreen, Article: ArticleScreen, ReadingShelf: ReadingShelfScreen, Events: EventsScreen, Roadmaps: RoadmapsScreen, Library: LibraryScreen, Resource: LibraryAdd, LibraryNotes: LibraryNotesScreen, GitHub: GitHubScreen, Repository: RepositoryScreen,
+  Briefing: BriefingScreen, Feed: FeedScreen, Reels: ReelsScreen, Article: ArticleScreen, ReadingShelf: ReadingShelfScreen, Events: EventsScreen, Roadmaps: RoadmapsScreen, Library: LibraryScreen, Resource: LibraryAdd, LibraryNotes: LibraryNotesScreen, GitHub: GitHubScreen, Repository: RepositoryScreen,
   PracticeTracker: PracticeTrackerScreen, Problem: ProblemScreen, AttemptHistory: AttemptHistoryScreen, Solutions: SolutionsScreen, SolutionEdit: SolutionEditScreen, PracticeSync: PracticeSyncScreen,
   DailyRead, RevisionActivity, MixedQueue,
   SmartRevisionSession: ReviewSessionScreen, ReviewSession: ReviewSessionScreen, ReviewHistory: ReviewHistoryScreen, Flashcards: FlashcardLibraryScreen, Vault: VaultScreen, Note: NoteScreen, NoteDetails: NoteDetailsScreen, Flashcard: FlashcardScreen, Mentor: MentorScreen, MentorAnswer: MentorAnswerScreen,
@@ -159,6 +160,10 @@ export function Application() {
     const screen = link.kind === 'learning-plan' ? 'PlanSession' : link.destination === 'session' ? 'SmartRevisionSession' : link.destination === 'flashcards' ? 'ReviewSession' : 'ReviewHome';
     void refreshAccount().catch(() => null).then(() => {
       if (activeOwner.current !== owner || !ref.isReady()) return;
+      if (link.kind === 'daily-briefing') {
+        ref.navigate('Workspace', { screen: 'Today', params: { screen: 'Briefing', initial: false } });
+        return;
+      }
       ref.navigate('Workspace', { screen: link.kind === 'learning-plan' ? 'PlansTab' : 'More', params: { screen, params: link.kind === 'learning-plan' ? { enrollmentId: link.enrollmentId } : undefined, initial: false } });
       if (link.kind === 'learning-plan' && ['snoozePlan', 'skipPlan'].includes(link.action)) {
         void act({ type: 'plan-reminder', windowKey: link.windowKey, action: link.action === 'snoozePlan' ? 'snooze' : 'skip' }).catch(error => {

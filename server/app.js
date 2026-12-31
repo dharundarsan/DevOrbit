@@ -1,3 +1,4 @@
+import { briefingCandidates } from './feed/briefing.js';
 import { readRadar } from './github-radar.js';
 import express from 'express';
 import {resourceMetadata} from './library-metadata.js';
@@ -12,7 +13,7 @@ import { battleModes, changeRelationship, communityList, communityProfile, listB
 import { articlePreview, askMentor, listArticles, mentorConfigured, searchGitHub } from './content.js';
 import { authConfigured, authRouter, deleteIdentity, identity, nativeAuthConfig, oauthProviders, origin } from './auth.js';
 import { leetcodeHistoryPageSchema, readLeetCodeHistory, readLeetCodeHistorySolution, readLeetCodeProgress } from './practice.js';
-import { dispatchRevisionDigests, registerRevisionDevice, removeRevisionDevice, revisionPushConfigured } from './revision-push.js';
+import { briefingPushConfigured, dispatchRevisionDigests, registerRevisionDevice, removeRevisionDevice, revisionPushConfigured } from './revision-push.js';
 import { database, initializeWorkspace, limit, mongoConfigured, mutateWorkspace, readWorkspace } from './store.js';
 
 const app = express();
@@ -39,7 +40,7 @@ api.get('/config', (_req, res) => res.json({
   auth: authConfigured(), database: mongoConfigured(), oauth: authConfigured() ? oauthProviders() : [],
   nativeAuth: mongoConfigured() ? nativeAuthConfig() : null,
   mentor: mentorConfigured(), battleModes, accountDeletion: Boolean(process.env.SUPABASE_SERVICE_ROLE_KEY),
-  revisionPush: revisionPushConfigured(),
+  revisionPush: revisionPushConfigured(), briefingPush: briefingPushConfigured(),
   intelligence: intelligenceConfigured(),
 }));
 api.get('/health', async (_req, res) => {
@@ -149,6 +150,10 @@ api.post('/workspace/actions', async (req, res) => {
   res.json(await mutateWorkspace(user.id, action, options));
 });
 
+api.get('/feed/briefing', async (_req, res) => {
+  res.set('Cache-Control', 'private, no-store');
+  res.json(await briefingCandidates());
+});
 api.get('/articles', async (req, res) => {
   const mode = req.query.mode;
   const user = ['saved', 'read', 'for-you'].includes(mode) ? await identity(req, res, false) : null;
@@ -192,7 +197,7 @@ api.post('/mentor', async (req, res) => {
   const cancel = () => { if (!res.writableEnded) controller.abort(); };
   res.once('close', cancel);
   try {
-    const result = await askMentor(req.body, { signal: controller.signal });
+    const result = await askMentor(req.body, { userId: user.id, signal: controller.signal });
     if (!controller.signal.aborted) res.json(result);
   } finally { res.off('close', cancel); }
 });

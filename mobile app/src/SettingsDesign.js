@@ -1,3 +1,4 @@
+import { BriefingSettings } from './Briefing';
 import { MomentumMark } from './startup';
 import React, { useState } from 'react';
 import { View } from 'react-native';
@@ -81,6 +82,7 @@ function Preferences({ navigation }) {
       onPress={() => navigation.navigate('PlanAvailability')} />
     <Row icon="bell" title="Revision reminders" description={!user ? 'Sign in to manage reminders' : digest?.enabled ? 'Daily at ' + digest.time : 'Off'}
       onPress={() => user ? setReminder(true) : navigation.navigate('SignIn')} />
+    <BriefingSettings />
     {reminder && <DigestSheet onClose={() => setReminder(false)} />}
     <Surface>
       <Field label="Default session minutes" keyboardType="number-pad" value={String(form.dailyMinutes)} onChangeText={value => update('dailyMinutes', value)} />

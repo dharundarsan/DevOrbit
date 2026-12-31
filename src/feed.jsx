@@ -1,3 +1,4 @@
+import Briefing from './briefing.jsx';
 import Story from './story.jsx';
 import { Card, DialogTitle, DialogContent, Accordion, AccordionSummary, AccordionDetails, Dialog, Alert, Box, FormLabel, IconButton, LinearProgress, Button as MuiButton, Chip as MuiChip, Icon as MuiIcon, Link as MuiLink, Paper, Skeleton, ToggleButton, ToggleButtonGroup, Typography, TextField } from '@mui/material';
 import ReadingReels from './reading-reels.jsx';
@@ -293,6 +294,11 @@ function Sprint({
   return <Box className="tf-summary">{seconds ? 'Reading sprint · ' + Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0') : 'Sprint complete'}<MuiButton type="button" onClick={stop}>End sprint</MuiButton></Box>;
 }
 export function Feed() {
+  const location = useLocation();
+  if (location.pathname === '/app/feed' && new URLSearchParams(location.search).get('view') === 'briefing') return <Briefing />;
+  return <FeedContent />;
+}
+function FeedContent() {
   const reels = Boolean(useMatch('/app/reels/*'));
   const {
     state,
@@ -359,8 +365,8 @@ export function Feed() {
   const personal = mode === 'saved' || mode === 'read';
   const rawMode = !user && personal ? 'latest' : mode;
   const remote = useRemote('/articles?' + new URLSearchParams({
-    mode: rawMode, ...filters, ...(!reels && { coverage: 'grouped' }),
-    pagination: !user && mode === 'for-you' && !reels ? 'pool' : 'stable',
+    mode: rawMode, ...filters, coverage: 'grouped',
+    pagination: !user && mode === 'for-you' ? 'pool' : 'stable',
     source,
     q: activeQuery,
     cursor,
@@ -438,7 +444,7 @@ export function Feed() {
     }}><Box className="empty-icon"><MuiIcon aria-hidden="true" sx={{
           fontSize: 22
         }}>{"newspaper"}</MuiIcon></Box><Typography component="strong" variant="inherit">{personal ? 'Nothing here yet' : 'No articles found'}</Typography>{(personal ? 'Use the bookmark or read action to add an article here.' : 'Change your filters or refresh the available sources.') && <Typography component="p" variant="inherit">{personal ? 'Use the bookmark or read action to add an article here.' : 'Change your filters or refresh the available sources.'}</Typography>}</Box></Paper>;
-  if (reels) return <ReadingReels items={items} remote={remote} mode={mode} setMode={value => {
+  if (reels) return <ReadingReels items={ordered.map(row => row.article)} remote={remote} mode={mode} setMode={value => {
     setMode(value);
     reset();
   }} source={source} setSource={value => {
@@ -448,7 +454,7 @@ export function Feed() {
     setQuery(value);
     setActiveQuery(value);
     reset();
-  }} more={data?.cursor ? () => reset(data.cursor) : null} />;
+  }} more={more ? () => setLocalPage(localPage + 1) : data?.cursor ? () => reset(data.cursor) : null} />;
   const summary = feedSummary(state, items);
   const queue = ordered.map(item => item.article);
   if (readerId && !reels) return <ArticleReader key={readerId} id={readerId} initialArticle={location.state?.article?.id === readerId ? location.state.article : items.find(article => article.id === readerId) || state.articles[readerId]?.story} queue={location.state?.queue || queue} />;
@@ -486,6 +492,7 @@ export function Feed() {
           fontSize: 14
         }}>{'arrow_forward'}</MuiIcon></MuiButton>
     </Box>
+    <MuiButton component={RouterLink} to="/app/feed?view=briefing" variant="outlined" sx={{ mb: 2 }}>Daily Tech Briefing</MuiButton>
     <Box className="tf-bar">
       <ToggleButtonGroup exclusive aria-label="Article views" value={mode} onChange={(_, next) => {
         if (next !== null) (id => {

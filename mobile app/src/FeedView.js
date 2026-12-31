@@ -139,6 +139,7 @@ export default function MobileFeed({ navigation, filters: f, sources, options })
       })}
     </ScrollView>
     <View style={s.wrap}>
+      <Action compact onPress={() => navigation.navigate('Briefing')}>Daily Tech Briefing</Action>
       <Action compact primary={filter} onPress={() => showFilter(!filter)}>Filters</Action>
       {selected.map((name, index) => <Badge key={index}>{name}</Badge>)}
       {!!selected.length && <Action compact onPress={f.clear}>Clear filters</Action>}

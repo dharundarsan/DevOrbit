@@ -45,6 +45,8 @@ try {
       const next = params.has('cursor') && !!params.get('cursor');
       return route.fulfill({ json: { items: next ? stories.slice(3) : stories.slice(0, 3), cursor: next ? null : 'second', sources: [] } });
     });
+    let previews = 0;
+    page.on('request', request => { if (request.url().endsWith('/preview')) previews++; });
     await page.route('**/api/v1/articles/*/preview', route => {
       const article = stories.find(item => route.request().url().includes(item.id));
       return route.fulfill({ json: { article, truncated: article === stories[0],
@@ -70,6 +72,8 @@ try {
       await click('Reels');
       await page.getByRole('tab', { name: 'Reels', selected: true }).waitFor();
       await heading(stories[0].title);
+      assert.equal(previews, 0);
+      await page.getByRole('button', { name: 'Load excerpt', exact: true }).click();
       const paragraph = page.getByText(text, { exact: true }).first();
       await paragraph.waitFor();
       await capture('home');
@@ -87,6 +91,7 @@ try {
       await click('Queue (2)');
       await click('Read ' + stories[2].title);
       await heading(stories[2].title);
+      assert.equal(previews, 1);
       assert.equal(await workspace(), null, "Skipping should not write guest activity");
       await click('Mark read & Next');
       await heading(stories[0].title);

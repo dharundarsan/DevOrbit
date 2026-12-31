@@ -1,3 +1,5 @@
+import { briefingCandidates, briefingMessage } from './feed/briefing.js';
+import { briefingWindow } from '../shared/briefing.js';
 import { timingSafeEqual } from 'node:crypto';
 import { z } from 'zod';
 import { AppError, localDay, validate } from '../shared/model.js';
@@ -11,6 +13,8 @@ const channelId = 'smart-revision';
 const minute = 60_000;
 const dayMs = 24 * 60 * minute;
 export const revisionPushConfigured = () => mongoConfigured() && Boolean(process.env.CRON_SECRET);
+
+export const briefingPushConfigured = () => revisionPushConfigured() && process.env.RADAR_BRIEFING_PUSH === 'true';
 
 export async function registerRevisionDevice(owner, input) {
   if (!revisionPushConfigured()) throw new AppError(503, 'Mobile push delivery is unavailable on this server.');
@@ -113,6 +117,7 @@ export async function dispatchRevisionDigests(authorization, now = new Date()) {
   let owner;
   let digest;
   let planReminder;
+  let briefingPool;
   let planClaimed = false;
   let sent = 0;
   const batch = [];
@@ -123,6 +128,19 @@ export async function dispatchRevisionDigests(authorization, now = new Date()) {
       digest = workspace?.data ? revisionDigest(workspace.data, now) : null;
       planReminder = workspace?.data ? learningReminder(workspace.data, now) : null;
       planClaimed = false;
+      if (briefingPushConfigured() && workspace?.data && briefingWindow(workspace.data.preferences, now)) {
+        try {
+          briefingPool ??= (await briefingCandidates({ storedOnly: true, now })).items;
+          const briefing = briefingMessage(workspace.data, briefingPool, now);
+          if (briefing) {
+            const row = { _id: 'briefing:' + owner + ':' + briefing.day, owner, token, registeredAt, createdAt: now,
+              expiresAt: new Date(+now + 7 * dayMs), status: 'claimed' };
+            batch.push({ row, message: { to: token, title: 'Your Daily Tech Briefing is ready', body: briefing.body,
+              channelId: 'daily-briefing', ttl: briefing.ttl, data: { kind: 'daily-briefing', owner, day: briefing.day } } });
+            if (batch.length === 100) sent += await sendBatch(devices, deliveries, batch.splice(0), now);
+          }
+        } catch (error) { console.warn('Briefing unavailable', error.name); }
+      }
     }
     if (planReminder && !planClaimed) {
       planClaimed = true;

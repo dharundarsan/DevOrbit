@@ -4,7 +4,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Action, Badge, Copy, Surface, layout as s } from './native-design';
 import ArticleReader, { positionKey } from './ArticleReader';
 import FeedView from './FeedView';
-import { articleOptions, selectFeedArticles } from '../../shared/feed.js';
+import { articleOptions, selectFeedArticles, displayFeed } from '../../shared/feed.js';
 import React, { useEffect, useState } from 'react';
 import { View } from 'react-native';
 import { useIsFocused } from '@react-navigation/native';
@@ -26,8 +26,8 @@ function useReaderFilters(route, defaultMode) {
   const [cursors, setCursors] = useState(['']);
   const personal = mode === 'saved' || mode === 'read';
   const reset = () => { setPage(0); setCursors(['']); };
-  const result = useRemote(query('/articles', { ...filters, ...(defaultMode === 'latest' && { coverage: 'grouped' }),
-    pagination: !user && mode === 'for-you' && defaultMode === 'latest' ? 'pool' : 'stable', mode: personal && !user ? 'latest' : mode, source: source === 'All sources' ? '' : source, q: submitted, cursor: cursors.at(-1), order: mode === 'read' ? 'activity' : '' }), { enabled: focused, interval: defaultMode === 'latest' && !personal && cursors.length === 1 ? 15 * 60000 : 0 });
+  const result = useRemote(query('/articles', { ...filters, coverage: 'grouped',
+    pagination: !user && mode === 'for-you' ? 'pool' : 'stable', mode: personal && !user ? 'latest' : mode, source: source === 'All sources' ? '' : source, q: submitted, cursor: cursors.at(-1), order: mode === 'read' ? 'activity' : '' }), { enabled: focused, interval: defaultMode === 'latest' && !personal && cursors.length === 1 ? 15 * 60000 : 0 });
   const articles = selectFeedArticles(state, result.data?.items ?? [], { mode, source, query: submitted, guest: !user, filters });
   const feedResult = !user && personal && !result.data ? { ...result, data: { items: [], sources: [], cursor: null } } : result;
   return { mode, filters, page, setPage, reset,
@@ -132,5 +132,12 @@ export function ReelsScreen({ navigation, route }) {
 
 function ReelsQueue({ navigation, route }) {
   const filters = useReaderFilters(route, 'trending');
+  const { state } = useWorkspace();
+  const { rows, more } = displayFeed(filters.articles, state, filters.mode, filters.result.data, state.preferences.feed ?? {}, filters.page);
+  filters.articles = rows.map(row => row.article);
+  if (more) {
+    filters.next = () => filters.setPage(filters.page + 1);
+    filters.hasMore = true;
+  }
   return <ReadingReels navigation={navigation} filters={filters}/>;
 }

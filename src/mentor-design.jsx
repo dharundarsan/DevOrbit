@@ -1,5 +1,5 @@
 import { muiMarkdownComponents, muiMarkdownTree } from "./markdown.js";
-import { List, ListItem, ListItemButton, IconButton, Chip as MuiChip, DialogActions, DialogTitle, Tabs, Tab, Dialog as MuiDialog, Alert, Box, Checkbox, Button as MuiButton, Icon as MuiIcon, Link as MuiLink, Paper, ToggleButton, Typography, FormControlLabel, TextField } from '@mui/material';
+import { List, ListItem, ListItemButton, IconButton, Chip as MuiChip, DialogContent, DialogActions, DialogTitle, Tabs, Tab, Dialog as MuiDialog, Alert, Box, Checkbox, Button as MuiButton, Icon as MuiIcon, Link as MuiLink, Paper, ToggleButton, Typography, FormControlLabel, TextField } from '@mui/material';
 import { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import { Link as RouterLink, useSearchParams } from 'react-router-dom';
 import { mentorCapacity, mentorContext, mentorFollowUps, mentorLimits, mentorMode, mentorModes, mentorNote, mentorPrompt, mentorQuickPrompts, mentorStarters } from '../shared/mentor.js';
@@ -83,6 +83,51 @@ function Reply({
   </Box>;
 }
 
+function PersonalGemini({ active, disabled, onChange }) {
+  const [open, setOpen] = useState(false);
+  const [draft, setDraft] = useState('');
+  function close() {
+    setDraft('');
+    setOpen(false);
+  }
+  return <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap' }}>
+    <MuiIcon baseClassName="material-symbols-outlined" className="am-icon" aria-hidden="true">key</MuiIcon>
+    <Typography variant="body2" sx={{ flex: '1 1 130px' }}>
+      {active ? 'Gemini · Personal key' : 'Have a Gemini API key?'}
+    </Typography>
+    <MuiButton size="small" disabled={disabled} onClick={() => setOpen(true)}>
+      {active ? 'Replace key' : 'Use my key'}
+    </MuiButton>
+    {active && <MuiButton size="small" disabled={disabled} onClick={() => onChange('')}>Remove key</MuiButton>}
+    <MuiDialog open={open} onClose={close} maxWidth="xs" fullWidth aria-labelledby="personal-gemini-title">
+      <DialogTitle id="personal-gemini-title">Use your Gemini API key</DialogTitle>
+      <DialogContent sx={{ display: 'grid', gap: 2 }}>
+        <Typography variant="body2">
+          Only your Mentor requests use this key. It stays in memory until you remove it, reload or leave Mentor.
+          DevOrbit sends it through its server to Google when you ask a question. Your project quota and charges apply.
+        </Typography>
+        <TextField label="Gemini API key" type="password" autoComplete="off" fullWidth
+          value={draft} onChange={event => setDraft(event.target.value)}
+          slotProps={{ htmlInput: { maxLength: 256, spellCheck: false } }}
+          helperText="Google checks the key on your first question." />
+        <Typography variant="body2">
+          Google receives your question, recent conversation and any included learning context.
+          DevOrbit saves questions and replies in your history. Avoid sensitive information.
+        </Typography>
+        <Typography variant="body2">
+          <MuiLink href="https://aistudio.google.com/apikey" target="_blank" rel="noreferrer">Get a Gemini key</MuiLink>
+          {' · '}<MuiLink href="https://ai.google.dev/gemini-api/terms" target="_blank" rel="noreferrer">Google terms and data use</MuiLink>
+        </Typography>
+      </DialogContent>
+      <DialogActions>
+        <MuiButton onClick={close}>Cancel</MuiButton>
+        <MuiButton variant="contained" disabled={!/^[A-Za-z0-9_-]{20,256}$/.test(draft.trim())}
+          onClick={() => { onChange(draft.trim()); close(); }}>Use Gemini</MuiButton>
+      </DialogActions>
+    </MuiDialog>
+  </Box>;
+}
+
 // Kept separate from the application container so the same real view can be
 // exercised with an isolated QA service without a production preview mode.
 export function MentorExperience({
@@ -126,7 +171,9 @@ export function MentorExperience({
   const turns = session?.turns ?? [];
   const visible = transient && !turns.some(turn => turn.id === transient.id) ? [...turns, transient] : turns;
   const capacity = mentorCapacity(sessions, session);
-  const unavailable = !config.mentor;
+  const [geminiKey, setGeminiKey] = useState('');
+  const provider = geminiKey ? 'Google Gemini' : 'Cloudflare Workers AI';
+  const unavailable = !config.mentor && !geminiKey;
   const gated = unavailable || !user;
   const showPlan = entry && !bannerHidden && (reminder || !routineFor(state).windows.some(window => window.remind));
   function stop(restore = false) {
@@ -233,6 +280,7 @@ export function MentorExperience({
         data: {
           mode: mode.provider,
           prompt: mentorPrompt(turn.question, turns, includeContext ? data : null),
+          ...(geminiKey ? { gemini: { owner: user.id, key: geminiKey } } : {}),
           consent: true
         }
       });
@@ -329,7 +377,12 @@ export function MentorExperience({
         minWidth: 170
       }]}><option value="">More</option>{mentorModes.slice(4).map(item => <option value={item.id} key={item.id}>{item.title}</option>)}</TextField></Box>
     <Box className="am-layout"><Box className="am-main" role="tabpanel" id="mentor-mode-panel" aria-labelledby={mentorModes.slice(0, 4).some(item => item.id === mode.id) ? "mentor-tab-" + mode.id : undefined} aria-label={mentorModes.slice(0, 4).some(item => item.id === mode.id) ? undefined : mode.title}>
-      {gated && <Box className="am-access-notice" role="status"><MuiIcon baseClassName="material-symbols-outlined" className="am-icon" aria-hidden="true">{unavailable ? 'info' : 'lock'}</MuiIcon><Box component="span">{unavailable ? 'AI mentor is temporarily unavailable. You can prepare a question and revisit saved replies.' : 'Sign in to ask the mentor and save conversations to your account.'}</Box>{!user && <MuiButton component={RouterLink} to="/login" variant="outlined" size="small">Sign in</MuiButton>}</Box>}
+      {user && <PersonalGemini active={!!geminiKey} disabled={busy} onChange={key => {
+        setGeminiKey(key);
+        setConsent(false);
+        setError('');
+      }} />}
+      {gated && <Box className="am-access-notice" role="status"><MuiIcon baseClassName="material-symbols-outlined" className="am-icon" aria-hidden="true">{unavailable ? 'info' : 'lock'}</MuiIcon><Box component="span">{user ? 'Add your Gemini key to ask a question. Saved replies are still available.' : 'Sign in to ask the mentor and save conversations to your account.'}</Box>{!user && <MuiButton component={RouterLink} to="/login" variant="outlined" size="small">Sign in</MuiButton>}</Box>}
       {!visible.length ? <Paper component="section" elevation={0} className="am-panel am-empty"><Box className="am-empty-symbol"><MuiIcon baseClassName="material-symbols-outlined" className="am-icon" aria-hidden="true">{'auto_awesome'}</MuiIcon></Box><Typography component="h2" variant="inherit"><Box component="span" className="am-desktop">What are we working on today?</Box><Box component="span" className="am-phone">What are we working on?</Box></Typography><Typography component="p" variant="inherit" className="am-desktop">No question asked yet. Choose a teaching mode above or pick a starter below{data.plan ? `—your mentor can use your ${data.plan} context.` : '.'}</Typography><Typography component="p" variant="inherit" className="am-phone">No question asked yet. Pick a mode above or tap a starter below.</Typography><Box className="am-starters" sx={{ "&&": { gridTemplateColumns: "repeat(auto-fit,minmax(min(100%,220px),1fr))" } }}>{mentorStarters.map(item => <MuiButton variant="outlined" sx={{ flexDirection: "column", textAlign: "left", alignItems: "flex-start", p: 1.5, gap: 0.5, borderColor: "divider" }} type="button" key={item.mode} disabled={busy} onClick={() => choose(item.mode, item.prompt)}><Typography component="strong" variant="inherit">{item.title}</Typography><Box component="span" className="am-desktop">{item.description}</Box><Box component="span" className="am-phone">{item.short}</Box></MuiButton>)}</Box></Paper> : <Box className="am-transcript" aria-label="Mentor conversation">{visible.map(turn => <Reply key={turn.id} turn={turn} context={context} choose={choose} busy={busy} retrySave={async turn => {
             try {
               await persist(turn, turn.sessionId);
@@ -340,16 +393,7 @@ export function MentorExperience({
               setError(failure.message);
             }
           }} />)}</Box>}
-      <Box component="form" className="am-panel am-composer" onSubmit={send}><Box className="am-composer-meta"><ToggleButton value="toggle" type="button" className="am-context-chip" selected={includeContext} title="Include only the displayed plan topic, target role and experience level with your question." disabled={busy} onClick={() => setIncludeContext(value => !value)} size="small"><MuiIcon baseClassName="material-symbols-outlined" className="am-icon" aria-hidden="true">{'attach_file'}</MuiIcon> Context: {includeContext ? data.topic || 'General learning' : 'Not attached'}</ToggleButton><Typography component="small" variant="inherit">Mode: {mode.title}</Typography><FormControlLabel control={<Checkbox size="small" checked={consent} onChange={event => setConsent(event.target.checked)} disabled={busy} slotProps={{
-              input: {
-                "required": true,
-                "aria-label": "Send the question and selected context to Cloudflare Workers AI"
-              }
-            }} />} label={<> Send to Cloudflare AI</>} sx={{
-              m: 0,
-              gap: 1,
-              alignItems: "center"
-            }} /></Box><TextField multiline inputRef={input} required value={question} onChange={event => setQuestion(event.target.value)} rows={3} placeholder="Ask a follow-up or paste code..." disabled={busy} slotProps={{
+      <Box component="form" className="am-panel am-composer" onSubmit={send}><Box className="am-composer-meta"><ToggleButton value="toggle" type="button" className="am-context-chip" selected={includeContext} title="Include only the displayed plan topic, target role and experience level with your question." disabled={busy} onClick={() => setIncludeContext(value => !value)} size="small"><MuiIcon baseClassName="material-symbols-outlined" className="am-icon" aria-hidden="true">{'attach_file'}</MuiIcon> Context: {includeContext ? data.topic || 'General learning' : 'Not attached'}</ToggleButton><Typography component="small" variant="inherit">Mode: {mode.title}</Typography></Box><TextField multiline inputRef={input} required value={question} onChange={event => setQuestion(event.target.value)} rows={3} placeholder="Ask a follow-up or paste code..." disabled={busy} slotProps={{
             htmlInput: {
               "aria-label": "Question or selected context",
               "maxLength": mentorLimits.question
@@ -358,9 +402,9 @@ export function MentorExperience({
             minWidth: 0
           }} /><Box className="am-composer-footer"><Typography component="small" variant="inherit" className="am-desktop">Verify important details in the response.</Typography><FormControlLabel control={<Checkbox size="small" checked={consent} onChange={event => setConsent(event.target.checked)} disabled={busy} slotProps={{
               input: {
-                "aria-label": "Allow sending this question to Cloudflare Workers AI"
+                "aria-label": 'Allow sending this question to ' + provider
               }
-            }} />} label={<> Cloudflare AI</>} sx={{
+            }} />} label={geminiKey ? 'Gemini' : 'Cloudflare AI'} sx={{
               m: 0,
               gap: 1,
               alignItems: "center"
@@ -411,7 +455,7 @@ export function MentorExperience({
 export default function MentorDesign() {
   const context = useApp();
   const [params, setParams] = useSearchParams();
-  return <MentorExperience context={context} initialSessionId={params.get('session')} initialTopic={params.get('topic') || ''} onSelectSession={id => setParams(id ? {
+  return <MentorExperience key={context.user?.id ?? 'guest'} context={context} initialSessionId={params.get('session')} initialTopic={params.get('topic') || ''} onSelectSession={id => setParams(id ? {
     session: id
   } : {})} />;
 }

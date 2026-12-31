@@ -1,3 +1,4 @@
+import { BriefingSettings } from './briefing.jsx';
 import { logoPath, momentum } from '../shared/momentum.js';
 import { Chip as MuiChip, Avatar, ToggleButton, ToggleButtonGroup, DialogTitle, IconButton, Tabs, Tab, Dialog as MuiDialog, Alert, Box, LinearProgress, Button as MuiButton, Icon as MuiIcon, Paper, Typography, TextField, List, ListItem } from '@mui/material';
 import { useEffect, useRef, useState } from 'react';
@@ -192,7 +193,7 @@ function Preferences() {
           }, {
             minWidth: 0
           }]} />
-    </Box>{form.error ? <Alert severity="error" className="error">{form.error}</Alert> : null}<Box component="footer" className="st-form-actions"><MuiButton variant="contained" disabled={pending || form.pending} type="submit">{form.pending ? 'Saving…' : 'Save preferences'}</MuiButton></Box></Box></Paper></Box>;
+    </Box>{form.error ? <Alert severity="error" className="error">{form.error}</Alert> : null}<Box component="footer" className="st-form-actions"><MuiButton variant="contained" disabled={pending || form.pending} type="submit">{form.pending ? 'Saving…' : 'Save preferences'}</MuiButton></Box></Box></Paper><BriefingSettings /></Box>;
 }
 const guestProgressLabels = {
   plans: ['plan run', 'plan runs'],
