@@ -23,3 +23,10 @@ export function storyDetails(article, state) {
   const match = planMatch(article, state);
   return { related, brief, match };
 }
+
+export const reactLicense = 'https://creativecommons.org/licenses/by/4.0/';
+export function sourceCredit(article) {
+  if (article.source === 'React') return { label: 'React · ' + (article.author || 'React team'), license: reactLicense };
+  if (article.source === 'PIB') return { label: 'Press Information Bureau, Government of India' };
+  return null;
+}

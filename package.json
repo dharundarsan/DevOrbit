@@ -8,6 +8,7 @@
   },
   "scripts": {
     "dev": "concurrently -k -n api,web \"npm:dev:api\" \"npm:dev:web\"",
+    "admin:check": "node --env-file-if-exists=.env scripts/check-admin.js",
     "dev:api": "node --env-file-if-exists=.env --watch server/local.js",
     "dev:web": "vite --host 127.0.0.1",
     "build": "vite build",
@@ -41,6 +42,7 @@
     "codemirror": "^6.0.2",
     "express": "^5.0.0",
     "ipaddr.js": "^2.5.0",
+    "lucide-react": "^1.98.0",
     "mongodb": "^7.9.1",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",

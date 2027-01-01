@@ -7,6 +7,9 @@ import { database } from '../server/store.js';
 import { readEnrichment, runEnrichment } from '../server/feed/enrichment.js';
 import { source, item, other, selection } from './story-fixtures.js';
 
+// This suite stubs the three legacy providers. Keep RSS network requests out of fixtures.
+process.env.RADAR_SOURCE_IDS = '';
+
 test('shared Cloudflare selection, concurrency, policy changes, invalid output and daily cap', async t => {
   process.env.MONGODB_URI = process.env.MONGODB_TEST_URI || 'mongodb://127.0.0.1:27017';
   process.env.MONGODB_DB = 'story_test_' + randomUUID().replaceAll('-', '');

@@ -13,12 +13,17 @@ const definitions = [
   ['huggingface', 'Hugging Face', 'https://huggingface.co/blog/feed.xml', 120, ['Machine Learning']],
   ['github', 'GitHub Blog', 'https://blog.github.com/feed/', 180, ['Open Source']],
   ['aws', 'AWS News', 'https://aws.amazon.com/blogs/aws/feed/', 180, ['Cloud Computing']],
-  ['pib', 'PIB', 'https://pib.gov.in/RssMain.aspx?ModId=6&Lang=1&Regid=1', 360, ['Indian Technology']],
+  ['pib', 'PIB', 'https://www.pib.gov.in/RssMain.aspx?ModId=6&Lang=1&Regid=1&reg=1', 360, ['Indian Technology']],
 ];
 
-// After review, add an entry keyed by ID with metadata: true, terms, reviewedAt,
-// reviewer, retention and any permitted excerpt use. AI requires separate ai: true and aiReview evidence. Images stay off.
-const permissions = {};
+// Public terms review covers attributed headline metadata only. No excerpt, image or AI rights.
+const review = { metadata: true, reviewedAt: '2027-01-01', reviewer: 'Codex (public terms review)' };
+const permissions = {
+  react: { ...review, terms: 'https://github.com/reactjs/react.dev/blob/main/LICENSE-DOCS.md',
+    retention: 'Indefinite with original link, authors and CC BY 4.0 attribution' },
+  pib: { ...review, terms: 'https://www.pib.gov.in/ContentPage.aspx?lang=2&menuid=754&reg=48',
+    retention: 'Indefinite for attributed, unchanged PIB release headlines only' }
+};
 export const registry = definitions.map(([id, name, url, minutes, categories]) => {
   const type = categories ? 'rss' : 'legacy';
   const policy = { metadata: false, excerpt: false, ai: false, images: false, ...permissions[id] };
@@ -27,13 +32,12 @@ export const registry = definitions.map(([id, name, url, minutes, categories]) =
     region: id === 'pib' ? 'india' : 'global', maxItems: 30, maxBytes: 2097152,
     hosts: [new URL(url).hostname], auth: 'none', maxRedirects: 2,
     provenance: type === 'legacy' ? 'community' : id === 'infoq' ? 'editorial' : 'official',
-    reason: type === 'legacy' || approved ? null :
-      id === 'pib' ? 'Language, relevance and permissions pending' : 'Publisher permission pending' };
+    reason: type === 'legacy' || approved ? null : 'Publisher permission pending' };
 });
 if (new Set(registry.map(s => s.url)).size !== registry.length ||
     new Set(registry.map(s => s.id)).size !== registry.length) throw new Error('Duplicate feed source');
 export const providers = Object.fromEntries(registry.map(s => [s.id, s.name]));
-export function activeSources(selection = process.env.RADAR_SOURCE_IDS || '') {
+export function activeSources(selection = process.env.RADAR_SOURCE_IDS ?? 'react,pib') {
   const ids = selection.split(',').map(id => id.trim());
   return registry.filter(s => s.type === 'legacy' || (!s.reason && ids.includes(s.id)));
 }

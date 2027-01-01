@@ -1,22 +1,36 @@
 # Orbit Radar · Tech Feed operations
 
-Phases 1 and 2 extend the existing articles API, reader, workspace and scheduled job. No new database or AI service is required. The current three providers and Heap events remain available. RSS publishers are off by default.
+Phases 1 and 2 extend the existing articles API, reader, workspace and scheduled job. No new database or AI service is required. The default feed includes Hacker News, DEV Community, Heap Heap Hurray, React and PIB. Heap events remain available.
 
 ## Source review and rollout
 
 1. Define the exact HTTPS URL, stable ID, publisher, cadence and category defaults in `server/feed-sources.js`. The built-in candidates use public endpoints. Review redirect hosts individually. Do not put credentials in URLs. Reject feeds that require unsupported licensing, authentication or attribution.
 2. Run `node scripts/check-feed-sources.js dotnet react cloudflare` for a public network probe, or omit IDs to check every candidate. This command never imports articles or changes permissions. Inspect redirects, dates, allowed request frequency and size. The parser caps responses at 2 MiB, 30 entries and 48 nesting levels. It accepts RSS and Atom, excludes images and full bodies, and drops descriptions unless excerpt use is approved.
 3. Record a publisher decision in the registry permissions map only after review. Require metadata rights, terms link, reviewer, review date and retention terms. Only onboard publishers compatible with the permanent saved archive and original-source attribution. Leave excerpts off unless specifically permitted. Publisher images stay disabled. Shared AI use requires the separate review below. Sources needing custom notices or removal rules require an implementation review first.
-4. Select one approved ID with server-only `RADAR_SOURCE_IDS`, then deploy to a test environment. Use comma-separated IDs for additional approved publishers. Unknown or unreviewed IDs have no effect. Verify the public articles API, web and Expo before expanding. New activations require no client allowlist.
+4. When the server-only `RADAR_SOURCE_IDS` is unset, it defaults to `react,pib`. An explicit list replaces these defaults. An empty string disables both RSS sources. Check deployment overrides before rollout. Unknown or unreviewed IDs have no effect. Verify the public articles API, web and Expo before expanding. New activations require no client allowlist.
 5. Monitor the existing authenticated GET /api/feed-sync job and inspect the public source status in GET /api/v1/articles. The schedule remains daily at 02:00 UTC. Reads trigger due-only checks, with no guarantee of a specific polling frequency. A healthy no-op is successful. The authenticated response exposes counts, last attempt, HTTP status, duration in milliseconds and next due in epoch milliseconds. Added and duplicate counts compare against the previous provider snapshot, not lifetime archive totals. A 304 retains entries. An HTTP 429 defers checks until at least Retry-After and the failure backoff have passed.
 
-### Pilot evidence
+### Publisher review · 1 January 2027
 
-The production adapter was run locally against three endpoints on 30 December 2026. Microsoft .NET returned 10 usable items, React 24 and Cloudflare 20. All returned HTTP 200. React and .NET supplied conditional request validators. Cloudflare supplied none in this check.
+We checked the eleven candidate feeds against the requirement to display attributed metadata on both clients and preserve saved headlines indefinitely. These are engineering decisions based on public terms. A hold means we could not verify a compatible grant. Neither successful HTTP responses nor the availability of a feed alone establish archive rights.
 
-- [React content licensing](https://github.com/reactjs/react.dev/blob/main/README.md#license) identifies CC BY 4.0 for submitted content. Keep disabled pending verification of attribution and license notices across the reader, feed, Reels and saved copies.
-- [Microsoft terms](https://www.microsoft.com/en-us/legal/terms-of-use/) restrict certain uses of documents. Confirm applicable .NET RSS permissions before redistribution.
-- Cloudflare and the remaining candidates have no completed rights review. The [planning matrix](orbit-radar-plan.md) records earlier endpoint checks. PIB also requires a language and technology relevance filter before activation.
+| Candidate | Decision and evidence |
+| --- | --- |
+| React | Enabled. The [site repository](https://github.com/reactjs/react.dev#license) covers submitted content under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Preserve author credits, original link and license notice. |
+| PIB | Enabled for the [English national release channel](https://www.pib.gov.in/ViewRss.aspx?lang=1&reg=1). The [copyright policy](https://www.pib.gov.in/ContentPage.aspx?lang=2&menuid=754&reg=48) permits accurate, prominently credited reproduction of PIB material and excludes third-party work. Accept only official release URLs and unchanged technology headlines. |
+| Microsoft .NET | Hold. [Microsoft terms](https://www.microsoft.com/en-us/legal/terms-of-use/) include personal and noncommercial restrictions. No applicable developer blog exception verified. |
+| Cloudflare | Hold. [Website terms](https://www.cloudflare.com/website-terms/) do not establish a perpetual blog syndication grant for this use. |
+| InfoQ | Hold. The [publisher's distribution notice](https://www.infoq.com/terms-and-conditions) addresses unauthorized copying. Obtain syndication terms. |
+| OpenAI | Hold. [Terms of use](https://openai.com/policies/terms-of-use/) restrict automated extraction. No applicable archive grant verified. |
+| Google AI | Hold. [Google terms](https://policies.google.com/terms?hl=en-US) and [The Keyword](https://blog.google/) did not establish a blog redistribution license. |
+| Google DeepMind | Hold. No separate [publisher grant](https://deepmind.google/) for archived redistribution verified under [Google terms](https://policies.google.com/terms?hl=en-US). |
+| Hugging Face | Hold. The [public blog repository](https://github.com/huggingface/blog) and [service terms](https://huggingface.co/terms-of-service) did not establish an external blog archive license. |
+| GitHub Blog | Hold. The [blog](https://github.blog/) and [GitHub terms](https://docs.github.com/en/site-policy/github-terms/github-terms-of-service) did not establish reuse rights for blog posts. GitHub API repository data is a separate integration. |
+| AWS News | Hold. [AWS site terms](https://aws.amazon.com/terms/) limit commercial reproduction and downloading. |
+
+All eleven endpoints returned parsable XML in at least one probe. OpenAI and DeepMind required retries. Local live discovery returned five healthy sources. React returned 24 dated items. PIB returned 20 releases and three passed the relevance filter. Counts are snapshots and can vary. The explicit English edition and region prevent PIB's language redirect. A valid channel with no matching technology releases can produce an empty result. Undated releases keep their first observation time and stay out of date-based briefings.
+
+Both new integrations exclude excerpts, images, full text and AI processing. The React poll interval is three hours and PIB is six hours. Neither client needs a separate feed override.
 
 ## Persistence and recovery
 
@@ -34,6 +48,7 @@ node --test --test-force-exit tests/radar.mongo.js
 node tests/mongo.integration.js
 npm run build
 npm --prefix "mobile app" run build:web
+node tests/publishers.browser.js
 node tests/radar.browser.js
 node tests/article-reader.browser.js
 node tests/reading-reels.browser.js
@@ -113,3 +128,30 @@ npm --prefix "mobile app" run test:article-reader
 ```
 
 The shared inference checks mock Workers AI and use synthetic publisher permissions. No live publisher text was submitted to a model. Production model quality, scheduling and physical device behavior require separate validation.
+
+## Daily Briefing and Tech Reels
+
+The in-app edition is available independently of push. Today and Tech Feed open `/app/feed?view=briefing` on web and the Briefing screen on mobile. `GET /api/v1/feed/briefing` returns shared public candidates from the ordinary feed snapshot and cached public GitHub releases. Clients select locally with the workspace timezone, plan and feed preferences. A briefing topic list narrows the edition. Each edition has up to six leads, two per publisher and three per section. At most one relevant unread item from 24–72 hours ago appears under an Earlier label. Observed-only dates and future items are excluded. Empty editions stay empty.
+
+On a failed fetch, the running client can reopen a public headline cache less than 24 hours old. The copy excludes excerpts, related text, personalized rankings and account activity. The normal age and visibility checks still apply. Full article text and a cold offline app launch are outside this fallback. Reels request a preview only after **Load excerpt** or reader navigation. Passage questions use the current access and credit checks.
+
+### Scheduled delivery
+
+Keep `RADAR_BRIEFING_PUSH=false` on the daily-only deployment. To validate on staging, configure MongoDB, `CRON_SECRET`, Expo credentials and an authorized scheduler that calls `GET /api/v1/revision/dispatch` with the existing bearer secret every five minutes. Set the flag to true on staging. Enable device push and save separate briefing consent in Settings → Preferences. Test permission denial, Android channel creation, iOS delivery, locked and unlocked taps, owner changes, cancellation and receipt processing on physical devices before production rollout.
+
+The dispatcher reads stored candidates only, skips empty or already-read editions, and claims one delivery per account and local date for the most recently registered active device. The default time is 09:00 with quiet hours from 22:00 through 07:00. Matching quiet boundaries disable quiet hours. Dispatch closes after 15 minutes or at local midnight. A skipped DST hour is missed and a repeated hour shares the same delivery key. Disabling consent suppresses future dispatches. In-flight Expo messages cannot be recalled. To roll back, set the flag to false and redeploy. Revision and learning reminders keep their own settings and records.
+
+### Focused verification
+
+Build both clients before the browser suite. Use a local test MongoDB and run the Vite suites sequentially.
+
+```powershell
+npm test
+node --test --test-force-exit tests/briefing.mongo.js
+node tests/mongo.integration.js
+npm run build
+npm --prefix "mobile app" run build:web
+node tests/briefing.browser.js
+node tests/reading-reels.browser.js
+npm --prefix "mobile app" run test:reels
+```

@@ -16,7 +16,10 @@ const resolve = async () => [{ address: '1.1.1.1', family: 4 }];
 const reply = (statusCode, headers = {}, body = '') => Object.assign(Readable.from([Buffer.from(body)]), { statusCode, headers });
 
 test('pending rights stay off even if selected, RSS and Atom preserve URL identity and unknowns', () => {
-  assert.equal(activeSources('react').includes(source), false);
+  assert.equal(activeSources('react').includes(source), true);
+  assert.deepEqual(activeSources(registry.map(s => s.id).join(',')).map(s => s.id), ['hn','dev','heap','react','pib']);
+  assert.equal(activeSources('').length, 3);
+  assert.equal(activeSources('pib,aws').length, 4);
   const { items, invalid } = parseFeed(rss, source);
   assert.equal(invalid, 1);
   assert.equal(items[0].timestamp, null);
@@ -78,4 +81,29 @@ test('technical aliases distinguish .NET, C#, Node.js and React Native', () => {
   const result = classify({ title: 'Building a C# .NET API alongside Node.js and React Native' });
   for (const tag of ['C#', '.NET', 'Node.js', 'React Native']) assert.ok(result.topics.includes(tag));
   assert.equal(classify({ title: 'Retail website' }).topics.includes('AI'), false);
+});
+
+test('PIB accepts English technology releases only and never invents publication dates', () => {
+  const pib = registry.find(s => s.id === 'pib');
+  const parse = (title,host='www.pib.gov.in') => parseFeed('<rss><channel><item><title>'+title+'</title><link>https://'+host+
+    '/PressReleaseIframePage.aspx?PRID=12345</link><description>Private excerpt</description></item></channel></rss>',pib);
+  const [item] = parse('IndiaAI and Digital India').items;
+  assert.equal(item.timestamp,null);
+  assert.equal(item.timestampKind,'observed');
+  assert.equal(item.description,'');
+  assert.equal(classify(item,pib).region,'india');
+  assert.equal(parse('General cabinet update').items.length,0);
+  assert.equal(parse('AI update','example.com').items.length,0);
+  assert.equal(parse('AI समाचार').items.length,0);
+  assert.equal(parse('Chairperson visits national park').filtered,1);
+});
+
+test('reviewed publishers expose only metadata and retain React bylines', () => {
+  for (const {policy} of activeSources('react,pib').filter(s=>s.type==='rss')) {
+    assert.ok(policy.metadata && policy.reviewer && policy.reviewedAt && policy.terms && policy.retention);
+    assert.equal(policy.ai || policy.images || policy.excerpt,false);
+  }
+  const byline = 'Example author, '.repeat(13).trim();
+  assert.equal(parseFeed(atom.replace('Alex',byline),source).items[0].author,byline);
+  assert.throws(()=>parseFeed(atom.replace('react.dev','other.example'),source),/No usable/);
 });

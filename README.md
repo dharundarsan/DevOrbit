@@ -91,7 +91,7 @@ Discover technology news, engineering blogs, newsletters, framework releases and
 - Prefer public APIs and authorized RSS/Atom feeds; show publication dates, source links and cached-content status.
 - Keep the reading experience usable when a provider is unavailable.
 
-The feed combines Heap Heap Hurray with the [Hacker News API](https://github.com/HackerNews/API) and [Forem / DEV API](https://developers.forem.com/api/v1). Curated reading sources include [The Pragmatic Engineer](https://blog.pragmaticengineer.com/), [ByteByteGo](https://blog.bytebytego.com/), [Martin Fowler](https://martinfowler.com/), [Microsoft .NET Blog](https://devblogs.microsoft.com/dotnet/) and [Cloudflare Blog](https://blog.cloudflare.com/). Availability, quotas and content-use permissions must be checked before enabling each source.
+The feed combines Heap Heap Hurray, [React](https://react.dev/blog), technology releases from the [Press Information Bureau](https://www.pib.gov.in/), the [Hacker News API](https://github.com/HackerNews/API) and [Forem / DEV API](https://developers.forem.com/api/v1). Curated reading sources include [The Pragmatic Engineer](https://blog.pragmaticengineer.com/), [ByteByteGo](https://blog.bytebytego.com/), [Martin Fowler](https://martinfowler.com/), [Microsoft .NET Blog](https://devblogs.microsoft.com/dotnet/) and [Cloudflare Blog](https://blog.cloudflare.com/). Availability, quotas and content-use permissions must be checked before enabling each source.
 
 ### 03. Coding Practice & Roadmaps — learn the pattern, not just the answer
 
@@ -261,6 +261,12 @@ A repository license has not been selected yet. Until a license is added, do not
   <em>Small, consistent learning habits. Stronger engineering skills.</em>
 </div>
 
+## Daily Tech Briefing and Tech Reels
+
+Open **Daily Tech Briefing** from Today or Tech Feed on either client. The web route is `/app/feed?view=briefing`. Choose briefing topics under Settings → Preferences. Recent stories and public GitHub releases share one edition. Reels open with metadata or a permitted cached excerpt. Choose **Load excerpt** for a preview or open the reader for passage questions.
+
+Scheduled notifications default off. See [delivery prerequisites and verification](docs/orbit-radar-operations.md#daily-briefing-and-tech-reels).
+
 ## Story intelligence
 
 Tech Feed groups related coverage within the current snapshot. Expand a story to open each publisher’s article or community discussion independently. Saved and Read keep individual entries. Plan matches run locally on web and mobile, even with AI switched off.
@@ -274,6 +280,8 @@ In **GitHub Explore → Radar**, browse public projects matched to your stack an
 The existing daily job also refreshes Radar. GitHub credentials are optional. See the [operations guide](docs/orbit-radar-operations.md#github-open-source-radar) for observation timing, quotas, retention and validation.
 
 ## Daily Tech Feed sync
+
+The default RSS selection is `react,pib`. An explicit server-side `RADAR_SOURCE_IDS` value overrides it, including an empty value. See the [publisher review](docs/orbit-radar-operations.md#publisher-review--1-january-2027) for terms, attribution and rollback.
 
 Set production MONGODB_URI and CRON_SECRET (a long random secret) in Vercel and redeploy. The daily job calls GET /api/feed-sync at 02:00 UTC with the Vercel bearer token. In Observability → Schedules, run daily-feed-sync and check the execution history. Verify each source in /api/v1/articles?mode=latest. The job needs MongoDB so web and mobile readers can share the snapshot even after a cold start.
 

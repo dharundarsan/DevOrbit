@@ -2,6 +2,9 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { articlePreview, listArticles } from '../server/content.js';
 
+// This suite stubs the three legacy providers. Keep RSS network requests out of fixtures.
+process.env.RADAR_SOURCE_IDS = '';
+
 test('reader previews include public metadata for direct links and identify truncated bodies', async t => {
   const previous = process.env.MONGODB_URI;
   delete process.env.MONGODB_URI;

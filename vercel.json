@@ -11,6 +11,8 @@
   "rewrites": [
     { "source": "/api/v1/:route*", "destination": "/api/handler?__route=:route*" },
     { "source": "/app/:route*", "destination": "/index.html" },
+    { "source": "/admin", "destination": "/index.html" },
+    { "source": "/admin/:route*", "destination": "/index.html" },
     { "source": "/plans/:id", "destination": "/index.html" },
     { "source": "/developers/:handle", "destination": "/index.html" },
     { "source": "/:page(login|register|forgot-password|reset-password|verify-email)", "destination": "/index.html" }

@@ -67,7 +67,7 @@ export function coverage(item, membership) {
   const group = membership.get(item.id);
   if (!group) return item;
   return { ...item, storyId: group.storyId, related: group.members.filter(other => other.id !== item.id)
-    .map(({ id, source, title, url, timestamp, timestampKind }) => ({ id, source, title, url, timestamp, timestampKind })) };
+    .map(({ id, source, title, url, author, timestamp, timestampKind }) => ({ id, source, title, url, author, timestamp, timestampKind })) };
 }
 
 export function groupPage(items, membership, collapse) {

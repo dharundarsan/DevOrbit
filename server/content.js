@@ -165,7 +165,7 @@ async function loadSource(source, previous) {
   const items = response.items.map(normalize).filter(Boolean).map(item => ({
     ...item, fetchedAt: known.get(item.id)?.fetchedAt || new Date().toISOString(),
   }));
-  if (!items.length) throw new Error('No valid articles');
+  if (!items.length && !response.filtered) throw new Error('No valid articles');
   return { ...response, items };
 }
 

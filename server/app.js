@@ -1,3 +1,5 @@
+import {adminRouter, isAdmin} from './admin.js';
+import {learnerAccess, rememberAccount} from './admin-directory.js';
 import { briefingCandidates } from './feed/briefing.js';
 import { readRadar } from './github-radar.js';
 import express from 'express';
@@ -35,6 +37,7 @@ app.use('/api/v1', async (req, res, next) => {
 app.use('/api/v1', express.json({ limit: '2mb', strict: true }));
 const api = express.Router();
 app.use('/api/v1', api);
+api.use('/admin',adminRouter());
 
 api.get('/config', (_req, res) => res.json({
   auth: authConfigured(), database: mongoConfigured(), oauth: authConfigured() ? oauthProviders() : [],
@@ -64,10 +67,12 @@ api.get('/session', async (req, res) => {
   const user = await identity(req, res, false);
   if (!user) return res.json({ user: null });
   const db = await database();
+  await rememberAccount(db, user);
   const stored = await db.collection('profiles').findOne({ _id: user.id });
   const profile = stored ? { handle: stored.handle, displayName: stored.displayName, bio: stored.bio, role: stored.role, stack: stored.stack, visibility: stored.visibility, ranked: stored.ranked } : null;
   res.json({
     user: {
+      ...(isAdmin(user) ? { admin: true } : {}),
       id: user.id, email: user.email, profile, suggestion: { displayName: String(user.user_metadata?.display_name || user.user_metadata?.full_name || user.user_metadata?.name || '').slice(0, 80),
         handle: String(user.user_metadata?.handle || user.email?.split('@')[0] || '').toLowerCase().replace(/[^a-z0-9_-]/g, '').slice(0, 30) },
     },
@@ -115,6 +120,9 @@ api.post('/workspace/actions', async (req, res) => {
   const action = validate(actionSchema, req.body);
   const db = await database();
   const options = { rankable: true };
+  if (action.type === 'briefing-preferences' && action.enabled && !briefingPushConfigured()) {
+    throw new AppError(503, 'Scheduled briefing delivery is unavailable.');
+  }
   if (action.type === 'guest-import') {
     if (action.owner !== user.id) throw new AppError(409, 'Your account changed. Review your guest progress again.');
     options.account = true;
@@ -201,9 +209,13 @@ api.post('/mentor', async (req, res) => {
     if (!controller.signal.aborted) res.json(result);
   } finally { res.off('close', cancel); }
 });
-api.get('/article-ai/access',async(req,res)=>res.json(await articleAIAccess(await identity(req,res,false))));
+async function articleAccount(req,res,required) {
+  const user = await identity(req,res,required);
+  return user && mongoConfigured() ? learnerAccess(await database(),user) : user;
+}
+api.get('/article-ai/access',async(req,res)=>res.json(await articleAIAccess(await articleAccount(req,res,false))));
 api.post('/article-ai',async(req,res)=>{
- const user=await identity(req,res);await limit('article-ai:'+user.id,15,60);
+ const user=await articleAccount(req,res,true);await limit('article-ai:'+user.id,15,60);
  const controller=new AbortController();
  const cancel=()=>{if(!res.writableEnded)controller.abort();};
  res.once('close',cancel);
@@ -277,6 +289,7 @@ api.delete('/account', async (req, res) => {
   const db = await database();
   await Promise.all([
     db.collection('profiles').deleteOne({ _id: user.id }),
+    db.collection('admin_accounts').deleteOne({ _id: user.id }),
     db.collection('workspaces').deleteOne({ _id: user.id }),
     db.collection('leetcode_history').deleteMany({ owner: user.id }),
     db.collection('revision_devices').deleteMany({ owner: user.id }),

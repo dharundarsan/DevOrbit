@@ -9,7 +9,8 @@ const defaultAllowance=()=>{
 };
 export function hasProAccess(user,now=new Date()){
  const metadata=user?.app_metadata;
- return metadata?.plan==='pro'&&(metadata.plan_expires_at===undefined||Number.isFinite(Date.parse(metadata.plan_expires_at))&&Date.parse(metadata.plan_expires_at)>+now);
+ // The admin form explicitly clears expiry with null for ongoing Pro access.
+ return metadata?.plan==='pro'&&(metadata.plan_expires_at==null||Number.isFinite(Date.parse(metadata.plan_expires_at))&&Date.parse(metadata.plan_expires_at)>+now);
 }
 export function creditPeriod(now=new Date()){
  const period=now.toISOString().slice(0,7);

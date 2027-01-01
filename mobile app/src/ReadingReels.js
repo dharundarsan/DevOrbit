@@ -1,8 +1,9 @@
+import * as Clipboard from 'expo-clipboard';
 import StoryContext from './StoryContext';
 import { reelContext, muteTopic, visibleReels } from '../../shared/briefing.js';
 import { studyCard, storyDate } from '../../shared/feed.js';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { AppState, Modal, ScrollView, Share, View } from 'react-native';
+import { AppState, Modal, ScrollView, Share, Platform, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useIsFocused } from '@react-navigation/native';
 import { articleBlocks, readerTakeaways, readerPracticeNote } from '../../shared/article-reader.js';
@@ -120,6 +121,7 @@ export default function ReadingReels({ navigation, filters: f }) {
     const url = user ? (await api('/articles/' + encodeURIComponent(article.id) + '/open?format=json')).url : article.url;
     await openLink(url);
   };
+  const copyLink = Platform.OS === 'web' && !globalThis.navigator?.share;
   const original = () => action.run(openOriginal);
   const saveQuote = () => action.run(async () => {
     await act(practiceNote(article, takeaway));
@@ -172,7 +174,7 @@ export default function ReadingReels({ navigation, filters: f }) {
         <Copy heading kind="display">{article.title}</Copy>
         <Copy kind="small" tone="secondary">{[article.categories?.[0], storyDate(article), ...(article.topics || []).slice(0, 3)].filter(Boolean).join(' · ')}</Copy>
         <StoryContext article={article} navigation={navigation} state={state} />
-        {!!context.brief && <Copy>Why it matters · {context.impact}</Copy>}
+        {!!context.impact && (!!context.brief || !context.plan) && <Copy>Why it matters · {context.impact}</Copy>}
         {!!takeaway && !context.brief && <Surface style={{ backgroundColor: c.raised }}>
           <Copy kind="caption" tone="accent">KEY TAKEAWAY</Copy>
           <Copy selectable style={bodyStyle}>{takeaway}</Copy>
@@ -186,8 +188,8 @@ export default function ReadingReels({ navigation, filters: f }) {
         {!!preview.error && <Action compact onPress={preview.refresh}>Retry preview</Action>}
         </>}
         <View style={s.wrap}>
-          <Action compact onPress={() => action.run(() => act({ type: 'article', id: article.id, value: 'liked', enabled: !record.liked }))}>{record.liked ? 'Liked' : 'Like'}</Action>
-          <Action compact onPress={() => action.run(() => Share.share({ message: article.title + ' ' + article.url }))}>Share</Action>
+          <Action compact onPress={() => action.run(() => act({ type: 'article', id: article.id, value: 'liked', enabled: !record.liked }, articleOptions(article)))}>{record.liked ? 'Liked' : 'Like'}</Action>
+          <Action compact onPress={() => action.run(() => copyLink ? Clipboard.setStringAsync(article.url) : Share.share({ message: article.title + ' ' + article.url }))}>{copyLink ? 'Copy link' : 'Share'}</Action>
           <Action compact onPress={() => navigation.navigate('Article', { article, ask: true })}>Ask AI</Action>
           <Action compact disabled={action.busy || added} onPress={() => action.run(() => act(card))}>{added ? 'In Smart Revision' : 'Add to Smart Revision'}</Action>
           {!!context.topic && !['saved','read'].includes(f.mode) && <Action compact onPress={() => action.run(() => act(muteTopic(state, context.topic)))}>Mute {context.topic}</Action>}
@@ -210,7 +212,7 @@ export default function ReadingReels({ navigation, filters: f }) {
           {savedQuote ? 'Quote saved' : 'Save quote'}
         </Action>
         <Action compact style={toolStyle} accessibilityLabel="Save reel to Vault" onPress={() => navigation.navigate('Note', { draft: {
-          title: article.title.slice(0, 120), body: (article.description || takeaway || '').slice(0, 10000),
+          title: article.title.slice(0, 120), body: (article.description || (!context.brief && takeaway) || article.url).slice(0, 10000),
           tag: article.topics?.[0]?.slice(0, 70) || 'Tech Feed', url: article.url,
         } })}>Save to Vault</Action>
         <Action compact style={toolStyle} onPress={() => setPanel('practice')}>Practice 2m</Action>

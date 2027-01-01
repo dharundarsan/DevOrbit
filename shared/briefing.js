@@ -17,14 +17,14 @@ export function briefingWindow(preferences, now) {
   const elapsed = minutes(clock) - minutes(time);
   if (elapsed < 0 || elapsed >= 15) return null;
   const untilQuiet = quietStart === quietEnd ? 1440 : (minutes(quietStart) - minutes(clock) + 1440) % 1440;
-  return { day: localDay(now, preferences.timezone), ttl: Math.max(1, Math.min(untilQuiet, 15 - elapsed) * 60 - now.getSeconds()) };
+  return { day: localDay(now, preferences.timezone), ttl: Math.max(1, Math.min(untilQuiet, 1440 - minutes(clock), 15 - elapsed) * 60 - now.getSeconds()) };
 }
 
 export function reelContext(article, state) {
   const { brief, match } = storyDetails(article, state);
   const topic = article.topics?.find(t => t !== 'Engineering') || article.categories?.[0];
-  return { brief, topic, takeaway: brief?.summary || article.description || '',
-    impact: match || brief?.developerImpact || (topic && state.preferences.feed?.topics?.includes(topic) ? 'Matches your interest in ' + topic : '') };
+  return { brief, topic, plan: match, takeaway: brief?.summary || article.description || '',
+    impact: brief?.developerImpact || (topic && state.preferences.feed?.topics?.includes(topic) ? 'Matches your interest in ' + topic : '') };
 }
 
 export function briefingSection(item) {
@@ -57,13 +57,13 @@ export function selectBriefing(pool, state, now = new Date(), notifications = fa
     const section = briefingSection(article);
     if (seen.has(key) || (sources.get(article.source) || 0) >= 2 || (sections.get(section) || 0) >= 3) continue;
     const older = earlier(article);
-    if (older && (!match || state.articles[article.id]?.read || stories.some(row => row.older))) continue;
+    if (older && ((!match && !planMatch(article, state) && !topics.length) || state.articles[article.id]?.read || stories.some(row => row.older))) continue;
     seen.add(key);
     sources.set(article.source, (sources.get(article.source) || 0) + 1);
     sections.set(section, (sections.get(section) || 0) + 1);
     const context = reelContext(article, state);
-    const reason = context.impact || (match && 'Matches ' + match) ||
-      (feed.sources?.includes(article.source) && 'A publisher you prioritize') || '';
+    const reason = context.plan ? '' : context.impact || (match && 'Matches ' + match) ||
+      (feed.sources?.includes(article.source) && 'A publisher you prioritize') || (topics.length ? 'Matches your briefing topics' : 'Recent ' + section.toLowerCase() + ' coverage');
     const date = new Date(article.timestamp);
     const label = localDay(date, timezone) === day ? 'Today' : date.toLocaleDateString('en-GB', { timeZone: timezone, month: 'short', day: 'numeric' });
     const stamp = label + ' · ' + date.toLocaleTimeString('en-GB', { timeZone: timezone, hour: '2-digit', minute: '2-digit' });

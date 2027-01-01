@@ -32,7 +32,7 @@ function FeedStory({ article, mode, rank, match, navigation, options, action }) 
     <Tap style={{ alignItems: 'stretch', gap: 8 }} onPress={read} accessibilityLabel={article.title}>
       <Copy heading kind="title">{article.title}</Copy>
       {!article.brief && !!article.description && <Copy numberOfLines={3} tone="secondary">{article.description}</Copy>}
-      <Copy kind="small" tone="secondary">{[article.categories?.[0], article.contentType, article.author, storyDate(article), article.sources?.length > 1 && article.sources.join(' + ')].filter(Boolean).join(' · ')}</Copy>
+      <Copy kind="small" tone="secondary">{[article.categories?.[0], article.contentType, article.source !== 'React' && article.author, storyDate(article), article.sources?.length > 1 && article.sources.join(' + ')].filter(Boolean).join(' · ')}</Copy>
     </Tap>
     <StoryContext article={article} state={state} navigation={navigation} />
     {trending && article.popularity != null && <Copy kind="mono" tone="accent">{article.popularity} {article.source === 'Hacker News' ? 'points' : 'reactions'}</Copy>}

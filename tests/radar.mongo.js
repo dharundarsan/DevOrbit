@@ -4,7 +4,12 @@ import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { acquire } from '../server/feed/sync.js';
 import { database } from '../server/store.js';
-import { feedSnapshot, articlePreview, listArticles } from '../server/content.js';
+import { activeSources } from '../server/feed-sources.js';
+import { parseFeed } from '../server/feed/rss.js';
+import { normalize, feedSnapshot, articlePreview, listArticles } from '../server/content.js';
+
+// This suite stubs the three legacy providers. Keep RSS network requests out of fixtures.
+process.env.RADAR_SOURCE_IDS = '';
 
 test('lease fencing, duplicate sync, attribution, archive and numeric RSS previews', async t => {
   process.env.MONGODB_URI = process.env.MONGODB_TEST_URI || 'mongodb://127.0.0.1:27017';
@@ -41,4 +46,32 @@ test('lease fencing, duplicate sync, attribution, archive and numeric RSS previe
   assert.equal((await articlePreview(id)).html, '');
   assert.equal(requests.mock.callCount(), before);
   assert.equal((await listArticles({ mode: 'saved' }, [id])).items[0].title, 'Saved');
+
+  // Seed a fresh five-provider snapshot, then remove RSS from discovery.
+  delete process.env.RADAR_SOURCE_IDS;
+  const sources = activeSources();
+  const groups = sources.map(({id:key})=>({key,status:'live',nextDue:now+60000,items:[]}));
+  for (const source of sources.filter(s => s.type==='rss')) {
+    const link = source.id==='react' ? 'https://react.dev/blog/fixture' : 'https://www.pib.gov.in/PressReleasePage.aspx?PRID=222';
+    const xml = '<rss><channel><item><title>IndiaAI launches developer tools</title><link>'+link+
+      '</link><author>Example author</author><description>Excluded</description></item></channel></rss>';
+    const row = normalize(parseFeed(xml,source).items[0]);
+    groups.find(g=>g.key===source.id).items.push(row);
+    await articles.insertOne({_id:row.id,...row});
+  }
+  await c.updateOne({_id:'public-news'},{$set:{groups,checkedAt:now+1,events:{items:[],nextDue:now+60000}}});
+  const latest = await listArticles({mode:'latest'});
+  assert.equal(latest.sources.length,5);
+  assert.equal(latest.items.length,2);
+  for (const row of latest.items) {
+    assert.equal((await articlePreview(row.id)).html,'');
+    assert.equal((await listArticles({source:row.source})).items.length,1);
+    assert.equal(row.description,'');
+  }
+  process.env.RADAR_SOURCE_IDS = '';
+  assert.equal((await listArticles({mode:'latest'})).items.length,0);
+  const archived = await listArticles({mode:'saved'},latest.items.map(row=>row.id));
+  assert.equal(archived.items.length,2);
+  assert.equal(archived.items.find(row=>row.source==='React').author,'Example author');
+  assert.equal(requests.mock.callCount(),before);
 });

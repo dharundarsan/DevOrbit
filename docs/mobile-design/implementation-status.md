@@ -269,3 +269,15 @@ Expo dependency check, fresh web export, Android and iOS bundle exports, all 23 
 - The native Tech Feed and reader now show local active-plan matches, expandable coverage and independent links to related articles. When policy permits, the reader shows an attributed AI-selected excerpt, why it matters and an optional learning action. The existing contextual AI action sheet remains separate.
 - Expo web export and focused reader tests passed in light and dark modes. Verified opening related coverage, returning to the feed, reviewing a shared brief, saving highlights, Pro selection questions, Smart Revision, bookmarks and practice. Native Reels and guest smoke passed. Cross-client contextual AI and credit tests used fixtures.
 - Physical iOS/Android, live model selection quality and production publisher rights remain unverified. Shared AI defaults off. See [operations](../orbit-radar-operations.md#story-intelligence-and-enrichment).
+
+## Daily Briefing and enhanced Tech Reels · Phase 5
+
+- Today and Tech Feed open the same local-day briefing. Settings → Preferences controls topic filtering and separate scheduled delivery consent. The offline fallback retains public link metadata for up to 24 hours. Reels support on-demand excerpts, sharing or copying a link, likes, bookmarks, topic muting, Smart Revision, Vault, practice and reader-based AI actions.
+- The Expo web export passed. Light and dark preview checks covered briefing navigation, article saving, offline reopening, filtering, Today, profile preferences, Reels and Article Reader. Guest smoke, web layouts at 1280 and 390 pixels, simulated swipe, AI access and credits also passed. MongoDB checks used mocked Expo tickets and concurrent dispatches.
+- Physical iOS and Android push, notification taps, native share sheets and touch gestures still require device verification. Scheduled delivery defaults off. The daily-only scheduler cannot support the local delivery window. See [delivery operations](../orbit-radar-operations.md#scheduled-delivery).
+
+## React and PIB source activation · 1 January 2027
+
+- The shared feed now defaults to five publishers. React retains its byline and CC BY 4.0 notice. English technology releases from the Press Information Bureau carry prominent attribution. Undated releases show when first seen.
+- After the Expo web build, the light and dark publisher tests passed for source selection, reader navigation, saving, attribution and Reels. Article Reader, Reels, Daily Briefing and guest smoke regression checks passed. The local live server reported five healthy sources. Browser workflows used repeatable RSS fixtures.
+- Physical iOS and Android and production deployment remain unverified. See [publisher review](../orbit-radar-operations.md#publisher-review--1-january-2027).

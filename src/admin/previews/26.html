@@ -1,0 +1,127 @@
+<main class="flex-1 px-7 py-6 flex flex-col gap-5">
+        <section class="flex flex-col gap-1">
+          <h1 class="text-[26px] font-semibold leading-[1.2] tracking-[-0.02em] text-[#F1EFF8]">Feature Flags</h1>
+          <p class="text-[14px] text-[#A5A2B6]">Control feature availability across web and mobile applications.</p>
+        </section>
+
+        
+        <section class="border-b border-[#2B2A37] flex items-center gap-1 text-[13px] font-medium">
+          <button type="button" class="px-3.5 py-2 text-[#F1EFF8] border-b-2 border-[#C0AAFF]">All features (7)</button>
+          <button type="button" class="px-3.5 py-2 text-[#A5A2B6]">Enabled (5)</button>
+          <button type="button" class="px-3.5 py-2 text-[#A5A2B6]">Disabled (1)</button>
+          <button type="button" class="px-3.5 py-2 text-[#A5A2B6]">Gradual rollout (2)</button>
+          <button type="button" class="px-3.5 py-2 text-[#A5A2B6]">Experiments (1)</button>
+        </section>
+
+        
+        <section class="rounded-[10px] bg-[#191922] border border-[#2B2A37] overflow-hidden">
+          <table class="w-full border-collapse text-left text-[12px]">
+            <thead>
+              <tr class="border-b border-[#2B2A37] text-[11px] uppercase tracking-[0.05em] text-[#A5A2B6]">
+                <th class="py-2.5 pl-4 pr-2">Feature name</th>
+                <th class="py-2.5 px-2">Feature key</th>
+                <th class="py-2.5 px-2">Web</th>
+                <th class="py-2.5 px-2">Mobile</th>
+                <th class="py-2.5 px-2">Audience</th>
+                <th class="py-2.5 px-2">Rollout</th>
+                <th class="py-2.5 px-2">Last updated</th>
+                <th class="py-2.5 pl-2 pr-4 text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-[#2B2A37]">
+              <tr class="bg-[#302441]/35">
+                <td class="py-3 pl-4 pr-2 font-medium text-[#C0AAFF]">AI Mentor</td>
+                <td class="py-3 px-2 font-mono-tech text-[#A5A2B6]">ai_mentor</td>
+                <td class="py-3 px-2 text-[#75DFB4]">On</td>
+                <td class="py-3 px-2 text-[#75DFB4]">On</td>
+                <td class="py-3 px-2 text-[#F1EFF8]">Pro users</td>
+                <td class="py-3 px-2 font-mono-tech text-[#75DFB4]">100%</td>
+                <td class="py-3 px-2 font-mono-tech text-[#A5A2B6]">2d ago</td>
+                <td class="py-3 pl-2 pr-4 text-right"><span class="text-[#C0AAFF]">Configure</span></td>
+              </tr>
+              <tr>
+                <td class="py-3 pl-4 pr-2 font-medium text-[#F1EFF8]">Battle Arena</td>
+                <td class="py-3 px-2 font-mono-tech text-[#A5A2B6]">battle_arena</td>
+                <td class="py-3 px-2 text-[#75DFB4]">On</td>
+                <td class="py-3 px-2 text-[#75DFB4]">On</td>
+                <td class="py-3 px-2 text-[#F1EFF8]">All users</td>
+                <td class="py-3 px-2 font-mono-tech text-[#75DFB4]">100%</td>
+                <td class="py-3 px-2 font-mono-tech text-[#A5A2B6]">5d ago</td>
+                <td class="py-3 pl-2 pr-4 text-right"><span class="text-[#A5A2B6]">Configure</span></td>
+              </tr>
+              <tr>
+                <td class="py-3 pl-4 pr-2 font-medium text-[#F1EFF8]">Tech Reels</td>
+                <td class="py-3 px-2 font-mono-tech text-[#A5A2B6]">tech_reels</td>
+                <td class="py-3 px-2 text-[#75DFB4]">On</td>
+                <td class="py-3 px-2 text-[#75DFB4]">On</td>
+                <td class="py-3 px-2 text-[#F1EFF8]">All users</td>
+                <td class="py-3 px-2 font-mono-tech text-[#75DFB4]">100%</td>
+                <td class="py-3 px-2 font-mono-tech text-[#A5A2B6]">1w ago</td>
+                <td class="py-3 pl-2 pr-4 text-right"><span class="text-[#A5A2B6]">Configure</span></td>
+              </tr>
+              <tr>
+                <td class="py-3 pl-4 pr-2 font-medium text-[#F1EFF8]">AI Interview Preparation</td>
+                <td class="py-3 px-2 font-mono-tech text-[#A5A2B6]">ai_interview</td>
+                <td class="py-3 px-2 text-[#75DFB4]">On</td>
+                <td class="py-3 px-2 text-[#A5A2B6]">Off</td>
+                <td class="py-3 px-2 text-[#F1EFF8]">Beta cohort</td>
+                <td class="py-3 px-2 font-mono-tech text-[#F1BE7E]">25%</td>
+                <td class="py-3 px-2 font-mono-tech text-[#A5A2B6]">4h ago</td>
+                <td class="py-3 pl-2 pr-4 text-right"><span class="text-[#A5A2B6]">Configure</span></td>
+              </tr>
+              <tr>
+                <td class="py-3 pl-4 pr-2 font-medium text-[#F1EFF8]">Credit Purchases</td>
+                <td class="py-3 px-2 font-mono-tech text-[#A5A2B6]">credit_purchases</td>
+                <td class="py-3 px-2 text-[#75DFB4]">On</td>
+                <td class="py-3 px-2 text-[#75DFB4]">On</td>
+                <td class="py-3 px-2 text-[#F1EFF8]">All users</td>
+                <td class="py-3 px-2 font-mono-tech text-[#75DFB4]">100%</td>
+                <td class="py-3 px-2 font-mono-tech text-[#A5A2B6]">3w ago</td>
+                <td class="py-3 pl-2 pr-4 text-right"><span class="text-[#A5A2B6]">Configure</span></td>
+              </tr>
+              <tr>
+                <td class="py-3 pl-4 pr-2 font-medium text-[#F1EFF8]">New Learning Dashboard</td>
+                <td class="py-3 px-2 font-mono-tech text-[#A5A2B6]">dashboard_v2</td>
+                <td class="py-3 px-2 text-[#75DFB4]">On</td>
+                <td class="py-3 px-2 text-[#75DFB4]">On</td>
+                <td class="py-3 px-2 text-[#F1EFF8]">Experiment</td>
+                <td class="py-3 px-2 font-mono-tech text-[#91BDFF]">50%</td>
+                <td class="py-3 px-2 font-mono-tech text-[#A5A2B6]">1d ago</td>
+                <td class="py-3 pl-2 pr-4 text-right"><span class="text-[#A5A2B6]">Configure</span></td>
+              </tr>
+              <tr>
+                <td class="py-3 pl-4 pr-2 font-medium text-[#F1EFF8]">Maintenance Mode</td>
+                <td class="py-3 px-2 font-mono-tech text-[#A5A2B6]">maintenance_mode</td>
+                <td class="py-3 px-2 text-[#A5A2B6]">Off</td>
+                <td class="py-3 px-2 text-[#A5A2B6]">Off</td>
+                <td class="py-3 px-2 text-[#A5A2B6]">Global</td>
+                <td class="py-3 px-2 font-mono-tech text-[#A5A2B6]">0%</td>
+                <td class="py-3 px-2 font-mono-tech text-[#A5A2B6]">2mo ago</td>
+                <td class="py-3 pl-2 pr-4 text-right"><span class="text-[#A5A2B6]">Configure</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+      </main>
+<aside role="dialog" aria-label="Feature flag configuration" class="fixed top-0 right-0 bottom-0 w-[440px] bg-[#191922] border-l border-[#2B2A37] z-40 flex flex-col justify-between shadow-2xl">
+      <div class="px-5 py-4 border-b border-[#2B2A37] flex items-center justify-between">
+        <div><div class="text-[15px] font-semibold text-[#F1EFF8]">AI Mentor</div><div class="font-mono-tech text-[11px] text-[#C0AAFF]">ai_mentor</div></div>
+        <button type="button" aria-label="Close" class="w-8 h-8 rounded-[8px] bg-[#20202C] border border-[#2B2A37] text-[#A5A2B6] flex items-center justify-center">×</button>
+      </div>
+      <div class="flex-1 overflow-y-auto p-5 pb-24 flex flex-col gap-3.5 text-[12px]">
+        <div class="rounded-[8px] bg-[#F1BE7E]/10 border border-[#F1BE7E]/35 p-3 text-[#F1BE7E]">Production change warning: updating this flag affects live learners immediately.</div>
+        <label class="flex flex-col gap-1"><span class="text-[#A5A2B6]">Description</span><textarea rows="2" class="rounded-[8px] bg-[#101016] border border-[#2B2A37] p-2 text-[#F1EFF8]">Contextual AI Mentor guidance across learning plans and coding drills.</textarea></label>
+        <div class="flex items-center gap-4"><span class="text-[#A5A2B6]">Enabled platforms:</span><label class="inline-flex items-center gap-1.5"><input type="checkbox" checked="" class="rounded bg-[#101016] border-[#46355D] text-[#C0AAFF]"> Web</label><label class="inline-flex items-center gap-1.5"><input type="checkbox" checked="" class="rounded bg-[#101016] border-[#46355D] text-[#C0AAFF]"> Mobile</label></div>
+        <label class="flex flex-col gap-1"><span class="text-[#A5A2B6]">Target audience &amp; plan restrictions</span><select class="h-8 py-0 pl-2.5 pr-8 rounded-[8px] bg-[#101016] border border-[#2B2A37] text-[#F1EFF8]"><option selected="">Pro &amp; Pro Plus subscribers</option><option>All users</option></select></label>
+        <div class="flex flex-col gap-1"><div class="flex justify-between"><span class="text-[#A5A2B6]">Percentage rollout</span><span class="font-mono-tech text-[#75DFB4]">100%</span></div><input type="range" min="0" max="100" value="100" class="accent-[#C0AAFF]"></div>
+        <label class="flex flex-col gap-1"><span class="text-[#A5A2B6]">Specific user IDs (override)</span><input type="text" value="usr_8f2a91, usr_3c9d12" class="h-8 px-2.5 rounded-[8px] bg-[#101016] border border-[#2B2A37] font-mono-tech text-[#F1EFF8]"></label>
+        <div class="grid grid-cols-2 gap-2.5">
+          <label class="flex flex-col gap-1"><span class="text-[#A5A2B6]">Start date</span><input type="text" value="01 Dec 2026" class="h-8 px-2.5 rounded-[8px] bg-[#101016] border border-[#2B2A37] font-mono-tech text-[#F1EFF8]"></label>
+          <label class="flex flex-col gap-1"><span class="text-[#A5A2B6]">End date</span><input type="text" value="No expiry" class="h-8 px-2.5 rounded-[8px] bg-[#101016] border border-[#2B2A37] font-mono-tech text-[#A5A2B6]"></label>
+        </div>
+      </div>
+      <div class="px-5 py-3.5 border-t border-[#2B2A37] flex justify-end gap-2">
+        <button type="button" class="h-9 px-3 rounded-[8px] bg-[#101016] border border-[#2B2A37] text-[12px] text-[#F1EFF8]">Cancel</button>
+        <button type="button" class="h-9 px-3.5 rounded-[8px] bg-[#C0AAFF] text-[12px] font-semibold text-[#101016]">Review &amp; apply</button>
+      </div>
+    </aside>

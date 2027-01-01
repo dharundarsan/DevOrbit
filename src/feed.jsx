@@ -643,7 +643,7 @@ function FeedContent() {
                         "@media(max-width:800px)": {
                           display: "none"
                         }
-                      }}>{[(mode === 'read' || mode === 'for-you' && match) && article.source, article.author, mode === 'trending' && article.popularity != null ? article.popularity + (article.source === 'Hacker News' ? ' points' : ' reactions') : mode === 'trending' ? '' : storyDate(article)].filter(Boolean).join(' • ')}</Box>
+                      }}>{[(mode === 'read' || mode === 'for-you' && match) && article.source, article.source !== 'React' && article.author, mode === 'trending' && article.popularity != null ? article.popularity + (article.source === 'Hacker News' ? ' points' : ' reactions') : mode === 'trending' ? '' : storyDate(article)].filter(Boolean).join(' • ')}</Box>
         {mode === 'trending' && article.popularity != null && <Box component="span" className="tf-phone">{article.popularity} {article.source === 'Hacker News' ? 'points' : 'reactions'}</Box>}
       </Box><Typography component="code" variant="inherit">{readingLabel(article)}</Typography></Box>
       <Typography component="h2" variant="inherit"><MuiLink component={RouterLink} underline="none" id={'feed-article-' + article.id} className="article-toggle" to={'/app/feed/' + article.id} state={{
@@ -654,7 +654,7 @@ function FeedContent() {
                       feedScroll.current = window.scrollY;
                     }}>{article.title}</MuiLink></Typography>
       <Typography variant="caption" color="text.secondary">{[article.categories?.[0], article.contentType,
-        mode === 'trending' && storyDate(article), article.sources?.length > 1 && article.sources.join(' + ')].filter(Boolean).join(' · ')}</Typography>
+        (mode === 'trending' || article.source === 'PIB') && storyDate(article), article.sources?.length > 1 && article.sources.join(' + ')].filter(Boolean).join(' · ')}</Typography>
       <Story article={article} state={state} />
       {!article.brief && article.description && <Typography component="p" variant="inherit" className="article-teaser">{article.description}</Typography>}
       <Typography component="p" variant="inherit" className="tf-phone tf-byline">{[article.source, mode !== 'trending' && storyDate(article), article.author].filter(Boolean).join(' • ')}</Typography>

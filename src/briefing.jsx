@@ -1,5 +1,4 @@
 import { useBriefingSnapshot } from '../shared/use-briefing.js';
-const storage = { getItem: key => localStorage.getItem(key), setItem: (key, value) => localStorage.setItem(key, value) };
 import { useState } from 'react';
 import { Link as RouterLink } from 'react-router-dom';
 import { Alert, Box, Button, Chip, Link, Paper, Switch, FormControlLabel, TextField, Typography } from '@mui/material';
@@ -7,6 +6,8 @@ import { useApp, useRemote, useSubmit } from './ui.jsx';
 import { briefingDefaults, selectBriefing } from '../shared/briefing.js';
 import { articleOptions } from '../shared/feed.js';
 import Story from './story.jsx';
+
+const storage = { getItem: key => localStorage.getItem(key), setItem: (key, value) => localStorage.setItem(key, value) };
 
 export function BriefingSettings() {
   const { state, user, config, act } = useApp();

@@ -50,4 +50,3 @@ test('stored sources, opt-in, one delivery across devices and concurrent dispatc
   assert.equal(messages[0].data.owner,'owner');
   assert.equal((await send()).queued,0);
 });
-

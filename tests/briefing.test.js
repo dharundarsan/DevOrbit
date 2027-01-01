@@ -45,7 +45,19 @@ test('overnight quiet hours, bounded TTL, missing and repeated DST hours', () =>
   assert.equal(window('21:55','2026-01-02T02:57:15Z').ttl,165);
   assert.equal(window('09:00','2026-01-02T14:15Z'),null);
   const all = {quietEnd:'22:00'};
+  assert.equal(window('23:55','2026-01-02T04:59:45Z',all).ttl,15);
   assert.equal(window('02:30','2026-03-08T07:30Z',all),null);
   assert.equal(window('01:30','2026-11-01T05:31Z',all).day,window('01:30','2026-11-01T06:31Z',all).day);
 });
 
+
+test('a hidden evidence source cannot supply an excerpt or learning prompt', () => {
+  const state = newWorkspace();
+  const story = {...item('lead'),related:[item('other')],brief:{sourceArticleIds:['other'],
+    summary:'Permitted quote',developerImpact:'Test a new feature',learningSuggestion:'Build a demo'}};
+  const edition = () => selectBriefing([story],state,now);
+  assert.equal(edition().suggestion,'Build a demo');
+  state.articles.other = { hidden:true };
+  assert.equal(edition().stories[0].brief,null);
+  assert.notEqual(edition().suggestion,'Build a demo');
+});

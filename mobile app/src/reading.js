@@ -1,3 +1,4 @@
+import { Credit } from './StoryContext';
 import { destination } from './workspace-links';
 import ReadingReels from './ReadingReels';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -102,6 +103,7 @@ export function ReadingShelfScreen({ navigation }) {
           <Copy kind="small" tone="secondary">{[article.source, article.minutes && article.minutes + ' min'].filter(Boolean).join(' · ')}</Copy>
         </View>
         <Copy kind="title">{article.title}</Copy>
+        <Credit article={article} />
         {!!readAt(article.id) && <Copy kind="small">Read {new Date(readAt(article.id)).toLocaleDateString()}</Copy>}
         {percent > 0 && <Progress value={percent} />}
         <Action primary={!read} onPress={() => navigation.navigate('Article', { article })}>
@@ -134,10 +136,8 @@ function ReelsQueue({ navigation, route }) {
   const filters = useReaderFilters(route, 'trending');
   const { state } = useWorkspace();
   const { rows, more } = displayFeed(filters.articles, state, filters.mode, filters.result.data, state.preferences.feed ?? {}, filters.page);
-  filters.articles = rows.map(row => row.article);
-  if (more) {
-    filters.next = () => filters.setPage(filters.page + 1);
-    filters.hasMore = true;
-  }
-  return <ReadingReels navigation={navigation} filters={filters}/>;
+  return <ReadingReels navigation={navigation} filters={{ ...filters,
+    articles: rows.map(row => row.article), hasMore: more,
+    next: more ? () => filters.setPage(filters.page + 1) : filters.next
+  }} />;
 }

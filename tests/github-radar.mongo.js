@@ -5,6 +5,9 @@ import syncFeed from '../api/feed-sync.js';
 import { database } from '../server/store.js';
 import { radarSnapshot, readRadar } from '../server/github-radar.js';
 
+// This suite stubs the three legacy providers. Keep RSS network requests out of fixtures.
+process.env.RADAR_SOURCE_IDS = '';
+
 test('MongoDB deduplicates follows, keeps private lists separate, and measures renamed projects', async t => {
   process.env.MONGODB_URI = process.env.MONGODB_TEST_URI || 'mongodb://127.0.0.1:27017';
   process.env.MONGODB_DB = 'github_test_' + randomUUID().replaceAll('-', '');

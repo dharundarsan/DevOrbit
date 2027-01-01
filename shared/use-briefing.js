@@ -9,8 +9,9 @@ export function useBriefingSnapshot(remote, storage) {
     let active = true;
     async function sync() {
       if (remote.data && !remote.error) {
-        const items = remote.data.items.map(({ id, title, source, url, timestamp, timestampKind, topics,
-          categories, region, contentType, storyId }) => ({ id, title, source, url, timestamp, timestampKind,
+        setFallback(null);
+        const items = remote.data.items.map(({ id, title, source, url, author, timestamp, timestampKind, topics,
+          categories, region, contentType, storyId }) => ({ id, title, source, url, author, timestamp, timestampKind,
           topics, categories, region, contentType, storyId }));
         await storage.setItem(key, JSON.stringify({ items, saved: Date.now() }));
       } else if (remote.error) {
@@ -23,4 +24,3 @@ export function useBriefingSnapshot(remote, storage) {
   }, [remote.data, remote.error, storage]);
   return remote.error ? fallback : remote.data;
 }
-

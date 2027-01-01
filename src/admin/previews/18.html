@@ -1,0 +1,100 @@
+<main class="flex-1 px-7 pt-6 pb-24 flex flex-col gap-5 max-w-[1400px] w-full mx-auto">
+        <section class="flex flex-col gap-1">
+          <h1 class="text-[26px] font-semibold leading-[1.2] tracking-[-0.02em] text-[#F1EFF8]">AI Configuration</h1>
+          <p class="text-[14px] text-[#A5A2B6]">Configure Cloudflare Workers AI routing, model defaults, credit pricing and budget guardrails.</p>
+        </section>
+
+        
+        <div class="grid grid-cols-12 gap-6 items-start">
+          <nav aria-label="AI configuration sections" class="col-span-12 lg:col-span-3 flex flex-col gap-1 sticky top-24">
+            <a class="px-3 py-2 rounded-[8px] bg-[#302441] border border-[#46355D] text-[13px] font-medium text-[#F1EFF8]">Provider settings</a>
+            <a class="px-3 py-2 rounded-[8px] text-[13px] font-medium text-[#A5A2B6] hover:text-[#F1EFF8] hover:bg-[#191922]">Model selection</a>
+            <a class="px-3 py-2 rounded-[8px] text-[13px] font-medium text-[#A5A2B6] hover:text-[#F1EFF8] hover:bg-[#191922]">Credit costs</a>
+            <a class="px-3 py-2 rounded-[8px] text-[13px] font-medium text-[#A5A2B6] hover:text-[#F1EFF8] hover:bg-[#191922]">Usage limits</a>
+            <a class="px-3 py-2 rounded-[8px] text-[13px] font-medium text-[#A5A2B6] hover:text-[#F1EFF8] hover:bg-[#191922]">Budget protection</a>
+            <a class="px-3 py-2 rounded-[8px] text-[13px] font-medium text-[#A5A2B6] hover:text-[#F1EFF8] hover:bg-[#191922]">Feature availability</a>
+          </nav>
+
+          <div class="col-span-12 lg:col-span-9 flex flex-col gap-5">
+            
+            <section id="provider" class="rounded-[10px] bg-[#191922] border border-[#2B2A37] p-5 flex flex-col gap-4">
+              <div class="flex items-center justify-between">
+                <div><h2 class="text-[15px] font-semibold text-[#F1EFF8]">Provider settings</h2><p class="text-[12px] text-[#A5A2B6]">Masked Cloudflare Workers AI credentials. Raw API keys are never exposed.</p></div>
+                <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-[6px] bg-[#75DFB4]/10 border border-[#75DFB4]/30 text-[11px] font-medium text-[#75DFB4]">Connected</span>
+              </div>
+              <div class="grid grid-cols-2 gap-3 text-[12px]">
+                <div class="flex flex-col gap-1">
+                  <span class="text-[#A5A2B6]">Account ID</span>
+                  <div class="h-9 px-3 rounded-[8px] bg-[#101016] border border-[#2B2A37] font-mono-tech text-[#F1EFF8] flex items-center">cf_acc_••••••••7f12</div>
+                </div>
+                <div class="flex flex-col gap-1">
+                  <span class="text-[#A5A2B6]">API Token (Masked)</span>
+                  <div class="h-9 px-3 rounded-[8px] bg-[#101016] border border-[#2B2A37] font-mono-tech text-[#A5A2B6] flex items-center">cf_live_••••••••••••89a2</div>
+                </div>
+              </div>
+            </section>
+
+            
+            <section id="model" class="rounded-[10px] bg-[#191922] border border-[#2B2A37] p-5 flex flex-col gap-3">
+              <h2 class="text-[15px] font-semibold text-[#F1EFF8]">Model selection</h2>
+              <div class="grid grid-cols-2 gap-3">
+                <div class="flex flex-col gap-1">
+                  <label for="primaryModel" class="text-[12px] text-[#A5A2B6]">Primary inference model</label>
+                  <select id="primaryModel" class="focus-ring h-9 py-0 pl-3 pr-8 rounded-[8px] bg-[#101016] border border-[#2B2A37] font-mono-tech text-[12px] text-[#C0AAFF]">
+                    <option selected="">@cf/meta/llama-3.1-8b-instruct</option>
+                    <option>@cf/meta/llama-3.1-70b-instruct</option>
+                  </select>
+                </div>
+                <div class="flex flex-col gap-1">
+                  <label for="maxTokens" class="text-[12px] text-[#A5A2B6]">Maximum response tokens</label>
+                  <input id="maxTokens" type="number" value="1024" class="focus-ring h-9 px-3 rounded-[8px] bg-[#101016] border border-[#2B2A37] font-mono-tech text-[12px] text-[#F1EFF8]">
+                </div>
+              </div>
+            </section>
+
+            
+            <section id="features" class="rounded-[10px] bg-[#191922] border border-[#2B2A37] overflow-hidden">
+              <div class="px-5 py-3.5 border-b border-[#2B2A37]"><h2 class="text-[15px] font-semibold text-[#F1EFF8]">Feature availability &amp; credit costs</h2></div>
+              <table class="w-full border-collapse text-left text-[13px]">
+                <thead>
+                  <tr class="border-b border-[#2B2A37] text-[11px] font-medium uppercase tracking-[0.05em] text-[#A5A2B6]">
+                    <th class="py-2.5 pl-5 pr-3">Feature</th>
+                    <th class="py-2.5 px-3">Enabled</th>
+                    <th class="py-2.5 pl-3 pr-5">Credit cost</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-[#2B2A37]">
+                  <tr><td class="py-2.5 pl-5 pr-3 font-medium">Ask AI</td><td class="py-2.5 px-3"><input type="checkbox" checked="" aria-label="Enable Ask AI" class="rounded-[4px] bg-[#101016] border-[#46355D] text-[#C0AAFF]"> <span class="text-[12px] text-[#75DFB4] ml-1.5">On</span></td><td class="py-2.5 pl-3 pr-5"><input type="number" value="1" aria-label="Ask AI credit cost" class="focus-ring w-20 h-8 px-2.5 rounded-[6px] bg-[#101016] border border-[#2B2A37] font-mono-tech text-[12px]"></td></tr>
+                  <tr><td class="py-2.5 pl-5 pr-3 font-medium">Explain</td><td class="py-2.5 px-3"><input type="checkbox" checked="" aria-label="Enable Explain" class="rounded-[4px] bg-[#101016] border-[#46355D] text-[#C0AAFF]"> <span class="text-[12px] text-[#75DFB4] ml-1.5">On</span></td><td class="py-2.5 pl-3 pr-5"><input type="number" value="1" aria-label="Explain credit cost" class="focus-ring w-20 h-8 px-2.5 rounded-[6px] bg-[#101016] border border-[#2B2A37] font-mono-tech text-[12px]"></td></tr>
+                  <tr><td class="py-2.5 pl-5 pr-3 font-medium">Quiz</td><td class="py-2.5 px-3"><input type="checkbox" checked="" aria-label="Enable Quiz" class="rounded-[4px] bg-[#101016] border-[#46355D] text-[#C0AAFF]"> <span class="text-[12px] text-[#75DFB4] ml-1.5">On</span></td><td class="py-2.5 pl-3 pr-5"><input type="number" value="1" aria-label="Quiz credit cost" class="focus-ring w-20 h-8 px-2.5 rounded-[6px] bg-[#101016] border border-[#2B2A37] font-mono-tech text-[12px]"></td></tr>
+                  <tr><td class="py-2.5 pl-5 pr-3 font-medium">Follow-up</td><td class="py-2.5 px-3"><input type="checkbox" checked="" aria-label="Enable Follow-up" class="rounded-[4px] bg-[#101016] border-[#46355D] text-[#C0AAFF]"> <span class="text-[12px] text-[#75DFB4] ml-1.5">On</span></td><td class="py-2.5 pl-3 pr-5"><input type="number" value="1" aria-label="Follow-up credit cost" class="focus-ring w-20 h-8 px-2.5 rounded-[6px] bg-[#101016] border border-[#2B2A37] font-mono-tech text-[12px]"></td></tr>
+                  <tr><td class="py-2.5 pl-5 pr-3 font-medium">AI Mentor</td><td class="py-2.5 px-3"><input type="checkbox" checked="" aria-label="Enable AI Mentor" class="rounded-[4px] bg-[#101016] border-[#46355D] text-[#C0AAFF]"> <span class="text-[12px] text-[#75DFB4] ml-1.5">On</span></td><td class="py-2.5 pl-3 pr-5"><input type="number" value="1" aria-label="AI Mentor credit cost" class="focus-ring w-20 h-8 px-2.5 rounded-[6px] bg-[#101016] border border-[#2B2A37] font-mono-tech text-[12px]"></td></tr>
+                </tbody>
+              </table>
+            </section>
+
+            
+            <section id="budget" class="rounded-[10px] bg-[#191922] border border-[#2B2A37] p-5 flex flex-col gap-4">
+              <h2 class="text-[15px] font-semibold text-[#F1EFF8]">Usage limits &amp; budget protection</h2>
+              <div class="grid grid-cols-3 gap-3 text-[12px]">
+                <div class="flex flex-col gap-1"><label for="rpmLimit" class="text-[#A5A2B6]">Max requests / min</label><input id="rpmLimit" type="number" value="120" class="focus-ring h-9 px-3 rounded-[8px] bg-[#101016] border border-[#2B2A37] font-mono-tech text-[#F1EFF8]"></div>
+                <div class="flex flex-col gap-1"><label for="dailyLimit" class="text-[#A5A2B6]">Daily user request limit</label><input id="dailyLimit" type="number" value="40" class="focus-ring h-9 px-3 rounded-[8px] bg-[#101016] border border-[#2B2A37] font-mono-tech text-[#F1EFF8]"></div>
+                <div class="flex flex-col gap-1"><label for="reqTimeout" class="text-[#A5A2B6]">Request timeout (sec)</label><input id="reqTimeout" type="number" value="15" class="focus-ring h-9 px-3 rounded-[8px] bg-[#101016] border border-[#2B2A37] font-mono-tech text-[#F1EFF8]"></div>
+                <div class="flex flex-col gap-1"><label for="monthlyBudget" class="text-[#A5A2B6]">Monthly AI budget (₹)</label><input id="monthlyBudget" type="text" value="₹20,000" class="focus-ring h-9 px-3 rounded-[8px] bg-[#101016] border border-[#2B2A37] font-mono-tech text-[#F1EFF8]"></div>
+                <div class="flex flex-col gap-1"><label for="warnThresh" class="text-[#A5A2B6]">Budget warning threshold</label><input id="warnThresh" type="text" value="80%" class="focus-ring h-9 px-3 rounded-[8px] bg-[#101016] border border-[#2B2A37] font-mono-tech text-[#F1BE7E]"></div>
+              </div>
+              <div class="pt-2 border-t border-[#2B2A37] flex flex-wrap items-center justify-between gap-4">
+                <label class="flex items-center gap-2 text-[13px] text-[#F1EFF8] cursor-pointer"><input type="checkbox" checked="" class="rounded-[4px] bg-[#101016] border-[#46355D] text-[#C0AAFF]"><span>Automatic provider failure refunds</span></label>
+                <label class="flex items-center gap-2 text-[13px] text-[#F69CAE] cursor-pointer"><input type="checkbox" class="rounded-[4px] bg-[#101016] border-[#F69CAE]/40 text-[#F69CAE]"><span>Emergency disable AI</span></label>
+              </div>
+            </section>
+          </div>
+        </div>
+      </main>
+<div class="fixed bottom-0 left-0 right-0 z-20 px-7 py-3.5 bg-[#191922] border-t border-[#46355D] flex items-center justify-between gap-4 shadow-2xl">
+      <span class="text-[13px] text-[#A5A2B6]">Changes take effect immediately across all Workers AI edge routes.</span>
+      <div class="flex items-center gap-2.5">
+        <button type="button" class="focus-ring h-9 px-4 rounded-[8px] bg-[#20202C] border border-[#2B2A37] text-[13px] font-medium text-[#F1EFF8]">Discard changes</button>
+        <button type="button" class="focus-ring h-9 px-4 rounded-[8px] bg-[#C0AAFF] text-[#101016] text-[13px] font-semibold">Review and save changes</button>
+      </div>
+    </div>

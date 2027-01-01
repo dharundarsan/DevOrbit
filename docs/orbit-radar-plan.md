@@ -24,7 +24,7 @@ For example, a developer enrolled in a frontend plan sees a React release once e
 
 ## Source integration matrix
 
-One-off public GET checks on 30 December 2026. Counts are XML channel items observed in one response, not daily volumes. No external content was imported. These checks establish basic reachability and XML shape only. Terms, attribution, storage, permitted fields, AI rights, reliability and production-network access remain unverified. **Every new source stays disabled** pending review. Existing providers retain current behavior during the migration, with no expanded permissions.
+For current decisions see the [publisher review](orbit-radar-operations.md#publisher-review--1-january-2027). The following matrix records the initial one-off public GET checks on 30 December 2026. Counts are XML channel items observed in one response, not daily volumes. No external content was imported. These checks establish basic reachability and XML shape only. Terms, attribution, storage, permitted fields, AI rights, reliability and production-network access remain unverified. All new sources were disabled at this stage. Existing providers retain current behavior during the migration, with no expanded permissions.
 
 | Candidate | Result | Decision |
 |---|---|---|

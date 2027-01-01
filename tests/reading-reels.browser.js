@@ -23,6 +23,7 @@ try{
   await page.route('**/api/v1/session',route=>route.fulfill({json:{user:null}}));
   await page.route('**/api/v1/config',route=>route.fulfill({json:{}}));
   await page.route('**/api/v1/articles?*',r=>r.fulfill({json:{items:stories,sources:[],cursor:null}}));
+  await page.addInitScript(() => Object.defineProperty(navigator,'share',{value: async data => { window.shared = data; }}));
   let previews = 0;
   page.on('request', request => { if (request.url().endsWith('/preview')) previews++; });
   await page.route('**/api/v1/articles/*/preview',r=>r.fulfill({json:{html:'<p>Full-frame diffusion models can blur small product labels during denoise passes.</p><h2>How the pipeline works</h2><p>Compute the tightest region around the mask, run inference on the crop alone, and draw back onto the untouched base layer.</p><pre><code class="language-ts">const roi = expandBounds(mask.bounds, 32);\nctx.drawImage(result, roi.x, roi.y);</code></pre><p>This approach reduces memory use while preserving the rest of the image.</p>'}}));
@@ -32,9 +33,17 @@ try{
     console.error(isNative ? 'Expo' : 'Web', errors, (await page.locator('body').innerText()).slice(-700));
     throw error;
   });
+  if (!isNative) {
+    const reel = page.getByRole('article', { name: 'Reel reader' });
+    await reel.dispatchEvent('touchstart', { touches: [{identifier: 1, clientX: 80, clientY: 410}] });
+    await reel.dispatchEvent('touchend', { changedTouches: [{identifier: 1, clientX: 80, clientY: 210}] });
+    await page.getByRole('heading',{name:stories[1].title,exact:true}).waitFor();
+    await page.getByRole('button',{name:'Skip',exact:true}).click();
+    await page.getByRole('heading',{name:stories[0].title,exact:true}).waitFor();
+  }
   assert.equal(previews, 0);
-    await page.getByRole('button', { name: 'Load excerpt', exact: true }).click();
-    await page.getByText('This approach reduces memory use while preserving the rest of the image.',{exact:true}).waitFor();
+  await page.getByRole('button', { name: 'Load excerpt', exact: true }).click();
+  await page.getByText('This approach reduces memory use while preserving the rest of the image.',{exact:true}).waitFor();
   assert.equal(await page.evaluate(()=>document.body.scrollWidth>innerWidth),false);
   await page.screenshot({path:'tmp/reels-redesign/'+(isNative?'mobile-app':'desktop')+'.png'});
   if(!isNative){await page.getByRole('button',{name:'Increase text size'}).click();await page.getByRole('button',{name:'⛶ Focus',exact:true}).click();await page.getByRole('button',{name:'⛶ Focus',exact:true}).click();await page.getByRole('button',{name:'Save quote',exact:true}).click();}
@@ -46,9 +55,21 @@ try{
   await page.getByText('Practice this · 2 min',{exact:true}).waitFor({state:'hidden'});
   await page.getByRole('button',{name:isNative?'Mark read & Next':'Mark read & Next →',exact:true}).click();
   await page.getByRole('heading',{name:stories[1].title,exact:true}).waitFor();
-    assert.equal(previews, 1);
-  if(!isNative){await page.setViewportSize({width:390,height:884});await page.screenshot({path:'tmp/reels-redesign/mobile-web.png'});}
+  assert.equal(previews, 1);
+  if(!isNative){await page.setViewportSize({width:390,height:884});await page.locator('.rr-meta small').waitFor();await page.screenshot({path:'tmp/reels-redesign/mobile-web.png'});}
   else{await page.getByRole('button',{name:/^Tech Reels .*Session /}).click();await page.getByRole('button',{name:'Large',exact:true}).click();await page.getByRole('button',{name:'Close',exact:true}).click();}
+  const button = name => page.getByRole('button',{name,exact:true}).first();
+  await button('Like').click();
+  await button('Liked').waitFor();
+  await button('Add to Smart Revision').click();
+  await button('In Smart Revision').waitFor();
+  if (!isNative) {
+    await button('Share').click();
+    assert.equal(await page.evaluate(()=>window.shared.url),stories[1].url);
+  }
+  await button('Mute ai').click();
+  await page.getByText(/No stories in this view/).first().waitFor();
+  assert.equal(previews,1);
   assert.deepEqual(errors,[]);await page.close();
  }
  console.log('Reels rendering, code blocks, text controls, queue advancement and responsive bounds passed.');

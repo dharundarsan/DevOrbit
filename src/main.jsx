@@ -963,6 +963,7 @@ function App() {
                   }}>Progress stays in this browser.</Typography>}
               <Divider />
               <MenuItem component={RouterLink} to="/app/settings" onClick={() => setAccountAnchor(null)}><ListItemIcon><MuiIcon aria-hidden="true">settings</MuiIcon></ListItemIcon>Settings</MenuItem>
+              {user?.admin && <MenuItem component="a" href="/admin"><ListItemIcon><MuiIcon aria-hidden="true">dashboard</MuiIcon></ListItemIcon>Admin Console</MenuItem>}
               <MenuItem aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'} onClick={changeTheme}>
                 <ListItemIcon><MuiIcon aria-hidden="true">{theme === 'dark' ? 'light_mode' : 'dark_mode'}</MuiIcon></ListItemIcon>{theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
               </MenuItem>

@@ -1,0 +1,131 @@
+<main class="flex-1 px-7 py-5 flex flex-col gap-4">
+        <div class="border-b border-[#2B2A37] flex items-center gap-2 text-[13px] font-medium">
+          <button type="button" class="px-3.5 py-2 text-[#F1EFF8] border-b-2 border-[#C0AAFF]">Audit Logs</button>
+          <button type="button" class="px-3.5 py-2 text-[#A5A2B6]">Admin Access &amp; Permissions</button>
+        </div>
+
+        
+        <section class="rounded-[10px] bg-[#191922] border border-[#2B2A37] p-3 flex flex-wrap items-center gap-2">
+          <select aria-label="Administrator" class="h-8 py-0 pl-2.5 pr-8 rounded-[8px] bg-[#101016] border border-[#2B2A37] text-[12px] text-[#F1EFF8]"><option>Admin: All</option><option>Dharun Darsan</option></select>
+          <select aria-label="Action type" class="h-8 py-0 pl-2.5 pr-8 rounded-[8px] bg-[#101016] border border-[#2B2A37] text-[12px] text-[#F1EFF8]"><option>Action: All</option><option>Credit grant</option><option>Subscription</option><option>Refund</option></select>
+          <select aria-label="Module" class="h-8 py-0 pl-2.5 pr-8 rounded-[8px] bg-[#101016] border border-[#2B2A37] text-[12px] text-[#F1EFF8]"><option>Module: All</option><option>AI Credits</option><option>Billing</option><option>Content</option></select>
+          <select aria-label="Status" class="h-8 py-0 pl-2.5 pr-8 rounded-[8px] bg-[#101016] border border-[#2B2A37] text-[12px] text-[#F1EFF8]"><option>Status: All</option><option>Success</option></select>
+        </section>
+
+        
+        <section class="rounded-[10px] bg-[#191922] border border-[#2B2A37] overflow-hidden">
+          <table class="w-full border-collapse text-left text-[12px]">
+            <thead>
+              <tr class="border-b border-[#2B2A37] text-[11px] uppercase tracking-[0.05em] text-[#A5A2B6]">
+                <th class="py-2.5 pl-4 pr-2">Timestamp</th>
+                <th class="py-2.5 px-2">Administrator</th>
+                <th class="py-2.5 px-2">Action</th>
+                <th class="py-2.5 px-2">Target</th>
+                <th class="py-2.5 px-2">Change summary</th>
+                <th class="py-2.5 px-2">Status</th>
+                <th class="py-2.5 pl-2 pr-4 text-right">Details</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-[#2B2A37]">
+              <tr class="bg-[#302441]/35">
+                <td class="py-2.5 pl-4 pr-2 font-mono-tech text-[#A5A2B6]">10:41:12 AM</td>
+                <td class="py-2.5 px-2 font-medium text-[#F1EFF8]">Dharun Darsan</td>
+                <td class="py-2.5 px-2 text-[#C0AAFF]">Granted 50 AI credits</td>
+                <td class="py-2.5 px-2 font-mono-tech">usr_7b1e44</td>
+                <td class="py-2.5 px-2 text-[#A5A2B6]">Balance 48 → 98</td>
+                <td class="py-2.5 px-2 text-[#75DFB4]">Success</td>
+                <td class="py-2.5 pl-2 pr-4 text-right text-[#C0AAFF]">Inspect</td>
+              </tr>
+              <tr>
+                <td class="py-2.5 pl-4 pr-2 font-mono-tech text-[#A5A2B6]">09:54:03 AM</td>
+                <td class="py-2.5 px-2 font-medium text-[#F1EFF8]">Support Admin</td>
+                <td class="py-2.5 px-2 text-[#F1EFF8]">Extended Pro access 30d</td>
+                <td class="py-2.5 px-2 font-mono-tech">usr_3c9d12</td>
+                <td class="py-2.5 px-2 text-[#A5A2B6]">Expiry +30 days</td>
+                <td class="py-2.5 px-2 text-[#75DFB4]">Success</td>
+                <td class="py-2.5 pl-2 pr-4 text-right text-[#A5A2B6]">Inspect</td>
+              </tr>
+              <tr>
+                <td class="py-2.5 pl-4 pr-2 font-mono-tech text-[#A5A2B6]">09:12:40 AM</td>
+                <td class="py-2.5 px-2 font-medium text-[#F1EFF8]">Finance Admin</td>
+                <td class="py-2.5 px-2 text-[#F1EFF8]">Issued a refund</td>
+                <td class="py-2.5 px-2 font-mono-tech">pay_9912a</td>
+                <td class="py-2.5 px-2 text-[#A5A2B6]">₹199 refunded</td>
+                <td class="py-2.5 px-2 text-[#75DFB4]">Success</td>
+                <td class="py-2.5 pl-2 pr-4 text-right text-[#A5A2B6]">Inspect</td>
+              </tr>
+              <tr>
+                <td class="py-2.5 pl-4 pr-2 font-mono-tech text-[#A5A2B6]">Yesterday</td>
+                <td class="py-2.5 px-2 font-medium text-[#F1EFF8]">Content Manager</td>
+                <td class="py-2.5 px-2 text-[#F1EFF8]">Published learning plan</td>
+                <td class="py-2.5 px-2 font-mono-tech">plan_sys_28</td>
+                <td class="py-2.5 px-2 text-[#A5A2B6]">v2.3 → v2.4</td>
+                <td class="py-2.5 px-2 text-[#75DFB4]">Success</td>
+                <td class="py-2.5 pl-2 pr-4 text-right text-[#A5A2B6]">Inspect</td>
+              </tr>
+              <tr>
+                <td class="py-2.5 pl-4 pr-2 font-mono-tech text-[#A5A2B6]">Yesterday</td>
+                <td class="py-2.5 px-2 font-medium text-[#F1EFF8]">Super Admin</td>
+                <td class="py-2.5 px-2 text-[#F1EFF8]">Changed AI configuration</td>
+                <td class="py-2.5 px-2 font-mono-tech">ai_budget_cap</td>
+                <td class="py-2.5 px-2 text-[#A5A2B6]">Cap ₹18k → ₹20k</td>
+                <td class="py-2.5 px-2 text-[#75DFB4]">Success</td>
+                <td class="py-2.5 pl-2 pr-4 text-right text-[#A5A2B6]">Inspect</td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+
+        
+        <section class="rounded-[10px] bg-[#191922] border border-[#2B2A37] p-4 flex flex-col gap-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-[14px] font-semibold text-[#F1EFF8]">Admin Access &amp; Permission Matrix</h2>
+            <span class="text-[11px] text-[#A5A2B6]">6 roles · MFA enforced for all admins</span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full border-collapse text-left text-[11px]">
+              <thead>
+                <tr class="border-b border-[#2B2A37] text-[#A5A2B6]">
+                  <th class="py-2 pr-3">Permission</th>
+                  <th class="py-2 px-2 text-center">Super Admin</th>
+                  <th class="py-2 px-2 text-center">Support</th>
+                  <th class="py-2 px-2 text-center">Finance</th>
+                  <th class="py-2 px-2 text-center">Content</th>
+                  <th class="py-2 px-2 text-center">Moderator</th>
+                  <th class="py-2 pl-2 text-center">Analyst</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-[#2B2A37] text-[#F1EFF8]">
+                <tr><td class="py-1.5 pr-3">View users / Grant credits</td><td class="text-center text-[#75DFB4]">✓</td><td class="text-center text-[#75DFB4]">✓</td><td class="text-center text-[#75DFB4]">✓</td><td class="text-center text-[#A5A2B6]">View</td><td class="text-center text-[#A5A2B6]">View</td><td class="text-center text-[#A5A2B6]">View</td></tr>
+                <tr><td class="py-1.5 pr-3">Manage subscriptions / Issue refunds</td><td class="text-center text-[#75DFB4]">✓</td><td class="text-center text-[#A5A2B6]">Sub</td><td class="text-center text-[#75DFB4]">✓</td><td class="text-center text-[#A5A2B6]">—</td><td class="text-center text-[#A5A2B6]">—</td><td class="text-center text-[#A5A2B6]">—</td></tr>
+                <tr><td class="py-1.5 pr-3">Edit content / Manage admins / System</td><td class="text-center text-[#75DFB4]">✓</td><td class="text-center text-[#A5A2B6]">—</td><td class="text-center text-[#A5A2B6]">—</td><td class="text-center text-[#75DFB4]">Content</td><td class="text-center text-[#A5A2B6]">—</td><td class="text-center text-[#A5A2B6]">—</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+<aside role="dialog" aria-label="Audit event details" class="fixed top-0 right-0 bottom-0 w-[420px] bg-[#191922] border-l border-[#2B2A37] z-40 flex flex-col justify-between shadow-2xl">
+      <div class="px-5 py-4 border-b border-[#2B2A37] flex items-center justify-between">
+        <div><div class="font-mono-tech text-[14px] font-semibold text-[#C0AAFF]">evt_aud_88412</div><div class="text-[11px] text-[#75DFB4]">Success · 31 Dec 2026, 10:41:12 AM</div></div>
+        <button type="button" aria-label="Close" class="w-8 h-8 rounded-[8px] bg-[#20202C] border border-[#2B2A37] text-[#A5A2B6] flex items-center justify-center">×</button>
+      </div>
+      <div class="flex-1 overflow-y-auto p-5 pb-24 flex flex-col gap-3 text-[12px]">
+        <div class="rounded-[10px] bg-[#101016] border border-[#2B2A37] p-3.5 flex flex-col gap-2">
+          <div class="flex justify-between"><span class="text-[#A5A2B6]">Event ID</span><span class="font-mono-tech">evt_aud_88412</span></div>
+          <div class="flex justify-between"><span class="text-[#A5A2B6]">Administrator</span><span>Dharun Darsan</span></div>
+          <div class="flex justify-between"><span class="text-[#A5A2B6]">Role</span><span class="text-[#C0AAFF]">Super Admin</span></div>
+          <div class="flex justify-between"><span class="text-[#A5A2B6]">Action</span><span>Granted 50 AI credits</span></div>
+          <div class="flex justify-between"><span class="text-[#A5A2B6]">Target user</span><span class="font-mono-tech">usr_7b1e44</span></div>
+          <div class="flex justify-between"><span class="text-[#A5A2B6]">Previous value</span><span class="font-mono-tech">48 credits</span></div>
+          <div class="flex justify-between"><span class="text-[#A5A2B6]">New value</span><span class="font-mono-tech text-[#75DFB4]">98 credits</span></div>
+          <div class="flex justify-between"><span class="text-[#A5A2B6]">Request reference</span><span class="font-mono-tech">req_cf_90418c</span></div>
+        </div>
+        <div class="rounded-[10px] bg-[#101016] border border-[#2B2A37] p-3.5">
+          <div class="text-[#A5A2B6] mb-1">Reason</div>
+          <div class="text-[#F1EFF8]">Goodwill credit grant following Workers AI timeout (#SUP-8841).</div>
+        </div>
+      </div>
+      <div class="px-5 py-3.5 border-t border-[#2B2A37] flex justify-end">
+        <button type="button" class="h-9 px-3.5 rounded-[8px] bg-[#20202C] border border-[#2B2A37] text-[12px] text-[#F1EFF8]">Close</button>
+      </div>
+    </aside>

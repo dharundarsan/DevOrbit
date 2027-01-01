@@ -1,3 +1,4 @@
+process.env.RADAR_SOURCE_IDS = '';
 import assert from 'node:assert/strict';
 import http from 'node:http';
 import { randomUUID } from 'node:crypto';
@@ -143,6 +144,13 @@ try {
     await call('a', '/workspace/actions', repoFollow);
     await db.collection('feed_cache').insertOne({ _id: 'github-radar', status: 'live', nextDue: now + 900000, items: [] });
     await db.collection('repository_snapshots').insertOne({ repoId: 72, id: 72, bucket: 1, observedAt: new Date(now), name: repoFollow.name });
+    const edition = await mobile('/feed/briefing');
+    assert.equal(edition.headers.get('cache-control'), 'private, no-store');
+    assert.equal((await edition.json()).items.length, candidates.length);
+    const briefing = { enabled: false, topics: ['React'], time: '09:00', quietStart: '22:00', quietEnd: '07:00' };
+    await call('a', '/workspace/actions', { type: 'briefing-preferences', ...briefing });
+    assert.deepEqual((await call('a','/workspace')).preferences.briefing, briefing);
+    assert.equal((await call('b','/workspace')).preferences.briefing, undefined);
     const following = await mobile('/github/radar');
     assert.equal(following.headers.get('cache-control'), 'private, no-store');
     assert.equal((await following.json()).items[0].name, repoFollow.name);

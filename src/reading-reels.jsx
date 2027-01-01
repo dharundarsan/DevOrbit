@@ -40,7 +40,7 @@ export default function ReadingReels({
   const current = Math.min(index, Math.max(0, items.length - 1));
   const article = items[current];
   const preview = useRemote(article && requested === article.id ? '/articles/' + article.id + '/preview' : null);
-  const blocks = articleBlocks(preview.data?.html, article?.url);
+  const blocks = articleBlocks(requested === article?.id ? preview.data?.html : null, article?.url);
   const context = article && reelContext(article, state);
   const takeaway = context?.takeaway || (blocks.length ? readerTakeaways(article, blocks)[0] : '');
   const card = article && studyCard(article);
@@ -140,7 +140,7 @@ export default function ReadingReels({
     <Box className="rr-toolbar"><Box><MuiButton type="button" aria-label="Decrease text size" disabled={size <= 14} onClick={() => setSize(size - 1)}>A−</MuiButton><Box component="span">{size}px</Box><MuiButton type="button" aria-label="Increase text size" disabled={size >= 24} onClick={() => setSize(size + 1)}>A+</MuiButton><ToggleButton value="toggle" selected={focus} type="button" onClick={() => setFocus(!focus)}>⛶ Focus</ToggleButton></Box>
       <Box>{[['for-you', 'For you'], ['latest', 'Latest'], ['trending', 'Trending'], ['saved', 'Saved']].map(([id, label]) => <ToggleButton value="toggle" selected={mode === id} type="button" key={id} onClick={() => setMode(id)}>{label}</ToggleButton>)}</Box></Box>
     {remote.error && <Alert severity="error">{remote.error} <MuiButton type="button" onClick={remote.refresh}>Retry</MuiButton></Alert>}
-    {!article ? <Typography component="p" variant="inherit">{remote.loading ? 'Loading stories…' : 'No stories in this view. Change your filters or save an article.'}</Typography> : <Box className="rr-grid">
+    {!article ? <Typography component="p" variant="inherit">{remote.loading ? 'Loading stories…' : 'No stories in this view. Change your filters or save an article.'}{more && <MuiButton onClick={more}>More stories</MuiButton>}</Typography> : <Box className="rr-grid">
       <Box component="article" className="rr-paper" aria-label="Reel reader" key={article.id}
         onTouchStart={e => { touch.current = { y: e.touches[0].clientY, x: e.touches[0].clientX, scroll: window.scrollY }; }}
         onTouchEnd={e => {
@@ -152,10 +152,10 @@ export default function ReadingReels({
         <Box className="rr-session"><Box component="span">Session: {Math.floor(seconds / 60)} min · {current + 1} of {items.length}</Box><Box component="span">{article.minutes ? readingLabel(article) + ' read' : ''}</Box></Box>
         <Box component="header"><Box className="rr-meta"><Box component="span">{article.source}</Box><Typography component="small" variant="inherit">{[article.author, storyDate(article)].filter(Boolean).join(' • ')}</Typography></Box><Typography component="h2" variant="inherit">{article.title}</Typography></Box>
         <Typography component="div" variant="body2" color="text.secondary" sx={{ mb: 1.5 }}>
-          {[article.categories?.[0], storyDate(article), ...(article.topics || []).slice(0, 3)].filter(Boolean).join(' · ')}
+          {[article.categories?.[0], ...(article.topics || []).slice(0, 3)].filter(Boolean).join(' · ')}
         </Typography>
         <Story article={article} state={state} />
-        {context.impact && context.brief && <Typography sx={{ mb: 2 }}><strong>Why it matters</strong> · {context.impact}</Typography>}
+        {context.impact && (context.brief || !context.plan) && <Typography sx={{ mb: 2 }}><strong>Why it matters</strong> · {context.impact}</Typography>}
         {blocks[0]?.type === 'paragraph' && <Box className="ar-prose rr-prose"><>{blocks.slice(0, 1).map((block, index) => {
               const content = <>{articleTextRuns(block.runs).map((run, i) => run.url ? <MuiLink key={i} href={run.url} target="_blank" rel="noopener noreferrer"><Typography component={run.code ? 'code' : 'span'} variant="inherit" sx={{
                     fontWeight: run.bold ? 'bold' : undefined,
@@ -206,7 +206,7 @@ export default function ReadingReels({
           {requested !== article.id && <MuiButton onClick={() => requestPreview(article.id)}>Load excerpt</MuiButton>}
           <MuiButton component={RouterLink} to={'/app/feed/' + article.id} state={{ article, fromFeed: true }}>Open Article Reader</MuiButton>
           <MuiButton component={RouterLink} to={'/app/feed/' + article.id} state={{ article, fromFeed: true, ask: true }}>Ask AI</MuiButton>
-          <MuiButton aria-pressed={!!record.liked} onClick={() => simple({ type: 'article', id: article.id, value: 'liked', enabled: !record.liked })}>{record.liked ? 'Liked' : 'Like'}</MuiButton>
+          <MuiButton aria-pressed={!!record.liked} onClick={() => simple({ type: 'article', id: article.id, value: 'liked', enabled: !record.liked }, articleOptions(article))}>{record.liked ? 'Liked' : 'Like'}</MuiButton>
           <MuiButton disabled={pending} onClick={() => simple({ type: 'note', item: { title: article.title.slice(0, 120), body: article.url, tag: 'Tech Feed', url: article.url } }, { message: 'Link saved to Vault.' })}>Save link to Vault</MuiButton>
           <MuiButton onClick={share}>Share</MuiButton>
           <MuiButton disabled={pending || added} onClick={() => simple(card)}>{added ? 'In Smart Revision' : 'Add to Smart Revision'}</MuiButton>
