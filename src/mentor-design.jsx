@@ -1,3 +1,4 @@
+import {Voice,useRecording} from './voice/Voice.jsx';
 import { muiMarkdownComponents, muiMarkdownTree } from "./markdown.js";
 import { List, ListItem, ListItemButton, IconButton, Chip as MuiChip, DialogContent, DialogActions, DialogTitle, Tabs, Tab, Dialog as MuiDialog, Alert, Box, Checkbox, Button as MuiButton, Icon as MuiIcon, Link as MuiLink, Paper, ToggleButton, Typography, FormControlLabel, TextField } from '@mui/material';
 import { Suspense, lazy, useEffect, useRef, useState } from 'react';
@@ -146,6 +147,8 @@ export function MentorExperience({
   const sessions = user ? state.mentorSessions ?? [] : [];
   const [selected, setSelected] = useState(initialSessionId);
   const [modeId, setMode] = useState(initialTopic ? 'hint' : 'tutor');
+  const recording = useRecording();
+  const [replyLanguage,setReplyLanguage]=useState("");
   const [question, setQuestion] = useState(initialTopic ? `Give me a hint for ${initialTopic}.` : '');
   const [consent, setConsent] = useState(false);
   const [includeContext, setIncludeContext] = useState(true);
@@ -249,7 +252,12 @@ export function MentorExperience({
   }
   async function send(event) {
     event.preventDefault();
-    if (current.current || busy || gated || !consent || !question.trim() || capacity) return;
+    if (recording || current.current || busy || gated || !consent || !question.trim() || capacity) return;
+    const instruction = replyLanguage ? '\nPlease respond in ' + replyLanguage + '.' : '';
+    if (question.trim().length + instruction.length > mentorLimits.question) {
+      setError('Shorten the question or use the default response language to stay within the message limit.');
+      return;
+    }
     const sessionId = selected || crypto.randomUUID();
     const controller = new AbortController();
     const version = ++generation.current;
@@ -279,7 +287,7 @@ export function MentorExperience({
         signal: controller.signal,
         data: {
           mode: mode.provider,
-          prompt: mentorPrompt(turn.question, turns, includeContext ? data : null),
+          prompt: mentorPrompt(turn.question + instruction, turns, includeContext ? data : null),
           ...(geminiKey ? { gemini: { owner: user.id, key: geminiKey } } : {}),
           consent: true
         }
@@ -393,14 +401,21 @@ export function MentorExperience({
               setError(failure.message);
             }
           }} />)}</Box>}
-      <Box component="form" className="am-panel am-composer" onSubmit={send}><Box className="am-composer-meta"><ToggleButton value="toggle" type="button" className="am-context-chip" selected={includeContext} title="Include only the displayed plan topic, target role and experience level with your question." disabled={busy} onClick={() => setIncludeContext(value => !value)} size="small"><MuiIcon baseClassName="material-symbols-outlined" className="am-icon" aria-hidden="true">{'attach_file'}</MuiIcon> Context: {includeContext ? data.topic || 'General learning' : 'Not attached'}</ToggleButton><Typography component="small" variant="inherit">Mode: {mode.title}</Typography></Box><TextField multiline inputRef={input} required value={question} onChange={event => setQuestion(event.target.value)} rows={3} placeholder="Ask a follow-up or paste code..." disabled={busy} slotProps={{
+      <Box component="form" className="am-panel am-composer" onSubmit={send}><Box className="am-composer-meta"><ToggleButton value="toggle" type="button" className="am-context-chip" selected={includeContext} title="Include only the displayed plan topic, target role and experience level with your question." disabled={busy} onClick={() => setIncludeContext(value => !value)} size="small"><MuiIcon baseClassName="material-symbols-outlined" className="am-icon" aria-hidden="true">{'attach_file'}</MuiIcon> Context: {includeContext ? data.topic || 'General learning' : 'Not attached'}</ToggleButton><Typography component="small" variant="inherit">Mode: {mode.title}</Typography></Box><TextField multiline inputRef={input} required value={question} onChange={event => setQuestion(event.target.value)} rows={3} placeholder="Ask a question, paste code or use your voice…" disabled={busy} slotProps={{
             htmlInput: {
               "aria-label": "Question or selected context",
               "maxLength": mentorLimits.question
             }
           }} size="small" fullWidth={true} sx={{
             minWidth: 0
-          }} /><Box className="am-composer-footer"><Typography component="small" variant="inherit" className="am-desktop">Verify important details in the response.</Typography><FormControlLabel control={<Checkbox size="small" checked={consent} onChange={event => setConsent(event.target.checked)} disabled={busy} slotProps={{
+          }} />
+      <div className="voice-choice"><Voice key={[user?.id,selected,modeId,initialTopic].join(':')} value={question} onChange={setQuestion} limit={mentorLimits.question} disabled={busy} label="Ask using your voice" />
+        <select className="voice-lang" aria-label="Response language" disabled={busy||recording} value={replyLanguage} onChange={e=>setReplyLanguage(e.target.value)}>
+          <option value="">Response language · Default</option>
+          {['English','Tamil','Hindi','Telugu','Kannada','Malayalam','Marathi','Urdu'].map(name=><option key={name} value={name}>Respond in {name}</option>)}
+        </select>
+      </div>
+      <Box className="am-composer-footer"><Typography component="small" variant="inherit" className="am-desktop">Verify important details in the response.</Typography><FormControlLabel control={<Checkbox size="small" checked={consent} onChange={event => setConsent(event.target.checked)} disabled={busy} slotProps={{
               input: {
                 "aria-label": 'Allow sending this question to ' + provider
               }
@@ -411,7 +426,7 @@ export function MentorExperience({
             }} />{busy ? <MuiButton variant="outlined" type="button" onClick={() => {
               stop(true);
               setNotice('Request cancelled. Your question is still in the composer.');
-            }}>Cancel response</MuiButton> : <MuiButton type="submit" disabled={gated || !question.trim() || !consent || Boolean(capacity)} variant="contained"><MuiIcon baseClassName="material-symbols-outlined" className="am-icon" aria-hidden="true">{'auto_awesome'}</MuiIcon> Ask mentor</MuiButton>}</Box>{includeContext && data.role && <Typography component="small" variant="inherit" className="am-context-disclosure am-desktop">Includes the plan topic and displayed interview goal. Turn Context off to send only your question and conversation.</Typography>}{error || capacity ? <Alert severity="error" className="error">{error || capacity}</Alert> : null}{notice && <Typography component="p" variant="inherit" role="status" className="am-muted">{notice}</Typography>}</Box>
+            }}>Cancel response</MuiButton> : <MuiButton type="submit" disabled={recording || gated || !question.trim() || !consent || Boolean(capacity)} variant="contained"><MuiIcon baseClassName="material-symbols-outlined" className="am-icon" aria-hidden="true">{'auto_awesome'}</MuiIcon> Ask mentor</MuiButton>}</Box>{includeContext && data.role && <Typography component="small" variant="inherit" className="am-context-disclosure am-desktop">Includes the plan topic and displayed interview goal. Turn Context off to send only your question and conversation.</Typography>}{error || capacity ? <Alert severity="error" className="error">{error || capacity}</Alert> : null}{notice && <Typography component="p" variant="inherit" role="status" className="am-muted">{notice}</Typography>}</Box>
       <FormControlLabel control={<Checkbox size="small" checked={includeContext} disabled={busy} onChange={event => setIncludeContext(event.target.checked)} slotProps={{
           input: {
             "aria-label": "Include the displayed plan topic and interview goal"

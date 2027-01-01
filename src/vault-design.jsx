@@ -1,3 +1,5 @@
+import {Voice,Mic,useRecording} from './voice/Voice.jsx';
+import {VoiceNote} from './voice/VoiceNote.jsx';
 import { Chip as MuiChip, DialogTitle, IconButton, Accordion, AccordionSummary, AccordionDetails, Dialog as MuiDialog, Alert, Box, InputBase, Button as MuiButton, Icon as MuiIcon, Link as MuiLink, ToggleButton, ToggleButtonGroup, Typography, TextField, ListItemButton } from '@mui/material';
 import { distinctFlashcards } from '../shared/flashcard-identity.js';
 import { useEffect, useRef, useState } from 'react';
@@ -29,6 +31,8 @@ export default function VaultDesign() {
   const items = state.notes.filter(n => (filter === 'All' || category(n) === filter) && [n.title, n.tag, n.body, n.why, n.example].join(' ').toLowerCase().includes(query.toLowerCase())).slice().sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
   const note = items.find(n => n.id === selected) || items[0];
   const cards = uniqueCards.filter(c => c.noteId === note?.id);
+  const recording = useRecording();
+  const [capture, setCapture] = useState(false);
   const [draft, D] = useState({});
   useEffect(() => {
     const add = () => edit(),
@@ -77,7 +81,9 @@ export default function VaultDesign() {
       B(false);
     }
   }
-  return <Box className="vault-design"><Box component="header" className="kv-heading"><Box><Typography component="h1" variant="inherit">Knowledge vault</Typography><Typography component="p" variant="inherit">Keep your explanations, real-world applications, and trade-offs structured for fast recall.</Typography></Box><Box className="kv-toolbar"><Typography component="small" variant="inherit">{state.notes.length} notes · {uniqueCards.length} flashcards</Typography><MuiButton variant="outlined" type="button" onClick={() => downloadJSON('devorbit-notes.json', state.notes)}><MuiIcon baseClassName="material-symbols-outlined" className="kv-icon" aria-hidden="true">{'download'}</MuiIcon> Export notes</MuiButton><MuiButton variant="contained" type="button" onClick={() => edit()}>+ New note</MuiButton></Box></Box>
+  return <Box className="vault-design"><Box component="header" className="kv-heading"><Box><Typography component="h1" variant="inherit">Knowledge vault</Typography><Typography component="p" variant="inherit">Keep your explanations, real-world applications, and trade-offs structured for fast recall.</Typography></Box><Box className="kv-toolbar"><Typography component="small" variant="inherit">{state.notes.length} notes · {uniqueCards.length} flashcards</Typography><MuiButton variant="outlined" type="button" onClick={() => downloadJSON('devorbit-notes.json', state.notes)}><MuiIcon baseClassName="material-symbols-outlined" className="kv-icon" aria-hidden="true">{'download'}</MuiIcon> Export notes</MuiButton><MuiButton className="voice-note-button" variant="outlined" startIcon={<Mic/>} onClick={()=>setCapture(true)}>Voice note</MuiButton>
+      {capture&&<VoiceNote onClose={()=>setCapture(false)} onUse={fields=>{setCapture(false);edit();D(d=>({...d,...fields}))}}/>}
+      <MuiButton variant="contained" type="button" onClick={() => edit()}>+ New note</MuiButton></Box></Box>
  {state.notes.length > 0 && <Box className="kv-filters"><TextField placeholder="Search private notes, tags, or trade-offs..." value={query} onChange={e => Q(e.target.value)} slotProps={{
         htmlInput: {
           "aria-label": "Search private notes"
@@ -143,6 +149,7 @@ export default function VaultDesign() {
             id: note.id
           }))}><Box component="span" className="kv-danger">Delete note</Box></MuiButton></Box></Box> : <Box component="form" className="kv-dialog-body" onSubmit={e => {
         e.preventDefault();
+        if(recording)return;
         run(async () => {
           if (modal === 'card') {
             await act({
@@ -182,7 +189,7 @@ export default function VaultDesign() {
               }
             }} sx={{
               minWidth: 0
-            }} /></Box>{<TextField label={'Question (Front)'} value={draft['front'] || ''} required={true} multiline={false} minRows={false ? 3 : undefined} type={'front' === 'url' ? 'url' : 'text'} onChange={e => D({
+            }} /></Box><div>{<TextField label={'Question (Front)'} value={draft['front'] || ''} required={true} multiline={false} minRows={false ? 3 : undefined} type={'front' === 'url' ? 'url' : 'text'} onChange={e => D({
             ...draft,
             ['front']: e.target.value
           })} fullWidth size="small" slotProps={{
@@ -192,7 +199,7 @@ export default function VaultDesign() {
             }
           }} sx={{
             minWidth: 0
-          }} />}{<TextField label={'Answer (Back)'} value={draft['back'] || ''} required={true} multiline={true} minRows={true ? 3 : undefined} type={'back' === 'url' ? 'url' : 'text'} onChange={e => D({
+          }} />}<Voice label="Dictate question" value={draft.front||''} limit={300} disabled={busy} onChange={text=>D(d=>({...d,front:text}))}/></div><div>{<TextField label={'Answer (Back)'} value={draft['back'] || ''} required={true} multiline={true} minRows={true ? 3 : undefined} type={'back' === 'url' ? 'url' : 'text'} onChange={e => D({
             ...draft,
             ['back']: e.target.value
           })} fullWidth size="small" slotProps={{
@@ -202,7 +209,7 @@ export default function VaultDesign() {
             }
           }} sx={{
             minWidth: 0
-          }} />}</> : <>{<TextField label={'Note title'} value={draft['title'] || ''} required={true} multiline={false} minRows={false ? 3 : undefined} type={'title' === 'url' ? 'url' : 'text'} onChange={e => D({
+          }} />}<Voice label="Dictate answer" value={draft.back||''} limit={6000} disabled={busy} onChange={text=>D(d=>({...d,back:text}))}/></div></> : <>{<TextField label={'Note title'} value={draft['title'] || ''} required={true} multiline={false} minRows={false ? 3 : undefined} type={'title' === 'url' ? 'url' : 'text'} onChange={e => D({
             ...draft,
             ['title']: e.target.value
           })} fullWidth size="small" slotProps={{
@@ -235,7 +242,7 @@ export default function VaultDesign() {
               }
             }} sx={{
               minWidth: 0
-            }} />}</Box>{<TextField label={'Application'} value={draft['body'] || ''} required={true} multiline={true} minRows={true ? 3 : undefined} type={'body' === 'url' ? 'url' : 'text'} onChange={e => D({
+            }} />}</Box><div>{<TextField label={'Application'} value={draft['body'] || ''} required={true} multiline={true} minRows={true ? 3 : undefined} type={'body' === 'url' ? 'url' : 'text'} onChange={e => D({
             ...draft,
             ['body']: e.target.value
           })} fullWidth size="small" slotProps={{
@@ -245,7 +252,7 @@ export default function VaultDesign() {
             }
           }} sx={{
             minWidth: 0
-          }} />}{<TextField label={'Trade-off or edge case'} value={draft['why'] || ''} required={false} multiline={true} minRows={true ? 3 : undefined} type={'why' === 'url' ? 'url' : 'text'} onChange={e => D({
+          }} />}<Voice label="Dictate application" value={draft.body||''} limit={10000} disabled={busy} onChange={text=>D(d=>({...d,body:text}))}/></div><div>{<TextField label={'Trade-off or edge case'} value={draft['why'] || ''} required={false} multiline={true} minRows={true ? 3 : undefined} type={'why' === 'url' ? 'url' : 'text'} onChange={e => D({
             ...draft,
             ['why']: e.target.value
           })} fullWidth size="small" slotProps={{
@@ -255,7 +262,7 @@ export default function VaultDesign() {
             }
           }} sx={{
             minWidth: 0
-          }} />}<Accordion defaultExpanded={Boolean(draft.example)}><AccordionSummary expandIcon={<MuiIcon aria-hidden="true">{'expand_more'}</MuiIcon>}>Code example (optional)</AccordionSummary><AccordionDetails sx={{
+          }} />}<Voice label="Dictate trade-off" value={draft.why||''} limit={3000} disabled={busy} onChange={text=>D(d=>({...d,why:text}))}/></div><Accordion defaultExpanded={Boolean(draft.example)}><AccordionSummary expandIcon={<MuiIcon aria-hidden="true">{'expand_more'}</MuiIcon>}>Code example (optional)</AccordionSummary><AccordionDetails sx={{
               p: 0
             }}>{<TextField label={'Code example'} value={draft['example'] || ''} required={false} multiline={true} minRows={true ? 3 : undefined} type={'example' === 'url' ? 'url' : 'text'} onChange={e => D({
                 ...draft,
@@ -277,7 +284,7 @@ export default function VaultDesign() {
             }
           }} sx={{
             minWidth: 0
-          }} />}</>}{error ? <Alert severity="error" className="error">{error}</Alert> : null}<Box component="footer"><Typography component="small" variant="inherit">{modal === 'card' ? 'Auto-linked to this Knowledge Vault note' : 'Your note stays in your private workspace.'}</Typography><MuiButton variant="outlined" type="button" disabled={busy} onClick={() => M(null)}>Cancel</MuiButton><MuiButton type="submit" disabled={busy} variant="contained">{busy ? 'Saving…' : modal === 'card' ? 'Save to Smart Revision' : modal === 'edit' ? 'Save changes' : 'Create note'}</MuiButton></Box></Box>}
+          }} />}</>}{error ? <Alert severity="error" className="error">{error}</Alert> : null}<Box component="footer"><Typography component="small" variant="inherit">{modal === 'card' ? 'Auto-linked to this Knowledge Vault note' : 'Your note stays in your private workspace.'}</Typography><MuiButton variant="outlined" type="button" disabled={busy} onClick={() => M(null)}>Cancel</MuiButton><MuiButton type="submit" disabled={busy||recording} variant="contained">{busy ? 'Saving…' : modal === 'card' ? 'Save to Smart Revision' : modal === 'edit' ? 'Save changes' : 'Create note'}</MuiButton></Box></Box>}
     </MuiDialog>}
  </Box>;
 }

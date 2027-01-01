@@ -1,3 +1,5 @@
+import {Voice,useRecording} from './voice/Voice.jsx';
+import {SpokenInterview} from './voice/SpokenInterview.jsx';
 import { Accordion, AccordionSummary, AccordionDetails, Alert, Box, Button as MuiButton, Chip as MuiChip, Icon as MuiIcon, Paper, Typography, TextField } from '@mui/material';
 import { useState } from 'react';
 import { Link as RouterLink } from 'react-router-dom';
@@ -154,6 +156,8 @@ export function MockInterview() {
   const role = state.preferences.interview?.role ?? 'Backend engineer';
   const scenario = mockScenario(role);
   const minutes = Math.min(40, state.preferences.dailyMinutes);
+  const [spoken,setSpoken]=useState(false);
+  const recording=useRecording();
   const [reflection, setReflection] = useState('');
   const [saved, setSaved] = useState(false);
   const save = useSubmit(async () => {
@@ -168,7 +172,10 @@ export function MockInterview() {
     });
     setSaved(true);
   });
+  if(spoken)return <SpokenInterview role={role} minutes={minutes} onExit={()=>setSpoken(false)}/>;
   return <> <Box component="header" className="page-heading"><Box>{role && <Typography component="div" variant="inherit" className="eyebrow">{role}</Typography>}<Typography component="h1" variant="inherit">{"Mock interview"}</Typography><Typography component="p" variant="inherit">{"A self-guided rehearsal. Speak your reasoning aloud and use a timer. Your reflection is self-assessed."}</Typography></Box>{<MuiButton variant="outlined" component={RouterLink} to="/app/today">Back to Today</MuiButton>}</Box>
+    <div className="voice-card voice-choice"><div><h2>Spoken interview</h2><p>Practise five answers aloud or by typing. Review your transcript and request optional AI feedback.</p></div><MuiButton disabled={recording} variant="contained" onClick={()=>setSpoken(true)}>Start spoken interview</MuiButton></div>
+    <h2>Self-guided practice</h2>
     <Box sx={{
       display: "grid",
       alignContent: "start",
@@ -205,7 +212,7 @@ export function MockInterview() {
             alignItems: "center",
             gap: 1,
             flexWrap: "wrap"
-          }}><MuiButton variant="outlined" component={RouterLink} to="/app/vault">Open reflection</MuiButton><MuiButton variant="outlined" component={RouterLink} to="/app/revision?view=flashcards">Create a revision card</MuiButton></Box></Box> : <Box component="form" onSubmit={save.submit} sx={{
+          }}><MuiButton variant="outlined" component={RouterLink} to="/app/vault">Open reflection</MuiButton><MuiButton variant="outlined" component={RouterLink} to="/app/revision?view=flashcards">Create a revision card</MuiButton></Box></Box> : <Box component="form" onSubmit={recording?e=>e.preventDefault():save.submit} sx={{
           display: "grid",
           gap: 1.75
         }}><TextField multiline required rows={6} placeholder="What did you explain well? Which assumption, edge case or trade-off needs work?" value={reflection} onChange={event => setReflection(event.target.value)} slotProps={{
@@ -215,6 +222,6 @@ export function MockInterview() {
             }
           }} label={"Your mock reflection"} fullWidth size="small" sx={{
             minWidth: 0
-          }} />{save.error ? <Alert severity="error" className="error">{save.error}</Alert> : null}<Box><MuiButton variant="contained" type="submit" disabled={save.pending}>Save mock reflection</MuiButton></Box></Box>}</Paper></Box>
+          }} /><Voice value={reflection} onChange={setReflection} label="Dictate reflection" disabled={save.pending}/>{save.error ? <Alert severity="error" className="error">{save.error}</Alert> : null}<Box><MuiButton variant="contained" type="submit" disabled={save.pending||recording}>Save mock reflection</MuiButton></Box></Box>}</Paper></Box>
   </>;
 }
