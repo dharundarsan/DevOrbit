@@ -1,3 +1,9 @@
+import { BrowserRouter, useLocation, useNavigate } from 'react-router-dom';
+import { CssBaseline, ThemeProvider, Skeleton, LinearProgress, StyledEngineProvider } from '@mui/material';
+import { workspaceThemes } from '../theme';
+import { Analytics } from './Analytics';
+import { Button } from './Controls';
+import { Link } from 'react-router-dom';
 import React, { useEffect, useState, useRef, lazy, Suspense } from 'react';
 import { createRoot } from 'react-dom/client';
 import {
@@ -36,7 +42,7 @@ const Preview = import.meta.env.DEV ? lazy(() => import('./Preview')) : null;
 const groups = {
   Workspace: [
     ['overview', 'Overview', LayoutGrid],
-    ['analytics', 'Analytics', ChartNoAxesCombined, 13],
+    ['analytics', 'Analytics', ChartNoAxesCombined],
     ['users', 'Users', Users],
   ],
   Monetization: [
@@ -47,7 +53,7 @@ const groups = {
     ['promotions', 'Promotions', Tag, 15],
   ],
   Platform: [
-    ['ai', 'AI Operations', Cpu, 16],
+    ['ai', 'AI Operations', Cpu],
     ['content', 'Content', Files, 19],
     ['community', 'Community', MessagesSquare, 23],
     ['competitions', 'Competitions', Trophy, 23],
@@ -67,21 +73,6 @@ const navigation = Object.entries(groups)
   .map(([name, items]) => [name, items.filter(([key, , , design]) => demo || !design || key === 'system')])
   .filter(([, items]) => items.length);
 const links = navigation.flatMap(([, items]) => items);
-const [page = 'overview', sub] = location.pathname
-  .slice(root.length + 1)
-  .split('/')
-  .filter(Boolean);
-const [, title, , preview] = links.find((l) => l[0] === page) || links[0];
-const batch = Math.max(1, parseInt(new URLSearchParams(location.search).get('batch')) || 1);
-const detail = {
-  'ai/requests': 17,
-  'ai/configuration': 18,
-  'content/editor': 20,
-  'content/problems': 21,
-  'content/feed': 22,
-  'audit/example': 28,
-}[page + '/' + sub];
-document.title = title + ' · DevOrbit Admin';
 function Health() {
   const [checks, show] = useState(null);
   async function run() {
@@ -108,9 +99,9 @@ function Health() {
     <main>
       <div className="spread wrap">
         <h1>System Health</h1>
-        <button disabled={!checks} onClick={run}>
+        <Button disabled={!checks} onClick={run}>
           Run checks
-        </button>
+        </Button>
       </div>
       <section>
         <h2>Service configuration</h2>
@@ -125,30 +116,74 @@ function Health() {
     </main>
   );
 }
-function Admin() {
+function App() {
+  const [light, theme] = useState(localStorage.adminTheme === 'light');
+  return (
+    <ThemeProvider theme={workspaceThemes[light ? 'light' : 'dark']}>
+      <CssBaseline />
+      <Admin light={light} theme={theme} />
+    </ThemeProvider>
+  );
+}
+function Admin({ light, theme }) {
+  const location = useLocation(),
+    navigate = useNavigate();
+  const [page = 'overview', sub] = location.pathname
+    .slice(root.length + 1)
+    .split('/')
+    .filter(Boolean);
+  const [, title, , preview] = links.find((l) => l[0] === page) || links[0];
+  const batch = Math.max(1, parseInt(new URLSearchParams(location.search).get('batch')) || 1);
+  const detail = {
+    'ai/requests': 17,
+    'ai/configuration': 18,
+    'content/editor': 20,
+    'content/problems': 21,
+    'content/feed': 22,
+    'audit/example': 28,
+  }[page + '/' + sub];
+  useEffect(() => {
+    document.title = title + ' · DevOrbit Admin';
+  }, [title]);
+
   const [state, set] = useState(null),
     [error, fail] = useState(''),
     [modal, open] = useState(null),
-    [light, theme] = useState(localStorage.adminTheme === 'light'),
     [fold, toggle] = useState(false),
     [q, search] = useState(''),
     [message, notify] = useState('');
   const input = useRef();
-  async function load() {
-    try {
-      const snapshot = demo ? samples() : await request('admin?page=' + batch);
-      if (!demo && page === 'users' && sub) {
-        const detail = await request('admin/users/' + encodeURIComponent(sub));
-        snapshot.users = [detail, ...snapshot.users.filter((u) => u.id !== detail.id)];
-      }
-      set(snapshot);
-      fail('');
-    } catch (e) {
-      fail(e.message);
-    }
-  }
+  const [revision, refresh] = useState(0);
+  const profile = page === 'users' ? sub : undefined;
+  const load = () => refresh((n) => n + 1);
+  React.useLayoutEffect(() => {
+    open(null);
+    search('');
+    window.scrollTo(0, 0);
+    if (matchMedia('(max-width:960px)').matches) toggle(false);
+  }, [location.key]);
   useEffect(() => {
-    load();
+    let current = true;
+    async function read() {
+      try {
+        const [snapshot, person] = await Promise.all([
+          demo ? samples() : request('admin?page=' + batch),
+          !demo && profile ? request('admin/users/' + encodeURIComponent(profile)) : null,
+        ]);
+        if (current) {
+          set({ ...snapshot, batch, person });
+          fail('');
+        }
+      } catch (e) {
+        if (current) fail(e.message);
+      }
+    }
+    read();
+    return () => {
+      current = false;
+    };
+  }, [batch, profile, revision]);
+  useEffect(() => {
     function key(e) {
       if ((e.ctrlKey || e.metaKey) && e.key === 'k') {
         e.preventDefault();
@@ -162,7 +197,8 @@ function Admin() {
     document.addEventListener('keydown', key);
     return () => document.removeEventListener('keydown', key);
   }, []);
-  useEffect(() => {
+  React.useLayoutEffect(() => {
+    document.documentElement.style.backgroundColor = light ? '#f7f6fb' : '#101016';
     document.body.classList.toggle('light', light);
     localStorage.adminTheme = light ? 'light' : 'dark';
   }, [light]);
@@ -174,14 +210,14 @@ function Admin() {
     if (demo) set(simulate(state, cmd));
     else {
       await request('admin', cmd);
-      await load();
+      load();
     }
     open(null);
     notify(demo ? 'Demo updated in this tab' : 'Account updated');
   }
   if (error || !state)
     return (
-      <div className="gate">
+      <div className="gate" id="main-content">
         <section>
           <img src="/devorbit.svg" width="44" />
           <h1>DevOrbit Admin</h1>
@@ -191,7 +227,7 @@ function Admin() {
               <a className="btn primary" href="/login">
                 Sign in
               </a>
-              <button onClick={load}>Retry</button>
+              <Button onClick={load}>Retry</Button>
             </div>
           )}
         </section>
@@ -211,23 +247,23 @@ function Admin() {
   const logout = async () => {
     try {
       if (!demo) await request('auth/logout', {});
-      location.assign(demo ? '/admin' : '/login');
+      window.location.assign(demo ? '/admin' : '/login');
     } catch (e) {
       notify(e.message);
     }
   };
   return (
     <div className={'shell ' + (fold ? 'fold' : '')}>
-      {fold && <button className="veil" aria-label="Close navigation" onClick={() => toggle(false)} />}
+      {fold && <Button className="veil" aria-label="Close navigation" onClick={() => toggle(false)} />}
       <aside className="rail">
-        <a className="brand row" href={href('overview')}>
+        <Link className="brand row" to={href('overview')}>
           <b className="logo">
             <img width="21" src="/devorbit.svg" />
           </b>
           <div>
             DevOrbit<small>Admin Console</small>
           </div>
-        </a>
+        </Link>
         <div className="env">
           <i />
           {demo ? 'Demo · Sample data' : 'Live accounts'}
@@ -237,16 +273,16 @@ function Admin() {
             <div key={g}>
               <small>{g}</small>
               {items.map(([k, n, I, p]) => (
-                <a
+                <Link
                   key={k}
                   title={demo && p ? n + ' · Design preview' : n}
                   aria-current={page === k ? 'page' : undefined}
-                  href={href(k)}
+                  to={href(k)}
                 >
                   <I />
                   {n}
                   {demo && k === 'support' && <em>12</em>}
-                </a>
+                </Link>
               ))}
             </div>
           ))}
@@ -257,17 +293,17 @@ function Admin() {
             {state.actor}
             <small>Administrator</small>
           </div>
-          <button title={demo ? 'Exit demo' : 'Sign out'} onClick={logout}>
+          <Button title={demo ? 'Exit demo' : 'Sign out'} onClick={logout}>
             <LogOut />
-          </button>
+          </Button>
         </div>
       </aside>
       <div id="main-content" className="surface">
         <header className="top spread">
           <div className="row">
-            <button title="Toggle navigation" onClick={() => toggle(!fold)}>
+            <Button title="Toggle navigation" onClick={() => toggle(!fold)}>
               <PanelLeft />
-            </button>
+            </Button>
             <span>Admin</span> / <strong>{title}</strong>
           </div>
           <div className="finder">
@@ -278,47 +314,54 @@ function Admin() {
               value={q}
               onChange={(e) => search(e.target.value)}
               onKeyDown={(e) => {
-                if (e.key === 'Enter' && results[0]) location.href = href(results[0][0]);
+                if (e.key === 'Enter' && results[0]) navigate(href(results[0][0]));
               }}
             />
             <kbd>Ctrl K</kbd>
             {q && (
               <section>
                 {results.slice(0, 8).map(([key, n]) => (
-                  <a key={key} href={href(key)}>
+                  <Link key={key} to={href(key)}>
                     {n}
-                  </a>
+                  </Link>
                 ))}
                 {!results.length && 'No matches in this batch'}
-                <button onClick={() => search('')}>
+                <Button onClick={() => search('')}>
                   <X /> Close
-                </button>
+                </Button>
               </section>
             )}
           </div>
           <div className="row">
-            <button title="Switch theme" onClick={() => theme(!light)}>
+            <Button title="Switch theme" onClick={() => theme(!light)}>
               {light ? <Moon /> : <Sun />}
-            </button>
-            <button title="Refresh" onClick={load}>
+            </Button>
+            <Button title="Refresh" onClick={load}>
               <RefreshCw />
-            </button>
-            <a className="btn" title="Recent changes" href={href('audit')}>
+            </Button>
+            <Link className="btn" title="Recent changes" to={href('audit')}>
               <Bell />
-            </a>
+            </Link>
             <b className="avatar">{initials(state.actor)}</b>
           </div>
         </header>
-        {!demo && (!links.some(([key]) => key === page) || detail) ? (
+        {state.batch !== batch || (!demo && profile && state.person?.id !== profile && !error) ? (
+          <main>
+            <LinearProgress />
+            <Skeleton height={160} />
+          </main>
+        ) : page === 'analytics' || (page === 'ai' && !sub) ? (
+          <Analytics key={page} page={page} revision={revision} />
+        ) : !demo && (!links.some(([key]) => key === page) || detail) ? (
           <main>
             <h1>Page unavailable</h1>
-            <a href="/admin/users">Manage live accounts</a>
+            <Link to="/admin/users">Manage live accounts</Link>
           </main>
         ) : page === 'system' && !demo ? (
           <Health />
         ) : demo && (preview || detail) ? (
           <Suspense fallback="Loading design…">
-            <Preview number={detail || preview} page={page} notify={notify} />
+            <Preview key={location.pathname} number={detail || preview} page={page} notify={notify} />
           </Suspense>
         ) : page === 'settings' ? (
           <main>
@@ -331,26 +374,26 @@ function Admin() {
                   : 'Only the verified owner account can manage users.'}
               </p>
               <div className="row wrap">
-                <button onClick={() => theme(!light)}>Use {light ? 'dark' : 'light'} theme</button>
+                <Button onClick={() => theme(!light)}>Use {light ? 'dark' : 'light'} theme</Button>
                 {demo && (
-                  <button
+                  <Button
                     onClick={() => {
                       sessionStorage.removeItem('devorbit-admin-demo-v1');
                       load();
                     }}
                   >
                     Reset demo
-                  </button>
+                  </Button>
                 )}
                 <a href="/app/today">
                   Open DevOrbit <ChevronRight />
                 </a>
-                <button onClick={logout}>{demo ? 'Exit demo' : 'Sign out'}</button>
+                <Button onClick={logout}>{demo ? 'Exit demo' : 'Sign out'}</Button>
               </div>
             </section>
           </main>
         ) : (
-          <Workspace {...{ page, sub, state, open, batch }} />
+          <Workspace key={location.pathname + batch} {...{ page, sub, state, open, batch, revision }} />
         )}
       </div>
       {modal && <Actions {...{ modal, state, open, save, batch }} />}
@@ -362,4 +405,10 @@ function Admin() {
     </div>
   );
 }
-createRoot(document.getElementById('root')).render(<Admin />);
+createRoot(document.getElementById('root')).render(
+  <StyledEngineProvider injectFirst>
+    <BrowserRouter>
+      <App />
+    </BrowserRouter>
+  </StyledEngineProvider>,
+);

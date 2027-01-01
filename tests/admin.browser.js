@@ -17,7 +17,7 @@ try {
     await p.getByLabel('Reason for change').fill('Service compensation');
     await click('Review changes');
     await click('Confirm change');
-    await p.locator('dialog').waitFor({ state: 'hidden' });
+    await p.getByRole('dialog').waitFor({ state: 'hidden' });
   };
   await p.route('**/api/v1/**', (r) => {
     calls.push(r.request().url());
@@ -50,6 +50,24 @@ try {
   await p.goto(base + '/demo/credits/history');
   await visible('115 → 100');
   await p.goto(base + '/demo/overview');
+  const shell = await p.locator('.rail').elementHandle();
+  await p.getByRole('link', { name: 'Analytics', exact: true }).click();
+  await visible('Learning activity');
+  await click('7D');
+  await visible('Last 7 days');
+  await p.locator('.MuiChartsSvgLayer-root').first().waitFor();
+  assert.ok(
+    await p
+      .locator('.MuiChartsSvgLayer-root')
+      .evaluateAll(
+        (nodes) => nodes.length >= 4 && nodes.every((n) => n.getBoundingClientRect().height > 100),
+      ),
+  );
+  await p.getByRole('link', { name: 'Users', exact: true }).click();
+  await p.getByRole('heading', { name: 'Users' }).waitFor();
+  await p.goBack();
+  await visible('Learning activity');
+  assert.ok(await shell.evaluate((node) => node.isConnected), 'The same admin shell should stay mounted');
   await click('Switch theme');
   await p.locator('body.light').waitFor();
   for (const key of [
@@ -83,6 +101,7 @@ try {
   await p.setViewportSize({ width: 390, height: 844 });
   for (const key of [
     'overview',
+    'analytics',
     'users',
     'users/usr_8200',
     'credits',

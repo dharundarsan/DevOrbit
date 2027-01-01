@@ -140,6 +140,24 @@ try {
   assert.equal((await access()).credits.remaining, 100);
   assert.equal((await details()).remaining, 100);
   assert.equal((await call('a', '/admin')).events.length, 2);
+  await call('b', '/admin/analytics', undefined, 'GET', 403);
+  const { database } = await import('../server/store.js');
+  const db = await database();
+  const { reserveAICredit } = await import('../server/article-ai.js');
+  const learner = { ...b, app_metadata: { plan: 'pro' } };
+  const hold = await reserveAICredit(learner, { db, feature: 'quiz' });
+  await hold.refund();
+  await reserveAICredit(learner, { db, feature: 'explain' });
+  const report = await call('a', '/admin/analytics');
+  assert.equal(report.stats.total, 2);
+  assert.equal(report.plans.Pro, 1);
+  assert.equal(report.days.at(-1).grants, 25);
+  assert.equal(report.days.at(-1).quiz, 0);
+  assert.equal(report.days.at(-1).explain, 1);
+  assert.equal(report.months.at(-1).refunded, 1);
+  assert.equal(report.months.at(-1).used, 1);
+  assert.equal(report.stats.remaining, 99);
+  assert.ok(!JSON.stringify(report).includes(b.email));
   await call('a', '/admin', {
     ...change,
     requestId: randomUUID(),

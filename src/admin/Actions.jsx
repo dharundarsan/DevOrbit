@@ -1,4 +1,7 @@
-import React, { useRef, useEffect, useState } from 'react';
+import { Dialog, TextField, MenuItem } from '@mui/material';
+import { Button } from './Controls';
+import { Link } from 'react-router-dom';
+import React, { useEffect, useState } from 'react';
 import { X, ShieldCheck } from 'lucide-react';
 import { date, href, demo } from './data';
 import { Person, Balance } from './Workspace';
@@ -18,10 +21,6 @@ export function Actions({ modal, state, save, open, batch }) {
     [review, check] = useState(null),
     [busy, wait] = useState(false),
     [error, fail] = useState('');
-  const ref = useRef();
-  useEffect(() => {
-    ref.current.showModal();
-  }, []);
   function choose(user) {
     select(user);
     setPlan('Pro');
@@ -79,20 +78,18 @@ export function Actions({ modal, state, save, open, batch }) {
       ? u?.plan + ' → ' + plan
       : title;
   return (
-    <dialog
+    <Dialog
+      open
+      onClose={close}
       aria-label={title}
-      ref={ref}
-      className={review ? 'confirm' : ''}
-      onCancel={(e) => {
-        e.preventDefault();
-        close();
-      }}
+      maxWidth={false}
+      slotProps={{ paper: { className: review ? 'admin-modal confirm' : 'admin-modal' } }}
     >
       <div className="spread">
         <h2>{review ? 'Confirm change' : access && !modal.u ? 'Grant Pro access' : title}</h2>
-        <button aria-label="Close" disabled={busy} onClick={close}>
+        <Button aria-label="Close" disabled={busy} onClick={close}>
           <X />
-        </button>
+        </Button>
       </div>
       {event ? (
         <div className="stack">
@@ -119,33 +116,36 @@ export function Actions({ modal, state, save, open, batch }) {
             <small>Reset {date(state.resetAt)} UTC</small>
           </section>
           {u.plan === 'Pro' && (
-            <button className="primary" onClick={() => open({ kind: 'credits', u })}>
+            <Button className="primary" onClick={() => open({ kind: 'credits', u })}>
               Add credits
-            </button>
+            </Button>
           )}
-          <button onClick={() => open({ kind: 'access', u })}>Manage subscription</button>
-          <a className="btn" href={href('users/' + u.id + '?batch=' + batch)}>
+          <Button onClick={() => open({ kind: 'access', u })}>Manage subscription</Button>
+          <Link className="btn" to={href('users/' + u.id + '?batch=' + batch)}>
             View full profile
-          </a>
+          </Link>
           {(demo || u.canSuspend) && (
-            <button onClick={() => open({ kind: 'status', u })}>
+            <Button onClick={() => open({ kind: 'status', u })}>
               {u.status === 'Suspended' ? 'Reactivate' : 'Suspend'} account
-            </button>
+            </Button>
           )}
         </div>
       ) : (
         <form onSubmit={submit} className="stack">
           {!modal.u && !review && (
-            <label>
-              User
-              <select value={u.id} onChange={(e) => choose(choices.find((x) => x.id === e.target.value))}>
-                {choices.map((x) => (
-                  <option key={x.id} value={x.id}>
-                    {x.email}
-                  </option>
-                ))}
-              </select>
-            </label>
+            <TextField
+              select
+              size="small"
+              label="User"
+              value={u.id}
+              onChange={(e) => choose(choices.find((x) => x.id === e.target.value))}
+            >
+              {choices.map((x) => (
+                <MenuItem value={x.id} key={x.id}>
+                  {x.email}
+                </MenuItem>
+              ))}
+            </TextField>
           )}
           <Person u={u} />
           {review ? (
@@ -176,17 +176,14 @@ export function Actions({ modal, state, save, open, batch }) {
                     active={sign > 0 ? 'Grant' : 'Deduct'}
                     pick={(v) => change(v === 'Grant' ? 1 : -1)}
                   />
-                  <label>
-                    Credit amount
-                    <input
-                      required
-                      type="number"
-                      min="1"
-                      max="1000000"
-                      value={amount}
-                      onChange={(e) => setAmount(Number(e.target.value))}
-                    />
-                  </label>
+                  <TextField
+                    label="Credit amount"
+                    required
+                    type="number"
+                    slotProps={{ htmlInput: { min: 1, max: 1000000 } }}
+                    value={amount}
+                    onChange={(e) => setAmount(Number(e.target.value))}
+                  />
                   <TabsChoice values={[10, 25, 50, 100, 250]} active={amount} pick={setAmount} />
                   <section className="highlight">
                     <div className="spread">
@@ -216,29 +213,24 @@ export function Actions({ modal, state, save, open, batch }) {
                           setUntil(day(Math.max(Date.now(), Date.parse(u.expires) || 0) + n * 86400000))
                         }
                       />
-                      <label>
-                        Valid through (UTC)
-                        <input
-                          type="date"
-                          min={day(Date.now())}
-                          value={until}
-                          onChange={(e) => setUntil(e.target.value)}
-                        />
-                      </label>
-                      <button type="button" onClick={() => setUntil('')}>
+                      <TextField
+                        label="Valid through (UTC)"
+                        type="date"
+                        slotProps={{ inputLabel: { shrink: true }, htmlInput: { min: day(Date.now()) } }}
+                        value={until}
+                        onChange={(e) => setUntil(e.target.value)}
+                      />
+                      <Button type="button" onClick={() => setUntil('')}>
                         No expiry
-                      </button>
-                      <label>
-                        Monthly AI credits
-                        <input
-                          type="number"
-                          required
-                          min="0"
-                          max="1000000"
-                          value={allow}
-                          onChange={(e) => setAllow(Number(e.target.value))}
-                        />
-                      </label>
+                      </Button>
+                      <TextField
+                        label="Monthly AI credits"
+                        required
+                        type="number"
+                        slotProps={{ htmlInput: { min: 0, max: 1000000 } }}
+                        value={allow}
+                        onChange={(e) => setAllow(Number(e.target.value))}
+                      />
                     </>
                   )}
                   <small>
@@ -248,17 +240,16 @@ export function Actions({ modal, state, save, open, batch }) {
                 </>
               )}
               {kind === 'status' && <p>This changes account access in Supabase.</p>}
-              <label>
-                Reason for change
-                <textarea
-                  required
-                  maxLength="300"
-                  minLength="3"
-                  value={reason}
-                  onChange={(e) => note(e.target.value)}
-                  placeholder="Explain this adjustment for the audit log"
-                />
-              </label>
+              <TextField
+                multiline
+                minRows={3}
+                label="Reason for change"
+                required
+                slotProps={{ htmlInput: { minLength: 3, maxLength: 300 } }}
+                value={reason}
+                onChange={(e) => note(e.target.value)}
+                placeholder="Explain this adjustment for the audit log"
+              />
             </>
           )}
           <small>
@@ -269,26 +260,26 @@ export function Actions({ modal, state, save, open, batch }) {
           </small>
           {error && <p role="alert">{error}</p>}
           <footer className="row">
-            <button type="button" disabled={busy} onClick={() => (review ? check(null) : close())}>
+            <Button type="button" disabled={busy} onClick={() => (review ? check(null) : close())}>
               {review ? 'Back' : 'Cancel'}
-            </button>
-            <button type="submit" className="primary" disabled={busy || invalid || reason.trim().length < 3}>
+            </Button>
+            <Button type="submit" className="primary" disabled={busy || invalid || reason.trim().length < 3}>
               {busy ? 'Saving…' : review ? 'Confirm change' : 'Review changes'}
-            </button>
+            </Button>
           </footer>
         </form>
       )}
-    </dialog>
+    </Dialog>
   );
 }
 function TabsChoice({ values, active, pick, suffix }) {
   return (
     <div className="choices row">
       {values.map((v) => (
-        <button type="button" aria-pressed={v === active} key={v} onClick={() => pick(v)}>
+        <Button type="button" aria-pressed={v === active} key={v} onClick={() => pick(v)}>
           {v}
           {suffix}
-        </button>
+        </Button>
       ))}
     </div>
   );

@@ -1,5 +1,6 @@
 import express from 'express';
 import { accountDirectory } from './admin-directory.js';
+import { adminAnalytics } from './admin-analytics.js';
 import { z } from 'zod';
 import { AppError, validate } from '../shared/model.js';
 import { identity } from './auth.js';
@@ -123,6 +124,10 @@ export function adminRouter({ verify = identity, store = database, directory = a
     if (!isAdmin(actor)) throw new AppError(403, 'Administrator access required.');
     res.locals.actor = actor;
     next();
+  });
+  router.get('/analytics', async (req, res) => {
+    const db = await store();
+    res.json(await adminAnalytics(db, directory(db), account));
   });
   router.get('/', async (req, res) => {
     const page = validate(z.coerce.number().int().positive().max(100000), req.query.page ?? 1);

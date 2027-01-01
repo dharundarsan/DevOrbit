@@ -1,284 +1,56 @@
+import { Analytics } from './Analytics';
+import {
+  TextField,
+  InputAdornment,
+  Tab,
+  Tabs as MuiTabs,
+  Paper,
+  Table,
+  TableHead,
+  TableBody,
+  TableCell,
+  TableRow,
+  LinearProgress,
+} from '@mui/material';
+import { Button } from './Controls';
+import { Link } from 'react-router-dom';
 import React, { useState } from 'react';
 import { Plus, Download, Search, Ellipsis } from 'lucide-react';
 import { demo, date, fmt, href, download, initials } from './data';
 export { Actions } from './Actions';
-function Line({ values, mini = false }) {
-  const min = Math.min(...values),
-    span = Math.max(1, Math.max(...values) - min);
-  const points = values.map((v, i) => [(i * 500) / (values.length - 1), 130 - (115 * (v - min)) / span]);
-  return (
-    <svg
-      className={mini ? 'spark' : 'plot'}
-      viewBox="0 0 500 150"
-      preserveAspectRatio="none"
-      aria-label="Trend"
-    >
-      {!mini && [15, 55, 95, 135].map((y) => <path key={y} d={'M0 ' + y + 'h500'} stroke="var(--border)" />)}
-      {!mini && (
-        <polygon points={'0,145 ' + points.join(' ') + ' 500,145'} fill="currentColor" opacity=".08" />
-      )}
-      <polyline
-        points={points.join(' ')}
-        stroke="currentColor"
-        strokeWidth="1.6"
-        vectorEffect="non-scaling-stroke"
-        fill="none"
-      />
-      {!mini &&
-        points.map(([x, y], i) => (
-          <circle key={x} cx={x} cy={y} r="3" fill="currentColor">
-            <title>{fmt(values[i])}</title>
-          </circle>
-        ))}
-    </svg>
-  );
-}
-function Stats({ items }) {
-  return (
-    <div className="stats">
-      {items.map(([name, value, change], i) => (
-        <section key={name}>
-          <span>{name}</span>
-          <b>{value}</b>
-          {change && (
-            <small>
-              <strong>{change}</strong> vs previous period
-            </small>
-          )}
-          {change && (
-            <Line
-              mini
-              values={
-                [
-                  [1, 3, 3, 6, 7, 9, 12],
-                  [1, 3, 4, 5, 8, 9, 12],
-                  [1, 2, 5, 7, 10, 10, 12],
-                  [2, 4, 4, 8, 9, 11, 14],
-                ][i]
-              }
-            />
-          )}
-        </section>
-      ))}
-    </div>
-  );
-}
+
 function Tabs({ items, value, onChange }) {
   return (
-    <div className="tabs">
+    <MuiTabs
+      aria-label="Filter"
+      variant="scrollable"
+      scrollButtons="auto"
+      value={value}
+      onChange={(_, v) => onChange(v)}
+      sx={{ borderBottom: 1, borderColor: 'divider', px: 1 }}
+    >
       {items.map((n) => (
-        <button key={n} className={value === n ? 'selected' : ''} onClick={() => onChange(n)}>
-          {n}
-        </button>
+        <Tab key={n} value={n} label={n} sx={{ minWidth: 0, px: 1.5 }} />
+      ))}
+    </MuiTabs>
+  );
+}
+function Summary({ users }) {
+  const items = [
+    ['Users in batch', users.length],
+    ['Active', users.filter((u) => u.status === 'Active').length],
+    ['Pro accounts', users.filter((u) => u.plan === 'Pro').length],
+    ['Suspended', users.filter((u) => u.status === 'Suspended').length],
+  ];
+  return (
+    <div className="stats">
+      {items.map(([name, value]) => (
+        <Paper component="section" variant="outlined" key={name}>
+          <span>{name}</span>
+          <b>{fmt(value)}</b>
+        </Paper>
       ))}
     </div>
-  );
-}
-function Growth({ users, page }) {
-  const [days, set] = useState(30);
-  const data = users.filter((u) => page !== 'subscriptions' || u.plan === 'Pro');
-  if (!demo && !data.some((u) => u.joined))
-    return (
-      <section>
-        <h2>Signup history</h2>
-        <p>Signup dates appear as users sign in.</p>
-      </section>
-    );
-  const values = Array.from(
-    { length: 11 },
-    (_, i) => data.filter((u) => Date.parse(u.joined) <= Date.now() - (10 - i) * days * 8640000).length,
-  );
-  const series = demo
-    ? page === 'credits'
-      ? [1400, 2100, 1900, 2850, 2500, 3200, 3000, 3700, 3500, 4100, 4500]
-      : values.map((x, i) =>
-          Math.round(
-            (page === 'overview' ? 24892 : 1842) *
-              (1 - ([1, 0.87, 0.84, 0.72, 0.67, 0.53, 0.43, 0.27, 0.22, 0.09, 0][i] * days) / 235) +
-              x -
-              data.length,
-          ),
-        )
-    : values;
-  return (
-    <section>
-      <div className="spread">
-        <h2>
-          {page === 'credits'
-            ? 'Daily credit consumption'
-            : page === 'subscriptions'
-              ? 'Signups of current Pro users'
-              : 'User growth'}
-        </h2>
-        <select aria-label="Chart period" value={days} onChange={(e) => set(+e.target.value)}>
-          {[7, 30, 90].map((n) => (
-            <option key={n} value={n}>
-              Last {n} days
-            </option>
-          ))}
-        </select>
-      </div>
-      <p>
-        {fmt(series.at(-1))} {page === 'credits' ? 'credits' : 'users'}
-      </p>
-      <Line values={series} />
-      <div className="spread">
-        {[0, 2, 4, 6, 8, 10].map((i) => (
-          <small key={i}>{date(Date.now() - (10 - i) * days * 8640000).slice(0, 6)}</small>
-        ))}
-      </div>
-    </section>
-  );
-}
-function Usage() {
-  return (
-    <section>
-      <div className="spread">
-        <h2>Usage by feature</h2>
-        <a href={href('ai')}>View AI operations</a>
-      </div>
-      {[
-        ['Ask AI', 32450],
-        ['Explain', 24800],
-        ['Quiz', 17600],
-        ['Follow-up', 9800],
-      ].map(([n, v], i) => (
-        <div className="usage" key={n}>
-          <div className="spread">
-            {n}
-            <span>{fmt(v)}</span>
-          </div>
-          <progress
-            max="84650"
-            value={v}
-            style={{ '--fill': ['var(--accent)', '#91bdff', '#75dfb4', '#f1be7e'][i] }}
-          />
-        </div>
-      ))}
-    </section>
-  );
-}
-function Summary({ users, page }) {
-  const pro = users.filter((u) => u.plan === 'Pro'),
-    sum = (k) => pro.reduce((n, u) => n + u[k], 0),
-    used = sum('total') - sum('remaining'),
-    count = demo ? 24892 : users.length,
-    paid = demo ? 1842 : pro.length;
-  const percent = count ? (100 * paid) / count : 0;
-  const items =
-    page === 'credits'
-      ? demo
-        ? [
-            ['Credits allocated', '184,200', '+12.8%'],
-            ['Credits consumed', '84,650', '+22.6%'],
-            ['Bonus credits issued', '4,250', '+8.4%'],
-            ['Credits refunded', 860, '+3.2%'],
-          ]
-        : [
-            ['Current allocation', sum('total')],
-            ['Credits consumed', used],
-            ['Available', sum('remaining')],
-            ['Exhausted', pro.filter((u) => !u.remaining).length],
-          ]
-      : page === 'subscriptions'
-        ? [
-            ['Pro access', paid],
-            [
-              'Expiring within 7 days',
-              pro.filter((u) => Date.parse(u.expires) < Date.now() + 604800000).length,
-            ],
-            ['No expiry', pro.filter((u) => !u.expires).length],
-            ['Expired', users.filter((u) => Date.parse(u.expires) <= Date.now()).length],
-          ]
-        : page === 'users'
-          ? [
-              ['Total users', fmt(count)],
-              ['Active users', demo ? '16,420' : users.filter((u) => u.status === 'Active').length],
-              ['Pro users', fmt(paid)],
-              ['Suspended users', demo ? 38 : users.filter((u) => u.status === 'Suspended').length],
-            ]
-          : demo
-            ? [
-                ['Total users', '24,892', '+12.8%'],
-                ['Active Pro subscriptions', '1,842', '+8.4%'],
-                ['Monthly recurring revenue', '₹3,66,558', '+18.2%'],
-                ['AI credits consumed', '84,650', '+22.6%'],
-              ]
-            : [
-                ['Total users', count],
-                ['Pro accounts', paid],
-                ['AI credits allocated', sum('total')],
-                ['AI credits consumed', used],
-              ];
-  return (
-    <>
-      <Stats items={items} />
-      {page === 'overview' && (
-        <>
-          <div className="grid">
-            <Growth {...{ users, page }} />
-            <section>
-              <div className="spread">
-                <h2>Subscription distribution</h2>
-                <a href={href('subscriptions')}>View subscriptions</a>
-              </div>
-              <div className="ring" style={{ '--share': percent + '%' }}>
-                <b>
-                  {fmt(count)}
-                  <small>Total users</small>
-                </b>
-              </div>
-              {[
-                ['Free', demo ? count - paid : users.filter((u) => u.plan === 'Free').length],
-                ['Pro', paid],
-                ...(!demo && users.some((u) => u.plan === 'Unknown')
-                  ? [['Unknown', users.filter((u) => u.plan === 'Unknown').length]]
-                  : []),
-              ].map(([n, v]) => (
-                <div className="spread legend" key={n}>
-                  <span>{n}</span>
-                  {fmt(v)}　{count ? ((100 * v) / count).toFixed(1) : 0}%
-                </div>
-              ))}
-              <hr />
-              <small>Pro share</small>
-              <strong>{percent.toFixed(1)}%</strong>
-            </section>
-          </div>
-          {demo && (
-            <div className="grid equal">
-              <section>
-                <h2>Revenue overview</h2>
-                <p>
-                  <b>₹3,66,558</b> Monthly recurring revenue
-                </p>
-                <div className="bars">
-                  {[2.42, 2.68, 2.89, 3.12, 3.38, 3.67].map((v, i) => (
-                    <div key={v}>
-                      <small>₹{v}L</small>
-                      <i style={{ height: v * 36 }} />
-                      <small>
-                        {new Date(Date.now() - (5 - i) * 30 * 86400000).toLocaleString('en', {
-                          month: 'short',
-                        })}
-                      </small>
-                    </div>
-                  ))}
-                </div>
-              </section>
-              <Usage />
-            </div>
-          )}
-        </>
-      )}
-      {page === 'subscriptions' && <Growth {...{ users, page }} />}
-      {page === 'credits' && demo && (
-        <div className="grid">
-          <Growth {...{ users, page }} />
-          <Usage />
-        </div>
-      )}
-    </>
   );
 }
 export function Person({ u }) {
@@ -297,41 +69,46 @@ export function Balance({ u }) {
   return (
     <div>
       {u.remaining} / {u.total}
-      <progress max={u.total || 1} value={u.remaining} />
+      <LinearProgress
+        aria-label="Remaining credits"
+        variant="determinate"
+        value={(100 * u.remaining) / (u.total || 1)}
+        sx={{ mt: 0.7, width: 90, borderRadius: 2 }}
+      />
     </div>
   );
 }
 export function Events({ events, open }) {
   return (
     <div className="scroll">
-      <table>
-        <thead>
-          <tr>
+      <Table>
+        <TableHead>
+          <TableRow>
             {['Time', 'Account', 'Change', 'Before → After', 'Reason', 'Status'].map((n) => (
-              <th key={n}>{n}</th>
+              <TableCell key={n}>{n}</TableCell>
             ))}
-          </tr>
-        </thead>
-        <tbody>
+          </TableRow>
+        </TableHead>
+        <TableBody>
           {events.map((e) => (
-            <tr key={e.id} onClick={() => open({ kind: 'event', event: e })}>
-              <td>
-                <button>{new Date(e.at).toLocaleString()}</button>
-              </td>
-              <td>{e.email}</td>
-              <td>
+            <TableRow key={e.id} onClick={() => open({ kind: 'event', event: e })}>
+              <TableCell>
+                <Button>{new Date(e.at).toLocaleString()}</Button>
+              </TableCell>
+              <TableCell>{e.email}</TableCell>
+              <TableCell>
                 {e.kind} {e.delta > 0 ? ' +' : ''}
                 {e.delta}
-              </td>
-              <td>
+              </TableCell>
+              <TableCell>
                 {e.before} → {e.after}
-              </td>
-              <td>{e.reason}</td>
-              <td>{e.status}</td>
-            </tr>
+              </TableCell>
+              <TableCell>{e.reason}</TableCell>
+              <TableCell>{e.status}</TableCell>
+            </TableRow>
           ))}
-        </tbody>
-      </table>
+        </TableBody>
+      </Table>
       {!events.length && <p>No matching admin changes.</p>}
     </div>
   );
@@ -341,7 +118,7 @@ function Profile({ u, state, open }) {
   const learning = demo ? { plans: 3, projects: 8, resources: 42, cards: 86 } : (u.learning ?? {});
   return (
     <main>
-      <a href={href('users')}>← Users</a>
+      <Link to={href('users')}>← Users</Link>
       <div className="spread wrap">
         <div>
           <h1>{u.name}</h1>
@@ -350,11 +127,11 @@ function Profile({ u, state, open }) {
           </p>
         </div>
         <div className="row wrap">
-          <button onClick={() => open({ kind: 'access', u })}>Manage subscription</button>
+          <Button onClick={() => open({ kind: 'access', u })}>Manage subscription</Button>
           {u.plan === 'Pro' && (
-            <button className="primary" onClick={() => open({ kind: 'credits', u })}>
+            <Button className="primary" onClick={() => open({ kind: 'credits', u })}>
               Add credits
-            </button>
+            </Button>
           )}
         </div>
       </div>
@@ -376,9 +153,9 @@ function Profile({ u, state, open }) {
               </p>
             ))}
             {(demo || u.canSuspend) && (
-              <button onClick={() => open({ kind: 'status', u })}>
+              <Button onClick={() => open({ kind: 'status', u })}>
                 {u.status === 'Suspended' ? 'Reactivate' : 'Suspend'} account
-              </button>
+              </Button>
             )}
             <hr />
             <h2>Learning activity</h2>
@@ -409,7 +186,7 @@ function Profile({ u, state, open }) {
     </main>
   );
 }
-export function Workspace({ state, page, sub, open, batch }) {
+export function Workspace({ state, page, sub, open, batch, revision }) {
   const { users, events } = state;
   const [q, search] = useState(''),
     [filter, pick] = useState('All'),
@@ -419,13 +196,13 @@ export function Workspace({ state, page, sub, open, batch }) {
     overview = page === 'overview',
     audit = page === 'audit',
     history = audit || (credits && sub === 'history');
-  const selected = users.find((u) => u.id === sub);
+  const selected = state.person ?? users.find((u) => u.id === sub);
   if (page === 'users' && sub)
     return selected ? (
       <Profile u={selected} {...{ state, open }} />
     ) : (
       <main>
-        Account unavailable in this batch. <a href={href('users')}>Back to users</a>
+        Account unavailable in this batch. <Link to={href('users')}>Back to users</Link>
       </main>
     );
   const match = (s) => s.toLowerCase().includes(q.toLowerCase());
@@ -457,19 +234,19 @@ export function Workspace({ state, page, sub, open, batch }) {
           <p>{subtitle}</p>
         </div>
         <div className="row wrap">
-          <button disabled={!rows.length} onClick={() => download(rows)}>
+          <Button disabled={!rows.length} onClick={() => download(rows)}>
             <Download />
             Export CSV
-          </button>
+          </Button>
           {!history && (
-            <button
+            <Button
               className="primary"
               disabled={!users.length}
               onClick={() => open({ kind: credits ? 'credits' : 'access' })}
             >
               <Plus />
               {credits ? 'Grant credits' : 'Grant Pro access'}
-            </button>
+            </Button>
           )}
         </div>
       </div>
@@ -482,30 +259,35 @@ export function Workspace({ state, page, sub, open, batch }) {
       {!demo && !history && (
         <div className="spread wrap">
           <small>
-            Batch {batch} · Metrics, search and export cover these {users.length} accounts only.
+            Batch {batch} · Table search and export cover these {users.length} accounts only.
           </small>
           <div className="row">
-            {batch > 1 && <a href={'?batch=' + (batch - 1)}>Previous batch</a>}
-            {state.next && <a href={'?batch=' + (batch + 1)}>Next batch</a>}
+            {batch > 1 && <Link to={'?batch=' + (batch - 1)}>Previous batch</Link>}
+            {state.next && <Link to={'?batch=' + (batch + 1)}>Next batch</Link>}
           </div>
         </div>
       )}
       {credits && (
         <div className="tabs">
-          <a className={!history ? 'selected' : ''} href={href('credits')}>
+          <Link className={!history ? 'selected' : ''} to={href('credits')}>
             User balances
-          </a>
-          <a className={history ? 'selected' : ''} href={href('credits/history')}>
+          </Link>
+          <Link className={history ? 'selected' : ''} to={href('credits/history')}>
             Adjustment history
-          </a>
+          </Link>
         </div>
       )}
-      {!history && <Summary {...{ users, page }} />}
+      {!history &&
+        (overview || credits || subs ? (
+          <Analytics {...{ page, revision }} />
+        ) : (
+          <Summary {...{ users, page }} />
+        ))}
       <section className="directory">
         {overview ? (
           <div className="spread">
             <h2>{demo ? 'Recent users' : 'Accounts'}</h2>
-            <a href={href('users')}>View all users</a>
+            <Link to={href('users')}>View all users</Link>
           </div>
         ) : (
           <>
@@ -525,18 +307,28 @@ export function Workspace({ state, page, sub, open, batch }) {
               />
             )}
             <div className="spread wrap">
-              <label className="row">
-                <Search />
-                <input
-                  placeholder={history ? 'Search changes…' : 'Search name, email or user ID'}
-                  value={q}
-                  onChange={(e) => {
-                    search(e.target.value);
-                    move(0);
-                  }}
-                />
-              </label>
-              {audit && demo && <a href={href('audit/example')}>Preview admin permissions</a>}
+              <TextField
+                size="small"
+                sx={{ width: 320, maxWidth: '100%' }}
+                slotProps={{
+                  input: {
+                    startAdornment: (
+                      <InputAdornment position="start">
+                        <Search />
+                      </InputAdornment>
+                    ),
+                  },
+                  htmlInput: { 'aria-label': 'Search records' },
+                }}
+                placeholder={history ? 'Search changes…' : 'Search name, email or user ID'}
+                value={q}
+                onChange={(e) => {
+                  search(e.target.value);
+                  move(0);
+                }}
+              />
+
+              {audit && demo && <Link to={href('audit/example')}>Preview admin permissions</Link>}
               <span>{rows.length} results</span>
             </div>
           </>
@@ -545,9 +337,9 @@ export function Workspace({ state, page, sub, open, batch }) {
           <Events events={rows} open={open} />
         ) : (
           <div className="scroll">
-            <table>
-              <thead>
-                <tr>
+            <Table>
+              <TableHead>
+                <TableRow>
                   {[
                     'User',
                     'Plan',
@@ -557,31 +349,31 @@ export function Workspace({ state, page, sub, open, batch }) {
                     'Last sign-in',
                     'Actions',
                   ].map((n) => (
-                    <th key={n}>{n}</th>
+                    <TableCell key={n}>{n}</TableCell>
                   ))}
-                </tr>
-              </thead>
-              <tbody>
+                </TableRow>
+              </TableHead>
+              <TableBody>
                 {rows.slice(offset, offset + per).map((u) => (
-                  <tr key={u.id} onClick={() => open({ kind: 'quick', u })}>
-                    <td>
-                      <button>
+                  <TableRow key={u.id} onClick={() => open({ kind: 'quick', u })}>
+                    <TableCell>
+                      <Button>
                         <Person u={u} />
-                      </button>
-                    </td>
-                    <td>
+                      </Button>
+                    </TableCell>
+                    <TableCell>
                       <em className={u.plan}>{u.plan}</em>
-                    </td>
-                    <td>
+                    </TableCell>
+                    <TableCell>
                       <span className={u.status}>● {u.status}</span>
-                    </td>
-                    <td>
+                    </TableCell>
+                    <TableCell>
                       <Balance u={u} />
-                    </td>
-                    <td>{date(subs ? u.expires : credits ? state.resetAt : u.joined)}</td>
-                    <td>{date(u.last)}</td>
-                    <td>
-                      <button
+                    </TableCell>
+                    <TableCell>{date(subs ? u.expires : credits ? state.resetAt : u.joined)}</TableCell>
+                    <TableCell>{date(u.last)}</TableCell>
+                    <TableCell>
+                      <Button
                         aria-label={'Manage ' + u.name}
                         onClick={(e) => {
                           e.stopPropagation();
@@ -592,12 +384,12 @@ export function Workspace({ state, page, sub, open, batch }) {
                         }}
                       >
                         {subs ? 'Manage' : credits && u.plan === 'Pro' ? 'Add credits' : <Ellipsis />}
-                      </button>
-                    </td>
-                  </tr>
+                      </Button>
+                    </TableCell>
+                  </TableRow>
                 ))}
-              </tbody>
-            </table>
+              </TableBody>
+            </Table>
             {!rows.length && <p>No accounts match these filters.</p>}
           </div>
         )}
@@ -607,12 +399,12 @@ export function Workspace({ state, page, sub, open, batch }) {
               {offset + 1}–{Math.min(offset + per, rows.length)} of {rows.length}
             </span>
             <div className="row">
-              <button disabled={!offset} onClick={() => move(offset - per)}>
+              <Button disabled={!offset} onClick={() => move(offset - per)}>
                 Previous
-              </button>
-              <button disabled={offset + per >= rows.length} onClick={() => move(offset + per)}>
+              </Button>
+              <Button disabled={offset + per >= rows.length} onClick={() => move(offset + per)}>
                 Next
-              </button>
+              </Button>
             </div>
           </div>
         )}

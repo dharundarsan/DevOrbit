@@ -1,0 +1,543 @@
+{
+  "14": [
+    [
+      "Transaction ID",
+      "Customer",
+      "Description",
+      "Method",
+      "Amount",
+      "Status",
+      "Date"
+    ],
+    [
+      "pay_Rzp98214K",
+      "Ananya Sharma",
+      "Pro Monthly",
+      "UPI",
+      "₹199",
+      "Successful",
+      "31 Dec 2026"
+    ],
+    [
+      "pay_Rzp98210M",
+      "Karthik Raj",
+      "Pro Yearly",
+      "Credit card",
+      "₹1,999",
+      "Successful",
+      "30 Dec 2026"
+    ],
+    [
+      "pay_Rzp98194B",
+      "Meera Iyer",
+      "Pro Monthly",
+      "Debit card",
+      "₹199",
+      "Failed",
+      "29 Dec 2026"
+    ],
+    [
+      "pay_Rzp98188C",
+      "Rohan Verma",
+      "100 AI Credits",
+      "Net banking",
+      "₹149",
+      "Pending",
+      "29 Dec 2026"
+    ],
+    [
+      "pay_Rzp98172A",
+      "Vikram Menon",
+      "Pro Yearly",
+      "UPI",
+      "₹1,999",
+      "Partially refunded",
+      "27 Dec 2026"
+    ],
+    [
+      "pay_Rzp98140X",
+      "Sneha Patel",
+      "Pro Monthly",
+      "Credit card",
+      "₹199",
+      "Refunded",
+      "24 Dec 2026"
+    ]
+  ],
+  "15": [
+    [
+      "Coupon code",
+      "Offer",
+      "Plan",
+      "Usage",
+      "Start date",
+      "End date",
+      "Status"
+    ],
+    [
+      "DEVORBIT20",
+      "20% off Pro",
+      "Pro",
+      "412 / 1,000",
+      "01 Dec 2026",
+      "31 Jan 2027",
+      "Active"
+    ],
+    [
+      "STUDENT50",
+      "50% off Pro",
+      "Pro",
+      "328 / 500",
+      "15 Nov 2026",
+      "28 Feb 2027",
+      "Active"
+    ],
+    [
+      "WELCOME100",
+      "100 bonus AI credits",
+      "Pro, Pro Plus",
+      "394 / ∞",
+      "01 Oct 2026",
+      "No expiry",
+      "Active"
+    ],
+    [
+      "EARLYBIRD",
+      "30 days complimentary Pro",
+      "Pro",
+      "150 / 150",
+      "01 Sep 2026",
+      "15 Dec 2026",
+      "Ended"
+    ]
+  ],
+  "17": [
+    [
+      "Request ID",
+      "User ID",
+      "Feature",
+      "Provider",
+      "Model",
+      "Credits",
+      "Latency",
+      "Status",
+      "Timestamp"
+    ],
+    [
+      "req_cf_90421a",
+      "usr_8f2a91",
+      "Explain",
+      "Cloudflare AI",
+      "llama-3.1-8b",
+      "1",
+      "1.64s",
+      "Success",
+      "10:42:18 AM"
+    ],
+    [
+      "req_cf_90420f",
+      "usr_3c9d12",
+      "Ask AI",
+      "Cloudflare AI",
+      "llama-3.1-8b",
+      "1",
+      "1.42s",
+      "Success",
+      "10:41:52 AM"
+    ],
+    [
+      "req_cf_90418c",
+      "usr_7b1e44",
+      "AI Mentor",
+      "Cloudflare AI",
+      "llama-3.1-8b",
+      "0 (Refunded)",
+      "15.01s",
+      "Timeout",
+      "10:39:11 AM"
+    ],
+    [
+      "req_cf_90415k",
+      "usr_9a4f02",
+      "Quiz",
+      "Cloudflare AI",
+      "llama-3.1-8b",
+      "1",
+      "2.18s",
+      "Success",
+      "10:37:44 AM"
+    ]
+  ],
+  "19": [
+    [
+      "Content title",
+      "Content type",
+      "Category",
+      "Difficulty",
+      "Published status",
+      "Engagement",
+      "Last updated"
+    ],
+    [
+      "28-Day System Design Lab v2.4 · 28 lessons · /app/plans",
+      "Learning Plan",
+      "Architecture",
+      "Intermediate",
+      "Published",
+      "4,820 learners",
+      "2h ago"
+    ],
+    [
+      "Data Structures and Algorithms v3.1 · 96 tasks · /app/plans",
+      "Learning Plan",
+      "Algorithms",
+      "Intermediate",
+      "Published",
+      "9,140 learners",
+      "1d ago"
+    ],
+    [
+      "Backend Engineering v1.8 · 72 tasks · /app/plans",
+      "Learning Plan",
+      "Backend",
+      "Advanced",
+      "Published",
+      "3,410 learners",
+      "3d ago"
+    ],
+    [
+      "Frontend Development v2.0 · 64 tasks · /app/plans",
+      "Learning Plan",
+      "Frontend",
+      "Beginner",
+      "In Review",
+      "—",
+      "5h ago"
+    ],
+    [
+      "React Fundamentals v1.4 · 42 tasks · /app/plans",
+      "Learning Plan",
+      "Frontend",
+      "Beginner",
+      "Published",
+      "6,290 learners",
+      "6d ago"
+    ],
+    [
+      "JavaScript Interview Preparation v0.9 · 36 tasks · /app/plans",
+      "Learning Plan",
+      "Interviews",
+      "Intermediate",
+      "Draft",
+      "—",
+      "20m ago"
+    ]
+  ],
+  "21": [
+    [
+      "Problem title",
+      "Difficulty",
+      "Topic",
+      "Solution",
+      "Attempts",
+      "Success",
+      "Status"
+    ],
+    [
+      "Valid Anagram",
+      "Easy",
+      "Hash Map",
+      "Editorial",
+      "18,420",
+      "74.2%",
+      "Published"
+    ],
+    [
+      "LRU Cache",
+      "Medium",
+      "Design",
+      "Editorial",
+      "11,940",
+      "48.6%",
+      "Published"
+    ],
+    [
+      "Median of Two Sorted Arrays",
+      "Hard",
+      "Binary Search",
+      "Editorial",
+      "6,210",
+      "31.4%",
+      "Published"
+    ],
+    [
+      "Course Schedule II",
+      "Medium",
+      "Graphs",
+      "Pending",
+      "—",
+      "—",
+      "Draft"
+    ]
+  ],
+  "22": [
+    [
+      "Article",
+      "Source",
+      "Topic",
+      "Published date",
+      "Views",
+      "Status"
+    ],
+    [
+      "CF Zero-Cold-Start Workers AI Routing at Edge",
+      "DEV Community",
+      "Cloud & AI",
+      "31 Dec 2026",
+      "4,180",
+      "Featured"
+    ],
+    [
+      "HN How PostgreSQL MVCC Handles Concurrent Writes",
+      "Hacker News",
+      "Databases",
+      "30 Dec 2026",
+      "6,920",
+      "Published"
+    ]
+  ],
+  "24": [
+    [
+      "Campaign name",
+      "Audience",
+      "Channel",
+      "Scheduled date",
+      "Delivery status",
+      "Engagement"
+    ],
+    [
+      "28-Day System Design Lab Launch",
+      "All users",
+      "In-app, Push",
+      "29 Dec, 09:00 IST",
+      "Delivered",
+      "48.2% open · 21.4% CTR"
+    ],
+    [
+      "Pro Renewal Reminder (7d)",
+      "Expiring subscriptions",
+      "Email, In-app",
+      "01 Jan, 10:00 IST",
+      "Scheduled",
+      "—"
+    ]
+  ],
+  "26": [
+    [
+      "Feature name",
+      "Feature key",
+      "Web",
+      "Mobile",
+      "Audience",
+      "Rollout",
+      "Last updated"
+    ],
+    [
+      "AI Mentor",
+      "ai_mentor",
+      "On",
+      "On",
+      "Pro users",
+      "100%",
+      "2d ago"
+    ],
+    [
+      "Battle Arena",
+      "battle_arena",
+      "On",
+      "On",
+      "All users",
+      "100%",
+      "5d ago"
+    ],
+    [
+      "Tech Reels",
+      "tech_reels",
+      "On",
+      "On",
+      "All users",
+      "100%",
+      "1w ago"
+    ],
+    [
+      "AI Interview Preparation",
+      "ai_interview",
+      "On",
+      "Off",
+      "Beta cohort",
+      "25%",
+      "4h ago"
+    ],
+    [
+      "Credit Purchases",
+      "credit_purchases",
+      "On",
+      "On",
+      "All users",
+      "100%",
+      "3w ago"
+    ],
+    [
+      "New Learning Dashboard",
+      "dashboard_v2",
+      "On",
+      "On",
+      "Experiment",
+      "50%",
+      "1d ago"
+    ],
+    [
+      "Maintenance Mode",
+      "maintenance_mode",
+      "Off",
+      "Off",
+      "Global",
+      "0%",
+      "2mo ago"
+    ]
+  ],
+  "27": [
+    [
+      "Job name",
+      "Schedule",
+      "Last run",
+      "Duration",
+      "Result",
+      "Next run"
+    ],
+    [
+      "Daily technology feed sync",
+      "0 */2 * * *",
+      "18m ago",
+      "14.2s",
+      "Success",
+      "1h 42m"
+    ],
+    [
+      "GitHub repository discovery",
+      "0 */6 * * *",
+      "1h ago",
+      "22.8s",
+      "Success",
+      "4h 58m"
+    ],
+    [
+      "Revision push notifications",
+      "*/30 * * * *",
+      "5m ago",
+      "4.1s",
+      "Success",
+      "25m"
+    ],
+    [
+      "Subscription expiration checks",
+      "0 0 * * *",
+      "10h ago",
+      "8.6s",
+      "Success",
+      "14h"
+    ]
+  ],
+  "28": [
+    [
+      "Timestamp",
+      "Administrator",
+      "Action",
+      "Target",
+      "Change summary",
+      "Status",
+      "Details"
+    ],
+    [
+      "10:41:12 AM",
+      "Dharun Darsan",
+      "Granted 50 AI credits",
+      "usr_7b1e44",
+      "Balance 48 → 98",
+      "Success",
+      "Inspect"
+    ],
+    [
+      "09:54:03 AM",
+      "Support Admin",
+      "Extended Pro access 30d",
+      "usr_3c9d12",
+      "Expiry +30 days",
+      "Success",
+      "Inspect"
+    ],
+    [
+      "09:12:40 AM",
+      "Finance Admin",
+      "Issued a refund",
+      "pay_9912a",
+      "₹199 refunded",
+      "Success",
+      "Inspect"
+    ],
+    [
+      "Yesterday",
+      "Content Manager",
+      "Published learning plan",
+      "plan_sys_28",
+      "v2.3 → v2.4",
+      "Success",
+      "Inspect"
+    ],
+    [
+      "Yesterday",
+      "Super Admin",
+      "Changed AI configuration",
+      "ai_budget_cap",
+      "Cap ₹18k → ₹20k",
+      "Success",
+      "Inspect"
+    ],
+    [
+      "Permission",
+      "Super Admin",
+      "Support",
+      "Finance",
+      "Content",
+      "Moderator",
+      "Analyst"
+    ],
+    [
+      "View users / Grant credits",
+      "✓",
+      "✓",
+      "✓",
+      "View",
+      "View",
+      "View"
+    ],
+    [
+      "Manage subscriptions / Issue refunds",
+      "✓",
+      "Sub",
+      "✓",
+      "—",
+      "—",
+      "—"
+    ],
+    [
+      "Edit content / Manage admins / System",
+      "✓",
+      "—",
+      "—",
+      "Content",
+      "—",
+      "—"
+    ]
+  ]
+}

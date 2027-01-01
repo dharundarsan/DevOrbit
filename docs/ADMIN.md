@@ -18,6 +18,12 @@ The console grants manual Free or Pro access. It does not collect payments, issu
 
 Each confirmed adjustment changes total and remaining together and appends an audit entry to the same article_ai_credits document. An unexpected balance, duplicate request or changed month is rejected. Refresh and review the ledger before retrying a failed request. Suspension and reactivation use Supabase Auth bans. Access and ban requests create admin_actions records before the provider call. If a record remains Pending, check the account in Supabase before repeating the change. The audit view returns the latest 100 credit adjustments and 100 account actions. It does not show individual AI questions.
 
+## Analytics
+
+The Analytics and AI Operations pages read the protected `/api/v1/admin/analytics` endpoint. Counts cover the full directory. Signup dates and each account's last sign-in come from available Auth records. Last sign-in counts are not daily active users. The directory can contain older workspace IDs without either date.
+
+The dashboard reports six UTC calendar months of credit usage and up to 90 days of daily activity. New AI reservations increment feature counts in the same write as credit consumption. Refunds reverse those counts. Older balances lack feature and refund detail. Untracked use is included only in monthly totals. Analytics never stores prompt text. Use Refresh to fetch the latest counts.
+
 ## Design previews
 
 The demo and Stitch previews are available in development only. Production navigation contains live sections only. No preview can publish, send, charge or modify production data.
@@ -26,6 +32,6 @@ The demo and Stitch previews are available in development only. Production navig
 
 - `npm test` runs the admin API fixture tests and existing unit tests.
 - `node tests/admin.mongo.js` uses a disposable local database and test identities to check subscription and credit changes through the learner API.
-- `node tests/admin.browser.js` checks the demo, admin API fixtures, mobile widths and imported previews with Playwright.
+- `node tests/admin.browser.js` checks client-side navigation, chart dimensions, admin API fixtures, mobile widths and JSX previews with Playwright.
 - `npm run build` builds the web app including the separate admin entry.
 
