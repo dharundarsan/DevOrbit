@@ -17,6 +17,29 @@ Open the project in an Expo Go build compatible with the SDK version in `package
 
 The guest workspace stores plans, attempts, notes, flashcards, projects, and preferences on the device. The native app connects to the existing DevOrbit deployment by default. `npm run web` previews guest flows and proxies public feed, plan catalog, leaderboard, and GitHub reads through Metro. A static web export needs a same-origin API deployment to serve public data.
 
+### Local Android release builds on Windows
+
+With dependencies, a compatible JDK, and the Android SDK installed, run from `mobile app/android`:
+
+```powershell
+.\gradlew.bat assembleRelease # Installable APK: app/build/outputs/apk/release/app-release.apk
+.\gradlew.bat bundleRelease   # Store bundle: app/build/outputs/bundle/release/app-release.aab
+```
+
+The generated Android project currently uses the debug signing key for release builds. Configure production signing before publishing.
+
+If Ninja fails with `mkdir(...react_codegen_safeareacontext...): No such file or directory`, generated C++ paths may exceed Windows' path limit. In `android/app/build.gradle`, add this inside `android.defaultConfig` to make CMake hash long object paths, then rerun the build:
+
+```groovy
+externalNativeBuild {
+    cmake {
+        arguments "-DCMAKE_OBJECT_PATH_MAX=240"
+    }
+}
+```
+
+The `android` directory is generated and ignored by Git. Reapply this setting if Expo prebuild regenerates that file.
+
 ## Connect accounts and services
 
 1. Deploy the API from this repository with the existing Supabase and MongoDB environment settings. The app uses `https://dev-orbit-three.vercel.app` by default. Set `EXPO_PUBLIC_API_URL` in `mobile app/.env` when using another deployment.
